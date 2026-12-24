@@ -1,0 +1,220 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, watch } from "vue"
+import { DialogContent, DialogOverlay, DialogPortal, DialogRoot } from "reka-ui"
+import { useMediaQuery } from "@vueuse/core"
+import { useDocumentScrollLock } from "../../../composables/useDocumentScrollLock"
+import { useDrawerSwipeClose } from "../../../composables/useDrawerSwipeClose"
+import { useUiKitConfig } from "../../../composables/useUiKitConfig"
+import BaseConfirmDialog from "../dialog/BaseConfirmDialog.vue"
+import BaseDrawerHeader from "./BaseDrawerHeader.vue"
+
+defineOptions({
+  inheritAttrs: false
+})
+
+const props = withDefaults(
+  defineProps<{
+    title?: string
+    description?: string
+    showBack?: boolean
+    closeConfirm?: boolean
+    closeConfirmText?: string
+    fullScreen?: boolean
+  }>(),
+  {
+    title: "",
+    description: undefined,
+    showBack: false,
+    closeConfirm: false,
+    closeConfirmText: "",
+    fullScreen: false
+  }
+)
+
+const open = defineModel<boolean>({ default: false })
+
+const emit = defineEmits<{
+  (e: "close"): void
+  (e: "back"): void
+}>()
+
+const { messages } = useUiKitConfig()
+const isMobile = useMediaQuery("(max-width: 639px)")
+
+useDocumentScrollLock(open)
+
+const showConfirmDialog = ref(false)
+const isClosingConfirmed = ref(false)
+const dialogContentRef = ref<HTMLElement | null>(null)
+
+const releaseDrawerFocus = () => {
+  if (typeof document === "undefined") return
+  const active = document.activeElement
+
+  if (active instanceof HTMLElement && dialogContentRef.value?.contains(active)) {
+    active.blur()
+  }
+}
+
+const closeDrawer = () => {
+  releaseDrawerFocus()
+  isClosingConfirmed.value = true
+  open.value = false
+}
+
+const { isSwiping, cardStyle, resetSwipeState, handleSwipeStart } = useDrawerSwipeClose({
+  isMobile,
+  fullScreen: computed(() => props.fullScreen),
+  closeConfirm: computed(() => props.closeConfirm),
+  onRequestCloseConfirm: () => {
+    releaseDrawerFocus()
+    showConfirmDialog.value = true
+  },
+  onCloseConfirmed: closeDrawer
+})
+
+const closeConfirmText = computed(
+  () => props.closeConfirmText || messages.value.common.closeConfirmText
+)
+
+const slideAnimationClass = computed(() => {
+  if (props.fullScreen) {
+    return "data-[state=open]:slide-in-from-right-full data-[state=closed]:slide-out-to-right-full"
+  }
+
+  return "max-sm:data-[state=open]:slide-in-from-bottom-full max-sm:data-[state=closed]:slide-out-to-bottom-full sm:data-[state=open]:slide-in-from-right-full sm:data-[state=closed]:slide-out-to-right-full"
+})
+
+const requestClose = () => {
+  if (props.closeConfirm) {
+    releaseDrawerFocus()
+    showConfirmDialog.value = true
+    return
+  }
+
+  closeDrawer()
+}
+
+const onConfirmClose = () => {
+  showConfirmDialog.value = false
+  closeDrawer()
+}
+
+const onCancelClose = () => {
+  showConfirmDialog.value = false
+}
+
+const handleConfirmDialogUpdate = (value: boolean) => {
+  if (!value) onCancelClose()
+}
+
+const handleBack = () => {
+  emit("back")
+}
+
+const handleInteractOutside = (event: Event) => {
+  if (typeof document === "undefined") return
+  const openDialogs = document.querySelectorAll('[role="dialog"][data-state="open"]')
+  const hasNestedDialog = Array.from(openDialogs).some(
+    (el) => el !== dialogContentRef.value && !dialogContentRef.value?.contains(el)
+  )
+
+  if (hasNestedDialog) {
+    event.preventDefault()
+  }
+}
+
+watch(open, (isOpenVal, wasOpen) => {
+  if (!wasOpen || isOpenVal) {
+    if (isOpenVal) {
+      resetSwipeState()
+    }
+    return
+  }
+
+  if (props.closeConfirm && !isClosingConfirmed.value) {
+    open.value = true
+    releaseDrawerFocus()
+    showConfirmDialog.value = true
+    return
+  }
+
+  emit("close")
+
+  nextTick(() => {
+    isClosingConfirmed.value = false
+  })
+})
+</script>
+
+<template>
+  <dialog-root v-model:open="open">
+    <dialog-portal>
+      <dialog-overlay
+        class="data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fill-mode-both fixed inset-0 z-40 bg-black/40 data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out"
+      />
+
+      <dialog-content
+        as-child
+        :body-lock="false"
+        :disable-prevent-scroll="true"
+        @interact-outside="handleInteractOutside"
+      >
+        <div
+          ref="dialogContentRef"
+          v-bind="$attrs"
+          class="bg-surface shadow-4 sm:border-border-200 data-[state=open]:animate-in data-[state=closed]:animate-out fill-mode-both fixed z-50 flex max-w-full flex-col overflow-x-hidden outline-none data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out sm:inset-y-0 sm:right-0 sm:h-full sm:w-10/12 sm:border-l md:w-1/2 md:min-w-145 lg:max-w-3xl"
+          :class="[
+            props.fullScreen
+              ? 'max-sm:inset-0 max-sm:h-full max-sm:max-h-none max-sm:w-full max-sm:rounded-none'
+              : 'max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[90vh] max-sm:touch-pan-y max-sm:rounded-t-2xl',
+            slideAnimationClass,
+            { 'animate-none touch-none transition-none': isSwiping }
+          ]"
+          :style="cardStyle"
+        >
+          <base-drawer-header
+            :title="props.title"
+            :description="props.description"
+            :show-back="props.showBack"
+            :full-screen="props.fullScreen"
+            :is-mobile="isMobile"
+            @back="handleBack"
+            @request-close="requestClose"
+            @swipe-start="handleSwipeStart"
+          />
+
+          <div
+            data-drawer-scrollable
+            class="flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain has-[.drawer-actions--fixed]:pb-0!"
+            :class="
+              props.fullScreen
+                ? 'px-4 pt-4 max-sm:pb-0 sm:px-6 sm:pt-5 sm:pb-8'
+                : 'px-6 pt-5 max-sm:pb-0 sm:pb-8'
+            "
+          >
+            <div class="flex min-w-0 flex-1 flex-col">
+              <slot />
+            </div>
+          </div>
+
+          <div
+            v-if="$slots.footer"
+            class="border-border-200 border-t px-6 py-4"
+          >
+            <slot name="footer" />
+          </div>
+        </div>
+      </dialog-content>
+    </dialog-portal>
+  </dialog-root>
+
+  <base-confirm-dialog
+    v-model="showConfirmDialog"
+    :title="messages.common.closeConfirmTitle"
+    :subtitle="closeConfirmText"
+    :confirm-text="messages.common.close"
+    @confirm="onConfirmClose"
+    @update:model-value="handleConfirmDialogUpdate"
+  />
+</template>

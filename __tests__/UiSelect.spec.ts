@@ -1,0 +1,62 @@
+import { flushPromises, mount } from "@vue/test-utils"
+import { describe, expect, it } from "vitest"
+import { h } from "vue"
+import { AppKitProvider, UiSelect, type UiSelectOption } from "../src"
+import { ru } from "../src/locales"
+
+describe("UiSelect", () => {
+  const options: UiSelectOption[] = [
+    { value: "en", label: "English" },
+    { value: "tr", label: "Turkish", testId: "turkish-option" }
+  ]
+
+  it("uses localized default placeholder from AppKitProvider", () => {
+    const wrapper = mount(AppKitProvider, {
+      props: { locale: ru },
+      slots: {
+        default: () => h(UiSelect, { options })
+      }
+    })
+
+    expect(wrapper.find("button").text()).toContain(ru.messages.common.select)
+  })
+
+  it("displays selected option label and forwards data-testid & disabled", () => {
+    const wrapper = mount(UiSelect, {
+      props: { options, modelValue: "tr", disabled: true },
+      attrs: { "data-testid": "role-select" }
+    })
+
+    const trigger = wrapper.find('[data-testid="role-select"]')
+    expect(trigger.exists()).toBe(true)
+    expect(trigger.text()).toContain("Turkish")
+    expect(trigger.attributes("disabled")).toBeDefined()
+  })
+
+  it("keeps the selected label while options are unavailable", () => {
+    const wrapper = mount(UiSelect, {
+      props: { options: [], modelValue: "tr", selectedLabel: "Turkish" }
+    })
+    expect(wrapper.get("button").text()).toBe("Turkish")
+  })
+
+  it("selects the first filtered option with Enter in the search field", async () => {
+    const wrapper = mount(UiSelect, {
+      attachTo: document.body,
+      props: { options, searchable: true, testId: "language-options" }
+    })
+    await wrapper.get("button").trigger("keydown", { key: "Enter" })
+    await flushPromises()
+    const popup = document.body.querySelector('[data-testid="language-options"]')
+    const search = popup?.querySelector("input")
+    expect(search).not.toBeNull()
+    search!.value = "tur"
+    search!.dispatchEvent(new Event("input", { bubbles: true }))
+    await flushPromises()
+    expect(popup?.querySelector('[data-testid="turkish-option"]')?.textContent).toContain("Turkish")
+    search!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
+    await flushPromises()
+    expect(wrapper.emitted("update:modelValue")).toEqual([["tr"]])
+    wrapper.unmount()
+  })
+})

@@ -1,0 +1,81 @@
+{
+  "common": {
+    "close": "Закрыть",
+    "cancel": "Отмена",
+    "confirm": "Подтвердить",
+    "apply": "Применить",
+    "reset": "Сбросить",
+    "search": "Поиск",
+    "select": "Выбрать",
+    "loading": "Загрузка...",
+    "noResults": "Ничего не найдено",
+    "noData": "Данные не найдены",
+    "filters": "Фильтры",
+    "sortBy": "Сортировка",
+    "field": "Поле",
+    "order": "Порядок",
+    "ascending": "По возрастанию",
+    "descending": "По убыванию",
+    "showing": "Показано {start}–{end} из {total}",
+    "previous": "Назад",
+    "next": "Далее",
+    "min": "Мин",
+    "max": "Макс",
+    "today": "Сегодня",
+    "closeConfirmTitle": "Подтверждение закрытия",
+    "closeConfirmText": "Вы уверены, что хотите закрыть? Несохранённые изменения будут потеряны.",
+    "save": "Сохранить"
+  },
+  "avatar": {
+    "change": "Изменить аватар",
+    "view": "Аватар"
+  },
+  "media": {
+    "add": "Добавить",
+    "preview": "Просмотр",
+    "replace": "Заменить",
+    "download": "Скачать",
+    "remove": "Удалить",
+    "closePreview": "Закрыть просмотр",
+    "clickToUndo": "Нажмите для отмены",
+    "imageManager": "Менеджер изображений",
+    "selectedImages": "Выбранные изображения"
+  },
+  "dateRange": {
+    "selectDate": "Выберите дату",
+    "apply": "Применить",
+    "preset1Day": "1 день",
+    "preset3Days": "3 дня",
+    "preset1Week": "1 неделя",
+    "preset1Month": "1 месяц"
+  },
+  "localePicker": {
+    "title": "Выберите язык",
+    "hint": "Выберите язык из доступных языковых групп",
+    "searchPlaceholder": "Искать языки…",
+    "empty": "Языки не найдены",
+    "switchLanguage": "Переключить язык",
+    "enableLocale": "Включить региональные настройки",
+    "disableLocale": "Отключить локализацию"
+  },
+  "toast": {
+    "success": "Успешно",
+    "error": "Ошибка",
+    "warning": "Предупреждение",
+    "information": "Информация",
+    "notification": "Уведомление",
+    "persistent": "Закреплённое уведомление"
+  },
+  "statusPage": {
+    "goHome": "На главную"
+  },
+  "offlineBanner": {
+    "message": "Нет подключения к интернету. Некоторые функции могут быть недоступны."
+  },
+  "unsavedChangesDialog": {
+    "title": "Несохранённые изменения",
+    "description": "У вас есть несохранённые изменения. Что вы хотите сделать?",
+    "discard": "Отменить",
+    "stay": "Остаться"
+  }
+}

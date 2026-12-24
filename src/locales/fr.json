@@ -1,0 +1,81 @@
+{
+  "common": {
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "apply": "Appliquer",
+    "reset": "Réinitialiser",
+    "search": "Rechercher",
+    "select": "Sélectionner",
+    "loading": "Chargement…",
+    "noResults": "Aucun résultat",
+    "noData": "Aucune donnée trouvée",
+    "filters": "Filtres",
+    "sortBy": "Trier par",
+    "field": "Champ",
+    "order": "Ordre",
+    "ascending": "Croissant",
+    "descending": "Décroissant",
+    "showing": "Affichage de {start} à {end} sur {total}",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "min": "Min.",
+    "max": "Max.",
+    "today": "Aujourd’hui",
+    "closeConfirmTitle": "Confirmer la fermeture",
+    "closeConfirmText": "Voulez-vous vraiment fermer ? Les modifications non enregistrées seront perdues.",
+    "save": "Enregistrer"
+  },
+  "avatar": {
+    "change": "Modifier l’avatar",
+    "view": "Avatar"
+  },
+  "media": {
+    "add": "Ajouter",
+    "preview": "Aperçu",
+    "replace": "Remplacer",
+    "download": "Télécharger",
+    "remove": "Supprimer",
+    "closePreview": "Fermer l’aperçu",
+    "clickToUndo": "Cliquez pour annuler",
+    "imageManager": "Gestionnaire d’images",
+    "selectedImages": "Images sélectionnées"
+  },
+  "dateRange": {
+    "selectDate": "Sélectionner une date",
+    "apply": "Appliquer",
+    "preset1Day": "1 jour",
+    "preset3Days": "3 jours",
+    "preset1Week": "1 semaine",
+    "preset1Month": "1 mois"
+  },
+  "localePicker": {
+    "title": "Sélectionner la langue",
+    "hint": "Choisissez une langue parmi les groupes disponibles.",
+    "searchPlaceholder": "Rechercher des langues…",
+    "empty": "Aucune langue trouvée.",
+    "switchLanguage": "Changer de langue",
+    "enableLocale": "Activer la langue",
+    "disableLocale": "Désactiver la langue"
+  },
+  "toast": {
+    "success": "Succès",
+    "error": "Erreur",
+    "warning": "Avertissement",
+    "information": "Information",
+    "notification": "Notification",
+    "persistent": "Notification persistante"
+  },
+  "statusPage": {
+    "goHome": "Retour à l’accueil"
+  },
+  "offlineBanner": {
+    "message": "Aucune connexion Internet. Certaines fonctionnalités peuvent être indisponibles."
+  },
+  "unsavedChangesDialog": {
+    "title": "Modifications non enregistrées",
+    "description": "Vous avez des modifications non enregistrées. Que souhaitez-vous faire ?",
+    "discard": "Ignorer",
+    "stay": "Rester"
+  }
+}

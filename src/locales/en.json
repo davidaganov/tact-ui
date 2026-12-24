@@ -1,0 +1,81 @@
+{
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "apply": "Apply",
+    "reset": "Reset",
+    "search": "Search",
+    "select": "Select",
+    "loading": "Loading...",
+    "noData": "No data found",
+    "noResults": "No results",
+    "filters": "Filters",
+    "sortBy": "Sort by",
+    "field": "Field",
+    "order": "Order",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "showing": "Showing {start}–{end} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "min": "Min",
+    "max": "Max",
+    "today": "Today",
+    "closeConfirmTitle": "Close confirmation",
+    "closeConfirmText": "Are you sure you want to close? Unsaved changes will be lost.",
+    "save": "Save"
+  },
+  "avatar": {
+    "change": "Change avatar",
+    "view": "Avatar"
+  },
+  "media": {
+    "add": "Add",
+    "preview": "Preview",
+    "replace": "Replace",
+    "download": "Download",
+    "remove": "Remove",
+    "closePreview": "Close preview",
+    "clickToUndo": "Click to undo",
+    "imageManager": "Image manager",
+    "selectedImages": "Selected images"
+  },
+  "dateRange": {
+    "selectDate": "Select date",
+    "apply": "Apply",
+    "preset1Day": "1 day",
+    "preset3Days": "3 days",
+    "preset1Week": "1 week",
+    "preset1Month": "1 month"
+  },
+  "localePicker": {
+    "title": "Select language",
+    "hint": "Choose a language from the available language groups.",
+    "searchPlaceholder": "Search languages…",
+    "empty": "No languages found.",
+    "switchLanguage": "Switch language",
+    "enableLocale": "Enable locale",
+    "disableLocale": "Disable locale"
+  },
+  "toast": {
+    "success": "Success",
+    "error": "Error",
+    "warning": "Warning",
+    "information": "Information",
+    "notification": "Notification",
+    "persistent": "Persistent notification"
+  },
+  "statusPage": {
+    "goHome": "Go home"
+  },
+  "offlineBanner": {
+    "message": "No internet connection. Some features may be unavailable."
+  },
+  "unsavedChangesDialog": {
+    "title": "Unsaved changes",
+    "description": "You have unsaved changes. What would you like to do?",
+    "discard": "Discard",
+    "stay": "Stay"
+  }
+}

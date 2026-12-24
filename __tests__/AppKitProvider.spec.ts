@@ -1,0 +1,139 @@
+import { mount } from "@vue/test-utils"
+import { describe, expect, it } from "vitest"
+import { defineComponent, h, ref } from "vue"
+import { AppKitProvider, UiButton, useUiKitConfig } from "../src"
+import { en, resolveUiKitLocale, ru, tr, uiKitLocales } from "../src/locales"
+
+describe("AppKitProvider", () => {
+  it("provides complete built-in translations for every supported locale", () => {
+    expect(Object.keys(uiKitLocales)).toEqual([
+      "da",
+      "de",
+      "en",
+      "es",
+      "fi",
+      "fr",
+      "lv",
+      "no",
+      "ru",
+      "sv",
+      "tr"
+    ])
+    for (const { messages } of Object.values(uiKitLocales)) {
+      expect(Object.keys(messages.common).sort()).toEqual(Object.keys(en.messages.common).sort())
+      expect(Object.keys(messages.avatar).sort()).toEqual(Object.keys(en.messages.avatar).sort())
+      expect(Object.keys(messages.media).sort()).toEqual(Object.keys(en.messages.media).sort())
+      expect(Object.keys(messages.dateRange).sort()).toEqual(
+        Object.keys(en.messages.dateRange).sort()
+      )
+      expect(Object.keys(messages.localePicker).sort()).toEqual(
+        Object.keys(en.messages.localePicker).sort()
+      )
+      expect(Object.keys(messages.toast).sort()).toEqual(Object.keys(en.messages.toast).sort())
+    }
+    expect(resolveUiKitLocale("fr-FR").code).toBe("fr")
+  })
+
+  it("provides built-in English defaults without a provider", () => {
+    const Probe = defineComponent({
+      setup() {
+        const config = useUiKitConfig()
+        return { config }
+      },
+      template: "<div>{{ config.locale.value.code }}:{{ config.messages.value.common.close }}</div>"
+    })
+
+    const wrapper = mount(Probe)
+    expect(wrapper.text()).toBe("en:Close")
+  })
+
+  it("switches built-in locales reactively", async () => {
+    const activeCode = ref("en")
+
+    const Consumer = defineComponent({
+      setup() {
+        const config = useUiKitConfig()
+        return { config }
+      },
+      template:
+        "<span>{{ config.messages.value.common.cancel }}|{{ config.messages.value.media.clickToUndo }}</span>"
+    })
+
+    const Host = defineComponent({
+      components: { AppKitProvider, Consumer },
+      setup() {
+        return { activeCode, resolveUiKitLocale }
+      },
+      template: `
+        <app-kit-provider :locale="resolveUiKitLocale(activeCode)">
+          <consumer />
+        </app-kit-provider>
+      `
+    })
+
+    const wrapper = mount(Host)
+    expect(wrapper.text()).toBe(`${en.messages.common.cancel}|${en.messages.media.clickToUndo}`)
+
+    activeCode.value = "ru"
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).toBe(`${ru.messages.common.cancel}|${ru.messages.media.clickToUndo}`)
+
+    activeCode.value = "tr"
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).toBe(`${tr.messages.common.cancel}|${tr.messages.media.clickToUndo}`)
+  })
+
+  it("deep-merges message overrides", () => {
+    const Consumer = defineComponent({
+      setup() {
+        const config = useUiKitConfig()
+        return { config }
+      },
+      template:
+        "<span>{{ config.messages.value.common.close }}|{{ config.messages.value.common.cancel }}</span>"
+    })
+
+    const wrapper = mount(AppKitProvider, {
+      props: {
+        locale: en,
+        messages: {
+          common: {
+            close: "Dismiss"
+          }
+        }
+      },
+      slots: {
+        default: () => h(Consumer)
+      }
+    })
+
+    expect(wrapper.text()).toBe("Dismiss|Cancel")
+  })
+
+  it("uses injected linkComponent inside UiButton when `to` is provided", () => {
+    const CustomLink = defineComponent({
+      props: {
+        to: {
+          type: [String, Object],
+          required: true
+        }
+      },
+      template:
+        '<a class="custom-link" :data-to="typeof to === \'string\' ? to : to.path"><slot /></a>'
+    })
+
+    const wrapper = mount(AppKitProvider, {
+      props: {
+        linkComponent: CustomLink
+      },
+      slots: {
+        default: () => h(UiButton, { to: "/companies" }, { default: () => "Companies" })
+      }
+    })
+
+    const link = wrapper.find("a.custom-link")
+    expect(link.exists()).toBe(true)
+    expect(link.attributes("data-to")).toBe("/companies")
+    expect(link.text()).toBe("Companies")
+  })
+})

@@ -1,0 +1,47 @@
+import vue from "@vitejs/plugin-vue"
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
+import { defineConfig } from "vite"
+
+const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, "package.json"), "utf8")) as {
+  dependencies?: Record<string, string>
+  peerDependencies?: Record<string, string>
+}
+
+const externalPackages = [
+  ...Object.keys(pkg.dependencies ?? {}),
+  ...Object.keys(pkg.peerDependencies ?? {})
+]
+
+const isExternal = (id: string) =>
+  externalPackages.some((name) => id === name || id.startsWith(`${name}/`))
+
+export default defineConfig({
+  plugins: [vue()],
+  build: {
+    emptyOutDir: true,
+    cssCodeSplit: false,
+    sourcemap: true,
+    lib: {
+      entry: {
+        index: resolve(import.meta.dirname, "src/index.ts"),
+        "locales/index": resolve(import.meta.dirname, "src/locales/index.ts")
+      },
+      formats: ["es"]
+    },
+    rolldownOptions: {
+      external: isExternal,
+      output: {
+        preserveModules: true,
+        preserveModulesRoot: "src",
+        entryFileNames: "[name].js",
+        assetFileNames: (assetInfo) => {
+          if (assetInfo.names?.some((name) => name.endsWith(".css"))) {
+            return "styles/components.css"
+          }
+          return "assets/[name][extname]"
+        }
+      }
+    }
+  }
+})

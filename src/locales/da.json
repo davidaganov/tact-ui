@@ -1,0 +1,81 @@
+{
+  "common": {
+    "close": "Luk",
+    "cancel": "Annuller",
+    "confirm": "Bekræft",
+    "apply": "Anvend",
+    "reset": "Nulstil",
+    "search": "Søg",
+    "select": "Vælg",
+    "loading": "Indlæser…",
+    "noResults": "Ingen resultater",
+    "noData": "Ingen data fundet",
+    "filters": "Filtre",
+    "sortBy": "Sortér efter",
+    "field": "Felt",
+    "order": "Rækkefølge",
+    "ascending": "Stigende",
+    "descending": "Faldende",
+    "showing": "Viser {start}–{end} af {total}",
+    "previous": "Forrige",
+    "next": "Næste",
+    "min": "Min.",
+    "max": "Maks.",
+    "today": "I dag",
+    "closeConfirmTitle": "Bekræft lukning",
+    "closeConfirmText": "Er du sikker på, at du vil lukke? Ikke-gemte ændringer går tabt.",
+    "save": "Gem"
+  },
+  "avatar": {
+    "change": "Skift profilbillede",
+    "view": "Profilbillede"
+  },
+  "media": {
+    "add": "Tilføj",
+    "preview": "Forhåndsvisning",
+    "replace": "Erstat",
+    "download": "Download",
+    "remove": "Fjern",
+    "closePreview": "Luk forhåndsvisning",
+    "clickToUndo": "Klik for at fortryde",
+    "imageManager": "Billedhåndtering",
+    "selectedImages": "Valgte billeder"
+  },
+  "dateRange": {
+    "selectDate": "Vælg dato",
+    "apply": "Anvend",
+    "preset1Day": "1 dag",
+    "preset3Days": "3 dage",
+    "preset1Week": "1 uge",
+    "preset1Month": "1 måned"
+  },
+  "localePicker": {
+    "title": "Vælg sprog",
+    "hint": "Vælg et sprog blandt de tilgængelige sproggrupper.",
+    "searchPlaceholder": "Søg efter sprog…",
+    "empty": "Ingen sprog fundet.",
+    "switchLanguage": "Skift sprog",
+    "enableLocale": "Aktivér sprog",
+    "disableLocale": "Deaktivér sprog"
+  },
+  "toast": {
+    "success": "Gennemført",
+    "error": "Fejl",
+    "warning": "Advarsel",
+    "information": "Information",
+    "notification": "Meddelelse",
+    "persistent": "Vedvarende meddelelse"
+  },
+  "statusPage": {
+    "goHome": "Gå til forsiden"
+  },
+  "offlineBanner": {
+    "message": "Ingen internetforbindelse. Nogle funktioner er muligvis ikke tilgængelige."
+  },
+  "unsavedChangesDialog": {
+    "title": "Ugemte ændringer",
+    "description": "Du har ugemte ændringer. Hvad vil du gøre?",
+    "discard": "Kassér",
+    "stay": "Bliv"
+  }
+}

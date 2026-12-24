@@ -1,0 +1,224 @@
+<script setup lang="ts">
+import { computed, type HTMLAttributes, useId } from "vue"
+import {
+  PopoverAnchor,
+  PopoverRoot,
+  PopoverTrigger,
+  TimeFieldInput,
+  TimeFieldRoot,
+  type TimeValue
+} from "reka-ui"
+import { Clock } from "@lucide/vue"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { cn } from "../../lib/cn"
+import {
+  findAvailableHour,
+  findAvailableMinute,
+  formatTime,
+  isTimeOptionDisabled,
+  parseSafeTime
+} from "../../lib/timePicker"
+import type { DatePickerSize } from "../../types"
+import UiIcon from "./UiIcon.vue"
+import UiTimePickerDropdown from "./UiTimePickerDropdown.vue"
+
+const MINUTES_IN_HOUR = 60
+
+const props = withDefaults(
+  defineProps<{
+    id?: string
+    label?: string
+    min?: string
+    max?: string
+    disabled?: boolean
+    readonly?: boolean
+    error?: string
+    invalid?: boolean
+    size?: DatePickerSize
+    minuteStep?: number
+    title?: string
+    locale?: string
+    class?: HTMLAttributes["class"]
+  }>(),
+  {
+    id: undefined,
+    label: undefined,
+    min: undefined,
+    max: undefined,
+    disabled: false,
+    readonly: false,
+    error: undefined,
+    invalid: false,
+    size: "md",
+    minuteStep: 5,
+    title: undefined,
+    locale: undefined,
+    class: undefined
+  }
+)
+
+const model = defineModel<string>({ default: "" })
+
+const generatedId = useId()
+const { locale: kitLocale, messages } = useUiKitConfig()
+
+const open = defineModel<boolean>("open", { default: false })
+
+const resolvedLocale = computed(() => props.locale ?? kitLocale.value.code)
+const minTimeValue = computed(() => parseSafeTime(props.min))
+const maxTimeValue = computed(() => parseSafeTime(props.max))
+const timeValue = computed(() => parseSafeTime(model.value))
+const selectedHour = computed(() => timeValue.value?.hour ?? null)
+const selectedMinute = computed(() => timeValue.value?.minute ?? null)
+
+const minuteOptions = computed(() => {
+  const step = Math.max(1, props.minuteStep)
+  const items: number[] = []
+  for (let m = 0; m < MINUTES_IN_HOUR; m += step) {
+    items.push(m)
+  }
+  return items
+})
+
+const resolvedId = computed(() => props.id ?? generatedId)
+const hasError = computed(() => Boolean(props.error) || props.invalid)
+const isInteractive = computed(() => !props.disabled && !props.readonly)
+
+const triggerBoxClasses = computed(() =>
+  cn(
+    "group flex w-full items-center justify-between gap-2 rounded-sm border bg-surface transition-[border-color,box-shadow] duration-fast",
+    props.size === "sm" ? "h-9 px-2.5" : "h-11.5 px-3",
+    props.disabled
+      ? "cursor-not-allowed border-border-200 opacity-50"
+      : hasError.value
+        ? "border-danger bg-danger-light focus-within:border-danger focus-within:ring-2 focus-within:ring-danger/20"
+        : "border-border-200 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
+  )
+)
+
+const handleTimeFieldUpdate = (value: TimeValue | undefined) => {
+  if (!value) {
+    model.value = ""
+    return
+  }
+  model.value = formatTime(value.hour, value.minute)
+}
+
+const handleSelectHour = (hour: number) => {
+  const minute = findAvailableMinute(
+    hour,
+    minuteOptions.value,
+    selectedMinute.value,
+    minTimeValue.value,
+    maxTimeValue.value
+  )
+  if (minute === undefined) return
+  model.value = formatTime(hour, minute)
+}
+
+const handleSelectMinute = (minute: number) => {
+  const hour =
+    selectedHour.value ?? findAvailableHour(minute, minTimeValue.value, maxTimeValue.value)
+  if (hour === undefined) return
+  if (isTimeOptionDisabled(hour, minute, minTimeValue.value, maxTimeValue.value)) return
+  model.value = formatTime(hour, minute)
+  open.value = false
+}
+</script>
+
+<template>
+  <div
+    class="flex flex-col gap-1.5"
+    :class="props.class"
+    :title="props.title"
+  >
+    <label
+      v-if="props.label"
+      class="text-body-sm text-fg-500 leading-none font-semibold"
+      :for="resolvedId"
+    >
+      {{ props.label }}
+    </label>
+
+    <popover-root v-model:open="open">
+      <popover-anchor as-child>
+        <div :class="triggerBoxClasses">
+          <time-field-root
+            :id="resolvedId"
+            v-slot="{ segments }"
+            class="text-fg flex min-w-0 flex-1 items-center text-sm select-none"
+            granularity="minute"
+            :model-value="timeValue"
+            :hour-cycle="24"
+            :min-value="minTimeValue"
+            :max-value="maxTimeValue"
+            :locale="resolvedLocale"
+            :disabled="props.disabled"
+            :readonly="props.readonly"
+            @update:model-value="handleTimeFieldUpdate"
+          >
+            <template
+              v-for="item in segments"
+              :key="item.part"
+            >
+              <time-field-input
+                v-if="item.part === 'literal'"
+                class="text-fg-400 px-px"
+                :part="item.part"
+              >
+                {{ item.value }}
+              </time-field-input>
+              <time-field-input
+                v-else
+                class="focus:bg-primary-50 focus:text-primary rounded-xs px-0.5 tabular-nums outline-none"
+                :part="item.part"
+              >
+                {{ item.value }}
+              </time-field-input>
+            </template>
+          </time-field-root>
+
+          <popover-trigger
+            as-child
+            :disabled="!isInteractive"
+          >
+            <button
+              type="button"
+              class="bg-surface-100 text-fg-500 flex size-6 shrink-0 items-center justify-center rounded-xs transition-colors"
+              :class="
+                isInteractive
+                  ? 'hover:bg-primary-50 hover:text-primary cursor-pointer'
+                  : 'opacity-60'
+              "
+              :disabled="!isInteractive"
+              :aria-label="props.label || props.title || messages.common.select"
+            >
+              <ui-icon
+                :icon="Clock"
+                :size="props.size === 'sm' ? 14 : 16"
+              />
+            </button>
+          </popover-trigger>
+        </div>
+      </popover-anchor>
+
+      <ui-time-picker-dropdown
+        :open="open"
+        :hours-selected="selectedHour"
+        :minute-selected="selectedMinute"
+        :minute-options="minuteOptions"
+        :min-time="minTimeValue"
+        :max-time="maxTimeValue"
+        @select-hour="handleSelectHour"
+        @select-minute="handleSelectMinute"
+      />
+    </popover-root>
+
+    <p
+      v-if="props.error"
+      class="text-danger text-xs leading-snug"
+    >
+      {{ props.error }}
+    </p>
+  </div>
+</template>

@@ -1,0 +1,81 @@
+{
+  "common": {
+    "close": "Kapat",
+    "cancel": "İptal",
+    "confirm": "Onayla",
+    "apply": "Uygula",
+    "reset": "Sıfırla",
+    "search": "Ara",
+    "select": "Seç",
+    "loading": "Yükleniyor...",
+    "noResults": "Sonuç bulunamadı",
+    "noData": "Veri bulunamadı",
+    "filters": "Filtreler",
+    "sortBy": "Sırala",
+    "field": "Alan",
+    "order": "Düzen",
+    "ascending": "Artan",
+    "descending": "Azalan",
+    "showing": "{total} kayıttan {start}–{end} arası",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "min": "Min",
+    "max": "Maks",
+    "today": "Bugün",
+    "closeConfirmTitle": "Kapatma onayı",
+    "closeConfirmText": "Kapatmak istediğinizden emin misiniz? Kaydedilmemiş değişiklikler kaybolacak.",
+    "save": "Kaydet"
+  },
+  "avatar": {
+    "change": "Avatarı değiştir",
+    "view": "Avatar"
+  },
+  "media": {
+    "add": "Ekle",
+    "preview": "Önizleme",
+    "replace": "Değiştir",
+    "download": "İndir",
+    "remove": "Kaldır",
+    "closePreview": "Önizlemeyi kapat",
+    "clickToUndo": "Geri almak için tıklayın",
+    "imageManager": "Görsel yöneticisi",
+    "selectedImages": "Seçilen görseller"
+  },
+  "dateRange": {
+    "selectDate": "Tarih seçin",
+    "apply": "Uygula",
+    "preset1Day": "1 gün",
+    "preset3Days": "3 gün",
+    "preset1Week": "1 hafta",
+    "preset1Month": "1 ay"
+  },
+  "localePicker": {
+    "title": "Dil seçin",
+    "hint": "Mevcut dil gruplarından bir dil seçin",
+    "searchPlaceholder": "Dil ara…",
+    "empty": "Hiçbir dil bulunamadı",
+    "switchLanguage": "Dili değiştir",
+    "enableLocale": "Yerel ayarları etkinleştir",
+    "disableLocale": "Yerel ayarları devre dışı bırak"
+  },
+  "toast": {
+    "success": "Başarılı",
+    "error": "Hata",
+    "warning": "Uyarı",
+    "information": "Bilgi",
+    "notification": "Bildirim",
+    "persistent": "Kalıcı bildirim"
+  },
+  "statusPage": {
+    "goHome": "Ana sayfaya dön"
+  },
+  "offlineBanner": {
+    "message": "İnternet bağlantısı yok. Bazı özellikler kullanılamayabilir."
+  },
+  "unsavedChangesDialog": {
+    "title": "Kaydedilmemiş değişiklikler",
+    "description": "Kaydedilmemiş değişiklikleriniz var. Ne yapmak istersiniz?",
+    "discard": "Vazgeç",
+    "stay": "Kal"
+  }
+}

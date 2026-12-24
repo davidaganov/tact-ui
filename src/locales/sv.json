@@ -1,0 +1,81 @@
+{
+  "common": {
+    "close": "Stäng",
+    "cancel": "Avbryt",
+    "confirm": "Bekräfta",
+    "apply": "Tillämpa",
+    "reset": "Återställ",
+    "search": "Sök",
+    "select": "Välj",
+    "loading": "Läser in…",
+    "noResults": "Inga resultat",
+    "noData": "Inga data hittades",
+    "filters": "Filter",
+    "sortBy": "Sortera efter",
+    "field": "Fält",
+    "order": "Ordning",
+    "ascending": "Stigande",
+    "descending": "Fallande",
+    "showing": "Visar {start}–{end} av {total}",
+    "previous": "Föregående",
+    "next": "Nästa",
+    "min": "Min",
+    "max": "Max",
+    "today": "I dag",
+    "closeConfirmTitle": "Bekräfta stängning",
+    "closeConfirmText": "Är du säker på att du vill stänga? Osparade ändringar går förlorade.",
+    "save": "Spara"
+  },
+  "avatar": {
+    "change": "Byt avatar",
+    "view": "Avatar"
+  },
+  "media": {
+    "add": "Lägg till",
+    "preview": "Förhandsgranska",
+    "replace": "Ersätt",
+    "download": "Ladda ned",
+    "remove": "Ta bort",
+    "closePreview": "Stäng förhandsgranskning",
+    "clickToUndo": "Klicka för att ångra",
+    "imageManager": "Bildhantering",
+    "selectedImages": "Valda bilder"
+  },
+  "dateRange": {
+    "selectDate": "Välj datum",
+    "apply": "Tillämpa",
+    "preset1Day": "1 dag",
+    "preset3Days": "3 dagar",
+    "preset1Week": "1 vecka",
+    "preset1Month": "1 månad"
+  },
+  "localePicker": {
+    "title": "Välj språk",
+    "hint": "Välj ett språk bland de tillgängliga språkgrupperna.",
+    "searchPlaceholder": "Sök språk…",
+    "empty": "Inga språk hittades.",
+    "switchLanguage": "Byt språk",
+    "enableLocale": "Aktivera språk",
+    "disableLocale": "Inaktivera språk"
+  },
+  "toast": {
+    "success": "Klart",
+    "error": "Fel",
+    "warning": "Varning",
+    "information": "Information",
+    "notification": "Avisering",
+    "persistent": "Bestående avisering"
+  },
+  "statusPage": {
+    "goHome": "Gå till startsidan"
+  },
+  "offlineBanner": {
+    "message": "Ingen internetanslutning. Vissa funktioner kanske inte är tillgängliga."
+  },
+  "unsavedChangesDialog": {
+    "title": "Osparade ändringar",
+    "description": "Du har osparade ändringar. Vad vill du göra?",
+    "discard": "Kassera",
+    "stay": "Stanna"
+  }
+}

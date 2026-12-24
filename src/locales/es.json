@@ -1,0 +1,81 @@
+{
+  "common": {
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "apply": "Aplicar",
+    "reset": "Restablecer",
+    "search": "Buscar",
+    "select": "Seleccionar",
+    "loading": "Cargando…",
+    "noResults": "No hay resultados",
+    "noData": "No se encontraron datos",
+    "filters": "Filtros",
+    "sortBy": "Ordenar por",
+    "field": "Campo",
+    "order": "Orden",
+    "ascending": "Ascendente",
+    "descending": "Descendente",
+    "showing": "Mostrando {start}–{end} de {total}",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "min": "Mín.",
+    "max": "Máx.",
+    "today": "Hoy",
+    "closeConfirmTitle": "Confirmar cierre",
+    "closeConfirmText": "¿Seguro que quieres cerrar? Se perderán los cambios sin guardar.",
+    "save": "Guardar"
+  },
+  "avatar": {
+    "change": "Cambiar avatar",
+    "view": "Avatar"
+  },
+  "media": {
+    "add": "Añadir",
+    "preview": "Vista previa",
+    "replace": "Reemplazar",
+    "download": "Descargar",
+    "remove": "Eliminar",
+    "closePreview": "Cerrar vista previa",
+    "clickToUndo": "Haz clic para deshacer",
+    "imageManager": "Gestor de imágenes",
+    "selectedImages": "Imágenes seleccionadas"
+  },
+  "dateRange": {
+    "selectDate": "Seleccionar fecha",
+    "apply": "Aplicar",
+    "preset1Day": "1 día",
+    "preset3Days": "3 días",
+    "preset1Week": "1 semana",
+    "preset1Month": "1 mes"
+  },
+  "localePicker": {
+    "title": "Seleccionar idioma",
+    "hint": "Elige un idioma entre los grupos disponibles.",
+    "searchPlaceholder": "Buscar idiomas…",
+    "empty": "No se encontraron idiomas.",
+    "switchLanguage": "Cambiar idioma",
+    "enableLocale": "Activar idioma",
+    "disableLocale": "Desactivar idioma"
+  },
+  "toast": {
+    "success": "Correcto",
+    "error": "Error",
+    "warning": "Advertencia",
+    "information": "Información",
+    "notification": "Notificación",
+    "persistent": "Notificación permanente"
+  },
+  "statusPage": {
+    "goHome": "Ir al inicio"
+  },
+  "offlineBanner": {
+    "message": "Sin conexión a internet. Algunas funciones pueden no estar disponibles."
+  },
+  "unsavedChangesDialog": {
+    "title": "Cambios sin guardar",
+    "description": "Tienes cambios sin guardar. ¿Qué deseas hacer?",
+    "discard": "Descartar",
+    "stay": "Quedarse"
+  }
+}

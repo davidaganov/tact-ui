@@ -1,0 +1,221 @@
+import { flushPromises, mount } from "@vue/test-utils"
+import { afterEach, describe, expect, it } from "vitest"
+import { h, nextTick, ref } from "vue"
+import { AppKitProvider, UiDateRangePicker } from "../src"
+import { en } from "../src/locales"
+
+describe("UiDateRangePicker", () => {
+  const wrappers: ReturnType<typeof mount>[] = []
+
+  afterEach(() => {
+    wrappers.forEach((w) => w.unmount())
+    wrappers.length = 0
+  })
+
+  it("renders compact formatted range trigger and falls back gracefully on invalid dates", () => {
+    const valid = mount(UiDateRangePicker, {
+      props: {
+        from: "2026-08-01",
+        to: "2026-08-15",
+        testId: "range-picker"
+      }
+    })
+    wrappers.push(valid)
+
+    const validText = valid.find('[data-testid="range-picker"]').text()
+    expect(validText).toContain("2026")
+    expect(validText).toContain("–")
+
+    const invalid = mount(UiDateRangePicker, {
+      props: {
+        from: "invalid",
+        to: "",
+        testId: "range-invalid"
+      }
+    })
+    wrappers.push(invalid)
+
+    expect(invalid.find('[data-testid="range-invalid"]').text()).toContain(
+      en.messages.dateRange.selectDate
+    )
+  })
+
+  it("applies preset immediately in autoApply mode, marks it active, and keeps popover open", async () => {
+    const from = ref("2026-08-01")
+    const to = ref("2026-08-15")
+
+    const wrapper = mount(AppKitProvider, {
+      attachTo: document.body,
+      props: { locale: en },
+      slots: {
+        default: () =>
+          h(UiDateRangePicker, {
+            from: from.value,
+            to: to.value,
+            maxDate: "2026-08-31",
+            numberOfMonths: 2,
+            testId: "range-trigger",
+            "onUpdate:from": (next: string) => {
+              from.value = next
+            },
+            "onUpdate:to": (next: string) => {
+              to.value = next
+            }
+          })
+      }
+    })
+    wrappers.push(wrapper)
+
+    await wrapper.find('[data-testid="range-trigger"]').trigger("click")
+    await flushPromises()
+    await nextTick()
+
+    const calendar = document.querySelector('[data-testid="range-trigger-calendar"]')
+    expect(calendar).not.toBeNull()
+    expect(calendar?.querySelectorAll("table").length).toBe(2)
+
+    const presetWeekBtn = Array.from(calendar?.querySelectorAll("button") ?? []).find(
+      (btn) => btn.textContent?.trim() === en.messages.dateRange.preset1Week
+    )
+    expect(presetWeekBtn).toBeDefined()
+    presetWeekBtn!.click()
+    await nextTick()
+
+    expect(from.value).toBe("2026-08-25")
+    expect(to.value).toBe("2026-08-31")
+    expect(presetWeekBtn?.getAttribute("aria-pressed")).toBe("true")
+    expect(document.querySelector('[data-testid="range-trigger-calendar"]')).not.toBeNull()
+  })
+
+  it("applies a forward preset atomically within the date bounds", async () => {
+    const wrapper = mount(UiDateRangePicker, {
+      attachTo: document.body,
+      props: {
+        from: "2026-08-29",
+        to: "2026-08-30",
+        minDate: "2026-08-01",
+        maxDate: "2026-08-31",
+        presetAnchor: "start",
+        presets: [{ key: "week", days: 7, label: "Week" }],
+        testId: "forward-range"
+      }
+    })
+    wrappers.push(wrapper)
+
+    await wrapper.get('[data-testid="forward-range"]').trigger("click")
+    await flushPromises()
+    const calendar = document.querySelector('[data-testid="forward-range-calendar"]')
+    const preset = Array.from(calendar?.querySelectorAll("button") ?? []).find(
+      (button) => button.textContent?.trim() === "Week"
+    )
+    expect(preset).toBeDefined()
+
+    preset?.click()
+    await nextTick()
+
+    expect(wrapper.emitted("apply")).toEqual([["2026-08-29", "2026-08-31"]])
+  })
+
+  it("supports manual confirmation when autoApply is false", async () => {
+    const wrapper = mount(UiDateRangePicker, {
+      attachTo: document.body,
+      props: {
+        from: "2026-08-29",
+        to: "2026-08-30",
+        minDate: "2026-08-01",
+        maxDate: "2026-08-31",
+        presetAnchor: "start",
+        autoApply: false,
+        presets: [{ key: "week", days: 7, label: "Week" }],
+        testId: "manual-range"
+      }
+    })
+    wrappers.push(wrapper)
+
+    await wrapper.get('[data-testid="manual-range"]').trigger("click")
+    await flushPromises()
+    const calendar = document.querySelector('[data-testid="manual-range-calendar"]')
+    const preset = Array.from(calendar?.querySelectorAll("button") ?? []).find(
+      (button) => button.textContent?.trim() === "Week"
+    )
+    const apply = calendar?.querySelector<HTMLButtonElement>('[data-testid="manual-range-apply"]')
+    expect(preset).toBeDefined()
+    expect(apply).toBeDefined()
+
+    preset?.click()
+    await nextTick()
+    expect(wrapper.emitted("apply")).toBeUndefined()
+
+    apply?.click()
+    await nextTick()
+    expect(wrapper.emitted("apply")).toEqual([["2026-08-29", "2026-08-31"]])
+  })
+
+  it("restarts start date when clicking an earlier day while picking end date", async () => {
+    const wrapper = mount(UiDateRangePicker, {
+      attachTo: document.body,
+      props: {
+        from: "2026-08-05",
+        to: "2026-08-07",
+        minDate: "2026-08-01",
+        maxDate: "2026-09-30",
+        numberOfMonths: 2,
+        locale: "en-US",
+        testId: "airbnb-flow"
+      }
+    })
+    wrappers.push(wrapper)
+
+    await wrapper.get('[data-testid="airbnb-flow"]').trigger("click")
+    await flushPromises()
+    await nextTick()
+
+    const getDayTrigger = (iso: string) =>
+      document.querySelector<HTMLElement>(
+        `[data-testid="airbnb-flow-calendar"] [data-value="${iso}"]`
+      )
+
+    getDayTrigger("2026-08-15")?.click()
+    await nextTick()
+    expect(wrapper.emitted("apply")).toBeUndefined()
+
+    getDayTrigger("2026-08-10")?.click()
+    await nextTick()
+    expect(wrapper.emitted("apply")).toBeUndefined()
+
+    getDayTrigger("2026-08-18")?.click()
+    await nextTick()
+    expect(wrapper.emitted("apply")).toEqual([["2026-08-10", "2026-08-18"]])
+  })
+
+  it("navigates by one month at a time in two-month mode", async () => {
+    const wrapper = mount(UiDateRangePicker, {
+      attachTo: document.body,
+      props: {
+        from: "2026-08-05",
+        to: "2026-08-07",
+        minDate: "2026-08-01",
+        maxDate: "2026-12-31",
+        numberOfMonths: 2,
+        locale: "en-US",
+        testId: "nav-flow"
+      }
+    })
+    wrappers.push(wrapper)
+
+    await wrapper.get('[data-testid="nav-flow"]').trigger("click")
+    await flushPromises()
+    await nextTick()
+
+    const calendar = document.querySelector('[data-testid="nav-flow-calendar"]')
+    expect(calendar?.textContent).toContain("August 2026")
+    expect(calendar?.textContent).toContain("September 2026")
+
+    const nextBtn = calendar?.querySelector<HTMLButtonElement>('[data-testid="nav-flow-next"]')
+    nextBtn?.click()
+    await nextTick()
+
+    expect(calendar?.textContent).toContain("September 2026")
+    expect(calendar?.textContent).toContain("October 2026")
+  })
+})

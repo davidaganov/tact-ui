@@ -1,0 +1,147 @@
+<script setup lang="ts">
+import type { Time } from "@internationalized/date"
+import { nextTick, ref, watch } from "vue"
+import { PopoverContent, PopoverPortal } from "reka-ui"
+import {
+  findAvailableHour,
+  findAvailableMinute,
+  isTimeOptionDisabled,
+  padTimeUnit
+} from "../../lib/timePicker"
+import UiScrollBlock from "./UiScrollBlock.vue"
+
+type ScrollBlockInstance = {
+  contentElement: () => HTMLElement | null
+}
+
+const HOURS_IN_DAY = 24
+const HOURS = Array.from({ length: HOURS_IN_DAY }, (_, i) => i)
+
+const props = defineProps<{
+  open: boolean
+  hoursSelected: number | null
+  minuteSelected: number | null
+  minuteOptions: number[]
+  minTime?: Time
+  maxTime?: Time
+}>()
+
+const emit = defineEmits<{
+  (e: "select-hour", hour: number): void
+  (e: "select-minute", minute: number): void
+}>()
+
+const hourScrollRef = ref<ScrollBlockInstance | null>(null)
+const minuteScrollRef = ref<ScrollBlockInstance | null>(null)
+
+const isOptionDisabled = (hour: number, minute: number) =>
+  isTimeOptionDisabled(hour, minute, props.minTime, props.maxTime)
+
+const isHourDisabled = (hour: number) =>
+  findAvailableMinute(
+    hour,
+    props.minuteOptions,
+    props.minuteSelected,
+    props.minTime,
+    props.maxTime
+  ) === undefined
+
+const isMinuteDisabled = (minute: number) =>
+  props.hoursSelected === null
+    ? findAvailableHour(minute, props.minTime, props.maxTime) === undefined
+    : isOptionDisabled(props.hoursSelected, minute)
+
+const scrollSelectedItem = (scrollBlock: ScrollBlockInstance | null) => {
+  scrollBlock
+    ?.contentElement()
+    ?.querySelector<HTMLElement>('[data-selected="true"]')
+    ?.scrollIntoView?.({ block: "nearest" })
+}
+
+const handleSelectHour = (hour: number) => {
+  emit("select-hour", hour)
+}
+
+const handleSelectMinute = (minute: number) => {
+  emit("select-minute", minute)
+}
+
+watch(
+  () => props.open,
+  async (isOpen) => {
+    if (!isOpen) return
+    await nextTick()
+    scrollSelectedItem(hourScrollRef.value)
+    scrollSelectedItem(minuteScrollRef.value)
+  }
+)
+</script>
+
+<template>
+  <popover-portal>
+    <popover-content
+      position-strategy="fixed"
+      side="bottom"
+      align="end"
+      class="border-border-200 bg-surface shadow-2 z-[60] w-44 overflow-hidden rounded-lg border p-2"
+      :side-offset="6"
+      :collision-padding="16"
+      :avoid-collisions="true"
+      :body-lock="false"
+    >
+      <div class="grid grid-cols-2 gap-1.5">
+        <ui-scroll-block
+          ref="hourScrollRef"
+          height="208px"
+          :offset-x="8"
+        >
+          <div class="space-y-0.5">
+            <button
+              v-for="hour in HOURS"
+              :key="hour"
+              type="button"
+              class="flex h-7 w-full cursor-pointer items-center justify-center rounded-xs text-xs font-medium tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-35"
+              :data-selected="props.hoursSelected === hour"
+              :disabled="isHourDisabled(hour)"
+              :class="
+                props.hoursSelected === hour
+                  ? 'bg-primary text-white'
+                  : 'text-fg hover:bg-surface-100'
+              "
+              @click="handleSelectHour(hour)"
+            >
+              {{ padTimeUnit(hour) }}
+            </button>
+          </div>
+        </ui-scroll-block>
+
+        <div class="border-border-100 border-l pl-1.5">
+          <ui-scroll-block
+            ref="minuteScrollRef"
+            height="208px"
+            :offset-x="8"
+          >
+            <div class="space-y-0.5">
+              <button
+                v-for="minute in props.minuteOptions"
+                :key="minute"
+                type="button"
+                class="flex h-7 w-full cursor-pointer items-center justify-center rounded-xs text-xs font-medium tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-35"
+                :data-selected="props.minuteSelected === minute"
+                :disabled="isMinuteDisabled(minute)"
+                :class="
+                  props.minuteSelected === minute
+                    ? 'bg-primary text-white'
+                    : 'text-fg hover:bg-surface-100'
+                "
+                @click="handleSelectMinute(minute)"
+              >
+                {{ padTimeUnit(minute) }}
+              </button>
+            </div>
+          </ui-scroll-block>
+        </div>
+      </div>
+    </popover-content>
+  </popover-portal>
+</template>

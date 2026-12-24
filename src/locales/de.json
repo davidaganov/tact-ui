@@ -1,0 +1,81 @@
+{
+  "common": {
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "apply": "Anwenden",
+    "reset": "Zurücksetzen",
+    "search": "Suchen",
+    "select": "Auswählen",
+    "loading": "Wird geladen…",
+    "noResults": "Keine Ergebnisse",
+    "noData": "Keine Daten gefunden",
+    "filters": "Filter",
+    "sortBy": "Sortieren nach",
+    "field": "Feld",
+    "order": "Reihenfolge",
+    "ascending": "Aufsteigend",
+    "descending": "Absteigend",
+    "showing": "{start}–{end} von {total} werden angezeigt",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "min": "Min.",
+    "max": "Max.",
+    "today": "Heute",
+    "closeConfirmTitle": "Schließen bestätigen",
+    "closeConfirmText": "Möchten Sie wirklich schließen? Nicht gespeicherte Änderungen gehen verloren.",
+    "save": "Speichern"
+  },
+  "avatar": {
+    "change": "Profilbild ändern",
+    "view": "Profilbild"
+  },
+  "media": {
+    "add": "Hinzufügen",
+    "preview": "Vorschau",
+    "replace": "Ersetzen",
+    "download": "Herunterladen",
+    "remove": "Entfernen",
+    "closePreview": "Vorschau schließen",
+    "clickToUndo": "Zum Rückgängigmachen klicken",
+    "imageManager": "Bildverwaltung",
+    "selectedImages": "Ausgewählte Bilder"
+  },
+  "dateRange": {
+    "selectDate": "Datum auswählen",
+    "apply": "Anwenden",
+    "preset1Day": "1 Tag",
+    "preset3Days": "3 Tage",
+    "preset1Week": "1 Woche",
+    "preset1Month": "1 Monat"
+  },
+  "localePicker": {
+    "title": "Sprache auswählen",
+    "hint": "Wählen Sie eine Sprache aus den verfügbaren Sprachgruppen.",
+    "searchPlaceholder": "Sprachen suchen…",
+    "empty": "Keine Sprachen gefunden.",
+    "switchLanguage": "Sprache wechseln",
+    "enableLocale": "Sprache aktivieren",
+    "disableLocale": "Sprache deaktivieren"
+  },
+  "toast": {
+    "success": "Erfolgreich",
+    "error": "Fehler",
+    "warning": "Warnung",
+    "information": "Information",
+    "notification": "Benachrichtigung",
+    "persistent": "Dauerhafte Benachrichtigung"
+  },
+  "statusPage": {
+    "goHome": "Zur Startseite"
+  },
+  "offlineBanner": {
+    "message": "Keine Internetverbindung. Einige Funktionen sind möglicherweise nicht verfügbar."
+  },
+  "unsavedChangesDialog": {
+    "title": "Ungespeicherte Änderungen",
+    "description": "Sie haben ungespeicherte Änderungen. Was möchten Sie tun?",
+    "discard": "Verwerfen",
+    "stay": "Bleiben"
+  }
+}

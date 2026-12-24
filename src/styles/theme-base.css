@@ -1,0 +1,198 @@
+@theme inline {
+  /* Brand colors — sourced from tokens.css */
+  --color-primary: var(--ui-primary);
+  --color-primary-50: var(--ui-primary-50);
+  --color-primary-100: var(--ui-primary-100);
+  --color-primary-200: var(--ui-primary-200);
+  --color-primary-300: var(--ui-primary-300);
+  --color-primary-400: var(--ui-primary-400);
+  --color-primary-500: var(--ui-primary-500);
+  --color-primary-900: var(--ui-primary-900);
+
+  /* Secondary */
+  --color-secondary: var(--ui-secondary);
+  --color-secondary-darken: var(--ui-secondary-darken);
+
+  /* Surfaces */
+  --color-background: var(--ui-bg);
+  --color-surface: var(--ui-surface);
+  --color-surface-50: var(--ui-surface-50);
+  --color-surface-100: var(--ui-surface-100);
+  --color-surface-200: var(--ui-surface-200);
+  --color-surface-300: var(--ui-surface-300);
+  --color-surface-400: var(--ui-surface-400);
+
+  /* Text colors */
+  --color-fg: var(--ui-fg);
+  --color-fg-300: var(--ui-fg-300);
+  --color-fg-400: var(--ui-fg-400);
+  --color-fg-500: var(--ui-fg-500);
+  --color-fg-700: var(--ui-fg-700);
+  --color-fg-900: var(--ui-fg-900);
+
+  /* Borders */
+  --color-border: var(--ui-border);
+  --color-border-100: var(--ui-border-100);
+  --color-border-200: var(--ui-border-200);
+  --color-border-300: var(--ui-border-300);
+  --color-border-400: var(--ui-border-400);
+  --color-border-700: var(--ui-border-700);
+
+  /* Semantic colors */
+  --color-danger: var(--ui-danger);
+  --color-danger-dark: var(--ui-danger-dark);
+  --color-danger-light: var(--ui-danger-light);
+  --color-danger-on: var(--ui-danger-on);
+
+  --color-warning: var(--ui-warning);
+  --color-warning-soft: var(--ui-warning-soft);
+  --color-warning-50: var(--ui-warning-50);
+  --color-warning-on: var(--ui-warning-on);
+
+  --color-success: var(--ui-success);
+  --color-success-light: var(--ui-success-light);
+  --color-success-on: var(--ui-success-on);
+
+  --color-info: var(--ui-info);
+  --color-info-50: var(--ui-info-50);
+
+  /* Standard colors */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+
+  /* Grays */
+  --color-gray-50: var(--ui-gray-50);
+  --color-gray-100: var(--ui-gray-100);
+  --color-gray-200: var(--ui-gray-200);
+  --color-gray-300: var(--ui-gray-300);
+  --color-gray-400: var(--ui-gray-400);
+  --color-gray-500: var(--ui-gray-500);
+  --color-gray-600: var(--ui-gray-600);
+  --color-gray-700: var(--ui-gray-700);
+  --color-gray-800: var(--ui-gray-800);
+  --color-gray-900: var(--ui-gray-900);
+
+  /* Border Radius — sourced from tokens.css */
+  --radius-xs: var(--ui-radius-xs);
+  --radius-sm: var(--ui-radius-sm);
+  --radius-md: var(--ui-radius-md);
+  --radius-lg: var(--ui-radius-lg);
+  --radius-xl: var(--ui-radius-xl);
+  --radius-2xl: var(--ui-radius-2xl);
+
+  /* Spacing */
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-10: 40px;
+  --spacing-12: 48px;
+
+  /* Breakpoints */
+  --breakpoint-xs: 480px;
+
+  /* Box Shadows */
+  --shadow-1: var(--ui-shadow-1);
+  --shadow-2: var(--ui-shadow-2);
+  --shadow-3: var(--ui-shadow-3);
+  --shadow-4: var(--ui-shadow-4);
+  --shadow-focus: var(--ui-shadow-focus);
+  --shadow-card: var(--ui-shadow-card);
+  --shadow-card-light: var(--ui-shadow-card-light);
+  --shadow-card-left: var(--ui-shadow-card-left);
+  --shadow-card-right: var(--ui-shadow-card-right);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+
+  /* Fonts */
+  --font-display: var(--ui-font-display);
+  --font-body: var(--ui-font-body);
+  --font-mono: var(--ui-font-mono);
+
+  /* Font Sizes */
+  --text-h1: 30px;
+  --text-h1-line-height: 38px;
+  --text-h1-font-weight: 700;
+  --text-h1-letter-spacing: -0.02em;
+
+  --text-h2: 24px;
+  --text-h2-line-height: 32px;
+  --text-h2-font-weight: 700;
+  --text-h2-letter-spacing: -0.01em;
+
+  --text-h3: 20px;
+  --text-h3-line-height: 28px;
+  --text-h3-font-weight: 700;
+
+  --text-h4: 18px;
+  --text-h4-line-height: 26px;
+  --text-h4-font-weight: 700;
+
+  --text-h5: 16px;
+  --text-h5-line-height: 24px;
+  --text-h5-font-weight: 700;
+
+  --text-h6: 14px;
+  --text-h6-line-height: 20px;
+  --text-h6-font-weight: 700;
+
+  --text-body-lg: 16px;
+  --text-body-lg-line-height: 24px;
+
+  --text-body-md: 14px;
+  --text-body-md-line-height: 20px;
+
+  --text-body-sm: 13px;
+  --text-body-sm-line-height: 18px;
+
+  --text-label-md: 14px;
+  --text-label-md-line-height: 20px;
+  --text-label-md-font-weight: 600;
+
+  --text-label-sm: 12px;
+  --text-label-sm-line-height: 16px;
+  --text-label-sm-font-weight: 600;
+  --text-label-sm-letter-spacing: 0.06em;
+
+  /* Transitions */
+  --transition-duration-fast: var(--ui-dur-fast);
+  --transition-duration-DEFAULT: var(--ui-dur);
+  --transition-duration-slow: var(--ui-dur-slow);
+
+  --transition-timing-function-ease: var(--ui-ease);
+  --transition-timing-function-ease-out: var(--ui-ease-out);
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    padding-right: 0 !important;
+  }
+}
+
+.ui-theme-transitioning,
+.ui-theme-transitioning *,
+.ui-theme-transitioning *::before,
+.ui-theme-transitioning *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}

@@ -1,0 +1,56 @@
+import { mount } from "@vue/test-utils"
+import { describe, expect, it } from "vitest"
+import { UiPillGroup, UiTabStrip } from "../src"
+
+describe("UiTabStrip", () => {
+  const options = [
+    { value: "first", label: "First" },
+    { value: "second", label: "Second" }
+  ]
+
+  it("marks selected tab and emits update:modelValue on click", async () => {
+    const wrapper = mount(UiTabStrip, {
+      props: { modelValue: "first", options, fullWidth: true, rounded: "sm" }
+    })
+
+    const tabs = wrapper.findAll('[role="tab"]')
+    expect(tabs[0]?.attributes("aria-selected")).toBe("true")
+    expect(wrapper.find('[role="tablist"]').classes()).toContain("w-full")
+    expect(wrapper.find('[role="tablist"]').classes()).toContain("rounded-sm")
+
+    await tabs[1]?.trigger("click")
+    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual(["second"])
+  })
+})
+
+describe("UiPillGroup", () => {
+  const options = [
+    { value: "a", label: "Alpha" },
+    { value: "b", label: "Beta" },
+    { value: "c", label: "Gamma" }
+  ]
+
+  it("emits update:modelValue in single-select mode and skips disabled options", async () => {
+    const wrapper = mount(UiPillGroup, {
+      props: { modelValue: "a", options, disabledValues: ["c"] }
+    })
+
+    const buttons = wrapper.findAll("button")
+    expect(buttons[0]?.attributes("aria-pressed")).toBe("true")
+
+    await buttons[2]?.trigger("click")
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined()
+
+    await buttons[1]?.trigger("click")
+    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual(["b"])
+  })
+
+  it("emits toggle in multi-select mode", async () => {
+    const wrapper = mount(UiPillGroup, {
+      props: { options, selectedValues: ["a"] }
+    })
+
+    await wrapper.findAll("button")[1]?.trigger("click")
+    expect(wrapper.emitted("toggle")?.[0]).toEqual(["b"])
+  })
+})

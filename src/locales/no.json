@@ -1,0 +1,81 @@
+{
+  "common": {
+    "close": "Lukk",
+    "cancel": "Avbryt",
+    "confirm": "Bekreft",
+    "apply": "Bruk",
+    "reset": "Tilbakestill",
+    "search": "Søk",
+    "select": "Velg",
+    "loading": "Laster…",
+    "noResults": "Ingen resultater",
+    "noData": "Ingen data funnet",
+    "filters": "Filtre",
+    "sortBy": "Sorter etter",
+    "field": "Felt",
+    "order": "Rekkefølge",
+    "ascending": "Stigende",
+    "descending": "Synkende",
+    "showing": "Viser {start}–{end} av {total}",
+    "previous": "Forrige",
+    "next": "Neste",
+    "min": "Min",
+    "max": "Maks",
+    "today": "I dag",
+    "closeConfirmTitle": "Bekreft lukking",
+    "closeConfirmText": "Er du sikker på at du vil lukke? Ulagrede endringer går tapt.",
+    "save": "Lagre"
+  },
+  "avatar": {
+    "change": "Endre profilbilde",
+    "view": "Profilbilde"
+  },
+  "media": {
+    "add": "Legg til",
+    "preview": "Forhåndsvisning",
+    "replace": "Erstatt",
+    "download": "Last ned",
+    "remove": "Fjern",
+    "closePreview": "Lukk forhåndsvisning",
+    "clickToUndo": "Klikk for å angre",
+    "imageManager": "Bildebehandling",
+    "selectedImages": "Valgte bilder"
+  },
+  "dateRange": {
+    "selectDate": "Velg dato",
+    "apply": "Bruk",
+    "preset1Day": "1 dag",
+    "preset3Days": "3 dager",
+    "preset1Week": "1 uke",
+    "preset1Month": "1 måned"
+  },
+  "localePicker": {
+    "title": "Velg språk",
+    "hint": "Velg et språk fra de tilgjengelige språkgruppene.",
+    "searchPlaceholder": "Søk etter språk…",
+    "empty": "Ingen språk funnet.",
+    "switchLanguage": "Bytt språk",
+    "enableLocale": "Aktiver språk",
+    "disableLocale": "Deaktiver språk"
+  },
+  "toast": {
+    "success": "Vellykket",
+    "error": "Feil",
+    "warning": "Advarsel",
+    "information": "Informasjon",
+    "notification": "Varsel",
+    "persistent": "Vedvarende varsel"
+  },
+  "statusPage": {
+    "goHome": "Gå til forsiden"
+  },
+  "offlineBanner": {
+    "message": "Ingen internettforbindelse. Noen funksjoner kan være utilgjengelige."
+  },
+  "unsavedChangesDialog": {
+    "title": "Ulagrede endringer",
+    "description": "Du har ulagrede endringer. Hva vil du gjøre?",
+    "discard": "Forkast",
+    "stay": "Bli"
+  }
+}

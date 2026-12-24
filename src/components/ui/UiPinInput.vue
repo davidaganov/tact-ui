@@ -1,0 +1,177 @@
+<script setup lang="ts">
+import { computed, nextTick, onMounted, ref, watch } from "vue"
+
+const DEFAULT_LENGTH = 6
+
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string
+    length?: number
+    disabled?: boolean
+    error?: boolean
+    success?: boolean
+    autofocus?: boolean
+  }>(),
+  {
+    modelValue: "",
+    length: DEFAULT_LENGTH,
+    disabled: false,
+    error: false,
+    success: false,
+    autofocus: false
+  }
+)
+
+const emit = defineEmits<{
+  "update:modelValue": [value: string]
+  complete: [code: string]
+  focus: [index: number]
+}>()
+
+const digits = ref<string[]>(Array(props.length).fill(""))
+const inputRefs = ref<(HTMLInputElement | null)[]>([])
+
+const fullCode = computed(() => digits.value.join(""))
+
+const setInputRef = (el: unknown, index: number) => {
+  inputRefs.value[index] = el instanceof HTMLInputElement ? el : null
+}
+
+const focusInput = (index: number) => inputRefs.value[index]?.focus()
+const selectInput = (index: number) => inputRefs.value[index]?.select()
+
+const syncDigitsFromValue = (value?: string) => {
+  const sanitized = (value || "").replace(/\D/g, "").slice(0, props.length)
+  const next = Array(props.length).fill("")
+  for (let index = 0; index < sanitized.length; index++) {
+    next[index] = sanitized[index] || ""
+  }
+  digits.value = next
+}
+
+const emitUpdate = () => {
+  const current = fullCode.value
+  emit("update:modelValue", current)
+  if (current.length === props.length) {
+    emit("complete", current)
+  }
+}
+
+const handleFocus = (index: number) => {
+  selectInput(index)
+  emit("focus", index)
+}
+
+const handleInput = (event: Event, index: number) => {
+  if (!(event.target instanceof HTMLInputElement)) return
+  const rawValue = event.target.value
+  const sanitized = rawValue.replace(/\D/g, "").slice(0, 1)
+
+  digits.value[index] = sanitized
+  event.target.value = sanitized
+
+  emitUpdate()
+
+  if (sanitized !== "" && index < props.length - 1) {
+    nextTick(() => {
+      focusInput(index + 1)
+    })
+  }
+}
+
+const handleBackspace = (index: number) => {
+  if (digits.value[index]) {
+    digits.value[index] = ""
+    emitUpdate()
+    return
+  }
+
+  if (index > 0) {
+    digits.value[index - 1] = ""
+    emitUpdate()
+    nextTick(() => {
+      focusInput(index - 1)
+    })
+  }
+}
+
+const handlePaste = (event: ClipboardEvent) => {
+  event.preventDefault()
+  const pasteData = event.clipboardData?.getData("text") || ""
+  const cleanDigits = pasteData.replace(/\D/g, "").slice(0, props.length)
+
+  if (cleanDigits.length === 0) return
+
+  const next = Array(props.length).fill("")
+  for (let index = 0; index < cleanDigits.length; index++) {
+    next[index] = cleanDigits[index] || ""
+  }
+  digits.value = next
+  emitUpdate()
+
+  const targetIndex = Math.min(cleanDigits.length - 1, props.length - 1)
+  nextTick(() => {
+    focusInput(targetIndex)
+  })
+}
+
+watch(
+  () => props.modelValue,
+  (newVal) => {
+    const cleanProp = (newVal || "").replace(/\D/g, "").slice(0, props.length)
+    if (cleanProp !== fullCode.value) {
+      syncDigitsFromValue(cleanProp)
+    }
+  }
+)
+
+watch(
+  () => props.length,
+  (newLength) => {
+    digits.value = Array(newLength).fill("")
+    inputRefs.value = []
+    syncDigitsFromValue(props.modelValue)
+  }
+)
+
+defineExpose({
+  focus: focusInput
+})
+
+syncDigitsFromValue(props.modelValue)
+
+onMounted(() => {
+  if (props.autofocus) {
+    nextTick(() => {
+      focusInput(0)
+    })
+  }
+})
+</script>
+
+<template>
+  <div class="flex justify-center gap-2">
+    <input
+      v-for="(_, index) in props.length"
+      class="border-border-200 bg-surface focus-visible:ring-primary h-12 w-full min-w-0 max-w-12 rounded-lg border text-center text-xl font-semibold focus-visible:ring-2 focus-visible:outline-none"
+      :value="digits[index]"
+      maxlength="1"
+      type="tel"
+      pattern="[0-9]*"
+      inputmode="numeric"
+      :aria-invalid="props.error"
+      :aria-label="`Digit ${index + 1} of ${props.length}`"
+      :class="{
+        'border-danger bg-danger-light text-danger': props.error,
+        'border-success bg-success-light text-success': props.success
+      }"
+      :disabled="props.disabled"
+      :key="index"
+      :ref="(el) => setInputRef(el, index)"
+      @focus="handleFocus(index)"
+      @input="handleInput($event, index)"
+      @paste="handlePaste"
+      @keydown.backspace.prevent="handleBackspace(index)"
+    />
+  </div>
+</template>

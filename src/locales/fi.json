@@ -1,0 +1,81 @@
+{
+  "common": {
+    "close": "Sulje",
+    "cancel": "Peruuta",
+    "confirm": "Vahvista",
+    "apply": "Käytä",
+    "reset": "Nollaa",
+    "search": "Hae",
+    "select": "Valitse",
+    "loading": "Ladataan…",
+    "noResults": "Ei tuloksia",
+    "noData": "Tietoja ei löytynyt",
+    "filters": "Suodattimet",
+    "sortBy": "Lajitteluperuste",
+    "field": "Kenttä",
+    "order": "Järjestys",
+    "ascending": "Nouseva",
+    "descending": "Laskeva",
+    "showing": "Näytetään {start}–{end} / {total}",
+    "previous": "Edellinen",
+    "next": "Seuraava",
+    "min": "Min",
+    "max": "Maks",
+    "today": "Tänään",
+    "closeConfirmTitle": "Vahvista sulkeminen",
+    "closeConfirmText": "Haluatko varmasti sulkea? Tallentamattomat muutokset menetetään.",
+    "save": "Tallenna"
+  },
+  "avatar": {
+    "change": "Vaihda avatar",
+    "view": "Avatar"
+  },
+  "media": {
+    "add": "Lisää",
+    "preview": "Esikatselu",
+    "replace": "Korvaa",
+    "download": "Lataa",
+    "remove": "Poista",
+    "closePreview": "Sulje esikatselu",
+    "clickToUndo": "Peruuta napsauttamalla",
+    "imageManager": "Kuvien hallinta",
+    "selectedImages": "Valitut kuvat"
+  },
+  "dateRange": {
+    "selectDate": "Valitse päivämäärä",
+    "apply": "Käytä",
+    "preset1Day": "1 päivä",
+    "preset3Days": "3 päivää",
+    "preset1Week": "1 viikko",
+    "preset1Month": "1 kuukausi"
+  },
+  "localePicker": {
+    "title": "Valitse kieli",
+    "hint": "Valitse kieli käytettävissä olevista kieliryhmistä.",
+    "searchPlaceholder": "Hae kieliä…",
+    "empty": "Kieliä ei löytynyt.",
+    "switchLanguage": "Vaihda kieltä",
+    "enableLocale": "Ota kieli käyttöön",
+    "disableLocale": "Poista kieli käytöstä"
+  },
+  "toast": {
+    "success": "Onnistui",
+    "error": "Virhe",
+    "warning": "Varoitus",
+    "information": "Tiedote",
+    "notification": "Ilmoitus",
+    "persistent": "Pysyvä ilmoitus"
+  },
+  "statusPage": {
+    "goHome": "Etusivulle"
+  },
+  "offlineBanner": {
+    "message": "Ei internetyhteyttä. Jotkin ominaisuudet eivät ehkä ole käytettävissä."
+  },
+  "unsavedChangesDialog": {
+    "title": "Tallentamattomat muutokset",
+    "description": "Sinulla on tallentamattomia muutoksia. Mitä haluat tehdä?",
+    "discard": "Hylkää",
+    "stay": "Jää"
+  }
+}

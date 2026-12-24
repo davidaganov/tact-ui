@@ -1,0 +1,206 @@
+<script setup lang="ts">
+import { computed, ref } from "vue"
+import {
+  ColorAreaArea,
+  ColorAreaRoot,
+  ColorAreaThumb,
+  ColorFieldInput,
+  ColorFieldRoot,
+  ColorSliderRoot,
+  ColorSliderThumb,
+  ColorSliderTrack,
+  ColorSwatch,
+  ColorSwatchPickerItem,
+  ColorSwatchPickerItemSwatch,
+  ColorSwatchPickerRoot,
+  PopoverContent,
+  PopoverPortal,
+  PopoverRoot,
+  PopoverTrigger
+} from "reka-ui"
+import { Check } from "@lucide/vue"
+import UiIcon from "./UiIcon.vue"
+
+const props = withDefaults(
+  defineProps<{
+    label?: string
+    presets?: readonly string[]
+    disabled?: boolean
+    showRgb?: boolean
+    align?: "start" | "center" | "end"
+    side?: "top" | "bottom" | "left" | "right"
+    testId?: string
+  }>(),
+  {
+    label: undefined,
+    presets: () => [],
+    disabled: false,
+    showRgb: false,
+    align: "start",
+    side: "bottom",
+    testId: undefined
+  }
+)
+
+const modelValue = defineModel<string>({ default: "#7251b5" })
+
+const open = ref(false)
+const normalizedHex = computed(() => modelValue.value || "#7251b5")
+
+const handleUpdateColor = (value: unknown) => {
+  if (typeof value === "string" && value.length > 0) {
+    modelValue.value = value
+  }
+}
+</script>
+
+<template>
+  <div class="inline-flex flex-col gap-1.5">
+    <span
+      v-if="props.label"
+      class="text-body-sm text-fg-700 font-medium"
+    >
+      {{ props.label }}
+    </span>
+
+    <popover-root v-model:open="open">
+      <popover-trigger
+        as-child
+        :disabled="props.disabled"
+      >
+        <slot
+          name="trigger"
+          :color="normalizedHex"
+          :open="open"
+        >
+          <button
+            type="button"
+            class="border-border-200 bg-surface text-fg hover:border-border-300 focus-visible:ring-primary inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-md border px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            :disabled="props.disabled"
+            :data-testid="props.testId"
+          >
+            <color-swatch
+              class="border-border-200 size-5 shrink-0 rounded-sm border bg-(--reka-color-swatch-color)"
+              :color="normalizedHex"
+            />
+            <span class="font-mono text-xs uppercase">{{ normalizedHex }}</span>
+          </button>
+        </slot>
+      </popover-trigger>
+
+      <popover-portal>
+        <popover-content
+          class="border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-50 w-64 rounded-xl border p-3.5 outline-none"
+          :side="props.side"
+          :align="props.align"
+          :side-offset="8"
+          :collision-padding="12"
+        >
+          <div class="flex flex-col gap-3">
+            <color-area-root
+              v-slot="{ style }"
+              color-space="hsb"
+              x-channel="saturation"
+              y-channel="brightness"
+              :model-value="normalizedHex"
+              :disabled="props.disabled"
+              @update:model-value="handleUpdateColor"
+            >
+              <color-area-area
+                class="border-border-200 relative h-36 w-full cursor-crosshair overflow-hidden rounded-lg border"
+                :style="style"
+              >
+                <color-area-thumb
+                  class="block size-4 rounded-full border-2 border-white shadow-md ring-1 ring-black/25 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+                  :style="{ backgroundColor: normalizedHex }"
+                />
+              </color-area-area>
+            </color-area-root>
+
+            <color-slider-root
+              class="relative flex h-4 w-full touch-none items-center select-none"
+              color-space="hsb"
+              channel="hue"
+              :model-value="normalizedHex"
+              :disabled="props.disabled"
+              @update:model-value="handleUpdateColor"
+            >
+              <color-slider-track
+                class="border-border-200 relative h-2.5 w-full cursor-pointer rounded-full border"
+              />
+              <color-slider-thumb
+                class="block size-4 cursor-grab rounded-full border-2 border-white shadow-md ring-1 ring-black/25 active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+              />
+            </color-slider-root>
+
+            <div class="flex items-center gap-2">
+              <color-swatch
+                class="border-border-200 size-8 shrink-0 rounded-md border bg-(--reka-color-swatch-color)"
+                :color="normalizedHex"
+              />
+              <color-field-root
+                class="flex-1"
+                :model-value="normalizedHex"
+                :disabled="props.disabled"
+                @update:model-value="handleUpdateColor"
+              >
+                <color-field-input
+                  class="border-border-200 bg-surface-50 text-fg focus:border-primary h-8 w-full rounded-md border px-2.5 font-mono text-xs uppercase outline-none"
+                  aria-label="Hex color"
+                />
+              </color-field-root>
+            </div>
+
+            <div
+              v-if="props.showRgb"
+              class="grid grid-cols-3 gap-1.5"
+            >
+              <color-field-root
+                v-for="channel in ['red', 'green', 'blue'] as const"
+                :key="channel"
+                color-space="rgb"
+                :channel="channel"
+                :model-value="normalizedHex"
+                :disabled="props.disabled"
+                @update:model-value="handleUpdateColor"
+              >
+                <label class="flex flex-col items-center gap-1">
+                  <color-field-input
+                    class="border-border-200 bg-surface-50 text-fg focus:border-primary h-7 w-full rounded-md border px-1.5 text-center font-mono text-xs tabular-nums outline-none"
+                  />
+                  <span class="text-fg-400 text-[10px] font-semibold uppercase">
+                    {{ channel[0] }}
+                  </span>
+                </label>
+              </color-field-root>
+            </div>
+
+            <color-swatch-picker-root
+              v-if="props.presets.length > 0"
+              class="border-border-100 flex flex-wrap gap-1.5 border-t pt-2.5"
+              :model-value="normalizedHex"
+              @update:model-value="handleUpdateColor"
+            >
+              <color-swatch-picker-item
+                v-for="preset in props.presets"
+                :key="preset"
+                :value="preset"
+                class="focus-visible:ring-primary relative flex size-6 cursor-pointer items-center justify-center rounded-md transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:outline-none"
+              >
+                <color-swatch-picker-item-swatch
+                  class="border-border-200 size-full rounded-md border bg-(--reka-color-swatch-color)"
+                />
+                <ui-icon
+                  v-if="normalizedHex.toLowerCase() === preset.toLowerCase()"
+                  class="pointer-events-none absolute text-white drop-shadow"
+                  :icon="Check"
+                  :size="12"
+                />
+              </color-swatch-picker-item>
+            </color-swatch-picker-root>
+          </div>
+        </popover-content>
+      </popover-portal>
+    </popover-root>
+  </div>
+</template>

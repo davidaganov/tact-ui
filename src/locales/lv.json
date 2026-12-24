@@ -1,0 +1,81 @@
+{
+  "common": {
+    "close": "Aizvērt",
+    "cancel": "Atcelt",
+    "confirm": "Apstiprināt",
+    "apply": "Lietot",
+    "reset": "Atiestatīt",
+    "search": "Meklēt",
+    "select": "Atlasīt",
+    "loading": "Ielādē…",
+    "noResults": "Rezultātu nav",
+    "noData": "Dati nav atrasti",
+    "filters": "Filtri",
+    "sortBy": "Kārtot pēc",
+    "field": "Lauks",
+    "order": "Secība",
+    "ascending": "Augošā secībā",
+    "descending": "Dilstošā secībā",
+    "showing": "Rāda {start}–{end} no {total}",
+    "previous": "Iepriekšējā",
+    "next": "Nākamā",
+    "min": "Min.",
+    "max": "Maks.",
+    "today": "Šodien",
+    "closeConfirmTitle": "Apstiprināt aizvēršanu",
+    "closeConfirmText": "Vai tiešām vēlaties aizvērt? Nesaglabātās izmaiņas tiks zaudētas.",
+    "save": "Saglabāt"
+  },
+  "avatar": {
+    "change": "Mainīt avatāru",
+    "view": "Avatārs"
+  },
+  "media": {
+    "add": "Pievienot",
+    "preview": "Priekšskatījums",
+    "replace": "Aizstāt",
+    "download": "Lejupielādēt",
+    "remove": "Noņemt",
+    "closePreview": "Aizvērt priekšskatījumu",
+    "clickToUndo": "Noklikšķiniet, lai atsauktu",
+    "imageManager": "Attēlu pārvaldība",
+    "selectedImages": "Atlasītie attēli"
+  },
+  "dateRange": {
+    "selectDate": "Atlasīt datumu",
+    "apply": "Lietot",
+    "preset1Day": "1 diena",
+    "preset3Days": "3 dienas",
+    "preset1Week": "1 nedēļa",
+    "preset1Month": "1 mēnesis"
+  },
+  "localePicker": {
+    "title": "Atlasīt valodu",
+    "hint": "Izvēlieties valodu no pieejamajām valodu grupām.",
+    "searchPlaceholder": "Meklēt valodas…",
+    "empty": "Valodas nav atrastas.",
+    "switchLanguage": "Mainīt valodu",
+    "enableLocale": "Iespējot valodu",
+    "disableLocale": "Atspējot valodu"
+  },
+  "toast": {
+    "success": "Izdevās",
+    "error": "Kļūda",
+    "warning": "Brīdinājums",
+    "information": "Informācija",
+    "notification": "Paziņojums",
+    "persistent": "Pastāvīgs paziņojums"
+  },
+  "statusPage": {
+    "goHome": "Uz sākumu"
+  },
+  "offlineBanner": {
+    "message": "Nav interneta savienojuma. Dažas funkcijas var nebūt pieejamas."
+  },
+  "unsavedChangesDialog": {
+    "title": "Nesaglabātas izmaiņas",
+    "description": "Jums ir nesaglabātas izmaiņas. Ko vēlaties darīt?",
+    "discard": "Atmest",
+    "stay": "Palikt"
+  }
+}

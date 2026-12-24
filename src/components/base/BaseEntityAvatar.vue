@@ -1,0 +1,62 @@
+<script setup lang="ts">
+import { computed, ref, watch } from "vue"
+import type { EntityAvatarSize } from "../../types"
+
+const SIZE_CLASSES: Record<EntityAvatarSize, { img: string; fallback: string }> = {
+  xs: { img: "size-6", fallback: "size-6 text-[10px]" },
+  sm: { img: "size-8", fallback: "size-8 text-xs" },
+  md: { img: "size-9", fallback: "size-9 text-xs" }
+}
+
+const props = withDefaults(
+  defineProps<{
+    label?: string | null
+    src?: string | null
+    size?: EntityAvatarSize
+  }>(),
+  {
+    label: undefined,
+    src: undefined,
+    size: "md"
+  }
+)
+
+const hasError = ref(false)
+
+const initial = computed(() => {
+  const trimmed = props.label?.trim()
+  return trimmed ? trimmed.charAt(0).toUpperCase() : "?"
+})
+
+const sizeStyles = computed(() => SIZE_CLASSES[props.size])
+
+const handleError = () => {
+  hasError.value = true
+}
+
+watch(
+  () => props.src,
+  () => {
+    hasError.value = false
+  }
+)
+</script>
+
+<template>
+  <img
+    v-if="props.src && !hasError"
+    alt=""
+    class="ring-border-200 shrink-0 rounded-full object-cover ring-1"
+    :class="sizeStyles.img"
+    :src="props.src"
+    @error="handleError"
+  />
+  <div
+    v-else
+    aria-hidden="true"
+    class="bg-primary-50 text-primary-500 ring-primary-100 flex shrink-0 items-center justify-center rounded-full font-bold ring-1"
+    :class="sizeStyles.fallback"
+  >
+    {{ initial }}
+  </div>
+</template>

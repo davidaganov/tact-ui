@@ -1,0 +1,68 @@
+<script setup lang="ts">
+import { defineComponent } from "vue"
+import {
+  TooltipArrow,
+  TooltipContent,
+  TooltipPortal,
+  TooltipProvider,
+  TooltipRoot,
+  TooltipTrigger
+} from "reka-ui"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import type { TooltipSide } from "../../types"
+
+const PassThrough = defineComponent({
+  inheritAttrs: false,
+  setup(_, { slots }) {
+    return () => slots.default?.()
+  }
+})
+
+const props = withDefaults(
+  defineProps<{
+    content?: string
+    side?: TooltipSide
+    delayDuration?: number
+    testId?: string
+  }>(),
+  {
+    content: undefined,
+    side: "top",
+    delayDuration: 250,
+    testId: undefined
+  }
+)
+
+const { hasTooltipProvider } = useUiKitConfig()
+</script>
+
+<template>
+  <component
+    :is="hasTooltipProvider ? PassThrough : TooltipProvider"
+    v-if="props.content"
+    :delay-duration="props.delayDuration"
+  >
+    <tooltip-root
+      :delay-duration="props.delayDuration"
+      :ignore-non-keyboard-focus="true"
+    >
+      <tooltip-trigger as-child>
+        <slot />
+      </tooltip-trigger>
+      <tooltip-portal>
+        <tooltip-content
+          class="bg-fg-900 text-surface z-50 max-w-xs rounded-md px-3 py-1.5 text-xs leading-snug wrap-break-words whitespace-normal shadow-md sm:max-w-sm"
+          :data-testid="props.testId"
+          :side="props.side"
+          :side-offset="6"
+          :avoid-collisions="true"
+          :collision-padding="12"
+        >
+          {{ props.content }}
+          <tooltip-arrow class="fill-fg-900" />
+        </tooltip-content>
+      </tooltip-portal>
+    </tooltip-root>
+  </component>
+  <slot v-else />
+</template>

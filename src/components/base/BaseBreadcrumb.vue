@@ -1,0 +1,52 @@
+<script setup lang="ts">
+import { ChevronRight } from "@lucide/vue"
+import type { BreadcrumbItem } from "../../types"
+import UiButton from "../ui/UiButton.vue"
+import UiIcon from "../ui/UiIcon.vue"
+
+const props = defineProps<{
+  items: BreadcrumbItem[]
+  testId?: string
+}>()
+</script>
+
+<template>
+  <nav
+    aria-label="Breadcrumb"
+    class="border-border-200 bg-surface text-body-sm shadow-1 inline-flex max-w-full flex-wrap items-center gap-1 rounded-lg border px-3 py-1.5"
+    :data-testid="props.testId"
+  >
+    <template
+      v-for="(item, index) in props.items"
+      :key="`${item.label}-${index}`"
+    >
+      <ui-icon
+        v-if="index > 0"
+        class="text-fg-300 shrink-0"
+        :icon="ChevronRight"
+        :size="14"
+      />
+
+      <ui-button
+        v-if="item.to"
+        variant="ghost"
+        size="xs"
+        class="text-fg-500 hover:text-primary-500 max-w-48 truncate px-1.5"
+        :to="item.to"
+      >
+        {{ item.label }}
+      </ui-button>
+
+      <span
+        v-else
+        class="max-w-64 truncate px-1.5"
+        :class="
+          index === props.items.length - 1 ? 'text-fg font-semibold' : 'text-fg-500 font-medium'
+        "
+        :aria-current="index === props.items.length - 1 ? 'page' : undefined"
+      >
+        {{ item.label }}
+      </span>
+    </template>
+  </nav>
+</template>
