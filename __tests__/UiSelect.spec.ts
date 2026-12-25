@@ -1,20 +1,20 @@
 import { flushPromises, mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { h } from "vue"
-import { AppKitProvider, UiSelect, type UiSelectOption } from "../src"
+import { TactProvider, TactSelect, type UiSelectOption } from "../src"
 import { ru } from "../src/locales"
 
-describe("UiSelect", () => {
+describe("TactSelect", () => {
   const options: UiSelectOption[] = [
     { value: "en", label: "English" },
     { value: "tr", label: "Turkish", testId: "turkish-option" }
   ]
 
-  it("uses localized default placeholder from AppKitProvider", () => {
-    const wrapper = mount(AppKitProvider, {
+  it("uses localized default placeholder from TactProvider", () => {
+    const wrapper = mount(TactProvider, {
       props: { locale: ru },
       slots: {
-        default: () => h(UiSelect, { options })
+        default: () => h(TactSelect, { options })
       }
     })
 
@@ -22,7 +22,7 @@ describe("UiSelect", () => {
   })
 
   it("displays selected option label and forwards data-testid & disabled", () => {
-    const wrapper = mount(UiSelect, {
+    const wrapper = mount(TactSelect, {
       props: { options, modelValue: "tr", disabled: true },
       attrs: { "data-testid": "role-select" }
     })
@@ -34,14 +34,14 @@ describe("UiSelect", () => {
   })
 
   it("keeps the selected label while options are unavailable", () => {
-    const wrapper = mount(UiSelect, {
+    const wrapper = mount(TactSelect, {
       props: { options: [], modelValue: "tr", selectedLabel: "Turkish" }
     })
     expect(wrapper.get("button").text()).toBe("Turkish")
   })
 
   it("selects the first filtered option with Enter in the search field", async () => {
-    const wrapper = mount(UiSelect, {
+    const wrapper = mount(TactSelect, {
       attachTo: document.body,
       props: { options, searchable: true, testId: "language-options" }
     })
@@ -61,7 +61,7 @@ describe("UiSelect", () => {
   })
 
   it("supports an option with an empty value", async () => {
-    const wrapper = mount(UiSelect, {
+    const wrapper = mount(TactSelect, {
       attachTo: document.body,
       props: { options: [{ value: "", label: "All" }, ...options], testId: "with-empty" }
     })
@@ -82,7 +82,7 @@ describe("UiSelect", () => {
   })
 
   it.each([true, false])("stops Reka UI from focusing a hovered option: %s", async (searchable) => {
-    const wrapper = mount(UiSelect, {
+    const wrapper = mount(TactSelect, {
       attachTo: document.body,
       props: { options, searchable }
     })
@@ -98,7 +98,7 @@ describe("UiSelect", () => {
     [false, "listbox"],
     [true, "dialog"]
   ])("with searchable=%s the popup is a %s", async (searchable, role) => {
-    const wrapper = mount(UiSelect, {
+    const wrapper = mount(TactSelect, {
       attachTo: document.body,
       props: { options, searchable, label: "Language", testId: "popup", minWidth: "240px" }
     })

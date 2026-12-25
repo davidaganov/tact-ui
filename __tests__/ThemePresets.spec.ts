@@ -4,11 +4,11 @@ import { h, nextTick } from "vue"
 import { DialogTitle } from "reka-ui"
 import {
   accentForeground,
-  AppKitProvider,
   contrastRatio,
   resolveUiTheme,
-  UiButton,
-  UiDialog,
+  TactButton,
+  TactDialog,
+  TactProvider,
   uiPresets,
   uiThemeCss,
   uiThemeTokens
@@ -45,14 +45,14 @@ describe("theme presets", () => {
     expect(css).toContain("--ui-shadow-2: 0 0 0 transparent;")
   })
   it("keeps nested density local and updates inherited accent in teleports", async () => {
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       attachTo: document.body,
       props: { preset: "soft", scheme: "dark" },
       slots: {
         default: () =>
-          h(AppKitProvider, { density: "compact" }, () => [
-            h(UiButton),
-            h(UiDialog, { modelValue: true, testId: "theme-dialog" }, () =>
+          h(TactProvider, { density: "compact" }, () => [
+            h(TactButton),
+            h(TactDialog, { modelValue: true, testId: "theme-dialog" }, () =>
               h(DialogTitle, () => "Theme test")
             )
           ])

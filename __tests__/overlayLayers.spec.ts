@@ -5,13 +5,13 @@ import { afterEach, describe, expect, it } from "vitest"
 import { defineComponent, nextTick, ref } from "vue"
 import { DialogTitle } from "reka-ui"
 import {
-  BaseCommandPalette,
-  BaseDrawer,
-  BaseToastContainer,
   createToast,
-  UiDialog,
-  UiPhoneInput,
-  UiSelect
+  TactCommandPalette,
+  TactDialog,
+  TactDrawer,
+  TactPhoneInput,
+  TactSelect,
+  TactToastContainer
 } from "../src"
 
 const srcDir = resolve(import.meta.dirname, "../src")
@@ -71,16 +71,16 @@ describe("overlay layers", () => {
   })
 
   it.each([
-    ["UiSelect", UiSelect, { options: [{ value: "a", label: "A" }] }, '[role="combobox"]'],
-    ["UiPhoneInput", UiPhoneInput, { options: [{ value: "de", display: "+49" }] }, "button"]
+    ["TactSelect", TactSelect, { options: [{ value: "a", label: "A" }] }, '[role="combobox"]'],
+    ["TactPhoneInput", TactPhoneInput, { options: [{ value: "de", display: "+49" }] }, "button"]
   ] as const)("does not clip the %s list by the dialog", async (_name, field, props, trigger) => {
     const wrapper = mount(
       defineComponent({
-        components: { UiDialog, DialogTitle },
+        components: { TactDialog, DialogTitle },
         setup: () => ({ field, props }),
-        template: `<ui-dialog :model-value="true" test-id="dialog">
+        template: `<tact-dialog :model-value="true" test-id="dialog">
           <dialog-title>Edit</dialog-title><component :is="field" v-bind="props" />
-        </ui-dialog>`
+        </tact-dialog>`
       }),
       { attachTo: document.body }
     )
@@ -100,9 +100,9 @@ describe("overlay layers", () => {
 
 describe("toasts over an open modal", () => {
   const modals = {
-    UiDialog: `<ui-dialog v-model="open"><dialog-title>Edit</dialog-title></ui-dialog>`,
-    BaseDrawer: `<base-drawer v-model="open" title="Edit" />`,
-    BaseCommandPalette: `<base-command-palette v-model:open="open" query="" :selected-index="0"
+    TactDialog: `<tact-dialog v-model="open"><dialog-title>Edit</dialog-title></tact-dialog>`,
+    TactDrawer: `<tact-drawer v-model="open" title="Edit" />`,
+    TactCommandPalette: `<tact-command-palette v-model:open="open" query="" :selected-index="0"
       :items="[]" :grouped-items="[]" :labels="labels" />`
   }
 
@@ -112,14 +112,14 @@ describe("toasts over an open modal", () => {
     const wrapper = mount(
       defineComponent({
         components: {
-          BaseCommandPalette,
-          BaseDrawer,
-          BaseToastContainer,
+          TactCommandPalette,
+          TactDrawer,
+          TactToastContainer,
           DialogTitle,
-          UiDialog
+          TactDialog
         },
         setup: () => ({ open, labels }),
-        template: `<div>${template}<base-toast-container /></div>`
+        template: `<div>${template}<tact-toast-container /></div>`
       }),
       { attachTo: document.body, global: { plugins: [toast] } }
     )

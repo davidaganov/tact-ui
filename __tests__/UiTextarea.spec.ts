@@ -1,15 +1,15 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
-import { UiTextarea } from "../src"
+import { TactTextarea } from "../src"
 
-describe("UiTextarea", () => {
+describe("TactTextarea", () => {
   it("renders a textarea element", () => {
-    const wrapper = mount(UiTextarea)
+    const wrapper = mount(TactTextarea)
     expect(wrapper.find("textarea").exists()).toBe(true)
   })
 
   it("reflects modelValue via v-model", () => {
-    const wrapper = mount(UiTextarea, {
+    const wrapper = mount(TactTextarea, {
       props: { modelValue: "Hello" }
     })
 
@@ -17,7 +17,7 @@ describe("UiTextarea", () => {
   })
 
   it("emits update:modelValue on input", async () => {
-    const wrapper = mount(UiTextarea)
+    const wrapper = mount(TactTextarea)
     await wrapper.find("textarea").setValue("New text")
 
     expect(wrapper.emitted("update:modelValue")).toBeTruthy()
@@ -25,7 +25,7 @@ describe("UiTextarea", () => {
   })
 
   it("applies placeholder, rows, and disabled props", () => {
-    const wrapper = mount(UiTextarea, {
+    const wrapper = mount(TactTextarea, {
       props: { placeholder: "Write reason here...", rows: 6, disabled: true }
     })
 
@@ -36,12 +36,12 @@ describe("UiTextarea", () => {
   })
 
   it("renders label with auto id and error without label", () => {
-    const withLabel = mount(UiTextarea, { props: { label: "Description" } })
+    const withLabel = mount(TactTextarea, { props: { label: "Description" } })
     const label = withLabel.find("label")
     expect(label.exists()).toBe(true)
     expect(withLabel.find("textarea").attributes("id")).toBe(label.attributes("for"))
 
-    const withError = mount(UiTextarea, { props: { error: "Too short" } })
+    const withError = mount(TactTextarea, { props: { error: "Too short" } })
     expect(withError.text()).toContain("Too short")
     expect(withError.html()).toContain("border-danger")
   })

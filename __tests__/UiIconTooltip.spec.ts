@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest"
 import { h } from "vue"
 import { TooltipRoot } from "reka-ui"
 import { Check } from "@lucide/vue"
-import { AppKitProvider, UiIcon, UiTooltip } from "../src"
+import { TactIcon, TactProvider, TactTooltip } from "../src"
 
-describe("UiIcon", () => {
+describe("TactIcon", () => {
   it("renders provided icon component with size and strokeWidth", () => {
-    const wrapper = mount(UiIcon, {
+    const wrapper = mount(TactIcon, {
       props: {
         icon: Check,
         size: 24,
@@ -23,9 +23,9 @@ describe("UiIcon", () => {
   })
 })
 
-describe("UiTooltip", () => {
+describe("TactTooltip", () => {
   it("passes slot through directly when content is empty", () => {
-    const wrapper = mount(UiTooltip, {
+    const wrapper = mount(TactTooltip, {
       slots: { default: '<span data-testid="trigger">Trigger</span>' }
     })
 
@@ -33,7 +33,7 @@ describe("UiTooltip", () => {
   })
 
   it("renders trigger when content is provided", () => {
-    const wrapper = mount(UiTooltip, {
+    const wrapper = mount(TactTooltip, {
       props: { content: "Tooltip label", testId: "tooltip-content" },
       slots: { default: '<button type="button">Hover</button>' }
     })
@@ -45,11 +45,11 @@ describe("UiTooltip", () => {
     ["the provider delay", {}, 900],
     ["its own delay", { delayDuration: 0 }, 0]
   ])("uses %s", (_name, props, expected) => {
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       props: { tooltipDelayDuration: 900 },
       slots: {
         default: () =>
-          h(UiTooltip, { content: "Tip", ...props }, { default: () => h("button", "Hover") })
+          h(TactTooltip, { content: "Tip", ...props }, { default: () => h("button", "Hover") })
       }
     })
     expect(wrapper.getComponent(TooltipRoot).props("delayDuration")).toBe(expected)

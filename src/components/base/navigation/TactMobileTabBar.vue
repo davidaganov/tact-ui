@@ -1,0 +1,58 @@
+<script setup lang="ts">
+import type { Component } from "vue"
+import TactIcon from "../../ui/TactIcon.vue"
+
+export interface MobileTabBarItem {
+  key: string
+  label: string
+  icon: Component
+  active: boolean
+  badge?: number | string
+  dot?: boolean
+}
+
+const props = defineProps<{
+  items: readonly MobileTabBarItem[]
+}>()
+
+const emit = defineEmits<{
+  select: [item: MobileTabBarItem]
+}>()
+
+const handleSelect = (item: MobileTabBarItem) => {
+  emit("select", item)
+}
+</script>
+
+<template>
+  <nav
+    class="border-border-200 bg-surface/95 z-(--ui-z-sticky) shrink-0 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+  >
+    <div class="flex h-14 items-center justify-around px-1">
+      <button
+        v-for="item in props.items"
+        :key="item.key"
+        type="button"
+        class="relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-medium transition-colors"
+        :class="item.active ? 'text-primary' : 'text-fg-500 hover:text-fg'"
+        :aria-current="item.active ? 'page' : undefined"
+        @click="() => handleSelect(item)"
+      >
+        <span class="relative inline-flex items-center justify-center">
+          <tact-icon
+            :icon="item.icon"
+            :size="20"
+            :stroke-width="item.active ? 2 : 1.6"
+          />
+          <span
+            v-if="item.dot || (item.badge !== undefined && item.badge !== '' && item.badge !== 0)"
+            class="bg-warning ring-surface absolute -top-0.5 -right-1 size-2 rounded-full ring-2"
+          />
+        </span>
+        <span class="truncate">{{ item.label }}</span>
+      </button>
+
+      <slot name="trailing" />
+    </div>
+  </nav>
+</template>

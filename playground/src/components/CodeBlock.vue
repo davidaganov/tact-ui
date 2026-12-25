@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
 import { Check, Copy } from "@lucide/vue"
-import { UiButton, UiTabStrip, useToast } from "../../../src"
+import { TactButton, TactTabStrip, useToast } from "../../../src"
 import { usePlaygroundI18n } from "../i18n"
 
 export interface CodeBlockTab {
@@ -76,7 +76,7 @@ const handleCopy = async () => {
     <div
       class="border-border-100 bg-surface flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2"
     >
-      <ui-tab-strip
+      <tact-tab-strip
         v-if="props.tabs && props.tabs.length > 1"
         v-model="activeTab"
         size="sm"
@@ -90,7 +90,7 @@ const handleCopy = async () => {
         {{ props.label ?? t.components.vueTemplate }}
       </span>
 
-      <ui-button
+      <tact-button
         size="xs"
         variant="outline"
         color="neutral"
@@ -98,7 +98,7 @@ const handleCopy = async () => {
         @click="handleCopy"
       >
         {{ copied ? t.components.copied : t.components.copy }}
-      </ui-button>
+      </tact-button>
     </div>
 
     <pre

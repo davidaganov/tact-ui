@@ -2,10 +2,10 @@ import { today as calendarToday, getLocalTimeZone } from "@internationalized/dat
 import { flushPromises, mount } from "@vue/test-utils"
 import { afterEach, describe, expect, it } from "vitest"
 import { h, nextTick, ref } from "vue"
-import { AppKitProvider, UiDatePicker } from "../src"
+import { TactDatePicker, TactProvider } from "../src"
 import { ru } from "../src/locales"
 
-describe("UiDatePicker", () => {
+describe("TactDatePicker", () => {
   const wrappers: ReturnType<typeof mount>[] = []
 
   afterEach(() => {
@@ -14,7 +14,7 @@ describe("UiDatePicker", () => {
   })
 
   it("renders label, segments, and error message", () => {
-    const wrapper = mount(UiDatePicker, {
+    const wrapper = mount(TactDatePicker, {
       props: {
         modelValue: "2026-08-15",
         label: "Start Date",
@@ -32,14 +32,14 @@ describe("UiDatePicker", () => {
     const selected = ref("2026-08-15")
     const expectedToday = calendarToday(getLocalTimeZone()).toString()
 
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       attachTo: document.body,
       props: {
         locale: ru
       },
       slots: {
         default: () =>
-          h(UiDatePicker, {
+          h(TactDatePicker, {
             modelValue: selected.value,
             label: "Дата",
             "onUpdate:modelValue": (next: string) => {

@@ -2,15 +2,15 @@ import { flushPromises, mount } from "@vue/test-utils"
 import { describe, expect, it, vi } from "vitest"
 import { nextTick } from "vue"
 import {
-  BaseLoadingScreen,
-  BaseOfflineBanner,
-  BaseStatusPage,
-  BaseUnsavedChangesDialog
+  TactLoadingScreen,
+  TactOfflineBanner,
+  TactStatusPage,
+  TactUnsavedChangesDialog
 } from "../src"
 
-describe("BaseStatusPage", () => {
+describe("TactStatusPage", () => {
   it("renders status metadata and emits action on button click", async () => {
-    const wrapper = mount(BaseStatusPage, {
+    const wrapper = mount(TactStatusPage, {
       props: {
         code: "404",
         statusLabel: "Not Found",
@@ -30,9 +30,9 @@ describe("BaseStatusPage", () => {
   })
 })
 
-describe("BaseOfflineBanner", () => {
+describe("TactOfflineBanner", () => {
   it("renders default localized message and actions slot", () => {
-    const wrapper = mount(BaseOfflineBanner, {
+    const wrapper = mount(TactOfflineBanner, {
       slots: {
         actions: "<button type='button'>Retry</button>"
       }
@@ -44,9 +44,9 @@ describe("BaseOfflineBanner", () => {
   })
 })
 
-describe("BaseLoadingScreen", () => {
+describe("TactLoadingScreen", () => {
   it("renders custom logo slot and spinner", () => {
-    const wrapper = mount(BaseLoadingScreen, {
+    const wrapper = mount(TactLoadingScreen, {
       slots: {
         logo: "<span class='custom-logo'>Brand</span>"
       }
@@ -57,13 +57,13 @@ describe("BaseLoadingScreen", () => {
   })
 })
 
-describe("BaseUnsavedChangesDialog", () => {
+describe("TactUnsavedChangesDialog", () => {
   it("emits discard, stay, and save events when open", async () => {
     const onDiscard = vi.fn()
     const onStay = vi.fn()
     const onSave = vi.fn()
 
-    const wrapper = mount(BaseUnsavedChangesDialog, {
+    const wrapper = mount(TactUnsavedChangesDialog, {
       props: {
         modelValue: true,
         onDiscard,
@@ -94,7 +94,7 @@ describe("BaseUnsavedChangesDialog", () => {
   })
 
   it("treats Escape as staying and cannot be dismissed while saving", async () => {
-    const wrapper = mount(BaseUnsavedChangesDialog, {
+    const wrapper = mount(TactUnsavedChangesDialog, {
       attachTo: document.body,
       props: {
         modelValue: true,

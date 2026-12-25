@@ -4,15 +4,15 @@ import { build } from "vite"
 
 // Bundle the public entry with dependencies, as a consumer's client build would.
 const scenarios = [
-  { name: "Button", imports: ["UiButton"], budget: 52_000 },
+  { name: "Button", imports: ["TactButton"], budget: 52_000 },
   {
     name: "Forms",
-    imports: ["AppKitProvider", "UiButton", "UiInput", "UiSelect", "UiDatePicker"],
+    imports: ["TactProvider", "TactButton", "TactInput", "TactSelect", "TactDatePicker"],
     budget: 120_000
   },
   {
     name: "Data and overlays",
-    imports: ["AppKitProvider", "UiDataTable", "UiDialog", "UiDropdown"],
+    imports: ["TactProvider", "TactDataTable", "TactDialog", "TactDropdown"],
     budget: 85_000
   }
 ]

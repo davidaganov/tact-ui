@@ -2,7 +2,7 @@ import { flushPromises } from "@vue/test-utils"
 import { mount as mountWithI18n } from "@vue/test-utils"
 import { afterEach, describe, expect, it } from "vitest"
 import { nextTick } from "vue"
-import PinInput from "../src/components/ui/UiPinInput.vue"
+import PinInput from "../src/components/ui/TactPinInput.vue"
 
 let currentWrapper: ReturnType<typeof mountWithI18n> | null = null
 

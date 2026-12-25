@@ -44,9 +44,9 @@ describe("tact-ui/nuxt module", () => {
     const components: Array<{ pascalName: string; kebabName: string; export: string }> = []
     nuxt.callHook("components:extend", components)
     expect(components.length).toBe(NUXT_COMPONENT_NAMES.length)
-    expect(components.find((c) => c.export === "UiButton")).toMatchObject({
-      pascalName: "UiButton",
-      kebabName: "ui-button"
+    expect(components.find((c) => c.export === "TactButton")).toMatchObject({
+      pascalName: "TactButton",
+      kebabName: "tact-button"
     })
 
     const presets: Array<{ from: string; imports: string[] }> = []
@@ -56,15 +56,25 @@ describe("tact-ui/nuxt module", () => {
 
   it("respects prefix and disable flags", () => {
     const nuxt = createMockNuxt()
-    tactUiModule({ prefix: "Tact", composables: false, toast: false }, nuxt)
+    tactUiModule({ prefix: "Ui", composables: false, toast: false }, nuxt)
 
     expect(nuxt.options.plugins).toEqual([])
 
     const components: Array<{ pascalName: string; kebabName: string; export: string }> = []
     nuxt.callHook("components:extend", components)
-    expect(components.find((c) => c.export === "UiButton")).toMatchObject({
-      pascalName: "TactUiButton",
-      kebabName: "tact-ui-button"
+    expect(components.find((c) => c.export === "TactButton")).toMatchObject({
+      pascalName: "UiButton",
+      kebabName: "ui-button"
+    })
+
+    const unprefixedNuxt = createMockNuxt()
+    tactUiModule({ prefix: "", composables: false, toast: false }, unprefixedNuxt)
+    const unprefixedComponents: Array<{ pascalName: string; kebabName: string; export: string }> =
+      []
+    unprefixedNuxt.callHook("components:extend", unprefixedComponents)
+    expect(unprefixedComponents.find((c) => c.export === "TactButton")).toMatchObject({
+      pascalName: "Button",
+      kebabName: "button"
     })
 
     const presets: unknown[] = []

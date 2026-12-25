@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { UiRange } from "../../../src"
+import { TactRange } from "../../../src"
 
 const props = defineProps<{
   label: string
@@ -20,7 +20,7 @@ const modelValue = defineModel<number>({ required: true })
         {{ modelValue }}{{ props.suffix ?? "" }}
       </span>
     </div>
-    <ui-range
+    <tact-range
       v-model="modelValue"
       mode="single"
       :label="props.label"

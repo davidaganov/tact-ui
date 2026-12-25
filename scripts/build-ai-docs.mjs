@@ -22,12 +22,12 @@ for (const entry of catalog) {
 }
 
 const llmsLines = [
-  "# Tact UI",
+  "# TactUI",
   "",
   "> Themeable Vue 3 + Reka UI + Tailwind CSS v4 component library and framework-agnostic design system (OKLCH palettes, WCAG 2.2 + APCA contrast, concentric radii, unified 4px control sizing, overlay scrollbars, pointer-aware focus).",
   "",
   "## Documentation & Reference",
-  "- [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md): Stack-agnostic design contract (control height scale, concentric radius math, Safe Area, OKLCH + APCA rules, cursor/focus/scrollbar rules). Use when porting Tact UI principles to another stack or keeping it as a non-dependency reference.",
+  "- [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md): Stack-agnostic design contract (control height scale, concentric radius math, Safe Area, OKLCH + APCA rules, cursor/focus/scrollbar rules). Use when porting TactUI principles to another stack or keeping it as a non-dependency reference.",
   "- [llms-full.txt](./llms-full.txt): Complete compact API reference for all exported Vue components (props, types, defaults, events, slots, ui parts).",
   "- [tokens.json](./tokens.json): Machine-readable JSON export of all 8 presets, semantic colors, and resolved CSS tokens.",
   "- [AGENTS.md](./AGENTS.md): Repository rules and QA commands (`test:ui`, `test:a11y`, `test:geometry`, `check:pkg`, `check:size`).",
@@ -40,7 +40,7 @@ const llmsLines = [
   '@import "tact-ui/theme.css";',
   "```",
   "```ts",
-  'import { AppKitProvider, UiButton, resolveUiTheme } from "tact-ui"',
+  'import { TactProvider, TactButton, resolveUiTheme } from "tact-ui"',
   "```",
   ""
 ]
@@ -66,7 +66,7 @@ for (const groupKey of ["app", "ui", "base", "blocks", "layouts", "skeleton"]) {
 writeFileSync(resolve(rootDir, "llms.txt"), llmsLines.join("\n"), "utf8")
 
 const fullLines = [
-  "# Tact UI — Full Component API Reference",
+  "# TactUI — Full Component API Reference",
   "",
   "> Auto-generated from `src/index.ts` and component SFCs via `pnpm build:ai`.",
   ""

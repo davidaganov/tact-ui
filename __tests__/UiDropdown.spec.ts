@@ -2,9 +2,9 @@ import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { nextTick } from "vue"
 import { Trash2 } from "@lucide/vue"
-import { UiDropdown, type UiDropdownItem } from "../src"
+import { TactDropdown, type UiDropdownItem } from "../src"
 
-describe("UiDropdown", () => {
+describe("TactDropdown", () => {
   const items: UiDropdownItem[] = [
     { value: "group", label: "Group", type: "label" },
     { value: "edit", label: "Edit" },
@@ -12,7 +12,7 @@ describe("UiDropdown", () => {
   ]
 
   it("renders trigger and respects disabled prop", () => {
-    const wrapper = mount(UiDropdown, {
+    const wrapper = mount(TactDropdown, {
       props: { items, disabled: true }
     })
 
@@ -22,7 +22,7 @@ describe("UiDropdown", () => {
   })
 
   it("opens menu portal and emits select on item click", async () => {
-    const wrapper = mount(UiDropdown, {
+    const wrapper = mount(TactDropdown, {
       props: { items, testId: "dropdown-menu" },
       attachTo: document.body
     })

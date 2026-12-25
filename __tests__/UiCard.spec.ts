@@ -1,10 +1,10 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
-import { UiCard } from "../src"
+import { TactCard } from "../src"
 
-describe("UiCard", () => {
+describe("TactCard", () => {
   it("renders slot content", () => {
-    const wrapper = mount(UiCard, {
+    const wrapper = mount(TactCard, {
       slots: { default: "<p>Card content</p>" }
     })
 
@@ -12,7 +12,7 @@ describe("UiCard", () => {
   })
 
   it("applies padding classes by default", () => {
-    const wrapper = mount(UiCard, {
+    const wrapper = mount(TactCard, {
       slots: { default: "Content" }
     })
 
@@ -20,7 +20,7 @@ describe("UiCard", () => {
   })
 
   it("omits padding when padding prop is false", () => {
-    const wrapper = mount(UiCard, {
+    const wrapper = mount(TactCard, {
       props: { padding: false },
       slots: { default: "Content" }
     })
@@ -30,7 +30,7 @@ describe("UiCard", () => {
   })
 
   it("uses component tokens for radius and elevation", () => {
-    const wrapper = mount(UiCard, {
+    const wrapper = mount(TactCard, {
       slots: { default: "Content" }
     })
 

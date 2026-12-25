@@ -281,6 +281,8 @@ export const uiThemeTokens = (options: UiThemeOptions) => {
   return {
     "--ui-bg": tone(glass ? 19 : 8, 9),
     "--ui-surface": tone(0, 21),
+    "--ui-surface-hover":
+      "light-dark(color-mix(in srgb, var(--ui-fg) 5%, transparent), color-mix(in srgb, var(--ui-fg) 7%, transparent))",
     "--ui-surface-50": tone(4, 25),
     "--ui-surface-100": tone(8, 30),
     "--ui-surface-200": tone(14, 38),

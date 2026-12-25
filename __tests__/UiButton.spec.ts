@@ -2,16 +2,16 @@ import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { defineComponent, h, nextTick, ref } from "vue"
 import { Check } from "@lucide/vue"
-import { AppKitProvider, BaseConfirmDialog, BaseSidebarNavItem, UiButton } from "../src"
+import { TactButton, TactConfirmDialog, TactProvider, TactSidebarNavItem } from "../src"
 
-describe("UiButton", () => {
+describe("TactButton", () => {
   it("uses native href for string routes without a router provider", () => {
-    const wrapper = mount(UiButton, { props: { to: "/settings" } })
+    const wrapper = mount(TactButton, { props: { to: "/settings" } })
     expect(wrapper.attributes("href")).toBe("/settings")
     expect(wrapper.attributes("to")).toBeUndefined()
   })
   it("renders slot content", () => {
-    const wrapper = mount(UiButton, {
+    const wrapper = mount(TactButton, {
       slots: { default: "Save" }
     })
 
@@ -19,7 +19,7 @@ describe("UiButton", () => {
   })
 
   it("emits click when enabled", async () => {
-    const wrapper = mount(UiButton, {
+    const wrapper = mount(TactButton, {
       slots: { default: "Click me" }
     })
 
@@ -29,7 +29,7 @@ describe("UiButton", () => {
   })
 
   it("does not emit click when disabled", async () => {
-    const wrapper = mount(UiButton, {
+    const wrapper = mount(TactButton, {
       props: { disabled: true },
       slots: { default: "Disabled" }
     })
@@ -40,7 +40,7 @@ describe("UiButton", () => {
   })
 
   it("applies data-testid from attrs", () => {
-    const wrapper = mount(UiButton, {
+    const wrapper = mount(TactButton, {
       attrs: { "data-testid": "ui-test-button" },
       slots: { default: "Action" }
     })
@@ -49,11 +49,11 @@ describe("UiButton", () => {
   })
 
   it("applies variant classes correctly", () => {
-    const primary = mount(UiButton, { slots: { default: "Primary" } })
+    const primary = mount(TactButton, { slots: { default: "Primary" } })
     expect(primary.find("button").classes()).toContain("bg-(--tone)")
     expect(primary.find("button").classes()).toContain("text-(--on)")
 
-    const outline = mount(UiButton, {
+    const outline = mount(TactButton, {
       props: { variant: "outline" },
       slots: { default: "Outline" }
     })
@@ -61,20 +61,20 @@ describe("UiButton", () => {
     expect(outline.find("button").classes()).toContain("bg-transparent")
     expect(outline.find("button").classes()).toContain("text-(--ink)")
 
-    const dangerOutline = mount(UiButton, {
+    const dangerOutline = mount(TactButton, {
       props: { color: "danger", variant: "outline" },
       slots: { default: "Reject" }
     })
     expect(dangerOutline.find("button").classes()).toContain("border")
     expect(dangerOutline.find("button").classes()).toContain("[--tone:var(--ui-danger)]")
 
-    const ghost = mount(UiButton, {
+    const ghost = mount(TactButton, {
       props: { variant: "ghost" },
       slots: { default: "Ghost" }
     })
     expect(ghost.find("button").classes()).toContain("bg-transparent")
 
-    const danger = mount(UiButton, {
+    const danger = mount(TactButton, {
       props: { color: "danger" },
       slots: { default: "Delete" }
     })
@@ -82,7 +82,7 @@ describe("UiButton", () => {
   })
 
   it("applies loading opacity and supports custom button type", () => {
-    const wrapper = mount(UiButton, {
+    const wrapper = mount(TactButton, {
       props: { loading: true, type: "submit" },
       slots: { default: "Loading" }
     })
@@ -94,18 +94,18 @@ describe("UiButton", () => {
 
   it("renders icon-only button when passed a Component or boolean", () => {
     const DummyIcon = defineComponent({ template: '<svg data-testid="dummy-icon" />' })
-    const withComponent = mount(UiButton, {
+    const withComponent = mount(TactButton, {
       props: { icon: DummyIcon, ariaLabel: "Dummy" }
     })
     expect(withComponent.find('[data-testid="dummy-icon"]').exists()).toBe(true)
     expect(withComponent.find("button").classes()).toContain("aspect-square")
 
-    const withLucide = mount(UiButton, {
+    const withLucide = mount(TactButton, {
       props: { icon: Check, ariaLabel: "Confirm" }
     })
     expect(withLucide.find("svg").exists()).toBe(true)
 
-    const withBoolean = mount(UiButton, {
+    const withBoolean = mount(TactButton, {
       props: { icon: true, ariaLabel: "Slot icon" },
       slots: { default: "X" }
     })
@@ -114,7 +114,7 @@ describe("UiButton", () => {
   })
 
   it("renders anchor element when href is provided", () => {
-    const wrapper = mount(UiButton, {
+    const wrapper = mount(TactButton, {
       props: { href: "https://example.com" },
       slots: { default: "External" }
     })
@@ -144,11 +144,11 @@ describe("UiButton", () => {
       const items = ref([{ id: 1, label: "Old" }])
       const wrapper = mount(
         defineComponent({
-          components: { AppKitProvider, UiButton },
+          components: { TactProvider, TactButton },
           setup: () => ({ items, bindings, RouterStub }),
-          template: `<app-kit-provider :link-component="RouterStub">
-            <ui-button v-for="item in items" :key="item.id" v-bind="bindings">{{ item.label }}</ui-button>
-          </app-kit-provider>`
+          template: `<tact-provider :link-component="RouterStub">
+            <tact-button v-for="item in items" :key="item.id" v-bind="bindings">{{ item.label }}</tact-button>
+          </tact-provider>`
         })
       )
       expect(wrapper.text()).toContain("Old")
@@ -163,11 +163,11 @@ describe("UiButton", () => {
       const busy = ref(false)
       const wrapper = mount(
         defineComponent({
-          components: { AppKitProvider, UiButton },
+          components: { TactProvider, TactButton },
           setup: () => ({ busy, bindings, RouterStub }),
-          template: `<app-kit-provider :link-component="RouterStub">
-            <ui-button v-bind="bindings"><template v-if="busy" #icon-left><i class="busy" /></template>Go</ui-button>
-          </app-kit-provider>`
+          template: `<tact-provider :link-component="RouterStub">
+            <tact-button v-bind="bindings"><template v-if="busy" #icon-left><i class="busy" /></template>Go</tact-button>
+          </tact-provider>`
         })
       )
       expect(wrapper.find(".busy").exists()).toBe(false)
@@ -187,7 +187,7 @@ describe("UiButton", () => {
         defineComponent({
           setup: () => () => {
             const value = count.value
-            return h(UiButton, null, { default: () => `n=${value}` })
+            return h(TactButton, null, { default: () => `n=${value}` })
           }
         })
       )
@@ -198,7 +198,7 @@ describe("UiButton", () => {
     })
 
     it("shows the spinner when a confirm dialog starts loading", async () => {
-      const wrapper = mount(BaseConfirmDialog, {
+      const wrapper = mount(TactConfirmDialog, {
         attachTo: document.body,
         props: { modelValue: true, title: "Delete?", autoClose: false, loading: false }
       })
@@ -216,7 +216,7 @@ describe("UiButton", () => {
         label: "Team",
         children: [{ key: "inbox", label, badge }]
       })
-      const wrapper = mount(BaseSidebarNavItem, {
+      const wrapper = mount(TactSidebarNavItem, {
         props: { item: item("Inbox", 1), defaultExpanded: true }
       })
 
@@ -228,15 +228,15 @@ describe("UiButton", () => {
   })
 
   it("names an icon-only button after its title", () => {
-    const titled = mount(UiButton, { props: { icon: Check, title: "Confirm" } })
+    const titled = mount(TactButton, { props: { icon: Check, title: "Confirm" } })
     expect(titled.get("button").attributes("aria-label")).toBe("Confirm")
 
-    const explicit = mount(UiButton, {
+    const explicit = mount(TactButton, {
       props: { icon: Check, title: "Tip", ariaLabel: "Confirm order" }
     })
     expect(explicit.get("button").attributes("aria-label")).toBe("Confirm order")
 
-    const text = mount(UiButton, { props: { title: "Tip" }, slots: { default: "Save" } })
+    const text = mount(TactButton, { props: { title: "Tip" }, slots: { default: "Save" } })
     expect(text.get("button").attributes("aria-label")).toBeUndefined()
   })
 })

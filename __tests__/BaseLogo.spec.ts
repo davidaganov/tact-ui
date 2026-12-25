@@ -1,10 +1,10 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
-import { BaseLogo } from "../src"
+import { TactLogo } from "../src"
 
-describe("BaseLogo", () => {
+describe("TactLogo", () => {
   it("creates a working native link without a router provider", () => {
-    const wrapper = mount(BaseLogo, {
+    const wrapper = mount(TactLogo, {
       props: { src: "/logo.png", alt: "Brand", to: "/home" }
     })
     expect(wrapper.attributes("href")).toBe("/home")

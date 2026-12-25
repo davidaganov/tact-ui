@@ -68,9 +68,12 @@ test.describe("Playground real-browser geometry & layout audit (all presets × m
     await page.waitForSelector('[role="tablist"]')
 
     const applyToSiteBtn = page
-      .locator("main button", { hasText: /Apply to site|Применить к сайту/i })
+      .locator("main")
+      .getByRole("button", { name: /^Apply$|^Применить$/i })
       .first()
-    const themeToggleBtn = page.locator("header button").last()
+    const themeToggleBtn = page
+      .locator("header")
+      .getByRole("button", { name: /Dark theme|Light theme|Тёмная тема|Светлая тема/i })
     const mobileToggleBtn = page
       .locator('main button[aria-label*="Mobile"], main button[aria-label*="Мобильный"]')
       .first()
@@ -98,7 +101,7 @@ test.describe("Playground real-browser geometry & layout audit (all presets × m
 
 test("Playground fits a 375px viewport and keeps controls usable", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  for (const route of ["themes", "components", "component/UiButton"]) {
+  for (const route of ["themes", "components", "component/TactButton"]) {
     await page.goto("/#/" + route)
     await expect(page.locator("main h1").first()).toBeVisible()
     await assertGeometry(page, route)

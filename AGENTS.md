@@ -1,4 +1,4 @@
-# AGENTS.md — Tact UI Repository Guide
+# AGENTS.md — TactUI Repository Guide
 
 Instructions for AI coding agents working inside the `tact-ui` repository.
 

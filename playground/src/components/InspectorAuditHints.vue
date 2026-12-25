@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import { AlertTriangle, ShieldAlert } from "@lucide/vue"
-import { type ThemeAuditIssue, UiIcon, UiStatusBadge } from "../../../src"
+import { TactIcon, TactStatusBadge, type ThemeAuditIssue } from "../../../src"
 import { localizeAuditIssue, usePlaygroundI18n } from "../i18n"
 
 const props = defineProps<{ issues: readonly ThemeAuditIssue[] }>()
@@ -37,7 +37,7 @@ const localized = computed(() =>
       >
         Aa
       </span>
-      <ui-icon
+      <tact-icon
         v-else
         :icon="issue.severity === 'error' ? ShieldAlert : AlertTriangle"
         :size="14"
@@ -48,7 +48,7 @@ const localized = computed(() =>
         <div class="flex flex-wrap items-center justify-between gap-1">
           <span class="text-fg-900 font-medium">{{ issue.title }}</span>
           <div class="flex items-center gap-1">
-            <ui-status-badge
+            <tact-status-badge
               v-if="issue.scheme"
               size="xxs"
               color="neutral"

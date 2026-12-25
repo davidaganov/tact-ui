@@ -1,16 +1,16 @@
 import { flushPromises, mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { nextTick } from "vue"
-import { type SearchSelectOption, UiSearchSelect } from "../src"
+import { type SearchSelectOption, TactSearchSelect } from "../src"
 
-describe("UiSearchSelect", () => {
+describe("TactSearchSelect", () => {
   const options: SearchSelectOption[] = [
     { value: "us", label: "United States", description: "North America" },
     { value: "tr", label: "Turkey", swatchHex: "#e30a17" }
   ]
 
   it("renders label with auto-generated id and error message", () => {
-    const wrapper = mount(UiSearchSelect, {
+    const wrapper = mount(TactSearchSelect, {
       props: {
         options,
         label: "Country",
@@ -25,7 +25,7 @@ describe("UiSearchSelect", () => {
   })
 
   it("displays selectedLabel fallback and emits clear on clear button click", async () => {
-    const wrapper = mount(UiSearchSelect, {
+    const wrapper = mount(TactSearchSelect, {
       props: {
         options,
         modelValue: "de",
@@ -41,7 +41,7 @@ describe("UiSearchSelect", () => {
   })
 
   it("opens dropdown portal and emits select on option click", async () => {
-    const wrapper = mount(UiSearchSelect, {
+    const wrapper = mount(TactSearchSelect, {
       props: {
         options,
         testId: "country-dropdown"
@@ -68,7 +68,7 @@ describe("UiSearchSelect", () => {
   })
 
   it("emits server queries and displays server results regardless of local text matching", async () => {
-    const wrapper = mount(UiSearchSelect, {
+    const wrapper = mount(TactSearchSelect, {
       props: { options: [], serverFilter: true, testId: "server-results" },
       attachTo: document.body
     })
@@ -95,7 +95,7 @@ describe("UiSearchSelect", () => {
     }))
 
     const mountOpen = async (props: Record<string, unknown> = {}) => {
-      const wrapper = mount(UiSearchSelect, {
+      const wrapper = mount(TactSearchSelect, {
         props: { options: fruits, label: "Fruit", testId: "fruits", ...props },
         attachTo: document.body
       })
@@ -171,7 +171,7 @@ describe("UiSearchSelect", () => {
     })
 
     it("clears without opening the list and keeps the focus in the field", async () => {
-      const wrapper = mount(UiSearchSelect, {
+      const wrapper = mount(TactSearchSelect, {
         props: {
           options: fruits,
           modelValue: "apple",

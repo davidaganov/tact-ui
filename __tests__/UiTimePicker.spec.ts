@@ -1,13 +1,13 @@
 import { flushPromises, mount } from "@vue/test-utils"
 import { afterEach, describe, expect, it } from "vitest"
 import { nextTick, ref } from "vue"
-import { UiTimePicker } from "../src"
+import { TactTimePicker } from "../src"
 
-describe("UiTimePicker", () => {
+describe("TactTimePicker", () => {
   const wrappers: ReturnType<typeof mount>[] = []
 
   it("allows selecting a bounded time from an empty value", async () => {
-    const wrapper = mount(UiTimePicker, {
+    const wrapper = mount(TactTimePicker, {
       attachTo: document.body,
       props: { modelValue: "", min: "10:30", max: "10:45", minuteStep: 15, label: "Time" }
     })
@@ -29,7 +29,7 @@ describe("UiTimePicker", () => {
   })
 
   it("renders label, segments, and error message", () => {
-    const wrapper = mount(UiTimePicker, {
+    const wrapper = mount(TactTimePicker, {
       props: {
         modelValue: "09:35",
         label: "Reminder time",
@@ -47,7 +47,7 @@ describe("UiTimePicker", () => {
   it("opens dropdown, enforces min/max bounds, and emits HH:MM on hour/minute selection", async () => {
     const model = ref("09:00")
 
-    const wrapper = mount(UiTimePicker, {
+    const wrapper = mount(TactTimePicker, {
       attachTo: document.body,
       props: {
         modelValue: model.value,

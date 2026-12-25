@@ -2,36 +2,36 @@ import { flushPromises, mount } from "@vue/test-utils"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { defineComponent, nextTick, ref } from "vue"
 import {
-  BaseDrawer,
-  BaseDrawerActions,
-  BaseDrawerBody,
+  TactDrawer,
+  TactDrawerActions,
+  TactDrawerBody,
   useDocumentScrollLock,
   useManagerCloseConfirmProvider,
   useManagerUnsavedChanges
 } from "../src"
 
-describe("BaseDrawer, BaseDrawerBody, BaseDrawerActions & composables", () => {
+describe("TactDrawer, TactDrawerBody, TactDrawerActions & composables", () => {
   afterEach(() => {
     document.documentElement.style.overflow = ""
     document.body.style.overflow = ""
   })
 
-  it("BaseDrawer renders split title/subtitle, attrs, footer slot, and locks document scroll", async () => {
+  it("TactDrawer renders split title/subtitle, attrs, footer slot, and locks document scroll", async () => {
     const open = ref(true)
     const Host = defineComponent({
-      components: { BaseDrawer },
+      components: { TactDrawer },
       setup() {
         return { open }
       },
       template: `
-        <base-drawer
+        <tact-drawer
           v-model="open"
           title="Users • Manager • Details"
           data-testid="drawer-panel"
         >
           <p>Drawer body</p>
           <template #footer>Footer content</template>
-        </base-drawer>
+        </tact-drawer>
       `
     })
 
@@ -51,16 +51,16 @@ describe("BaseDrawer, BaseDrawerBody, BaseDrawerActions & composables", () => {
     wrapper.unmount()
   })
 
-  it("BaseDrawer intercepts close with confirm dialog when closeConfirm is true", async () => {
+  it("TactDrawer intercepts close with confirm dialog when closeConfirm is true", async () => {
     const open = ref(true)
     const onClose = vi.fn()
     const Host = defineComponent({
-      components: { BaseDrawer },
+      components: { TactDrawer },
       setup() {
         return { open, onClose }
       },
       template: `
-        <base-drawer
+        <tact-drawer
           v-model="open"
           title="Edit"
           :close-confirm="true"
@@ -97,9 +97,9 @@ describe("BaseDrawer, BaseDrawerBody, BaseDrawerActions & composables", () => {
     const onClose = vi.fn()
     const wrapper = mount(
       defineComponent({
-        components: { BaseDrawer },
+        components: { TactDrawer },
         setup: () => ({ open, onClose }),
-        template: `<base-drawer v-model="open" title="Edit" close-confirm
+        template: `<tact-drawer v-model="open" title="Edit" close-confirm
           close-confirm-text="Unsaved work will be lost" @close="onClose" />`
       }),
       { attachTo: document.body }
@@ -123,7 +123,7 @@ describe("BaseDrawer, BaseDrawerBody, BaseDrawerActions & composables", () => {
   })
 
   it("is described only when it has a description", async () => {
-    const wrapper = mount(BaseDrawer, {
+    const wrapper = mount(TactDrawer, {
       attachTo: document.body,
       props: { modelValue: true, description: "All fields are optional" }
     })
@@ -141,7 +141,7 @@ describe("BaseDrawer, BaseDrawerBody, BaseDrawerActions & composables", () => {
     [{ showBack: true }, "Back"],
     [{ showBack: false }, undefined]
   ])("names the back button with %o", async (props, name) => {
-    const wrapper = mount(BaseDrawer, {
+    const wrapper = mount(TactDrawer, {
       attachTo: document.body,
       props: { modelValue: true, title: "Edit", ...props }
     })
@@ -153,8 +153,8 @@ describe("BaseDrawer, BaseDrawerBody, BaseDrawerActions & composables", () => {
     wrapper.unmount()
   })
 
-  it("BaseDrawerBody & BaseDrawerActions support custom tag and layout variants", () => {
-    const body = mount(BaseDrawerBody, {
+  it("TactDrawerBody & TactDrawerActions support custom tag and layout variants", () => {
+    const body = mount(TactDrawerBody, {
       props: { as: "section" },
       attrs: { class: "gap-6" },
       slots: { default: "Inner" }
@@ -162,14 +162,14 @@ describe("BaseDrawer, BaseDrawerBody, BaseDrawerActions & composables", () => {
     expect(body.element.tagName).toBe("SECTION")
     expect(body.classes()).toContain("gap-6")
 
-    const gridActions = mount(BaseDrawerActions, {
+    const gridActions = mount(TactDrawerActions, {
       props: { layout: "grid", gridCols: 3 },
       slots: { default: "<button>Save</button>" }
     })
     expect(gridActions.classes()).toContain("drawer-actions--grid")
     expect((gridActions.element as HTMLElement).style.getPropertyValue("--grid-cols")).toBe("3")
 
-    const fixedActions = mount(BaseDrawerActions, {
+    const fixedActions = mount(TactDrawerActions, {
       props: { layout: "full-fixed" },
       slots: { default: "<button>Done</button>" }
     })

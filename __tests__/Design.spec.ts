@@ -2,14 +2,14 @@ import { mount } from "@vue/test-utils"
 import { describe, expect, it, vi } from "vitest"
 import { h, nextTick, reactive } from "vue"
 import {
-  AppKitProvider,
   colorScale,
   colorSteps,
   isUiThemeOptions,
   resolveUiTheme,
-  UiAnimatedNumber,
-  UiButton,
-  UiTextarea,
+  TactAnimatedNumber,
+  TactButton,
+  TactProvider,
+  TactTextarea,
   uiThemeCss,
   uiThemeTokens
 } from "../src"
@@ -93,7 +93,7 @@ describe("design controls", () => {
   it("updates CSS in place when changing nested design options", async () => {
     const theme = reactive(resolveUiTheme({ preset: "soft" }))
     const wrapper = mount(() =>
-      h(AppKitProvider, { ...theme }, () => h(UiButton, { color: "orchid" }))
+      h(TactProvider, { ...theme }, () => h(TactButton, { color: "orchid" }))
     )
     theme.typography.preset = "editorial"
     theme.colors.orchid = "#114422"
@@ -105,9 +105,9 @@ describe("design controls", () => {
     wrapper.unmount()
   })
   it("merges field defaults and local ui parts", () => {
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       props: { components: { Textarea: { rows: 6, ui: { label: "text-red-500" } } } },
-      slots: { default: () => h(UiTextarea, { label: "Name", ui: { label: "text-green-500" } }) }
+      slots: { default: () => h(TactTextarea, { label: "Name", ui: { label: "text-green-500" } }) }
     })
     expect(wrapper.get("textarea").attributes("rows")).toBe("6")
     expect(wrapper.get("label").classes()).toContain("text-green-500")
@@ -115,7 +115,7 @@ describe("design controls", () => {
     wrapper.unmount()
   })
   it("formats numbers without animation when duration is zero", async () => {
-    const wrapper = mount(UiAnimatedNumber, { props: { value: 0, duration: 0, locale: "en-US" } })
+    const wrapper = mount(TactAnimatedNumber, { props: { value: 0, duration: 0, locale: "en-US" } })
     await wrapper.setProps({ value: 1300 })
     expect(wrapper.text()).toBe("1,300")
     wrapper.unmount()
@@ -131,7 +131,7 @@ describe("design controls", () => {
       frames.pop()!(time)
       await nextTick()
     }
-    const wrapper = mount(UiAnimatedNumber, {
+    const wrapper = mount(TactAnimatedNumber, {
       props: { value: 0, duration: 1000, locale: "en-US" }
     })
     frames.length = 0

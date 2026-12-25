@@ -1,9 +1,9 @@
 import { flushPromises, mount } from "@vue/test-utils"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { nextTick } from "vue"
-import UiPhoneInput from "../src/components/ui/UiPhoneInput.vue"
+import TactPhoneInput from "../src/components/ui/TactPhoneInput.vue"
 
-describe("UiPhoneInput.vue", () => {
+describe("TactPhoneInput.vue", () => {
   const options = [
     { value: "90_Turkey", display: "+90 (Turkey)" },
     { value: "1_USA", display: "+1 (USA)" }
@@ -15,7 +15,7 @@ describe("UiPhoneInput.vue", () => {
   })
 
   it("cancels a pending search when the query is cleared", async () => {
-    const wrapper = mount(UiPhoneInput, {
+    const wrapper = mount(TactPhoneInput, {
       attachTo: document.body,
       props: { options, searchPlaceholder: "Find code" }
     })
@@ -34,7 +34,7 @@ describe("UiPhoneInput.vue", () => {
   })
 
   it("renders dial code, phone number, and error message", () => {
-    const wrapper = mount(UiPhoneInput, {
+    const wrapper = mount(TactPhoneInput, {
       props: {
         label: "Phone Number",
         code: options[0],
@@ -53,7 +53,7 @@ describe("UiPhoneInput.vue", () => {
   })
 
   it("selects a country code from portaled popover dropdown", async () => {
-    const wrapper = mount(UiPhoneInput, {
+    const wrapper = mount(TactPhoneInput, {
       attachTo: document.body,
       props: {
         label: "Phone Number",
@@ -79,7 +79,7 @@ describe("UiPhoneInput.vue", () => {
   })
 
   it("shows server results without filtering them again", async () => {
-    const wrapper = mount(UiPhoneInput, {
+    const wrapper = mount(TactPhoneInput, {
       attachTo: document.body,
       props: { options, searchPlaceholder: "Find code", serverFilter: true }
     })

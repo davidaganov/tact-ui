@@ -2,7 +2,7 @@ import { flushPromises, mount } from "@vue/test-utils"
 import { describe, expect, it, vi } from "vitest"
 import { h, nextTick } from "vue"
 import { AvatarImage } from "reka-ui"
-import { AppKitProvider, UiAvatar } from "../src"
+import { TactAvatar, TactProvider } from "../src"
 import { en, ru } from "../src/locales"
 
 const dialogHandlers = vi.hoisted(() => [] as ((files: Pick<FileList, "item">) => void)[])
@@ -15,9 +15,9 @@ vi.mock("@vueuse/core", async (importOriginal) => ({
   })
 }))
 
-describe("UiAvatar", () => {
+describe("TactAvatar", () => {
   it("renders fallback content and emits click in click mode", async () => {
-    const wrapper = mount(UiAvatar, {
+    const wrapper = mount(TactAvatar, {
       props: {
         compact: true,
         actionMode: "click"
@@ -35,7 +35,7 @@ describe("UiAvatar", () => {
   })
 
   it("shows uploading overlay when isUploading is true", () => {
-    const wrapper = mount(UiAvatar, {
+    const wrapper = mount(TactAvatar, {
       props: {
         isUploading: true
       }
@@ -44,23 +44,23 @@ describe("UiAvatar", () => {
     expect(wrapper.find(".animate-spin").exists()).toBe(true)
   })
 
-  it("uses localized labels from AppKitProvider and allows prop override", () => {
-    const localized = mount(AppKitProvider, {
+  it("uses localized labels from TactProvider and allows prop override", () => {
+    const localized = mount(TactProvider, {
       props: { locale: ru },
       slots: {
-        default: () => h(UiAvatar)
+        default: () => h(TactAvatar)
       }
     })
     expect(localized.find("button").attributes("aria-label")).toBe(ru.messages.avatar.change)
 
-    const overridden = mount(UiAvatar, {
+    const overridden = mount(TactAvatar, {
       props: { changeLabel: "Upload photo" }
     })
     expect(overridden.find("button").attributes("aria-label")).toBe("Upload photo")
   })
 
   it("keeps showing the current image until the source changes", async () => {
-    const wrapper = mount(UiAvatar, { props: { src: "/old.png" } })
+    const wrapper = mount(TactAvatar, { props: { src: "/old.png" } })
     const skeleton = () => wrapper.find(".skeleton-shimmer").exists()
     await flushPromises()
     expect(skeleton()).toBe(true)
@@ -82,7 +82,7 @@ describe("UiAvatar", () => {
   })
 
   it("is labelled by what a click does", () => {
-    const view = mount(UiAvatar, { props: { actionMode: "click" } })
+    const view = mount(TactAvatar, { props: { actionMode: "click" } })
     expect(view.get("button").attributes("aria-label")).toBe(en.messages.avatar.view)
   })
 })

@@ -2,20 +2,20 @@
 import { computed, ref } from "vue"
 import { Plus, Search, X } from "@lucide/vue"
 import {
-  AppKitProvider,
-  UiAlert,
-  UiAvatar,
-  UiButton,
-  UiCard,
-  UiDropdown,
-  UiInput,
-  UiSelect,
-  UiStatusBadge,
-  UiSwitch,
-  UiTable,
-  UiTableBody,
-  UiTableCell,
-  UiTableRow,
+  TactAlert,
+  TactAvatar,
+  TactButton,
+  TactCard,
+  TactDropdown,
+  TactInput,
+  TactProvider,
+  TactSelect,
+  TactStatusBadge,
+  TactSwitch,
+  TactTable,
+  TactTableBody,
+  TactTableCell,
+  TactTableRow,
   type UiTheme
 } from "../../../src"
 import { usePlaygroundI18n } from "../i18n"
@@ -58,7 +58,7 @@ const remove = (name: string) => {
 </script>
 
 <template>
-  <app-kit-provider
+  <tact-provider
     v-bind="props.theme"
     :locale="kitLocale"
     :scheme="props.dark ? 'dark' : 'light'"
@@ -76,21 +76,21 @@ const remove = (name: string) => {
 
       <div class="grid items-start gap-4 @[680px]/sample:grid-cols-2">
         <div class="min-w-0 space-y-4">
-          <ui-card class="flex flex-col gap-(--ui-gap)">
+          <tact-card class="flex flex-col gap-(--ui-gap)">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
-                <ui-avatar
+                <tact-avatar
                   compact
                   size-class="size-8"
                 >
                   <template #fallback>TS</template>
-                </ui-avatar>
+                </tact-avatar>
                 <div>
                   <h2 class="text-h5 text-fg-900">{{ t.themes.sample.visitors }}</h2>
                   <p class="text-fg-500 text-xs">{{ t.themes.sample.activeSessions }}</p>
                 </div>
               </div>
-              <ui-status-badge
+              <tact-status-badge
                 color="success"
                 variant="soft"
                 :label="weekly ? t.themes.sample.vsLastWeek : t.themes.sample.vsLastYear"
@@ -113,24 +113,24 @@ const remove = (name: string) => {
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex gap-1">
-                <ui-button
+                <tact-button
                   size="xs"
                   :variant="weekly ? 'soft' : 'ghost'"
                   :aria-pressed="weekly"
                   @click="weekly = true"
                 >
                   {{ t.themes.sample.days7 }}
-                </ui-button>
-                <ui-button
+                </tact-button>
+                <tact-button
                   size="xs"
                   :variant="weekly ? 'ghost' : 'soft'"
                   :aria-pressed="!weekly"
                   @click="weekly = false"
                 >
                   {{ t.themes.sample.months12 }}
-                </ui-button>
+                </tact-button>
               </div>
-              <ui-dropdown
+              <tact-dropdown
                 size="xs"
                 :items="[
                   { value: 'csv', label: t.themes.sample.exportCsv },
@@ -138,51 +138,51 @@ const remove = (name: string) => {
                 ]"
               />
             </div>
-          </ui-card>
+          </tact-card>
 
-          <ui-alert
+          <tact-alert
             color="info"
             variant="accent"
             :title="t.themes.sample.digestTitle"
           >
             {{ t.themes.sample.digestBody }}
-          </ui-alert>
+          </tact-alert>
 
           <div class="flex flex-wrap gap-2">
-            <ui-button size="sm">{{ t.themes.sample.primary }}</ui-button>
-            <ui-button
+            <tact-button size="sm">{{ t.themes.sample.primary }}</tact-button>
+            <tact-button
               size="sm"
               variant="soft"
             >
               {{ t.themes.sample.soft }}
-            </ui-button>
-            <ui-button
+            </tact-button>
+            <tact-button
               size="sm"
               variant="outline"
             >
               {{ t.themes.sample.outline }}
-            </ui-button>
-            <ui-button
+            </tact-button>
+            <tact-button
               size="sm"
               color="danger"
               variant="soft"
             >
               {{ t.themes.sample.delete }}
-            </ui-button>
+            </tact-button>
           </div>
         </div>
 
         <div class="min-w-0 space-y-4">
-          <ui-card class="flex flex-col gap-(--ui-gap)">
+          <tact-card class="flex flex-col gap-(--ui-gap)">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-h5 text-fg-900">{{ t.themes.sample.projects }}</h2>
-              <ui-status-badge
+              <tact-status-badge
                 color="primary"
                 :label="`${items.length} ${t.themes.sample.activeCount}`"
               />
             </div>
             <div class="flex items-center gap-2">
-              <ui-input
+              <tact-input
                 v-model="query"
                 size="sm"
                 class="min-w-0 flex-1"
@@ -191,21 +191,21 @@ const remove = (name: string) => {
                 :placeholder="t.themes.sample.findOrCreate"
                 @keydown.enter="add"
               />
-              <ui-button
+              <tact-button
                 size="sm"
                 :icon="Plus"
                 :aria-label="t.themes.sample.findOrCreate"
                 @click="add"
               />
             </div>
-            <ui-table class="min-w-0">
-              <ui-table-body>
-                <ui-table-row
+            <tact-table class="min-w-0">
+              <tact-table-body>
+                <tact-table-row
                   v-for="(name, index) in rows"
                   :key="name"
                   class="last:border-b-0"
                 >
-                  <ui-table-cell class="px-3">
+                  <tact-table-cell class="px-3">
                     <span class="flex items-center gap-2">
                       <span
                         class="size-2 shrink-0 rounded-full"
@@ -213,9 +213,9 @@ const remove = (name: string) => {
                       />
                       <span class="truncate">{{ name }}</span>
                     </span>
-                  </ui-table-cell>
-                  <ui-table-cell class="px-3 text-right">
-                    <ui-button
+                  </tact-table-cell>
+                  <tact-table-cell class="px-3 text-right">
+                    <tact-button
                       color="neutral"
                       variant="ghost"
                       size="xs"
@@ -223,41 +223,41 @@ const remove = (name: string) => {
                       :aria-label="name"
                       @click="() => remove(name)"
                     />
-                  </ui-table-cell>
-                </ui-table-row>
-              </ui-table-body>
-            </ui-table>
+                  </tact-table-cell>
+                </tact-table-row>
+              </tact-table-body>
+            </tact-table>
             <p
               v-if="!rows.length"
               class="text-fg-500 text-xs"
             >
               {{ t.themes.sample.pressPlusHint }}
             </p>
-          </ui-card>
+          </tact-card>
 
-          <ui-card class="flex flex-col gap-(--ui-gap)">
+          <tact-card class="flex flex-col gap-(--ui-gap)">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-h5 text-fg-900">{{ t.themes.sample.workspaceSettings }}</h2>
-              <ui-status-badge
+              <tact-status-badge
                 color="primary"
                 variant="dot"
                 :label="saved ? t.themes.sample.saved : t.themes.sample.draft"
               />
             </div>
             <div class="grid gap-(--ui-gap) @[520px]/sample:grid-cols-2">
-              <ui-input
+              <tact-input
                 v-model="profile"
                 :label="t.themes.sample.displayName"
                 @update:model-value="saved = false"
               />
-              <ui-input
+              <tact-input
                 v-model="email"
                 type="email"
                 :label="t.themes.sample.billingEmail"
                 @update:model-value="saved = false"
               />
             </div>
-            <ui-select
+            <tact-select
               v-model="role"
               :label="t.themes.sample.defaultTeam"
               width="w-full"
@@ -268,31 +268,31 @@ const remove = (name: string) => {
               ]"
               @update:model-value="saved = false"
             />
-            <ui-switch
+            <tact-switch
               v-model="reports"
               :label="t.themes.sample.weeklyReports"
               @update:model-value="saved = false"
             />
             <div class="flex justify-end gap-2 pt-1">
-              <ui-button
+              <tact-button
                 size="sm"
                 color="neutral"
                 variant="ghost"
                 @click="saved = false"
               >
                 {{ t.themes.actions.cancel }}
-              </ui-button>
-              <ui-button
+              </tact-button>
+              <tact-button
                 size="sm"
                 :disabled="saved"
                 @click="saved = true"
               >
                 {{ saved ? t.themes.sample.saved : t.themes.actions.save }}
-              </ui-button>
+              </tact-button>
             </div>
-          </ui-card>
+          </tact-card>
         </div>
       </div>
     </div>
-  </app-kit-provider>
+  </tact-provider>
 </template>

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue"
 import {
-  BaseCommandPalette,
   type CommandPaletteDisplayGroup,
   type CommandPaletteDisplayItem,
   type CommandPaletteLabels,
+  TactCommandPalette,
   tokenizeSearchQuery
 } from "../../../src"
 import { usePlaygroundI18n } from "../i18n"
@@ -138,7 +138,7 @@ watch(open, (isOpen) => {
 </script>
 
 <template>
-  <base-command-palette
+  <tact-command-palette
     v-model:open="open"
     v-model:query="query"
     v-model:selected-index="selectedIndex"

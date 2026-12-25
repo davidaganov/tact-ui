@@ -1,12 +1,12 @@
 import { flushPromises, mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { Search } from "@lucide/vue"
-import { BaseCommandPalette } from "../src"
+import { TactCommandPalette } from "../src"
 
-describe("BaseCommandPalette", () => {
+describe("TactCommandPalette", () => {
   it("shows grouped results and forwards selection and keyboard actions", async () => {
     const item = { id: "cars", title: "Find cars", icon: Search }
-    const wrapper = mount(BaseCommandPalette, {
+    const wrapper = mount(TactCommandPalette, {
       attachTo: document.body,
       props: {
         open: true,

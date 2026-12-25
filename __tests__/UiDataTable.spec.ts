@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { h } from "vue"
-import { AppKitProvider, type TableColumn, UiDataTable } from "../src"
+import { type TableColumn, TactDataTable, TactProvider } from "../src"
 import { ru } from "../src/locales"
 
 interface SampleRow {
@@ -20,9 +20,9 @@ const rows: SampleRow[] = [
   { _id: "2", name: "Beta", count: 25 }
 ]
 
-describe("UiDataTable", () => {
+describe("TactDataTable", () => {
   it("renders columns, rows, and custom cell slots", () => {
-    const wrapper = mount(UiDataTable, {
+    const wrapper = mount(TactDataTable, {
       props: { columns, rows },
       slots: {
         "cell-count": ({ value }: { value: unknown }) => `Total: ${String(value)}`
@@ -35,14 +35,14 @@ describe("UiDataTable", () => {
   })
 
   it("emits row-click when desktopClickable is true and ignores when false", async () => {
-    const clickable = mount(UiDataTable, {
+    const clickable = mount(TactDataTable, {
       props: { columns, rows, desktopClickable: true }
     })
 
     await clickable.find("tbody tr").trigger("click")
     expect(clickable.emitted("row-click")?.[0]).toEqual([rows[0]])
 
-    const nonClickable = mount(UiDataTable, {
+    const nonClickable = mount(TactDataTable, {
       props: { columns, rows, desktopClickable: false }
     })
 
@@ -51,7 +51,7 @@ describe("UiDataTable", () => {
   })
 
   it("cycles sort direction asc -> desc on sortable column click", async () => {
-    const wrapper = mount(UiDataTable, {
+    const wrapper = mount(TactDataTable, {
       props: { columns, rows, sortBy: "name", sortDirection: "asc" }
     })
 
@@ -64,7 +64,7 @@ describe("UiDataTable", () => {
   })
 
   it("renders skeleton rows when loading is true", () => {
-    const wrapper = mount(UiDataTable, {
+    const wrapper = mount(TactDataTable, {
       props: { columns, rows, loading: true, skeletonRows: 3 }
     })
 
@@ -73,15 +73,15 @@ describe("UiDataTable", () => {
   })
 
   it("renders localized empty state and custom empty-action slot", () => {
-    const localized = mount(AppKitProvider, {
+    const localized = mount(TactProvider, {
       props: { locale: ru },
       slots: {
-        default: () => h(UiDataTable, { columns, rows: [] })
+        default: () => h(TactDataTable, { columns, rows: [] })
       }
     })
     expect(localized.text()).toContain(ru.messages.common.noData)
 
-    const custom = mount(UiDataTable, {
+    const custom = mount(TactDataTable, {
       props: { columns, rows: [], emptyTitle: "Nothing here" },
       slots: {
         "empty-action": '<button type="button">Reload</button>'
@@ -92,7 +92,7 @@ describe("UiDataTable", () => {
   })
 
   it("applies mobileBreakpoint classes", () => {
-    const wrapper = mount(UiDataTable, {
+    const wrapper = mount(TactDataTable, {
       props: { columns, rows, mobileBreakpoint: "lg" }
     })
 

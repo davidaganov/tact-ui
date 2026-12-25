@@ -1,19 +1,19 @@
 import { flushPromises, mount } from "@vue/test-utils"
 import { describe, expect, it, vi } from "vitest"
 import { h, nextTick } from "vue"
-import { AppKitProvider, BaseConfirmDialog } from "../src"
+import { TactConfirmDialog, TactProvider } from "../src"
 import { ru } from "../src/locales"
 
-describe("BaseConfirmDialog", () => {
-  it("renders title, subtitle, default labels from AppKitProvider, and emits confirm on click", async () => {
+describe("TactConfirmDialog", () => {
+  it("renders title, subtitle, default labels from TactProvider, and emits confirm on click", async () => {
     const onUpdate = vi.fn()
     const onConfirm = vi.fn()
 
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       props: { locale: ru },
       slots: {
         default: () =>
-          h(BaseConfirmDialog, {
+          h(TactConfirmDialog, {
             modelValue: true,
             title: "Delete record?",
             subtitle: "This cannot be undone.",
@@ -46,7 +46,7 @@ describe("BaseConfirmDialog", () => {
     const onUpdate = vi.fn()
     const onConfirm = vi.fn()
 
-    const wrapper = mount(BaseConfirmDialog, {
+    const wrapper = mount(TactConfirmDialog, {
       props: {
         modelValue: true,
         title: "Reset?",
@@ -70,7 +70,7 @@ describe("BaseConfirmDialog", () => {
   })
 
   it("is described by its subtitle", async () => {
-    const wrapper = mount(BaseConfirmDialog, {
+    const wrapper = mount(TactConfirmDialog, {
       attachTo: document.body,
       props: { modelValue: true, title: "Delete?", subtitle: "This cannot be undone." }
     })

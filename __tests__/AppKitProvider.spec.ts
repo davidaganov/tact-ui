@@ -1,10 +1,10 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it, vi } from "vitest"
 import { defineComponent, h, ref } from "vue"
-import { AppKitProvider, UiButton, useUiKitConfig } from "../src"
+import { TactButton, TactProvider, useUiKitConfig } from "../src"
 import { en, resolveUiKitLocale, ru, tr, uiKitLocales } from "../src/locales"
 
-describe("AppKitProvider", () => {
+describe("TactProvider", () => {
   it("provides complete built-in translations for every supported locale", () => {
     expect(Object.keys(uiKitLocales)).toEqual([
       "da",
@@ -60,14 +60,14 @@ describe("AppKitProvider", () => {
     })
 
     const Host = defineComponent({
-      components: { AppKitProvider, Consumer },
+      components: { TactProvider, Consumer },
       setup() {
         return { activeCode, resolveUiKitLocale }
       },
       template: `
-        <app-kit-provider :locale="resolveUiKitLocale(activeCode)">
+        <tact-provider :locale="resolveUiKitLocale(activeCode)">
           <consumer />
-        </app-kit-provider>
+        </tact-provider>
       `
     })
 
@@ -93,7 +93,7 @@ describe("AppKitProvider", () => {
         "<span>{{ config.messages.value.common.close }}|{{ config.messages.value.common.cancel }}</span>"
     })
 
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       props: {
         locale: en,
         messages: {
@@ -110,7 +110,7 @@ describe("AppKitProvider", () => {
     expect(wrapper.text()).toBe("Dismiss|Cancel")
   })
 
-  it("uses injected linkComponent inside UiButton when `to` is provided", () => {
+  it("uses injected linkComponent inside TactButton when `to` is provided", () => {
     const CustomLink = defineComponent({
       props: {
         to: {
@@ -122,12 +122,12 @@ describe("AppKitProvider", () => {
         '<a class="custom-link" :data-to="typeof to === \'string\' ? to : to.path"><slot /></a>'
     })
 
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       props: {
         linkComponent: CustomLink
       },
       slots: {
-        default: () => h(UiButton, { to: "/companies" }, { default: () => "Companies" })
+        default: () => h(TactButton, { to: "/companies" }, { default: () => "Companies" })
       }
     })
 
@@ -140,7 +140,7 @@ describe("AppKitProvider", () => {
   it("keeps the app mounted when a theme appears or disappears", async () => {
     const onMounted = vi.fn()
     const Child = defineComponent({ mounted: onMounted, template: "<input />" })
-    const wrapper = mount(AppKitProvider, { slots: { default: () => h(Child) } })
+    const wrapper = mount(TactProvider, { slots: { default: () => h(Child) } })
     const input = wrapper.get("input").element
     expect(wrapper.find("[data-ui-scope]").exists()).toBe(false)
 
@@ -158,12 +158,12 @@ describe("AppKitProvider", () => {
       setup: () => ({ theme: useUiKitConfig().theme }),
       template: "<i>{{ theme.typography.scale }}|{{ theme.typography.headingWeight }}</i>"
     })
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       props: { typography: { scale: 1.2, headingWeight: 600 } },
       slots: {
         default: () =>
           h(
-            AppKitProvider,
+            TactProvider,
             { typography: { scale: undefined, headingWeight: 800 } },
             { default: () => h(Probe) }
           )

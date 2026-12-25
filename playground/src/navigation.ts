@@ -49,105 +49,126 @@ const COMPONENT_CATEGORIES: {
     group: "Inputs",
     icon: FormInput,
     names: [
-      "UiButton",
-      "UiInput",
-      "UiTextarea",
-      "UiSelect",
-      "UiSearchSelect",
-      "UiCheckbox",
-      "UiSwitch",
-      "UiRadioGroup",
-      "UiRange",
-      "UiPinInput",
-      "UiPhoneInput",
-      "UiColorPicker",
-      "UiDatePicker",
-      "UiDateRangePicker",
-      "UiTimePicker"
+      "TactButton",
+      "TactInput",
+      "TactTextarea",
+      "TactSelect",
+      "TactSearchSelect",
+      "TactCheckbox",
+      "TactSwitch",
+      "TactRadioGroup",
+      "TactRange",
+      "TactPinInput",
+      "TactPhoneInput",
+      "TactColorPicker",
+      "TactDatePicker",
+      "TactDateRangePicker",
+      "TactMonthRangePicker",
+      "TactTimePicker"
     ]
   },
   {
     group: "Navigation",
     icon: Navigation,
     names: [
-      "UiTabStrip",
-      "UiPillGroup",
-      "BasePillSwitcher",
-      "BaseBreadcrumb",
-      "BasePagination",
-      "BaseSidebar",
-      "BaseCommandPalette",
-      "UiDropdown",
-      "UiLocaleButton"
+      "TactTabStrip",
+      "TactPillGroup",
+      "TactPillSwitcher",
+      "TactBreadcrumb",
+      "TactPagination",
+      "TactSidebar",
+      "TactTopNav",
+      "TactMobileTabBar",
+      "TactCommandPalette",
+      "TactDropdown",
+      "TactLocaleButton"
     ]
   },
   {
     group: "Data & Display",
     icon: Database,
     names: [
-      "UiCard",
-      "UiTable",
-      "UiDataTable",
-      "UiAvatar",
-      "UiStatusBadge",
-      "UiAlert",
-      "UiProgressBar",
-      "UiSpinner",
-      "BaseStatGroup",
-      "BaseResourceCard",
-      "BaseEmptyState",
-      "BaseCollapse",
-      "BaseStatusPage",
-      "BaseLoadingScreen",
-      "BaseOfflineBanner",
-      "UiScrollBlock",
-      "UiAnimatedNumber",
-      "UiReveal",
-      "UiTransition"
+      "TactCard",
+      "TactTable",
+      "TactDataTable",
+      "TactAvatar",
+      "TactStatusBadge",
+      "TactAlert",
+      "TactProgressBar",
+      "TactSpinner",
+      "TactStatGroup",
+      "TactResourceCard",
+      "TactEmptyState",
+      "TactCollapse",
+      "TactStatusPage",
+      "TactLoadingScreen",
+      "TactOfflineBanner",
+      "TactScrollBlock",
+      "TactAnimatedNumber",
+      "TactCopyButton",
+      "TactReveal",
+      "TactTransition"
     ]
   },
   {
     group: "Typography & Headers",
     icon: Type,
-    names: ["BasePageHeader", "BaseSectionHeader", "BaseDetailHeader", "HeroSection"]
+    names: [
+      "TactPageHeader",
+      "TactSectionHeader",
+      "TactDetailHeader",
+      "TactHeroSection",
+      "TactKbd",
+      "TactDivider",
+      "TactProse"
+    ]
   },
   {
     group: "Overlays",
     icon: Layers,
     names: [
-      "UiDialog",
-      "BaseConfirmDialog",
-      "BaseUnsavedChangesDialog",
-      "BaseOptionPickerDialog",
-      "BaseDrawer",
-      "UiTooltip",
-      "BaseToastContainer"
+      "TactDialog",
+      "TactConfirmDialog",
+      "TactUnsavedChangesDialog",
+      "TactOptionPickerDialog",
+      "TactDrawer",
+      "TactModal",
+      "TactActionSheet",
+      "TactPopover",
+      "TactTooltip",
+      "TactToastContainer"
     ]
   },
   {
     group: "Filters & Media",
     icon: Filter,
     names: [
-      "BaseFilterBar",
-      "BaseFilterMenu",
-      "BaseSortingMenu",
-      "BaseImagesPanel",
-      "BaseAttachmentPreview"
+      "TactFilterBar",
+      "TactFilterMenu",
+      "TactMultiSelectPopover",
+      "TactSortingMenu",
+      "TactImagesPanel",
+      "TactAttachmentPreview"
     ]
   },
   {
     group: "Layouts & Blocks",
     icon: Boxes,
     names: [
-      "AppShell",
-      "SplitLayout",
-      "MetricCard",
-      "ActivityFeed",
-      "DataToolbar",
-      "SettingsRow",
-      "FormSection",
-      "AuthForm",
-      "PricingCard"
+      "TactAppShell",
+      "TactContainer",
+      "TactSplitLayout",
+      "TactMetricCard",
+      "TactActivityFeed",
+      "TactDataToolbar",
+      "TactSettingsRow",
+      "TactFormSection",
+      "TactAuthForm",
+      "TactPricingCard",
+      "TactThemeConfigurator",
+      "TactChatComposer",
+      "TactChatMessage",
+      "TactChatThinkingIndicator"
     ]
   }
 ]
@@ -155,23 +176,23 @@ const COMPONENT_CATEGORIES: {
 const catalogSet = new Set(catalog.map((entry) => entry.name))
 
 export const RELATED_SUBCOMPONENTS: Record<string, string[]> = {
-  UiTable: ["UiTableHeader", "UiTableBody", "UiTableRow", "UiTableHead", "UiTableCell"],
-  UiRadioGroup: ["UiRadioOption"],
-  BaseDrawer: ["BaseDrawerHeader", "BaseDrawerBody", "BaseDrawerActions"],
-  BaseSidebar: ["BaseSidebarNavGroup", "BaseSidebarNavItem"],
-  BaseToastContainer: ["BaseToastItem"],
-  BaseStatGroup: ["BaseStatWidget"],
-  BaseFilterMenu: ["BaseFilterMenuField"],
-  BaseImagesPanel: [
-    "BaseImageItem",
-    "BaseImageManagerDialog",
-    "BaseImagePreviewDialog",
-    "BaseImageUndoOverlay",
-    "BaseUploadDropzone"
+  TactTable: ["TactTableHeader", "TactTableBody", "TactTableRow", "TactTableHead", "TactTableCell"],
+  TactRadioGroup: ["TactRadioOption"],
+  TactDrawer: ["TactDrawerHeader", "TactDrawerBody", "TactDrawerActions"],
+  TactSidebar: ["TactSidebarNavGroup", "TactSidebarNavItem"],
+  TactToastContainer: ["TactToastItem"],
+  TactStatGroup: ["TactStatWidget"],
+  TactFilterMenu: ["TactFilterMenuField"],
+  TactImagesPanel: [
+    "TactImageItem",
+    "TactImageManagerDialog",
+    "TactImagePreviewDialog",
+    "TactImageUndoOverlay",
+    "TactUploadDropzone"
   ],
-  BaseCommandPalette: ["BaseCommandPaletteTrigger"],
-  UiLocaleButton: ["UiLocaleFlag"],
-  UiDateRangePicker: ["UiDateRangeCalendar"]
+  TactCommandPalette: ["TactCommandPaletteTrigger"],
+  TactLocaleButton: ["TactLocaleFlag"],
+  TactDateRangePicker: ["TactDateRangeCalendar"]
 }
 
 export const catalogCategories = COMPONENT_CATEGORIES.map((category) => ({

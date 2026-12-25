@@ -1,15 +1,15 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
-import { UiPillGroup, UiTabStrip } from "../src"
+import { TactPillGroup, TactTabStrip } from "../src"
 
-describe("UiTabStrip", () => {
+describe("TactTabStrip", () => {
   const options = [
     { value: "first", label: "First" },
     { value: "second", label: "Second" }
   ]
 
   it("marks selected tab and emits update:modelValue on click", async () => {
-    const wrapper = mount(UiTabStrip, {
+    const wrapper = mount(TactTabStrip, {
       props: { modelValue: "first", options, fullWidth: true, rounded: "sm" }
     })
 
@@ -23,7 +23,7 @@ describe("UiTabStrip", () => {
   })
 })
 
-describe("UiPillGroup", () => {
+describe("TactPillGroup", () => {
   const options = [
     { value: "a", label: "Alpha" },
     { value: "b", label: "Beta" },
@@ -31,7 +31,7 @@ describe("UiPillGroup", () => {
   ]
 
   it("emits update:modelValue in single-select mode and skips disabled options", async () => {
-    const wrapper = mount(UiPillGroup, {
+    const wrapper = mount(TactPillGroup, {
       props: { modelValue: "a", options, disabledValues: ["c"] }
     })
 
@@ -46,7 +46,7 @@ describe("UiPillGroup", () => {
   })
 
   it("emits toggle in multi-select mode", async () => {
-    const wrapper = mount(UiPillGroup, {
+    const wrapper = mount(TactPillGroup, {
       props: { options, selectedValues: ["a"] }
     })
 

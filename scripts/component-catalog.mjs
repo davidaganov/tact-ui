@@ -124,7 +124,7 @@ export const buildCatalog = () => {
       visit(parseTs(descriptor.scriptSetup?.content ?? ""))
 
       const slots = readSlots(file)
-      if (name === "UiButton") slots.push("default", "icon-left", "icon-right")
+      if (name === "TactButton") slots.push("default", "icon-left", "icon-right")
 
       return {
         name,
@@ -135,7 +135,7 @@ export const buildCatalog = () => {
         events,
         parts:
           parts
-            .get(name.replace(/^Ui/, ""))
+            .get(name.replace(/^Tact/, ""))
             ?.replaceAll('"', "")
             .split(/\s*\|\s*/)
             .filter(Boolean) ?? []

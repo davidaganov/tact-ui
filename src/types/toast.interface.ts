@@ -4,6 +4,8 @@ import type { ButtonVariant } from "./button.type"
 
 export type ToastType = "success" | "error" | "warning" | "info"
 
+export type ToastVariant = "solid" | "surface" | "soft"
+
 export type ToastPosition =
   "top" | "bottom" | "left" | "right" | "top-left" | "top-right" | "bottom-left" | "bottom-right"
 
@@ -17,6 +19,7 @@ export interface ToastAction {
 export interface ToastItem {
   id: string
   type: ToastType
+  variant?: ToastVariant
   message: string
   title?: string
   position?: ToastPosition
@@ -41,4 +44,5 @@ export interface ToastDefaults {
   timeout?: number
   position?: ToastPosition
   maxStack?: number
+  variant?: ToastVariant
 }

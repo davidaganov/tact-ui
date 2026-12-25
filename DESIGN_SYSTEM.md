@@ -1,6 +1,6 @@
-# Tact UI — Design System Specification
+# TactUI — Design System Specification
 
-> Framework-agnostic design contract, mathematical laws, and interaction rules for Tact UI. Use this document to port Tact UI's visual quality to any stack (React, Vue, Svelte, Angular, native CSS) or as a standing reference contract for AI coding agents.
+> Framework-agnostic design contract, mathematical laws, and interaction rules for TactUI. Use this document to port TactUI's visual quality to any stack (React, Vue, Svelte, Angular, native CSS) or as a standing reference contract for AI coding agents.
 
 ---
 

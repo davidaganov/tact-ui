@@ -1,4 +1,4 @@
-# Contributing to Tact UI
+# Contributing to TactUI
 
 Thanks for contributing to **tact-ui**. Follow this workflow so every change stays fast, accessible, and consistent with the design system.
 

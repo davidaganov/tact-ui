@@ -2,14 +2,14 @@ import { flushPromises, mount } from "@vue/test-utils"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { h, nextTick } from "vue"
 import {
-  AppKitProvider,
-  BaseAttachmentPreview,
-  BaseImageItem,
-  BaseImageManagerDialog,
-  BaseImagesPanel,
-  BaseUploadDropzone,
   isImageFile,
-  type MediaManagerItem
+  type MediaManagerItem,
+  TactAttachmentPreview,
+  TactImageItem,
+  TactImageManagerDialog,
+  TactImagesPanel,
+  TactProvider,
+  TactUploadDropzone
 } from "../src"
 
 describe("isImageFile", () => {
@@ -20,7 +20,7 @@ describe("isImageFile", () => {
   })
 })
 
-describe("BaseImagesPanel, BaseImageItem, BaseUploadDropzone & BaseImageManagerDialog", () => {
+describe("TactImagesPanel, TactImageItem, TactUploadDropzone & TactImageManagerDialog", () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })
@@ -31,17 +31,17 @@ describe("BaseImagesPanel, BaseImageItem, BaseUploadDropzone & BaseImageManagerD
     vi.restoreAllMocks()
   })
 
-  it("resolves media URLs via AppKitProvider and supports undo countdown before removal", async () => {
+  it("resolves media URLs via TactProvider and supports undo countdown before removal", async () => {
     const items: MediaManagerItem[] = [{ name: "car.jpg", url: "cars/car.jpg" }]
     const onRemove = vi.fn()
 
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       props: {
         resolveMediaUrl: (url: string) => `https://cdn.example.com/${url}`
       },
       slots: {
         default: () =>
-          h(BaseImagesPanel, {
+          h(TactImagesPanel, {
             items,
             onRemove
           })
@@ -77,7 +77,7 @@ describe("BaseImagesPanel, BaseImageItem, BaseUploadDropzone & BaseImageManagerD
     ]
     const onRemove = vi.fn()
 
-    const wrapper = mount(BaseImagesPanel, { props: { items, onRemove } })
+    const wrapper = mount(TactImagesPanel, { props: { items, onRemove } })
     await flushPromises()
 
     // A tile that is counting down hides its Remove button, so the next free one is always first.
@@ -121,7 +121,7 @@ describe("BaseImagesPanel, BaseImageItem, BaseUploadDropzone & BaseImageManagerD
     ]
     const onSelect = vi.fn()
 
-    const editWrapper = mount(BaseImagesPanel, {
+    const editWrapper = mount(TactImagesPanel, {
       props: {
         items,
         layout: "grid",
@@ -134,7 +134,7 @@ describe("BaseImagesPanel, BaseImageItem, BaseUploadDropzone & BaseImageManagerD
 
     await flushPromises()
     expect(editWrapper.findAll(".grid").length).toBe(1)
-    const cards = editWrapper.findAllComponents(BaseImageItem)
+    const cards = editWrapper.findAllComponents(TactImageItem)
     expect(cards).toHaveLength(2)
 
     // The picture covers the whole card, so this is where people click
@@ -150,7 +150,7 @@ describe("BaseImagesPanel, BaseImageItem, BaseUploadDropzone & BaseImageManagerD
     await editWrapper.setProps({ items: items.slice(1) })
     expect(editWrapper.get("[aria-pressed]").attributes("aria-pressed")).toBe("true")
 
-    const viewWrapper = mount(BaseImagesPanel, {
+    const viewWrapper = mount(TactImagesPanel, {
       props: {
         items,
         layout: "grid",
@@ -170,7 +170,7 @@ describe("BaseImagesPanel, BaseImageItem, BaseUploadDropzone & BaseImageManagerD
   it("confirms a pending removal when the dialog closes before the countdown ends", async () => {
     const items: MediaManagerItem[] = [{ name: "a.jpg", url: "https://example.com/a.jpg" }]
     const onRemove = vi.fn()
-    const wrapper = mount(BaseImageManagerDialog, {
+    const wrapper = mount(TactImageManagerDialog, {
       attachTo: document.body,
       props: {
         items,
@@ -193,9 +193,9 @@ describe("BaseImagesPanel, BaseImageItem, BaseUploadDropzone & BaseImageManagerD
   })
 
   it("shows the file name when the media URL cannot be resolved", async () => {
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       props: { resolveMediaUrl: () => Promise.reject(new Error("403")) },
-      slots: { default: () => h(BaseImageItem, { item: { name: "car.jpg", url: "car.jpg" } }) }
+      slots: { default: () => h(TactImageItem, { item: { name: "car.jpg", url: "car.jpg" } }) }
     })
     expect(wrapper.find(".skeleton-shimmer").exists()).toBe(true)
     await flushPromises()
@@ -209,7 +209,7 @@ describe("BaseImagesPanel, BaseImageItem, BaseUploadDropzone & BaseImageManagerD
     const revokeSpy = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {})
 
     const localFile = new File(["img"], "local.png", { type: "image/png" })
-    const wrapper = mount(BaseImageItem, {
+    const wrapper = mount(TactImageItem, {
       props: {
         item: { fileName: null, file: localFile, uploaded: false },
         height: 120
@@ -223,8 +223,8 @@ describe("BaseImagesPanel, BaseImageItem, BaseUploadDropzone & BaseImageManagerD
     expect(revokeSpy).toHaveBeenCalledWith("blob:local-preview")
   })
 
-  it("renders BaseUploadDropzone with custom slot and error", async () => {
-    const wrapper = mount(BaseUploadDropzone, {
+  it("renders TactUploadDropzone with custom slot and error", async () => {
+    const wrapper = mount(TactUploadDropzone, {
       props: {
         hasItems: true,
         isDragging: true,
@@ -241,8 +241,8 @@ describe("BaseImagesPanel, BaseImageItem, BaseUploadDropzone & BaseImageManagerD
     expect(wrapper.emitted("add")).toHaveLength(1)
   })
 
-  it("keeps BaseImageManagerDialog open when closing nested preview dialog", async () => {
-    const wrapper = mount(BaseImageManagerDialog, {
+  it("keeps TactImageManagerDialog open when closing nested preview dialog", async () => {
+    const wrapper = mount(TactImageManagerDialog, {
       attachTo: document.body,
       props: {
         title: "Photos",
@@ -288,9 +288,9 @@ describe("BaseImagesPanel, BaseImageItem, BaseUploadDropzone & BaseImageManagerD
   })
 })
 
-describe("BaseAttachmentPreview", () => {
+describe("TactAttachmentPreview", () => {
   it("renders image thumbnail card and document pill with remove emit", async () => {
-    const imageWrapper = mount(BaseAttachmentPreview, {
+    const imageWrapper = mount(TactAttachmentPreview, {
       props: {
         name: "photo.avif",
         url: "https://cdn.example.com/photo.avif",
@@ -302,7 +302,7 @@ describe("BaseAttachmentPreview", () => {
     await imageWrapper.find('button[aria-label="Remove"]').trigger("click")
     expect(imageWrapper.emitted("remove")).toHaveLength(1)
 
-    const docWrapper = mount(BaseAttachmentPreview, {
+    const docWrapper = mount(TactAttachmentPreview, {
       props: {
         name: "terms.pdf",
         url: "https://cdn.example.com/terms.pdf",
@@ -324,11 +324,11 @@ describe("BaseAttachmentPreview", () => {
     const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:local")
     const revokeUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {})
     const localFile = new File(["photo"], "local", { type: "image/png" })
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       props: { resolveMediaUrl },
       slots: {
         default: () =>
-          h(BaseAttachmentPreview, {
+          h(TactAttachmentPreview, {
             name: "protected",
             mimeType: "image/png",
             url: "/bff/protected"
@@ -349,7 +349,7 @@ describe("BaseAttachmentPreview", () => {
     wrapper.unmount()
     expect(revokeUrl).toHaveBeenCalledWith("blob:updated")
 
-    const local = mount(BaseAttachmentPreview, {
+    const local = mount(TactAttachmentPreview, {
       props: { name: localFile.name, file: localFile }
     })
     await nextTick()

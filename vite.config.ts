@@ -25,6 +25,7 @@ export default defineConfig({
     lib: {
       entry: {
         index: resolve(import.meta.dirname, "src/index.ts"),
+        unprefixed: resolve(import.meta.dirname, "src/unprefixed.ts"),
         "locales/index": resolve(import.meta.dirname, "src/locales/index.ts"),
         "nuxt/index": resolve(import.meta.dirname, "src/nuxt/index.ts"),
         "nuxt/toast.plugin": resolve(import.meta.dirname, "src/nuxt/toast.plugin.ts")

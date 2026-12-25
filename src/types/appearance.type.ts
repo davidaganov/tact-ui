@@ -1,7 +1,8 @@
 import type { ButtonSize, ButtonVariant } from "./button.type"
 import type { UiDropdownAlign } from "./dropdown.interface"
-import type { InputSize, TextareaResize } from "./input.type"
+import type { InputLabelPosition, InputSize, TextareaResize } from "./input.type"
 import type { StatusBadgeSize, StatusBadgeVariant } from "./status-badge.type"
+import type { TabStripRounded, TabStripSize, TabStripVariant } from "./tab-strip.interface"
 
 export type UiColor =
   | "secondary"
@@ -15,6 +16,7 @@ export type UiColor =
 export type AlertVariant = "soft" | "solid" | "outline" | "accent"
 export type CardVariant = "flat" | "outlined" | "elevated" | "tinted" | "glass"
 export type InputVariant = "outlined" | "filled" | "underlined" | "ghost"
+export type SelectVariant = "outlined" | "filled" | "ghost"
 
 export interface UiPartNames {
   DatePicker: "label" | "content" | "error" | "root" | "trigger"
@@ -34,6 +36,7 @@ export interface UiPartNames {
   Select: "root" | "label" | "trigger" | "content" | "option" | "indicator" | "error"
   Alert: "root" | "title" | "body" | "icon" | "close"
   StatusBadge: "root" | "dot"
+  TabStrip: "root" | "indicator" | "tab"
   Dropdown: "trigger" | "content" | "item" | "label" | "separator"
   DataTable: "root" | "table" | "head" | "row" | "cell" | "mobileRow"
   Dialog: "content" | "overlay"
@@ -50,10 +53,11 @@ export interface UiPartNames {
 }
 export type UiParts<K extends keyof UiPartNames> = Partial<Record<UiPartNames[K], string>>
 interface ComponentOptions {
-  Select: { size?: InputSize }
+  Select: { size?: InputSize; variant?: SelectVariant; width?: string }
   TimePicker: { size?: InputSize }
   DatePicker: { size?: InputSize }
   Textarea: { resize?: TextareaResize; rows?: number }
+  TabStrip: { variant?: TabStripVariant; rounded?: TabStripRounded; size?: TabStripSize }
   Dropdown: { align?: UiDropdownAlign }
   DateRangePicker: { align?: UiDropdownAlign }
   ColorPicker: { align?: UiDropdownAlign }
@@ -61,7 +65,7 @@ interface ComponentOptions {
   Alert: { color?: UiColor; variant?: AlertVariant }
   StatusBadge: { color?: UiColor; variant?: StatusBadgeVariant; size?: StatusBadgeSize }
   Card: { variant?: CardVariant; padding?: boolean }
-  Input: { variant?: InputVariant; size?: InputSize }
+  Input: { variant?: InputVariant; size?: InputSize; labelPosition?: InputLabelPosition }
   Dialog: { maxWidth?: string; backdrop?: "dim" | "blur" }
 }
 

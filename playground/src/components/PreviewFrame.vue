@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from "vue"
 import type { UiTheme } from "../../../src"
+import { usePlaygroundI18n } from "../i18n"
 
 const props = defineProps<{
   name: string
@@ -10,12 +11,14 @@ const props = defineProps<{
   dark: boolean
 }>()
 const frame = ref<HTMLIFrameElement>()
+const { lang } = usePlaygroundI18n()
 const send = () =>
   frame.value?.contentWindow?.postMessage(
-    JSON.parse(JSON.stringify({ type: "pure-preview", ...props })),
+    JSON.parse(JSON.stringify({ type: "pure-preview", ...props, lang: lang.value })),
     location.origin
   )
 watch(props, send, { deep: true })
+watch(lang, send)
 const ready = (event: MessageEvent) => {
   if (
     event.source === frame.value?.contentWindow &&

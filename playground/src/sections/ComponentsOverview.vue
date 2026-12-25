@@ -3,12 +3,12 @@ import catalog from "virtual:pure-catalog"
 import { computed, ref } from "vue"
 import { ArrowUpRight, SearchX } from "@lucide/vue"
 import {
-  BaseEmptyState,
-  BaseSearchField,
-  UiButton,
-  UiIcon,
-  UiStatusBadge,
-  UiTabStrip,
+  TactButton,
+  TactEmptyState,
+  TactIcon,
+  TactSearchField,
+  TactStatusBadge,
+  TactTabStrip,
   type UiTheme
 } from "../../../src"
 import ComponentPreview from "../components/ComponentPreview.vue"
@@ -29,22 +29,22 @@ const query = ref("")
 const catalogMap = new Map(catalog.map((entry) => [entry.name, entry]))
 
 const SKIP_MINI_PREVIEW = new Set([
-  "AppShell",
-  "SplitLayout",
-  "BaseSidebar",
-  "BaseStatusPage",
-  "BaseLoadingScreen",
-  "BaseOfflineBanner",
-  "HeroSection",
-  "BaseCommandPalette",
-  "BaseToastContainer",
-  "BaseImagesPanel",
-  "UiDateRangePicker",
-  "UiDataTable",
-  "UiScrollBlock",
-  "UiTransition",
-  "UiReveal",
-  "UiTable"
+  "TactAppShell",
+  "TactSplitLayout",
+  "TactSidebar",
+  "TactStatusPage",
+  "TactLoadingScreen",
+  "TactOfflineBanner",
+  "TactHeroSection",
+  "TactCommandPalette",
+  "TactToastContainer",
+  "TactImagesPanel",
+  "TactDateRangePicker",
+  "TactDataTable",
+  "TactScrollBlock",
+  "TactTransition",
+  "TactReveal",
+  "TactTable"
 ])
 
 const translateGroup = (group: string) => {
@@ -100,7 +100,7 @@ const items = computed(() => {
         </p>
       </div>
       <div class="min-w-0 overflow-x-auto">
-        <ui-tab-strip
+        <tact-tab-strip
           v-model="tab"
           rounded="md"
           :options="[
@@ -118,15 +118,15 @@ const items = computed(() => {
     >
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-1.5">
-          <ui-button
+          <tact-button
             size="xs"
             :color="activeCategory === 'all' ? 'primary' : 'neutral'"
             :variant="activeCategory === 'all' ? 'soft' : 'ghost'"
             @click="activeCategory = 'all'"
           >
             {{ t.components.allCategories }}
-          </ui-button>
-          <ui-button
+          </tact-button>
+          <tact-button
             v-for="cat in catalogCategories"
             :key="cat.group"
             size="xs"
@@ -135,10 +135,10 @@ const items = computed(() => {
             @click="activeCategory = cat.group"
           >
             {{ translateGroup(cat.group) }}
-          </ui-button>
+          </tact-button>
         </div>
 
-        <base-search-field
+        <tact-search-field
           v-model="query"
           size="sm"
           :placeholder="t.nav.filterComponents"
@@ -177,7 +177,7 @@ const items = computed(() => {
               v-else
               class="text-fg-400 flex flex-col items-center gap-1.5"
             >
-              <ui-icon
+              <tact-icon
                 :icon="item.icon"
                 :size="24"
               />
@@ -194,13 +194,13 @@ const items = computed(() => {
                   >
                     {{ item.name }}
                   </span>
-                  <ui-icon
+                  <tact-icon
                     :icon="ArrowUpRight"
                     :size="14"
                     class="text-fg-400 group-hover:text-primary shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   />
                 </div>
-                <ui-status-badge
+                <tact-status-badge
                   size="xxs"
                   color="neutral"
                   variant="soft"
@@ -221,7 +221,7 @@ const items = computed(() => {
         </a>
       </div>
 
-      <base-empty-state
+      <tact-empty-state
         v-else
         :title="t.nav.noMatches"
         :description="t.nav.tryAnotherName"

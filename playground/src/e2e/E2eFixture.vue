@@ -3,42 +3,42 @@ import { computed, defineAsyncComponent, onMounted, ref } from "vue"
 import { DialogDescription, DialogTitle } from "reka-ui"
 import { Trash2 } from "@lucide/vue"
 import {
-  AppKitProvider,
-  BaseCollapse,
-  BaseConfirmDialog,
-  BaseDrawer,
-  BaseFilterMenu,
-  BaseImagesPanel,
-  BaseResourceCard,
-  BaseSidebar,
-  BaseSidebarNavItem,
-  BaseSortingMenu,
-  BaseToastContainer,
   type FilterFieldDefinition,
   type FilterValues,
   resolveUiTheme,
   type SortValue,
-  UiAlert,
-  UiButton,
-  UiColorPicker,
-  UiDatePicker,
-  UiDateRangePicker,
-  UiDialog,
-  UiDropdown,
-  UiInput,
-  UiPhoneInput,
-  UiPillGroup,
-  UiPinInput,
+  TactAlert,
+  TactButton,
+  TactCollapse,
+  TactColorPicker,
+  TactConfirmDialog,
+  TactDatePicker,
+  TactDateRangePicker,
+  TactDialog,
+  TactDrawer,
+  TactDropdown,
+  TactFilterMenu,
+  TactImagesPanel,
+  TactInput,
+  TactPhoneInput,
+  TactPillGroup,
+  TactPinInput,
+  TactProvider,
+  TactResourceCard,
+  TactScrollBlock,
+  TactSearchSelect,
+  TactSelect,
+  TactSidebar,
+  TactSidebarNavItem,
+  TactSortingMenu,
+  TactStatusBadge,
+  TactTabStrip,
+  TactTextarea,
+  TactTimePicker,
+  TactToastContainer,
+  TactTooltip,
   type UiPreset,
   uiPresets,
-  UiScrollBlock,
-  UiSearchSelect,
-  UiSelect,
-  UiStatusBadge,
-  UiTabStrip,
-  UiTextarea,
-  UiTimePicker,
-  UiTooltip,
   useToast
 } from "../../../src"
 import PlaygroundCommandPalette from "../components/PlaygroundCommandPalette.vue"
@@ -87,7 +87,7 @@ const to = ref("2026-08-18")
 const filters = ref<FilterValues>({})
 const sort = ref<SortValue>({ field: "v1", order: "asc" })
 const code = ref<(typeof codes)[number] | null>(null)
-const scrollBlock = ref<InstanceType<typeof UiScrollBlock> | null>(null)
+const scrollBlock = ref<InstanceType<typeof TactScrollBlock> | null>(null)
 const events = ref<string[]>([])
 
 const liveError = computed(() =>
@@ -110,7 +110,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <app-kit-provider
+  <tact-provider
     :preset="preset"
     :scheme="scheme"
   >
@@ -123,7 +123,7 @@ onMounted(() => {
             ? { title: 'Edit project', 'data-testid': 'dialog' }
             : { maxWidth: 'max-w-lg', testId: 'dialog' }
         "
-        :is="isDrawer ? BaseDrawer : UiDialog"
+        :is="isDrawer ? TactDrawer : TactDialog"
         v-if="scenario === 'dialog' || scenario === 'toasts'"
         v-model="open"
       >
@@ -136,73 +136,73 @@ onMounted(() => {
           class="space-y-3 pt-4"
           data-testid="fields"
         >
-          <ui-select
-            v-if="isPopup('UiSelect')"
+          <tact-select
+            v-if="isPopup('TactSelect')"
             v-model="selected"
             label="Select"
             :options="options"
           />
-          <ui-search-select
-            v-if="isPopup('UiSearchSelect')"
+          <tact-search-select
+            v-if="isPopup('TactSearchSelect')"
             v-model="selected"
             label="Search select"
             :options="options"
           />
-          <ui-phone-input
-            v-if="isPopup('UiPhoneInput')"
+          <tact-phone-input
+            v-if="isPopup('TactPhoneInput')"
             v-model:code="code"
             v-model:number="text"
             label="Phone"
             :options="codes"
           />
-          <ui-dropdown
-            v-if="isPopup('UiDropdown')"
+          <tact-dropdown
+            v-if="isPopup('TactDropdown')"
             :items="options"
           />
-          <ui-color-picker
-            v-if="isPopup('UiColorPicker')"
+          <tact-color-picker
+            v-if="isPopup('TactColorPicker')"
             v-model="color"
           />
-          <ui-date-picker
-            v-if="isPopup('UiDatePicker')"
+          <tact-date-picker
+            v-if="isPopup('TactDatePicker')"
             v-model="date"
             label="Date"
           />
-          <ui-time-picker
-            v-if="isPopup('UiTimePicker')"
+          <tact-time-picker
+            v-if="isPopup('TactTimePicker')"
             v-model="time"
             label="Time"
           />
-          <ui-date-range-picker
-            v-if="isPopup('UiDateRangePicker')"
+          <tact-date-range-picker
+            v-if="isPopup('TactDateRangePicker')"
             v-model:from="from"
             v-model:to="to"
           />
-          <base-filter-menu
-            v-if="isPopup('BaseFilterMenu')"
+          <tact-filter-menu
+            v-if="isPopup('TactFilterMenu')"
             v-model="filters"
             :fields="fields"
           />
-          <base-sorting-menu
-            v-if="isPopup('BaseSortingMenu')"
+          <tact-sorting-menu
+            v-if="isPopup('TactSortingMenu')"
             v-model="sort"
             :options="options"
           />
-          <ui-button
-            v-if="isPopup('UiTooltip')"
+          <tact-button
+            v-if="isPopup('TactTooltip')"
             :icon="Trash2"
             title="Delete the project"
           />
         </div>
       </component>
-      <base-toast-container v-if="scenario === 'toasts'" />
+      <tact-toast-container v-if="scenario === 'toasts'" />
 
       <div
         v-else-if="scenario === 'filters'"
         class="flex"
         :style="{ justifyContent: align }"
       >
-        <base-filter-menu
+        <tact-filter-menu
           v-model="filters"
           :fields="fields"
         />
@@ -212,16 +212,16 @@ onMounted(() => {
         v-else-if="scenario === 'fields'"
         class="max-w-xs space-y-6"
       >
-        <ui-input
+        <tact-input
           v-model="text"
           placeholder="Live validation"
           :error="liveError"
         />
-        <ui-input
+        <tact-input
           label="Email"
           error="Required"
         />
-        <ui-date-picker
+        <tact-date-picker
           v-model="date"
           label="Date"
         />
@@ -231,14 +231,14 @@ onMounted(() => {
         v-else-if="scenario === 'selects'"
         class="max-w-xs space-y-6"
       >
-        <ui-search-select
+        <tact-search-select
           v-model="selected"
           label="Country"
           test-id="list"
           :options="options"
           @clear="report('clear')"
         />
-        <ui-select
+        <tact-select
           v-model="selected"
           searchable
           label="Team"
@@ -250,27 +250,27 @@ onMounted(() => {
         v-else-if="scenario === 'cards'"
         class="max-w-sm space-y-4"
       >
-        <base-resource-card
+        <tact-resource-card
           title="Projects"
           to="#opened"
         />
-        <base-resource-card
+        <tact-resource-card
           clickable
           title="Settings"
           description="Members and billing"
           @click="report('card')"
         >
           <template #meta>
-            <ui-tooltip content="Not finished yet"><span>Beta</span></ui-tooltip>
+            <tact-tooltip content="Not finished yet"><span>Beta</span></tact-tooltip>
           </template>
           <template #footer>
-            <ui-button @click="report('button')">Archive</ui-button>
-            <ui-input
+            <tact-button @click="report('button')">Archive</tact-button>
+            <tact-input
               v-model="text"
               aria-label="Note"
             />
           </template>
-        </base-resource-card>
+        </tact-resource-card>
       </div>
 
       <div
@@ -278,10 +278,10 @@ onMounted(() => {
         class="min-h-[200vh]"
       >
         <header class="sticky top-0 flex gap-2">
-          <ui-button @click="open = true">Open</ui-button>
-          <ui-dropdown :items="options" />
+          <tact-button @click="open = true">Open</tact-button>
+          <tact-dropdown :items="options" />
         </header>
-        <ui-dialog v-model="open"><dialog-title>Page dialog</dialog-title></ui-dialog>
+        <tact-dialog v-model="open"><dialog-title>Page dialog</dialog-title></tact-dialog>
       </div>
 
       <catalog-fixture
@@ -299,21 +299,21 @@ onMounted(() => {
           :key="variant"
           class="flex flex-wrap gap-2"
         >
-          <ui-button
+          <tact-button
             v-for="tone in tones"
             :key="tone"
             :variant="variant"
             :color="tone"
           >
             {{ tone }}
-          </ui-button>
+          </tact-button>
         </div>
         <div
           v-for="variant in badgeVariants"
           :key="variant"
           class="flex flex-wrap gap-2"
         >
-          <ui-status-badge
+          <tact-status-badge
             v-for="tone in tones"
             :key="tone"
             :variant="variant"
@@ -326,7 +326,7 @@ onMounted(() => {
           :key="variant"
           class="grid grid-cols-4 gap-2"
         >
-          <ui-alert
+          <tact-alert
             v-for="tone in tones"
             :key="tone"
             :variant="variant"
@@ -334,45 +334,45 @@ onMounted(() => {
             :title="tone"
           >
             Message
-          </ui-alert>
+          </tact-alert>
         </div>
-        <ui-tab-strip
+        <tact-tab-strip
           v-model="selected"
           :options="options.slice(0, 3)"
         />
-        <ui-pill-group
+        <tact-pill-group
           v-model="selected"
           :options="options.slice(0, 3)"
         />
-        <ui-input
+        <tact-input
           label="Email"
           placeholder="name@example.com"
           error="Required"
         />
-        <ui-textarea
+        <tact-textarea
           label="Note"
           placeholder="Optional"
           error="Too long"
         />
-        <ui-select
+        <tact-select
           label="Team"
           placeholder="Choose a team"
           error="Required"
           :options="options"
         />
-        <ui-search-select
+        <tact-search-select
           label="Country"
           placeholder="Choose a country"
           error="Required"
           :options="options"
         />
-        <ui-pin-input
+        <tact-pin-input
           error
           model-value="1234"
         />
       </div>
 
-      <base-images-panel
+      <tact-images-panel
         v-else-if="scenario === 'images'"
         layout="grid"
         selectable
@@ -381,19 +381,19 @@ onMounted(() => {
       />
 
       <template v-else-if="scenario === 'hidden'">
-        <ui-button>Before</ui-button>
-        <base-sidebar :open="false">
-          <base-sidebar-nav-item :item="{ key: 'a', label: 'Off-screen link' }" />
-        </base-sidebar>
-        <base-collapse summary="Details">
+        <tact-button>Before</tact-button>
+        <tact-sidebar :open="false">
+          <tact-sidebar-nav-item :item="{ key: 'a', label: 'Off-screen link' }" />
+        </tact-sidebar>
+        <tact-collapse summary="Details">
           <a href="#collapsed">Collapsed link</a>
-        </base-collapse>
-        <ui-button>After</ui-button>
+        </tact-collapse>
+        <tact-button>After</tact-button>
       </template>
 
       <template v-else-if="scenario === 'scroll'">
-        <ui-button @click="scrollBlock?.scrollToBottom()">Scroll down</ui-button>
-        <ui-scroll-block
+        <tact-button @click="scrollBlock?.scrollToBottom()">Scroll down</tact-button>
+        <tact-scroll-block
           ref="scrollBlock"
           height="120px"
         >
@@ -403,19 +403,19 @@ onMounted(() => {
           >
             Line {{ line }}
           </p>
-        </ui-scroll-block>
+        </tact-scroll-block>
       </template>
 
-      <base-drawer
+      <tact-drawer
         v-else-if="scenario === 'drawer'"
         v-model="open"
         show-back
         title="Project"
       >
-        <ui-input label="Name" />
-      </base-drawer>
+        <tact-input label="Name" />
+      </tact-drawer>
 
-      <base-confirm-dialog
+      <tact-confirm-dialog
         v-else-if="scenario === 'confirm'"
         v-model="open"
         title="Delete the project?"
@@ -427,5 +427,5 @@ onMounted(() => {
         v-model:open="open"
       />
     </main>
-  </app-kit-provider>
+  </tact-provider>
 </template>

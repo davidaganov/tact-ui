@@ -3,17 +3,17 @@ import { describe, expect, it } from "vitest"
 import { h } from "vue"
 import { Activity, Check } from "@lucide/vue"
 import {
-  AppKitProvider,
-  BasePagination,
-  BaseStatGroup,
-  BaseStatWidget,
-  type StatGroupItem
+  type StatGroupItem,
+  TactPagination,
+  TactProvider,
+  TactStatGroup,
+  TactStatWidget
 } from "../src"
 import { ru } from "../src/locales"
 
-describe("BaseStatWidget & BaseStatGroup", () => {
-  it("renders BaseStatWidget loading and static states cleanly", async () => {
-    const wrapper = mount(BaseStatWidget, {
+describe("TactStatWidget & TactStatGroup", () => {
+  it("renders TactStatWidget loading and static states cleanly", async () => {
+    const wrapper = mount(TactStatWidget, {
       props: {
         icon: Activity,
         label: "Total",
@@ -60,7 +60,7 @@ describe("BaseStatWidget & BaseStatGroup", () => {
       }
     ]
 
-    const group = mount(BaseStatGroup, {
+    const group = mount(TactStatGroup, {
       props: {
         items,
         activeKey: "active" as Key,
@@ -78,13 +78,13 @@ describe("BaseStatWidget & BaseStatGroup", () => {
   })
 })
 
-describe("BasePagination", () => {
+describe("TactPagination", () => {
   it("formats localized range and emits next/prev page updates", async () => {
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       props: { locale: ru },
       slots: {
         default: () =>
-          h(BasePagination, {
+          h(TactPagination, {
             page: 2,
             pageSize: 10,
             total: 25
@@ -94,7 +94,7 @@ describe("BasePagination", () => {
 
     expect(wrapper.text()).toContain("Показано 11–20 из 25")
 
-    const pagination = wrapper.findComponent(BasePagination)
+    const pagination = wrapper.findComponent(TactPagination)
     const buttons = pagination.findAll("button")
     await buttons[0]!.trigger("click")
     await buttons[1]!.trigger("click")
@@ -103,7 +103,7 @@ describe("BasePagination", () => {
   })
 
   it("shows localized empty message when total is zero", () => {
-    const wrapper = mount(BasePagination, {
+    const wrapper = mount(TactPagination, {
       props: {
         page: 1,
         pageSize: 10,
@@ -118,7 +118,7 @@ describe("BasePagination", () => {
   })
 
   it("leads back to the last page when the current one no longer exists", async () => {
-    const wrapper = mount(BasePagination, { props: { page: 7, pageSize: 10, total: 25 } })
+    const wrapper = mount(TactPagination, { props: { page: 7, pageSize: 10, total: 25 } })
     expect(wrapper.text()).toContain("No results")
 
     const [previous, next] = wrapper.findAll("button")

@@ -1,10 +1,10 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
-import { UiDataTableSkeleton } from "../src"
+import { TactDataTableSkeleton } from "../src"
 
-describe("UiDataTableSkeleton", () => {
+describe("TactDataTableSkeleton", () => {
   it("renders configured rows, cols, avatar, and mobileBreakpoint", () => {
-    const wrapper = mount(UiDataTableSkeleton, {
+    const wrapper = mount(TactDataTableSkeleton, {
       props: {
         rows: 3,
         cols: 4,

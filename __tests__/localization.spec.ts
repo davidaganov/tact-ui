@@ -2,18 +2,18 @@ import { flushPromises, mount } from "@vue/test-utils"
 import { afterEach, describe, expect, it } from "vitest"
 import { type Component, h } from "vue"
 import {
-  AppKitProvider,
-  BaseBreadcrumb,
-  BaseDrawer,
-  BasePillSwitcher,
-  BaseSearchField,
-  BaseSidebarNavGroup,
-  BaseSidebarNavItem,
-  UiAvatar,
-  UiColorPicker,
-  UiDropdown,
-  UiPinInput,
-  UiRange
+  TactAvatar,
+  TactBreadcrumb,
+  TactColorPicker,
+  TactDrawer,
+  TactDropdown,
+  TactPillSwitcher,
+  TactPinInput,
+  TactProvider,
+  TactRange,
+  TactSearchField,
+  TactSidebarNavGroup,
+  TactSidebarNavItem
 } from "../src"
 import { ru } from "../src/locales"
 
@@ -27,38 +27,38 @@ afterEach(() => {
 
 describe("built-in labels", () => {
   it.each<[string, Component, Record<string, unknown>, string[]]>([
-    ["BaseBreadcrumb", BaseBreadcrumb, { items: [{ label: "А" }] }, [common.breadcrumb]],
-    ["BaseDrawer", BaseDrawer, { modelValue: true }, [common.panel, common.close]],
+    ["TactBreadcrumb", TactBreadcrumb, { items: [{ label: "А" }] }, [common.breadcrumb]],
+    ["TactDrawer", TactDrawer, { modelValue: true }, [common.panel, common.close]],
     [
-      "BasePillSwitcher",
-      BasePillSwitcher,
+      "TactPillSwitcher",
+      TactPillSwitcher,
       { modelValue: "a", items: ["a"], mutedItems: ["a"], canToggleItem: true },
       [common.enable]
     ],
-    ["BaseSearchField", BaseSearchField, { modelValue: "а" }, [common.search, common.clear]],
+    ["TactSearchField", TactSearchField, { modelValue: "а" }, [common.search, common.clear]],
     [
-      "BaseSidebarNavGroup",
-      BaseSidebarNavGroup,
+      "TactSidebarNavGroup",
+      TactSidebarNavGroup,
       { label: "А", count: 9, hiddenCount: 4, open: true },
       [common.filter, common.showMore]
     ],
     [
-      "BaseSidebarNavItem",
-      BaseSidebarNavItem,
+      "TactSidebarNavItem",
+      TactSidebarNavItem,
       { item: { ...item, children: [item] } },
       [common.toggleSubmenu]
     ],
-    ["UiAvatar", UiAvatar, { src: "/a.png" }, [avatar.alt, avatar.change]],
-    ["UiDropdown", UiDropdown, { items }, [common.actions]],
-    ["UiPinInput", UiPinInput, { length: 4 }, ["Цифра 1 из 4"]],
+    ["TactAvatar", TactAvatar, { src: "/a.png" }, [avatar.alt, avatar.change]],
+    ["TactDropdown", TactDropdown, { items }, [common.actions]],
+    ["TactPinInput", TactPinInput, { length: 4 }, ["Цифра 1 из 4"]],
     [
-      "UiRange",
-      UiRange,
+      "TactRange",
+      TactRange,
       { mode: "range", label: "Цена", min: 0, max: 9, modelValue: [1, 5] },
       [`Цена ${common.min}`, `Цена ${common.max}`]
     ]
   ])("%s follows the locale", async (_name, component, props, labels) => {
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       attachTo: document.body,
       props: { locale: ru },
       slots: { default: () => h(component, props) }
@@ -68,11 +68,11 @@ describe("built-in labels", () => {
     wrapper.unmount()
   })
 
-  it("UiColorPicker names its HEX field in the current language", async () => {
-    const wrapper = mount(AppKitProvider, {
+  it("TactColorPicker names its HEX field in the current language", async () => {
+    const wrapper = mount(TactProvider, {
       attachTo: document.body,
       props: { locale: ru },
-      slots: { default: () => h(UiColorPicker) }
+      slots: { default: () => h(TactColorPicker) }
     })
     await wrapper.get("button").trigger("click")
     await flushPromises()

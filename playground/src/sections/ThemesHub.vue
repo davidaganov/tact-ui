@@ -14,23 +14,23 @@ import {
   Upload
 } from "@lucide/vue"
 import {
-  AppKitProvider,
   auditUiTheme,
   fontPresets,
   isUiThemeOptions,
   resolveUiTheme,
-  UiAnimatedNumber,
-  UiButton,
-  UiCard,
-  UiDialog,
-  UiDropdown,
+  TactAnimatedNumber,
+  TactButton,
+  TactCard,
+  TactDialog,
+  TactDropdown,
+  TactInput,
+  TactProvider,
+  TactReveal,
+  TactSelect,
+  TactTabStrip,
   type UiDropdownItem,
-  UiInput,
   type UiPreset,
   uiPresets,
-  UiReveal,
-  UiSelect,
-  UiTabStrip,
   type UiTheme,
   useToast
 } from "../../../src"
@@ -239,7 +239,7 @@ onMounted(() => {
 
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="min-w-0 overflow-x-auto">
-        <ui-tab-strip
+        <tact-tab-strip
           v-model="activeTab"
           rounded="md"
           :options="themeTabOptions"
@@ -254,7 +254,7 @@ onMounted(() => {
           accept=".json,.ts"
           @change="handleImportFile"
         />
-        <ui-button
+        <tact-button
           size="sm"
           variant="soft"
           :prepend-icon="Check"
@@ -262,15 +262,15 @@ onMounted(() => {
           @click="handleApplyToSite"
         >
           {{ t.themes.actions.apply }}
-        </ui-button>
-        <ui-button
+        </tact-button>
+        <tact-button
           size="sm"
           :prepend-icon="Download"
           @click="exportOpen = true"
         >
           {{ t.themes.actions.export }}
-        </ui-button>
-        <ui-dropdown
+        </tact-button>
+        <tact-dropdown
           size="sm"
           :items="moreActions"
           @select="handleMoreAction"
@@ -308,13 +308,13 @@ onMounted(() => {
           :dark="props.dark"
         />
 
-        <app-kit-provider
+        <tact-provider
           v-else-if="activeTab === 'typography'"
           v-bind="theme"
           :locale="kitLocale"
           :scheme="props.dark ? 'dark' : 'light'"
         >
-          <ui-card class="space-y-4">
+          <tact-card class="space-y-4">
             <p class="text-fg-500 font-mono text-xs">
               {{ fontPresets[theme.typography.preset].join(" / ") }}
             </p>
@@ -328,40 +328,40 @@ onMounted(() => {
               0123456789 · $12,490.85
             </div>
             <p class="text-body-sm text-fg-500 tabular-nums">Aa Bb Cc · Аа Бб Вв · 09:41 AM</p>
-          </ui-card>
-        </app-kit-provider>
+          </tact-card>
+        </tact-provider>
 
-        <app-kit-provider
+        <tact-provider
           v-else-if="activeTab === 'motion'"
           v-bind="theme"
           :locale="kitLocale"
           :scheme="props.dark ? 'dark' : 'light'"
         >
-          <ui-card class="space-y-4">
+          <tact-card class="space-y-4">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-h5 text-fg-900 font-semibold">{{ t.themes.stage.entranceTitle }}</h2>
-              <ui-button
+              <tact-button
                 size="xs"
                 variant="ghost"
                 :prepend-icon="RefreshCw"
                 @click="motionReplay++"
               >
                 {{ t.themes.actions.replay }}
-              </ui-button>
+              </tact-button>
             </div>
-            <ui-reveal :key="motionReplay">
+            <tact-reveal :key="motionReplay">
               <p class="text-fg-500 text-xs">{{ t.themes.stage.monthlyUsers }}</p>
               <p class="text-h1 text-fg-900 mt-1 tabular-nums">
-                <ui-animated-number :value="12480 + motionReplay * 235" />
+                <tact-animated-number :value="12480 + motionReplay * 235" />
               </p>
-            </ui-reveal>
-          </ui-card>
-        </app-kit-provider>
+            </tact-reveal>
+          </tact-card>
+        </tact-provider>
 
-        <ui-card class="space-y-4">
+        <tact-card class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-              <ui-button
+              <tact-button
                 size="sm"
                 color="neutral"
                 :variant="inspectorOpen ? 'ghost' : 'soft'"
@@ -371,7 +371,7 @@ onMounted(() => {
                 class="hidden lg:inline-flex"
                 @click="inspectorOpen = !inspectorOpen"
               />
-              <ui-tab-strip
+              <tact-tab-strip
                 v-model="view"
                 rounded="sm"
                 :options="[
@@ -380,7 +380,7 @@ onMounted(() => {
                   { value: 'compare', label: t.themes.stage.compare }
                 ]"
               />
-              <ui-button
+              <tact-button
                 size="sm"
                 color="neutral"
                 :variant="mobile ? 'soft' : 'ghost'"
@@ -397,7 +397,7 @@ onMounted(() => {
               class="flex items-center gap-2"
             >
               <span class="text-fg-500 text-xs">{{ t.themes.stage.compareAgainst }}</span>
-              <ui-select
+              <tact-select
                 size="sm"
                 :label="t.themes.stage.compareAgainst"
                 hide-label
@@ -443,7 +443,7 @@ onMounted(() => {
               :mobile="false"
             />
           </div>
-        </ui-card>
+        </tact-card>
       </div>
     </div>
 
@@ -453,7 +453,7 @@ onMounted(() => {
       :theme="theme"
     />
 
-    <ui-dialog
+    <tact-dialog
       v-model="saveOpen"
       max-width="max-w-sm"
     >
@@ -466,7 +466,7 @@ onMounted(() => {
             {{ t.themes.saveDialog.description }}
           </dialog-description>
         </div>
-        <ui-input
+        <tact-input
           v-model="saveName"
           :label="t.themes.saveDialog.name"
           maxlength="40"
@@ -474,22 +474,22 @@ onMounted(() => {
           @keydown.enter="handleSaveTheme"
         />
         <div class="flex justify-end gap-2">
-          <ui-button
+          <tact-button
             size="sm"
             variant="ghost"
             @click="saveOpen = false"
           >
             {{ t.themes.actions.cancel }}
-          </ui-button>
-          <ui-button
+          </tact-button>
+          <tact-button
             size="sm"
             :disabled="!saveName.trim()"
             @click="handleSaveTheme"
           >
             {{ t.themes.actions.save }}
-          </ui-button>
+          </tact-button>
         </div>
       </div>
-    </ui-dialog>
+    </tact-dialog>
   </div>
 </template>

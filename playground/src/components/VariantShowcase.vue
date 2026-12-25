@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Entry } from "virtual:pure-catalog"
 import { computed } from "vue"
-import { UiCard, type UiTheme } from "../../../src"
+import { TactCard, type UiTheme } from "../../../src"
 import { usePlaygroundI18n } from "../i18n"
 import { choices, isOverlay, isViewportIsolated } from "../samples"
 import ComponentPreview from "./ComponentPreview.vue"
@@ -38,12 +38,16 @@ const colorChoices = computed(() => {
 
 const hasDisabled = computed(() => Boolean(findField("disabled")))
 const hasLoading = computed(() => Boolean(findField("loading")))
+const labelPositions = computed(() => {
+  const field = findField("labelPosition")
+  return field ? choices(field) : []
+})
 
 const hasShowcase = computed(
   () =>
     !isOverlay(props.entry.name) &&
     !isViewportIsolated(props.entry.name) &&
-    props.entry.name !== "HeroSection" &&
+    props.entry.name !== "TactHeroSection" &&
     (variantChoices.value.length > 1 ||
       sizeChoices.value.length > 1 ||
       colorChoices.value.length > 1 ||
@@ -53,7 +57,7 @@ const hasShowcase = computed(
 </script>
 
 <template>
-  <ui-card
+  <tact-card
     v-if="hasShowcase"
     id="variants"
     class="scroll-mt-20 space-y-6"
@@ -61,6 +65,33 @@ const hasShowcase = computed(
     <div class="border-border-100 border-b pb-3">
       <h2 class="text-h4 text-fg-900 font-semibold">{{ t.components.variantsGallery }}</h2>
       <p class="text-fg-500 mt-0.5 text-xs">{{ t.components.variantsGalleryHint }}</p>
+    </div>
+
+    <div
+      v-if="labelPositions.length"
+      class="space-y-2.5"
+    >
+      <h3 class="text-body-sm text-fg-700 font-medium">labelPosition</h3>
+      <div class="grid gap-3 sm:grid-cols-3">
+        <button
+          v-for="labelPosition in labelPositions"
+          :key="labelPosition"
+          type="button"
+          class="border-border-200 bg-surface-50 hover:border-primary/50 flex flex-col justify-between gap-3 rounded-lg border p-4"
+          @click="emit('apply', { labelPosition })"
+        >
+          <component-preview
+            inert
+            inline
+            :name="props.entry.name"
+            :values="{ labelPosition }"
+            :text="props.text"
+            :theme="props.theme"
+            :dark="props.dark"
+          />
+          <span class="text-fg-500 font-mono text-xs">{{ labelPosition }}</span>
+        </button>
+      </div>
     </div>
 
     <div
@@ -204,5 +235,5 @@ const hasShowcase = computed(
         </button>
       </div>
     </div>
-  </ui-card>
+  </tact-card>
 </template>

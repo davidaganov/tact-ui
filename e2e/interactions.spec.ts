@@ -3,16 +3,16 @@ import axe from "axe-core"
 
 const PRESETS = ["minimal", "soft", "sharp", "glass", "paper", "studio", "terminal", "bold"]
 const POPUPS = [
-  "UiSelect",
-  "UiSearchSelect",
-  "UiPhoneInput",
-  "UiDropdown",
-  "UiColorPicker",
-  "UiDatePicker",
-  "UiTimePicker",
-  "UiDateRangePicker",
-  "BaseFilterMenu",
-  "BaseSortingMenu"
+  "TactSelect",
+  "TactSearchSelect",
+  "TactPhoneInput",
+  "TactDropdown",
+  "TactColorPicker",
+  "TactDatePicker",
+  "TactTimePicker",
+  "TactDateRangePicker",
+  "TactFilterMenu",
+  "TactSortingMenu"
 ]
 
 const openCase = async (page: Page, name: string, params: Record<string, string> = {}) => {
@@ -24,7 +24,7 @@ const popper = (page: Page) => page.locator("[data-reka-popper-content-wrapper]"
 
 const openPopup = async (page: Page, popup: string) => {
   const buttons = page.getByTestId("fields").locator('button:not([aria-label="Clear"])')
-  await (popup === "UiSelect" ? buttons.first() : buttons.last()).click()
+  await (popup === "TactSelect" ? buttons.first() : buttons.last()).click()
   await expect(popper(page)).toBeVisible()
   // Reka UI starts to listen for clicks outside in the next task
   await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)))
@@ -130,7 +130,7 @@ test.describe("overlays", () => {
   })
 
   test("a tooltip is above the dialog", async ({ page }) => {
-    await openCase(page, "dialog", { popup: "UiTooltip" })
+    await openCase(page, "dialog", { popup: "TactTooltip" })
     await page.getByRole("button", { name: "Delete the project" }).hover()
     await expect(popper(page)).toBeVisible()
     const layers = [popper(page), page.getByTestId("dialog")].map(async (element) =>
@@ -215,14 +215,19 @@ test.describe("typing and focus", () => {
       await openCase(page, name)
       expect(await findSmallFields(), name).toEqual([])
     }
-    for (const popup of ["UiSearchSelect", "UiPhoneInput", "UiColorPicker", "BaseFilterMenu"]) {
+    for (const popup of [
+      "TactSearchSelect",
+      "TactPhoneInput",
+      "TactColorPicker",
+      "TactFilterMenu"
+    ]) {
       await openCase(page, "dialog", { popup })
       await openPopup(page, popup)
       expect(await findSmallFields(), popup).toEqual([])
     }
     await openCase(page, "selects")
     await page.getByRole("combobox", { name: "Team" }).click()
-    expect(await findSmallFields(), "UiSelect").toEqual([])
+    expect(await findSmallFields(), "TactSelect").toEqual([])
   })
 
   test("the search select works without a mouse", async ({ page }) => {
@@ -324,8 +329,8 @@ test.describe("cards, images and scrolling", () => {
   })
 
   test("the time picker opens at the selected time", async ({ page }) => {
-    await openCase(page, "dialog", { popup: "UiTimePicker" })
-    await openPopup(page, "UiTimePicker")
+    await openCase(page, "dialog", { popup: "TactTimePicker" })
+    await openPopup(page, "TactTimePicker")
     await expect(
       popper(page).getByRole("button", { name: "10", exact: true }).first()
     ).toBeInViewport()

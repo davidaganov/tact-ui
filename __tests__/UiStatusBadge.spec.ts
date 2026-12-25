@@ -1,10 +1,10 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
-import { UiStatusBadge } from "../src"
+import { TactStatusBadge } from "../src"
 
-describe("UiStatusBadge", () => {
+describe("TactStatusBadge", () => {
   it("renders label with whitespace-nowrap", () => {
-    const wrapper = mount(UiStatusBadge, {
+    const wrapper = mount(TactStatusBadge, {
       props: {
         color: "warning",
         label: "Pending"
@@ -16,7 +16,7 @@ describe("UiStatusBadge", () => {
   })
 
   it("applies success color classes", () => {
-    const wrapper = mount(UiStatusBadge, {
+    const wrapper = mount(TactStatusBadge, {
       props: {
         color: "success",
         label: "Active"
@@ -27,14 +27,14 @@ describe("UiStatusBadge", () => {
   })
 
   it("applies unified control size classes", () => {
-    const xxs = mount(UiStatusBadge, {
+    const xxs = mount(TactStatusBadge, {
       props: {
         color: "neutral",
         label: "Draft",
         size: "xxs"
       }
     })
-    const sm = mount(UiStatusBadge, {
+    const sm = mount(TactStatusBadge, {
       props: {
         color: "neutral",
         label: "Draft",

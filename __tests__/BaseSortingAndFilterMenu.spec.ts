@@ -2,14 +2,14 @@ import { flushPromises, mount } from "@vue/test-utils"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { h, nextTick, ref } from "vue"
 import {
-  BaseFilterMenu,
-  BaseSortingMenu,
   type FilterFieldDefinition,
   type FilterValues,
-  type SortValue
+  type SortValue,
+  TactFilterMenu,
+  TactSortingMenu
 } from "../src"
 
-describe("BaseSortingMenu", () => {
+describe("TactSortingMenu", () => {
   const wrappers: ReturnType<typeof mount>[] = []
 
   afterEach(() => {
@@ -20,7 +20,7 @@ describe("BaseSortingMenu", () => {
   it("applies updated field and order when confirmed", async () => {
     const sortModel = ref<SortValue>({ field: "name", order: "asc" })
 
-    const wrapper = mount(BaseSortingMenu, {
+    const wrapper = mount(TactSortingMenu, {
       attachTo: document.body,
       props: {
         modelValue: sortModel.value,
@@ -56,7 +56,7 @@ describe("BaseSortingMenu", () => {
   })
 })
 
-describe("BaseFilterMenu", () => {
+describe("TactFilterMenu", () => {
   const wrappers: ReturnType<typeof mount>[] = []
 
   afterEach(() => {
@@ -109,7 +109,7 @@ describe("BaseFilterMenu", () => {
       }
     ]
 
-    const wrapper = mount(BaseFilterMenu, {
+    const wrapper = mount(TactFilterMenu, {
       attachTo: document.body,
       props: {
         modelValue: filters.value,
@@ -185,10 +185,10 @@ describe("BaseFilterMenu", () => {
     })
   })
 
-  it("renders built-in date field inside BaseFilterMenu and resets it cleanly", async () => {
+  it("renders built-in date field inside TactFilterMenu and resets it cleanly", async () => {
     const filters = ref<FilterValues>({ createdAfter: "2026-08-15" })
 
-    const wrapper = mount(BaseFilterMenu, {
+    const wrapper = mount(TactFilterMenu, {
       attachTo: document.body,
       props: {
         modelValue: filters.value,
@@ -249,7 +249,7 @@ describe("BaseFilterMenu", () => {
     fields: FilterFieldDefinition[],
     props: Record<string, unknown> = {}
   ) => {
-    const wrapper = mount(BaseFilterMenu, {
+    const wrapper = mount(TactFilterMenu, {
       attachTo: document.body,
       props: {
         modelValue,

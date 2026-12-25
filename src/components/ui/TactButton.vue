@@ -1,0 +1,223 @@
+<script setup lang="ts">
+import { type Component, computed, type FunctionalComponent, h, useAttrs } from "vue"
+import { cva } from "class-variance-authority"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { useUiParts } from "../../composables/useUiParts"
+import { colorClasses, toneStyle } from "../../lib/appearance"
+import { cn } from "../../lib/cn"
+import type {
+  ButtonRouteLocation,
+  ButtonSize,
+  ButtonType,
+  ButtonVariant,
+  UiColor,
+  UiParts
+} from "../../types"
+import TactIcon from "./TactIcon.vue"
+import TactTooltip from "./TactTooltip.vue"
+
+defineOptions({ inheritAttrs: false })
+
+const buttonVariants = cva(
+  "inline-flex items-center cursor-pointer justify-center gap-2 whitespace-nowrap rounded-(--ui-button-radius) text-sm font-[number:var(--ui-button-weight,600)] transition-[color,background-color,border-color,box-shadow,filter,translate,scale] duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 shrink-0",
+  {
+    variants: {
+      variant: {
+        solid: "bg-(--tone) text-(--on) shadow-(--ui-button-shadow) hover:brightness-90",
+        soft: "bg-(--soft) text-(--ink) hover:bg-(--tone)/20",
+        outline: "border border-(--tone)/40 bg-transparent text-(--ink) hover:bg-(--soft)",
+        ghost: "bg-transparent text-(--ink) hover:bg-(--soft)",
+        link: "bg-transparent text-(--ink) underline-offset-4 hover:underline"
+      },
+      size: {
+        xxs: "h-(--ui-control-h-xxs) px-2 text-xs",
+        xs: "h-(--ui-control-h-xs) px-2.5 text-xs",
+        sm: "h-(--ui-button-height-sm) px-3 text-xs",
+        md: "h-(--ui-button-height-md) px-4 text-sm",
+        lg: "h-(--ui-button-height-lg) px-6 text-base"
+      }
+    },
+    defaultVariants: {
+      variant: "solid",
+      size: "md"
+    }
+  }
+)
+
+const props = withDefaults(
+  defineProps<{
+    ui?: UiParts<"Button">
+    type?: ButtonType
+    color?: UiColor
+    variant?: ButtonVariant
+    size?: ButtonSize
+    disabled?: boolean
+    loading?: boolean
+    to?: ButtonRouteLocation
+    href?: string
+    icon?: boolean | Component
+    prependIcon?: Component
+    appendIcon?: Component
+    iconSize?: number
+    title?: string
+    ariaLabel?: string
+  }>(),
+  {
+    ui: undefined,
+    color: undefined,
+    variant: undefined,
+    size: undefined,
+    type: "button",
+    disabled: false,
+    loading: false,
+    to: undefined,
+    href: undefined,
+    icon: false,
+    prependIcon: undefined,
+    appendIcon: undefined,
+    iconSize: 18,
+    title: undefined,
+    ariaLabel: undefined
+  }
+)
+const part = useUiParts("Button", props)
+
+const emit = defineEmits<{
+  (e: "click", event: MouseEvent): void
+}>()
+
+const attrs = useAttrs()
+const { linkComponent, components } = useUiKitConfig()
+
+const isIconOnly = computed(() => !!props.icon)
+
+const iconComponent = computed<Component | null>(() => {
+  if (typeof props.icon === "object" && props.icon !== null) {
+    return props.icon
+  }
+  if (typeof props.icon === "function") {
+    return props.icon
+  }
+  return null
+})
+
+const isDisabled = computed(() => props.disabled || props.loading)
+
+const buttonClasses = computed(() => {
+  return cn(
+    colorClasses[props.color ?? components.value.Button?.color ?? "primary"],
+    buttonVariants({
+      variant: props.variant ?? components.value.Button?.variant,
+      size: props.size ?? components.value.Button?.size
+    }),
+    isIconOnly.value && "p-0 aspect-square justify-center",
+    isDisabled.value && "pointer-events-none opacity-50",
+    part("root"),
+    typeof attrs.class === "string" ? attrs.class : undefined
+  )
+})
+
+const rootTag = computed(() => {
+  if (props.to) return linkComponent.value
+  if (props.href) return "a"
+  return "button"
+})
+
+const rootAttrs = computed(() => {
+  const { class: _class, ...rest } = attrs
+
+  const elementAttrs: Record<string, unknown> = {
+    ...rest,
+    class: buttonClasses.value,
+    style: [toneStyle(props.color ?? components.value.Button?.color ?? "primary"), attrs.style],
+    "data-ui-button": "",
+    "aria-label": props.ariaLabel ?? (isIconOnly.value ? props.title : undefined)
+  }
+
+  if (props.to) {
+    if (rootTag.value === "a") {
+      elementAttrs.href = typeof props.to === "string" ? props.to : undefined
+    } else {
+      elementAttrs.to = props.to
+    }
+    elementAttrs["aria-disabled"] = isDisabled.value || undefined
+    elementAttrs.tabindex = isDisabled.value ? -1 : undefined
+  } else if (props.href) {
+    elementAttrs.href = props.href
+    elementAttrs["aria-disabled"] = isDisabled.value || undefined
+    elementAttrs.tabindex = isDisabled.value ? -1 : undefined
+  } else {
+    elementAttrs.type = props.type
+    elementAttrs.disabled = isDisabled.value
+  }
+
+  return elementAttrs
+})
+
+const handleClick = (event: MouseEvent) => {
+  if (isDisabled.value) {
+    event.preventDefault()
+    return
+  }
+
+  emit("click", event)
+}
+
+// The slots are passed in from the template instead of being read from `useSlots()`. A child without
+// props or slots never re-renders, so it would keep the old content when the parent sends new slots.
+const ButtonInner: FunctionalComponent = (_, { slots }) => [
+  slots["icon-left"]
+    ? slots["icon-left"]()
+    : props.prependIcon
+      ? h(TactIcon, { icon: props.prependIcon, size: props.iconSize, class: part("icon") })
+      : null,
+  iconComponent.value
+    ? h(TactIcon, { icon: iconComponent.value, size: props.iconSize, class: part("icon") })
+    : part("label")
+      ? h("span", { class: part("label") }, slots.default?.())
+      : slots.default?.(),
+  slots["icon-right"]
+    ? slots["icon-right"]()
+    : props.appendIcon
+      ? h(TactIcon, { icon: props.appendIcon, size: props.iconSize, class: part("icon") })
+      : null
+]
+</script>
+
+<template>
+  <tact-tooltip
+    v-if="props.title"
+    side="top"
+    :content="props.title"
+  >
+    <component
+      v-bind="rootAttrs"
+      :is="rootTag"
+      @click="handleClick"
+    >
+      <button-inner>
+        <template
+          v-for="(_, name) in $slots"
+          #[name]
+        >
+          <slot :name="name" />
+        </template>
+      </button-inner>
+    </component>
+  </tact-tooltip>
+  <component
+    v-else
+    v-bind="rootAttrs"
+    :is="rootTag"
+    @click="handleClick"
+  >
+    <button-inner>
+      <template
+        v-for="(_, name) in $slots"
+        #[name]
+      >
+        <slot :name="name" />
+      </template>
+    </button-inner>
+  </component>
+</template>
