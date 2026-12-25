@@ -1,9 +1,9 @@
-# Tact UI
+# TactUI
 
 > Themeable Vue 3 + Reka UI + Tailwind CSS v4 component library and framework-agnostic design system (OKLCH palettes, WCAG 2.2 + APCA contrast, concentric radii, unified 4px control sizing, overlay scrollbars, pointer-aware focus).
 
 ## Documentation & Reference
-- [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md): Stack-agnostic design contract (control height scale, concentric radius math, Safe Area, OKLCH + APCA rules, cursor/focus/scrollbar rules). Use when porting Tact UI principles to another stack or keeping it as a non-dependency reference.
+- [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md): Stack-agnostic design contract (control height scale, concentric radius math, Safe Area, OKLCH + APCA rules, cursor/focus/scrollbar rules). Use when porting TactUI principles to another stack or keeping it as a non-dependency reference.
 - [llms-full.txt](./llms-full.txt): Complete compact API reference for all exported Vue components (props, types, defaults, events, slots, ui parts).
 - [tokens.json](./tokens.json): Machine-readable JSON export of all 8 presets, semantic colors, and resolved CSS tokens.
 - [AGENTS.md](./AGENTS.md): Repository rules and QA commands (`test:ui`, `test:a11y`, `test:geometry`, `check:pkg`, `check:size`).
@@ -16,116 +16,132 @@ Import the theme once, in the Tailwind CSS entry of the app (not from JavaScript
 @import "tact-ui/theme.css";
 ```
 ```ts
-import { AppKitProvider, UiButton, resolveUiTheme } from "tact-ui"
+import { TactProvider, TactButton, resolveUiTheme } from "tact-ui"
 ```
 
 ## Provider & Setup
-- [AppKitProvider](./src/components/app/AppKitProvider.vue): Props: scheme, components, locale, messages, linkComponent, resolveMediaUrl.
+- [TactProvider](./src/components/app/TactProvider.vue): Props: scheme, components, locale, messages, linkComponent, resolveMediaUrl.
 
 ## Core Primitives
-- [UiAlert](./src/components/ui/UiAlert.vue): Props: color, variant, title, icon, closable; ui parts: root, title, body, icon, close.
-- [UiAnimatedNumber](./src/components/ui/UiAnimatedNumber.vue): Props: value, duration, locale, format.
-- [UiAvatar](./src/components/ui/UiAvatar.vue): Props: src, alt, compact, isUploading, actionMode, sizeClass; ui parts: image, fallback, root.
-- [UiButton](./src/components/ui/UiButton.vue): Props: type, color, variant, size, disabled, loading; ui parts: root, icon, label.
-- [UiCard](./src/components/ui/UiCard.vue): Props: variant, padding; ui parts: root, header, body, footer.
-- [UiCheckbox](./src/components/ui/UiCheckbox.vue): Props: disabled, modelValue; ui parts: indicator, root.
-- [UiColorPicker](./src/components/ui/UiColorPicker.vue): Props: label, presets, disabled, showRgb, size, align; ui parts: label, trigger, content.
-- [UiDataTable](./src/components/ui/UiDataTable.vue): Props: columns, rows, rowKey, loading, skeletonRows, emptyIcon; ui parts: root, table, head, row, cell, mobileRow.
-- [UiDatePicker](./src/components/ui/UiDatePicker.vue): Props: label, min, max, disabled, readonly, error; ui parts: label, content, error, root, trigger.
-- [UiDateRangeCalendar](./src/components/ui/UiDateRangeCalendar.vue): Props: from, to, maxDays, minDate, maxDate, presets.
-- [UiDateRangePicker](./src/components/ui/UiDateRangePicker.vue): Props: from, to, maxDays, minDate, maxDate, presets; ui parts: trigger, content.
-- [UiDialog](./src/components/ui/UiDialog.vue): Props: maxWidth, backdrop, zIndex, customClass, preventOpenAutoFocus, persistent; ui parts: content, overlay.
-- [UiDropdown](./src/components/ui/UiDropdown.vue): Props: items, disabled, align, size, sideOffset, minWidthClass; ui parts: trigger, content, item, label, separator.
-- [UiIcon](./src/components/ui/UiIcon.vue): Props: icon, size, strokeWidth.
-- [UiInput](./src/components/ui/UiInput.vue): Props: as, asChild, type, placeholder, disabled, label; ui parts: root, label, field, input, error.
-- [UiLocaleButton](./src/components/ui/UiLocaleButton.vue): Props: locales, selectedLocale, label, color, variant, size.
-- [UiLocaleFlag](./src/components/ui/UiLocaleFlag.vue): Props: code, size.
-- [UiPhoneInput](./src/components/ui/UiPhoneInput.vue): Props: code, number, searchPlaceholder, codeTestId, numberTestId, numberName; ui parts: root, label, input, content, error.
-- [UiPillGroup](./src/components/ui/UiPillGroup.vue): Props: modelValue, options, variant, selectedValues, disabledValues, mutedValues.
-- [UiPinInput](./src/components/ui/UiPinInput.vue): Props: modelValue, length, disabled, error, success, autofocus.
-- [UiProgressBar](./src/components/ui/UiProgressBar.vue): Props: height, ariaLabel.
-- [UiRadioGroup](./src/components/ui/UiRadioGroup.vue): Props: label, disabled, orientation, modelValue.
-- [UiRadioOption](./src/components/ui/UiRadioOption.vue): Props: value, clearable, checked, disabled.
-- [UiRange](./src/components/ui/UiRange.vue): Props: min, max, mode, label, step, disabled; ui parts: thumb, root, track, range.
-- [UiReveal](./src/components/ui/UiReveal.vue): Props: name.
-- [UiScrollBlock](./src/components/ui/UiScrollBlock.vue): Props: type, orientation, width, height, maxHeight, offsetX.
-- [UiSearchSelect](./src/components/ui/UiSearchSelect.vue): Props: options, label, placeholder, searchPlaceholder, selectedLabel, disabled; ui parts: root, label, error.
-- [UiSelect](./src/components/ui/UiSelect.vue): Props: label, hideLabel, error, options, placeholder, selectedLabel; ui parts: root, label, trigger, content, option, indicator, error.
-- [UiSpinner](./src/components/ui/UiSpinner.vue): Props: size, ariaLabel.
-- [UiStatusBadge](./src/components/ui/UiStatusBadge.vue): Props: label, color, variant, size; ui parts: root, dot.
-- [UiSwitch](./src/components/ui/UiSwitch.vue): Props: disabled, label, modelValue; ui parts: root, label, thumb, track.
-- [UiTable](./src/components/ui/table/UiTable.vue): Primitive component.
-- [UiTableBody](./src/components/ui/table/UiTableBody.vue): Primitive component.
-- [UiTableCell](./src/components/ui/table/UiTableCell.vue): Props: colspan.
-- [UiTableHead](./src/components/ui/table/UiTableHead.vue): Primitive component.
-- [UiTableHeader](./src/components/ui/table/UiTableHeader.vue): Primitive component.
-- [UiTableRow](./src/components/ui/table/UiTableRow.vue): Primitive component.
-- [UiTabStrip](./src/components/ui/UiTabStrip.vue): Props: modelValue, options, fullWidth, rounded, size.
-- [UiTextarea](./src/components/ui/UiTextarea.vue): Props: as, asChild, placeholder, rows, disabled, resize; ui parts: error, label, root, input.
-- [UiTimePicker](./src/components/ui/UiTimePicker.vue): Props: label, min, max, disabled, readonly, error; ui parts: label, error, root, trigger.
-- [UiTooltip](./src/components/ui/UiTooltip.vue): Props: content, side, delayDuration.
-- [UiTransition](./src/components/ui/UiTransition.vue): Props: name, appear.
+- [TactAlert](./src/components/ui/TactAlert.vue): Props: color, variant, title, icon, closable; ui parts: root, title, body, icon, close.
+- [TactAnimatedNumber](./src/components/ui/TactAnimatedNumber.vue): Props: value, duration, locale, format.
+- [TactAvatar](./src/components/ui/TactAvatar.vue): Props: src, alt, compact, isUploading, actionMode, sizeClass; ui parts: image, fallback, root.
+- [TactButton](./src/components/ui/TactButton.vue): Props: type, color, variant, size, disabled, loading; ui parts: root, icon, label.
+- [TactCard](./src/components/ui/TactCard.vue): Props: variant, padding; ui parts: root, header, body, footer.
+- [TactCheckbox](./src/components/ui/TactCheckbox.vue): Props: label, description, disabled, modelValue; ui parts: indicator, root.
+- [TactColorPicker](./src/components/ui/TactColorPicker.vue): Props: label, presets, disabled, showRgb, size, align; ui parts: label, trigger, content.
+- [TactContainer](./src/components/ui/TactContainer.vue): Props: size, padded.
+- [TactCopyButton](./src/components/ui/TactCopyButton.vue): Props: value, label, copiedLabel, duration, color, variant.
+- [TactDataTable](./src/components/ui/TactDataTable.vue): Props: columns, rows, rowKey, loading, skeletonRows, emptyIcon; ui parts: root, table, head, row, cell, mobileRow.
+- [TactDatePicker](./src/components/ui/TactDatePicker.vue): Props: label, min, max, disabled, readonly, error; ui parts: label, content, error, root, trigger.
+- [TactDateRangeCalendar](./src/components/ui/TactDateRangeCalendar.vue): Props: from, to, maxDays, minDate, maxDate, presets.
+- [TactDateRangePicker](./src/components/ui/TactDateRangePicker.vue): Props: from, to, maxDays, minDate, maxDate, presets; ui parts: trigger, content.
+- [TactDialog](./src/components/ui/TactDialog.vue): Props: maxWidth, backdrop, zIndex, customClass, preventOpenAutoFocus, persistent; ui parts: content, overlay.
+- [TactDivider](./src/components/ui/TactDivider.vue): Props: orientation, label.
+- [TactDropdown](./src/components/ui/TactDropdown.vue): Props: items, disabled, align, size, sideOffset, minWidthClass; ui parts: trigger, content, item, label, separator.
+- [TactIcon](./src/components/ui/TactIcon.vue): Props: icon, size, strokeWidth.
+- [TactInput](./src/components/ui/TactInput.vue): Props: as, asChild, type, placeholder, disabled, label; ui parts: root, label, field, input, error.
+- [TactKbd](./src/components/ui/TactKbd.vue): Props: size, variant.
+- [TactLocaleButton](./src/components/ui/TactLocaleButton.vue): Props: locales, selectedLocale, label, color, variant, size.
+- [TactLocaleFlag](./src/components/ui/TactLocaleFlag.vue): Props: code, size.
+- [TactMonthRangePicker](./src/components/ui/TactMonthRangePicker.vue): Props: disabled, side, align, showPresets, triggerClass, startMonth.
+- [TactMultiSelectPopover](./src/components/ui/TactMultiSelectPopover.vue): Props: options, title, emptyText, creatable, createPlaceholder, searchable.
+- [TactPhoneInput](./src/components/ui/TactPhoneInput.vue): Props: code, number, searchPlaceholder, codeTestId, numberTestId, numberName; ui parts: root, label, input, content, error.
+- [TactPillGroup](./src/components/ui/TactPillGroup.vue): Props: modelValue, options, variant, selectedValues, disabledValues, mutedValues.
+- [TactPinInput](./src/components/ui/TactPinInput.vue): Props: modelValue, length, disabled, error, success, autofocus.
+- [TactPopover](./src/components/ui/TactPopover.vue): Props: side, align, sideOffset, width, modal, contentClass.
+- [TactProgressBar](./src/components/ui/TactProgressBar.vue): Props: height, ariaLabel.
+- [TactProse](./src/components/ui/TactProse.vue): Props: as, size.
+- [TactRadioGroup](./src/components/ui/TactRadioGroup.vue): Props: label, disabled, orientation, modelValue.
+- [TactRadioOption](./src/components/ui/TactRadioOption.vue): Props: value, clearable, checked, disabled.
+- [TactRange](./src/components/ui/TactRange.vue): Props: min, max, mode, label, step, disabled; ui parts: thumb, root, track, range.
+- [TactReveal](./src/components/ui/TactReveal.vue): Props: name.
+- [TactScrollBlock](./src/components/ui/TactScrollBlock.vue): Props: type, orientation, width, height, maxHeight, offsetX.
+- [TactSearchSelect](./src/components/ui/TactSearchSelect.vue): Props: options, label, placeholder, searchPlaceholder, selectedLabel, disabled; ui parts: root, label, error.
+- [TactSelect](./src/components/ui/TactSelect.vue): Props: label, hideLabel, error, options, placeholder, selectedLabel; ui parts: root, label, trigger, content, option, indicator, error.
+- [TactSpinner](./src/components/ui/TactSpinner.vue): Props: size, ariaLabel.
+- [TactStatusBadge](./src/components/ui/TactStatusBadge.vue): Props: label, color, variant, size; ui parts: root, dot.
+- [TactSwitch](./src/components/ui/TactSwitch.vue): Props: disabled, label, modelValue; ui parts: root, label, thumb, track.
+- [TactTable](./src/components/ui/table/TactTable.vue): Primitive component.
+- [TactTableBody](./src/components/ui/table/TactTableBody.vue): Primitive component.
+- [TactTableCell](./src/components/ui/table/TactTableCell.vue): Props: colspan.
+- [TactTableHead](./src/components/ui/table/TactTableHead.vue): Primitive component.
+- [TactTableHeader](./src/components/ui/table/TactTableHeader.vue): Primitive component.
+- [TactTableRow](./src/components/ui/table/TactTableRow.vue): Primitive component.
+- [TactTabStrip](./src/components/ui/TactTabStrip.vue): Props: modelValue, options, fullWidth, variant, rounded, size; ui parts: root, indicator, tab.
+- [TactTextarea](./src/components/ui/TactTextarea.vue): Props: as, asChild, placeholder, rows, disabled, resize; ui parts: error, label, root, input.
+- [TactTimePicker](./src/components/ui/TactTimePicker.vue): Props: label, min, max, disabled, readonly, error; ui parts: label, error, root, trigger.
+- [TactTooltip](./src/components/ui/TactTooltip.vue): Props: content, side, delayDuration.
+- [TactTransition](./src/components/ui/TactTransition.vue): Props: name, appear.
 
 ## Composite Patterns
-- [BaseAttachmentPreview](./src/components/base/media/BaseAttachmentPreview.vue): Props: name, url, file, mimeType, removable, editable.
-- [BaseAvatarDialog](./src/components/base/dialog/BaseAvatarDialog.vue): Props: avatarUrl, userName, userRole, isLoading, labels, modelValue.
-- [BaseBreadcrumb](./src/components/base/BaseBreadcrumb.vue): Props: items.
-- [BaseCollapse](./src/components/base/BaseCollapse.vue): Props: modelValue, summary, muted.
-- [BaseCommandPalette](./src/components/base/command-palette/BaseCommandPalette.vue): Props: labels, items, groupedItems, enabled, loading, inputTestId.
-- [BaseCommandPaletteTrigger](./src/components/base/command-palette/BaseCommandPaletteTrigger.vue): Props: placeholder, title, mobileLabel, mobileTestId.
-- [BaseConfirmDialog](./src/components/base/dialog/BaseConfirmDialog.vue): Props: modelValue, title, subtitle, confirmText, cancelText, loading.
-- [BaseDetailHeader](./src/components/base/detail/BaseDetailHeader.vue): Props: title, subtitle.
-- [BaseDetailSection](./src/components/base/detail/BaseDetailSection.vue): Props: title, icon, subtitle, card, fullHeight.
-- [BaseDrawer](./src/components/base/drawer/BaseDrawer.vue): Props: title, description, showBack, closeConfirm, closeConfirmText, fullScreen.
-- [BaseDrawerActions](./src/components/base/drawer/BaseDrawerActions.vue): Props: layout, gridCols, stickyMobile.
-- [BaseDrawerBody](./src/components/base/drawer/BaseDrawerBody.vue): Props: as.
-- [BaseDrawerHeader](./src/components/base/drawer/BaseDrawerHeader.vue): Props: title, description, showBack, fullScreen, isMobile.
-- [BaseEmptyState](./src/components/base/BaseEmptyState.vue): Props: icon, title, description.
-- [BaseEntityAvatar](./src/components/base/BaseEntityAvatar.vue): Props: label, src, size.
-- [BaseFilterBar](./src/components/base/filter/BaseFilterBar.vue): Props: padded, bordered.
-- [BaseFilterMenu](./src/components/base/filter/BaseFilterMenu.vue): Props: modelValue, fields, buttonLabel, disabled, btnClass, size.
-- [BaseFilterMenuField](./src/components/base/filter/BaseFilterMenuField.vue): Props: field, draftValues.
-- [BaseImageItem](./src/components/base/media/BaseImageItem.vue): Props: item, disabled, readonly, selectable, isSelected, canEdit.
-- [BaseImageManagerDialog](./src/components/base/media/BaseImageManagerDialog.vue): Props: items, title, buttonLabel, confirmLabel, columns, itemHeight.
-- [BaseImagePreviewDialog](./src/components/base/media/BaseImagePreviewDialog.vue): Props: modelValue, src, filename, alt.
-- [BaseImagesPanel](./src/components/base/media/BaseImagesPanel.vue): Props: items, layout, columns, itemHeight, itemWidth, mode.
-- [BaseImageUndoOverlay](./src/components/base/media/BaseImageUndoOverlay.vue): Props: modelValue, delaySeconds.
-- [BaseLoadingScreen](./src/components/base/BaseLoadingScreen.vue): Props: logoSrc, logoAlt, spinnerSize.
-- [BaseLogo](./src/components/base/BaseLogo.vue): Props: src, alt, to, component, link, inverted.
-- [BaseOfflineBanner](./src/components/base/BaseOfflineBanner.vue): Props: message.
-- [BaseOptionPickerDialog](./src/components/base/dialog/BaseOptionPickerDialog.vue): Props: items, excludedValues, selectedValue, title, hint, searchPlaceholder.
-- [BasePageHeader](./src/components/base/BasePageHeader.vue): Props: title, subtitle.
-- [BasePagination](./src/components/base/BasePagination.vue): Props: page, pageSize, total, disabled.
-- [BasePillSwitcher](./src/components/base/BasePillSwitcher.vue): Props: modelValue, items, variant, availableItems, publishedItems, modifiedItems.
-- [BaseResourceCard](./src/components/base/BaseResourceCard.vue): Props: title, keyLabel, description, icon, iconBg, iconColor.
-- [BaseSearchField](./src/components/base/filter/BaseSearchField.vue): Props: placeholder, maxWidth, size, inputClass, modelValue.
-- [BaseSectionHeader](./src/components/base/BaseSectionHeader.vue): Props: title, icon, iconBg, iconColor, iconSize, count.
-- [BaseSidebar](./src/components/base/sidebar/BaseSidebar.vue): Props: open, widthClass, topOffsetClass.
-- [BaseSidebarNavGroup](./src/components/base/sidebar/BaseSidebarNavGroup.vue): Props: label, count, loading, filterPlaceholder, hiddenCount, showMoreLabel.
-- [BaseSidebarNavItem](./src/components/base/sidebar/BaseSidebarNavItem.vue): Props: item, defaultExpanded, toggleLabel.
-- [BaseSortingMenu](./src/components/base/filter/BaseSortingMenu.vue): Props: modelValue, options, buttonLabel, disabled, btnClass, size.
-- [BaseStatGroup](./src/components/base/stat/BaseStatGroup.vue): Props: items, activeKey, allKey, columns, static.
-- [BaseStatusPage](./src/components/base/BaseStatusPage.vue): Props: code, statusLabel, title, subtitle, path, icon.
-- [BaseStatWidget](./src/components/base/stat/BaseStatWidget.vue): Props: icon, label, count, loading, active, iconBg.
-- [BaseToastContainer](./src/components/base/toast/BaseToastContainer.vue): Primitive component.
-- [BaseToastItem](./src/components/base/toast/BaseToastItem.vue): Props: toast.
-- [BaseUnsavedChangesDialog](./src/components/base/dialog/BaseUnsavedChangesDialog.vue): Props: saving, title, description, discardLabel, stayLabel, saveLabel.
-- [BaseUploadDropzone](./src/components/base/media/BaseUploadDropzone.vue): Props: isDragging, canAddMore, hasItems, disabled, error, icon.
+- [TactActionSheet](./src/components/base/dialog/TactActionSheet.vue): Props: title, description, items, contentClass, modelValue.
+- [TactAttachmentPreview](./src/components/base/media/TactAttachmentPreview.vue): Props: name, url, file, mimeType, removable, editable.
+- [TactAvatarDialog](./src/components/base/dialog/TactAvatarDialog.vue): Props: avatarUrl, userName, userRole, isLoading, labels, modelValue.
+- [TactBreadcrumb](./src/components/base/TactBreadcrumb.vue): Props: items.
+- [TactCollapse](./src/components/base/TactCollapse.vue): Props: modelValue, summary, muted.
+- [TactCommandPalette](./src/components/base/command-palette/TactCommandPalette.vue): Props: labels, items, groupedItems, enabled, loading, inputTestId.
+- [TactCommandPaletteTrigger](./src/components/base/command-palette/TactCommandPaletteTrigger.vue): Props: placeholder, title, mobileLabel, mobileTestId.
+- [TactConfirmDialog](./src/components/base/dialog/TactConfirmDialog.vue): Props: modelValue, title, subtitle, confirmText, cancelText, loading.
+- [TactDetailHeader](./src/components/base/detail/TactDetailHeader.vue): Props: title, subtitle.
+- [TactDetailSection](./src/components/base/detail/TactDetailSection.vue): Props: title, icon, subtitle, card, fullHeight.
+- [TactDrawer](./src/components/base/drawer/TactDrawer.vue): Props: title, description, showBack, closeConfirm, closeConfirmText, fullScreen.
+- [TactDrawerActions](./src/components/base/drawer/TactDrawerActions.vue): Props: layout, gridCols, stickyMobile.
+- [TactDrawerBody](./src/components/base/drawer/TactDrawerBody.vue): Props: as.
+- [TactDrawerHeader](./src/components/base/drawer/TactDrawerHeader.vue): Props: title, description, showBack, fullScreen, isMobile.
+- [TactEmptyState](./src/components/base/TactEmptyState.vue): Props: icon, title, description.
+- [TactEntityAvatar](./src/components/base/TactEntityAvatar.vue): Props: label, src, size.
+- [TactFilterBar](./src/components/base/filter/TactFilterBar.vue): Props: padded, bordered.
+- [TactFilterMenu](./src/components/base/filter/TactFilterMenu.vue): Props: modelValue, fields, buttonLabel, disabled, btnClass, size.
+- [TactFilterMenuField](./src/components/base/filter/TactFilterMenuField.vue): Props: field, draftValues.
+- [TactImageItem](./src/components/base/media/TactImageItem.vue): Props: item, disabled, readonly, selectable, isSelected, canEdit.
+- [TactImageManagerDialog](./src/components/base/media/TactImageManagerDialog.vue): Props: items, title, buttonLabel, confirmLabel, columns, itemHeight.
+- [TactImagePreviewDialog](./src/components/base/media/TactImagePreviewDialog.vue): Props: modelValue, src, filename, alt.
+- [TactImagesPanel](./src/components/base/media/TactImagesPanel.vue): Props: items, layout, columns, itemHeight, itemWidth, mode.
+- [TactImageUndoOverlay](./src/components/base/media/TactImageUndoOverlay.vue): Props: modelValue, delaySeconds.
+- [TactLoadingScreen](./src/components/base/TactLoadingScreen.vue): Props: logoSrc, logoAlt, spinnerSize.
+- [TactLogo](./src/components/base/TactLogo.vue): Props: src, alt, to, component, link, inverted.
+- [TactMobileTabBar](./src/components/base/navigation/TactMobileTabBar.vue): Props: items.
+- [TactModal](./src/components/base/dialog/TactModal.vue): Props: title, description, maxWidth, backdrop, closable, persistent.
+- [TactOfflineBanner](./src/components/base/TactOfflineBanner.vue): Props: message.
+- [TactOptionPickerDialog](./src/components/base/dialog/TactOptionPickerDialog.vue): Props: items, excludedValues, selectedValue, title, hint, searchPlaceholder.
+- [TactPageHeader](./src/components/base/TactPageHeader.vue): Props: title, subtitle, tabs, activeTab, mobileMode, sheetOpen.
+- [TactPagination](./src/components/base/TactPagination.vue): Props: page, pageSize, total, disabled.
+- [TactPillSwitcher](./src/components/base/TactPillSwitcher.vue): Props: modelValue, items, variant, availableItems, publishedItems, modifiedItems.
+- [TactResourceCard](./src/components/base/TactResourceCard.vue): Props: title, keyLabel, description, icon, iconBg, iconColor.
+- [TactSearchField](./src/components/base/filter/TactSearchField.vue): Props: placeholder, maxWidth, size, inputClass, modelValue.
+- [TactSectionHeader](./src/components/base/TactSectionHeader.vue): Props: title, icon, iconBg, iconColor, iconSize, count.
+- [TactSidebar](./src/components/base/sidebar/TactSidebar.vue): Props: open, widthClass, topOffsetClass.
+- [TactSidebarNavGroup](./src/components/base/sidebar/TactSidebarNavGroup.vue): Props: label, count, loading, filterPlaceholder, hiddenCount, showMoreLabel.
+- [TactSidebarNavItem](./src/components/base/sidebar/TactSidebarNavItem.vue): Props: item, defaultExpanded, toggleLabel.
+- [TactSortingMenu](./src/components/base/filter/TactSortingMenu.vue): Props: modelValue, options, buttonLabel, disabled, btnClass, size.
+- [TactStatGroup](./src/components/base/stat/TactStatGroup.vue): Props: items, activeKey, allKey, columns, static.
+- [TactStatusPage](./src/components/base/TactStatusPage.vue): Props: code, statusLabel, title, subtitle, path, icon.
+- [TactStatWidget](./src/components/base/stat/TactStatWidget.vue): Props: icon, label, count, loading, active, iconBg.
+- [TactThemeConfigurator](./src/components/base/TactThemeConfigurator.vue): Props: accent, presets, accentLabel, accentDescription, customLabel, resetLabel.
+- [TactToastContainer](./src/components/base/toast/TactToastContainer.vue): Primitive component.
+- [TactToastItem](./src/components/base/toast/TactToastItem.vue): Props: toast.
+- [TactTopNav](./src/components/base/navigation/TactTopNav.vue): Props: groups, autoHide.
+- [TactUnsavedChangesDialog](./src/components/base/dialog/TactUnsavedChangesDialog.vue): Props: saving, title, description, discardLabel, stayLabel, saveLabel.
+- [TactUploadDropzone](./src/components/base/media/TactUploadDropzone.vue): Props: isDragging, canAddMore, hasItems, disabled, error, icon.
 
 ## Blocks
-- [ActivityFeed](./src/components/blocks/ActivityFeed.vue): Props: items; ui parts: root, item, marker, body.
-- [AuthForm](./src/components/blocks/AuthForm.vue): Props: emailLabel, passwordLabel, submitLabel, loading, error; ui parts: root, fields, submit.
-- [DataToolbar](./src/components/blocks/DataToolbar.vue): Props: placeholder, modelValue; ui parts: root, search, actions.
-- [FormSection](./src/components/blocks/FormSection.vue): Props: title, description; ui parts: root, header, body, footer.
-- [HeroSection](./src/components/blocks/HeroSection.vue): Props: title, description; ui parts: root, title, description, actions, media.
-- [MetricCard](./src/components/blocks/MetricCard.vue): Props: label, value, detail; ui parts: root, label, value, detail.
-- [PricingCard](./src/components/blocks/PricingCard.vue): Props: title, price, features; ui parts: root, price, features, footer.
-- [SettingsRow](./src/components/blocks/SettingsRow.vue): Props: title, description; ui parts: root, title, description, control.
+- [TactActivityFeed](./src/components/blocks/TactActivityFeed.vue): Props: items; ui parts: root, item, marker, body.
+- [TactAuthForm](./src/components/blocks/TactAuthForm.vue): Props: emailLabel, passwordLabel, submitLabel, loading, error; ui parts: root, fields, submit.
+- [TactChatComposer](./src/components/blocks/chat/TactChatComposer.vue): Props: placeholder, loading, disabled, canSubmit, sendLabel, stopLabel.
+- [TactChatMessage](./src/components/blocks/chat/TactChatMessage.vue): Props: role, timestamp, copyText, editable, regeneratable, disabled.
+- [TactChatThinkingIndicator](./src/components/blocks/chat/TactChatThinkingIndicator.vue): Props: label.
+- [TactDataToolbar](./src/components/blocks/TactDataToolbar.vue): Props: placeholder, modelValue; ui parts: root, search, actions.
+- [TactFormSection](./src/components/blocks/TactFormSection.vue): Props: title, description; ui parts: root, header, body, footer.
+- [TactHeroSection](./src/components/blocks/TactHeroSection.vue): Props: title, description; ui parts: root, title, description, actions, media.
+- [TactMetricCard](./src/components/blocks/TactMetricCard.vue): Props: label, value, detail; ui parts: root, label, value, detail.
+- [TactPricingCard](./src/components/blocks/TactPricingCard.vue): Props: title, price, features; ui parts: root, price, features, footer.
+- [TactSettingsRow](./src/components/blocks/TactSettingsRow.vue): Props: title, description; ui parts: root, title, description, control.
 
 ## Layouts
-- [AppShell](./src/components/layouts/AppShell.vue): Props: variant; ui parts: root, header, navigation, main, aside, footer.
-- [SplitLayout](./src/components/layouts/SplitLayout.vue): Props: variant; ui parts: root, panel, main.
+- [TactAppShell](./src/components/layouts/TactAppShell.vue): Props: variant; ui parts: root, header, navigation, main, aside, footer.
+- [TactSplitLayout](./src/components/layouts/TactSplitLayout.vue): Props: variant; ui parts: root, panel, main.
 
 ## Loading & Skeletons
-- [SkeletonLine](./src/components/skeleton/SkeletonLine.vue): Props: rounded.
-- [UiDataTableSkeleton](./src/components/skeleton/UiDataTableSkeleton.vue): Props: rows, cols, hasAvatar, mobileBreakpoint.
+- [TactDataTableSkeleton](./src/components/skeleton/TactDataTableSkeleton.vue): Props: rows, cols, hasAvatar, mobileBreakpoint.
+- [TactSkeletonLine](./src/components/skeleton/TactSkeletonLine.vue): Props: rounded.

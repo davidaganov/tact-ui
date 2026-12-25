@@ -2,22 +2,22 @@ import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { h } from "vue"
 import {
-  AppKitProvider,
-  SkeletonLine,
-  UiProgressBar,
-  UiSpinner,
-  UiTable,
-  UiTableBody,
-  UiTableCell,
-  UiTableHead,
-  UiTableHeader,
-  UiTableRow
+  TactProgressBar,
+  TactProvider,
+  TactSkeletonLine,
+  TactSpinner,
+  TactTable,
+  TactTableBody,
+  TactTableCell,
+  TactTableHead,
+  TactTableHeader,
+  TactTableRow
 } from "../src"
 import { ru } from "../src/locales"
 
 describe("Display primitives", () => {
-  it("renders SkeletonLine with custom rounded and class", () => {
-    const wrapper = mount(SkeletonLine, {
+  it("renders TactSkeletonLine with custom rounded and class", () => {
+    const wrapper = mount(TactSkeletonLine, {
       props: { rounded: "rounded-full", class: "h-4 w-20" },
       attrs: { "data-testid": "sk-line" }
     })
@@ -27,11 +27,11 @@ describe("Display primitives", () => {
     expect(el.classes()).toContain("h-4")
   })
 
-  it("uses localized loading aria-label on UiSpinner and UiProgressBar", () => {
-    const wrapper = mount(AppKitProvider, {
+  it("uses localized loading aria-label on TactSpinner and TactProgressBar", () => {
+    const wrapper = mount(TactProvider, {
       props: { locale: ru },
       slots: {
-        default: () => [h(UiSpinner, { size: 32 }), h(UiProgressBar)]
+        default: () => [h(TactSpinner, { size: 32 }), h(TactProgressBar)]
       }
     })
 
@@ -43,20 +43,20 @@ describe("Display primitives", () => {
     )
   })
 
-  it("renders UiTable compound elements", () => {
-    const wrapper = mount(UiTable, {
+  it("renders TactTable compound elements", () => {
+    const wrapper = mount(TactTable, {
       slots: {
         default: () => [
-          h(UiTableHeader, null, {
+          h(TactTableHeader, null, {
             default: () =>
-              h(UiTableRow, null, {
-                default: () => h(UiTableHead, null, { default: () => "Col" })
+              h(TactTableRow, null, {
+                default: () => h(TactTableHead, null, { default: () => "Col" })
               })
           }),
-          h(UiTableBody, null, {
+          h(TactTableBody, null, {
             default: () =>
-              h(UiTableRow, null, {
-                default: () => h(UiTableCell, { colspan: 2 }, { default: () => "Val" })
+              h(TactTableRow, null, {
+                default: () => h(TactTableCell, { colspan: 2 }, { default: () => "Val" })
               })
           })
         ]

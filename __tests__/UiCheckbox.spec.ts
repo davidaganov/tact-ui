@@ -1,17 +1,17 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { defineComponent, ref } from "vue"
-import { UiCheckbox } from "../src"
+import { TactCheckbox } from "../src"
 
-describe("UiCheckbox", () => {
+describe("TactCheckbox", () => {
   it("reflects initial true modelValue and displays checked state", () => {
     const TestComponent = defineComponent({
-      components: { UiCheckbox },
+      components: { TactCheckbox },
       setup() {
         const val = ref(true)
         return { val }
       },
-      template: '<ui-checkbox id="check-1" v-model="val" />'
+      template: '<tact-checkbox id="check-1" v-model="val" />'
     })
 
     const wrapper = mount(TestComponent)
@@ -22,12 +22,12 @@ describe("UiCheckbox", () => {
 
   it("toggles value on button click via v-model", async () => {
     const TestComponent = defineComponent({
-      components: { UiCheckbox },
+      components: { TactCheckbox },
       setup() {
         const val = ref(false)
         return { val }
       },
-      template: '<ui-checkbox id="check-2" v-model="val" />'
+      template: '<tact-checkbox id="check-2" v-model="val" />'
     })
 
     const wrapper = mount(TestComponent)
@@ -42,7 +42,7 @@ describe("UiCheckbox", () => {
   })
 
   it("forwards data-testid and respects disabled prop", async () => {
-    const wrapper = mount(UiCheckbox, {
+    const wrapper = mount(TactCheckbox, {
       props: { disabled: true, modelValue: false },
       attrs: { "data-testid": "check-disabled" }
     })

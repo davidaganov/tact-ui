@@ -1,16 +1,16 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { h } from "vue"
-import { AppKitProvider, BasePillSwitcher } from "../src"
+import { TactPillSwitcher, TactProvider } from "../src"
 import { ru } from "../src/locales"
 
-describe("BasePillSwitcher", () => {
+describe("TactPillSwitcher", () => {
   it("switches active item and emits enable/delete events in editor mode", async () => {
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       props: { locale: ru },
       slots: {
         default: () =>
-          h(BasePillSwitcher, {
+          h(TactPillSwitcher, {
             modelValue: "archived",
             items: ["production", "staging", "archived"],
             variant: "editor",
@@ -26,7 +26,7 @@ describe("BasePillSwitcher", () => {
       }
     })
 
-    const switcher = wrapper.findComponent(BasePillSwitcher)
+    const switcher = wrapper.findComponent(TactPillSwitcher)
     const enableBtn = wrapper.find('button[aria-label="Enable item"]')
     const deleteBtn = wrapper.find('button[aria-label="Delete item"]')
 
@@ -41,7 +41,7 @@ describe("BasePillSwitcher", () => {
   })
 
   it("toggles selectedItems in selection mode", async () => {
-    const wrapper = mount(BasePillSwitcher, {
+    const wrapper = mount(TactPillSwitcher, {
       props: {
         modelValue: "web",
         items: ["web", "ios", "android"],

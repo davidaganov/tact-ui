@@ -1,9 +1,9 @@
 import { flushPromises, mount } from "@vue/test-utils"
 import { afterEach, describe, expect, it } from "vitest"
 import { nextTick } from "vue"
-import { UiColorPicker } from "../src"
+import { TactColorPicker } from "../src"
 
-describe("UiColorPicker", () => {
+describe("TactColorPicker", () => {
   const wrappers: ReturnType<typeof mount>[] = []
 
   afterEach(() => {
@@ -12,7 +12,7 @@ describe("UiColorPicker", () => {
   })
 
   it("renders trigger with current hex color and opens popover with presets", async () => {
-    const wrapper = mount(UiColorPicker, {
+    const wrapper = mount(TactColorPicker, {
       attachTo: document.body,
       props: {
         modelValue: "#7251b5",

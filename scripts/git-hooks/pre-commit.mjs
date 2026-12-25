@@ -1,35 +1,48 @@
 import { execFileSync } from "node:child_process"
 
-const pnpmCmd = process.platform === "win32" ? "pnpm.cmd" : "pnpm"
+const listFiles = (...args) =>
+  execFileSync("git", ["diff", "--name-only", "-z", ...args], { encoding: "utf8" })
+    .split("\0")
+    .filter(Boolean)
 
-const run = (cmd, args) => {
-  execFileSync(cmd, args, { stdio: "inherit", shell: process.platform === "win32" })
-}
+// Node starts the tools itself: on Windows pnpm is `pnpm.exe` or `pnpm.cmd`, depending on how it was
+// installed, and a shell would split file names with spaces
+const node = (...args) => execFileSync(process.execPath, args, { stdio: "inherit" })
 
-const rawStaged = execFileSync(
-  "git",
-  ["diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"],
-  {
-    encoding: "utf8"
-  }
-)
-const stagedFiles = rawStaged.split("\0").filter(Boolean)
+const stagedFiles = listFiles("--cached", "--diff-filter=ACMR")
 
 if (stagedFiles.length === 0) {
   process.exit(0)
 }
 
-const lintFiles = stagedFiles.filter((file) => /\.(?:vue|[cm]?[jt]sx?)$/.test(file))
-const formatFiles = stagedFiles.filter((file) =>
+// Formatting a file and staging it again would also commit the changes that were left out of it
+const unstagedFiles = new Set(listFiles())
+const partlyStagedFiles = stagedFiles.filter((file) => unstagedFiles.has(file))
+const fixableFiles = stagedFiles.filter((file) => !unstagedFiles.has(file))
+
+if (partlyStagedFiles.length > 0) {
+  console.log(
+    `Staged only in part, so not linted or formatted:\n  ${partlyStagedFiles.join("\n  ")}`
+  )
+}
+
+const lintFiles = fixableFiles.filter((file) => /\.(?:vue|[cm]?[jt]sx?)$/.test(file))
+const formatFiles = fixableFiles.filter((file) =>
   /\.(?:vue|[cm]?[jt]sx?|json|css|md|html|ya?ml)$/.test(file)
 )
 
 if (lintFiles.length > 0) {
-  run(pnpmCmd, ["exec", "eslint", "--fix", "--max-warnings=0", "--", ...lintFiles])
+  node("node_modules/eslint/bin/eslint.js", "--fix", "--max-warnings=0", "--", ...lintFiles)
 }
 
 if (formatFiles.length > 0) {
-  run(pnpmCmd, ["exec", "prettier", "--write", "--ignore-unknown", "--", ...formatFiles])
+  node(
+    "node_modules/prettier/bin/prettier.cjs",
+    "--write",
+    "--ignore-unknown",
+    "--",
+    ...formatFiles
+  )
 }
 
 if (lintFiles.length > 0 || formatFiles.length > 0) {
@@ -43,6 +56,6 @@ const touchesSource = stagedFiles.some(
 )
 
 if (touchesSource) {
-  run(pnpmCmd, ["test:ui"])
-  run(pnpmCmd, ["test:a11y"])
+  node("--run", "test:ui")
+  node("--run", "test:a11y")
 }

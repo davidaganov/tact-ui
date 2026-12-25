@@ -4,23 +4,23 @@ import { DialogTitle } from "reka-ui"
 import { Plus, Trash2 } from "@lucide/vue"
 import {
   accentForeground,
-  BaseCollapse,
   colorScale,
   contrastRatio,
   fontPresets,
   motionPresets,
   semanticColors,
+  TactButton,
+  TactCard,
+  TactCollapse,
+  TactColorPicker,
+  TactDialog,
+  TactInput,
+  TactScrollBlock,
+  TactSelect,
+  TactSwitch,
+  TactTabStrip,
   type ThemeAuditIssue,
-  UiButton,
-  UiCard,
-  UiColorPicker,
-  UiDialog,
-  UiInput,
   type UiPreset,
-  UiScrollBlock,
-  UiSelect,
-  UiSwitch,
-  UiTabStrip,
   type UiTheme
 } from "../../../src"
 import { autoDarkTone, darkDefaults, validHex } from "../../../src/lib/design"
@@ -132,11 +132,11 @@ const removeCustomColor = () => {
 </script>
 
 <template>
-  <ui-card
+  <tact-card
     :padding="false"
     class="isolate overflow-clip lg:sticky lg:top-20"
   >
-    <ui-scroll-block
+    <tact-scroll-block
       class="lg:max-h-[calc(100vh-6rem)]"
       viewport-class="p-(--ui-card-padding)"
     >
@@ -147,7 +147,7 @@ const removeCustomColor = () => {
               <h2 class="text-body-sm text-fg-900 font-semibold">
                 {{ t.themes.inspector.presets }}
               </h2>
-              <ui-tab-strip
+              <tact-tab-strip
                 v-if="props.saved.length"
                 v-model="presetView"
                 rounded="sm"
@@ -173,7 +173,7 @@ const removeCustomColor = () => {
                 :key="entry.name"
                 class="border-border-200 bg-surface-50 flex items-center justify-between gap-1 rounded-lg border p-1.5"
               >
-                <ui-button
+                <tact-button
                   size="xs"
                   variant="ghost"
                   color="neutral"
@@ -185,15 +185,15 @@ const removeCustomColor = () => {
                     :style="{ background: entry.theme.accent }"
                   />
                   <span class="truncate">{{ entry.name }}</span>
-                </ui-button>
-                <ui-button
+                </tact-button>
+                <tact-button
                   size="xs"
                   variant="ghost"
                   @click="() => emit('compare-saved', entry)"
                 >
                   {{ t.themes.actions.compare }}
-                </ui-button>
-                <ui-button
+                </tact-button>
+                <tact-button
                   size="xs"
                   variant="ghost"
                   color="danger"
@@ -207,7 +207,7 @@ const removeCustomColor = () => {
 
           <div class="border-border-100 space-y-4 border-t pt-4">
             <div class="flex flex-wrap items-end justify-between gap-3">
-              <ui-color-picker
+              <tact-color-picker
                 v-model="theme.accent"
                 size="sm"
                 :label="t.themes.inspector.accent"
@@ -245,7 +245,7 @@ const removeCustomColor = () => {
               <span class="text-body-sm text-fg-700 block font-medium">
                 {{ t.themes.inspector.density }}
               </span>
-              <ui-tab-strip
+              <tact-tab-strip
                 v-model="theme.density"
                 full-width
                 rounded="sm"
@@ -262,7 +262,7 @@ const removeCustomColor = () => {
               <span class="text-body-sm text-fg-700 block font-medium">
                 {{ t.themes.inspector.elevation }}
               </span>
-              <ui-tab-strip
+              <tact-tab-strip
                 v-model="theme.elevation"
                 full-width
                 rounded="sm"
@@ -278,7 +278,7 @@ const removeCustomColor = () => {
               <span class="text-body-sm text-fg-700 block font-medium">
                 {{ t.themes.inspector.radius }}
               </span>
-              <ui-tab-strip
+              <tact-tab-strip
                 v-model="theme.radius"
                 full-width
                 rounded="sm"
@@ -297,7 +297,7 @@ const removeCustomColor = () => {
         </template>
 
         <template v-else-if="props.tab === 'colors'">
-          <ui-select
+          <tact-select
             v-model="activeRole"
             :options="optionsFor(Object.keys(colors))"
             :label="t.themes.inspector.colorRole"
@@ -305,12 +305,12 @@ const removeCustomColor = () => {
           />
 
           <div class="grid grid-cols-2 gap-3">
-            <ui-color-picker
+            <tact-color-picker
               :model-value="colors[activeRole]"
               :label="t.themes.inspector.light"
               @update:model-value="updateRoleColor($event, false)"
             />
-            <ui-color-picker
+            <tact-color-picker
               :model-value="night[activeRole]"
               :label="t.themes.inspector.dark"
               @update:model-value="updateRoleColor($event, true)"
@@ -342,7 +342,7 @@ const removeCustomColor = () => {
 
           <div class="border-border-100 space-y-2 border-t pt-3">
             <div class="flex items-end gap-2">
-              <ui-input
+              <tact-input
                 v-model="customColorName"
                 size="sm"
                 placeholder="brand"
@@ -351,7 +351,7 @@ const removeCustomColor = () => {
                 class="min-w-0 flex-1"
                 @keydown.enter="addCustomColor"
               />
-              <ui-button
+              <tact-button
                 size="sm"
                 variant="soft"
                 :icon="Plus"
@@ -360,14 +360,14 @@ const removeCustomColor = () => {
               />
             </div>
             <div class="flex gap-2">
-              <ui-button
+              <tact-button
                 size="xs"
                 variant="ghost"
                 @click="delete theme.darkColors[activeRole]"
               >
                 {{ t.themes.actions.resetDark }}
-              </ui-button>
-              <ui-button
+              </tact-button>
+              <tact-button
                 v-if="activeRole !== 'primary' && !Object.hasOwn(semanticColors, activeRole)"
                 size="xs"
                 color="danger"
@@ -375,13 +375,13 @@ const removeCustomColor = () => {
                 @click="removeCustomColor"
               >
                 {{ t.themes.actions.removeRole }}
-              </ui-button>
+              </tact-button>
             </div>
           </div>
         </template>
 
         <template v-else-if="props.tab === 'typography'">
-          <ui-select
+          <tact-select
             v-model="theme.typography.preset"
             :label="t.themes.inspector.fontPair"
             width="w-full"
@@ -424,11 +424,11 @@ const removeCustomColor = () => {
             :step="0.05"
           />
           <div class="border-border-100 space-y-3 border-t pt-3">
-            <ui-switch
+            <tact-switch
               v-model="theme.typography.adaptive"
               :label="t.themes.inspector.responsiveHeadings"
             />
-            <ui-switch
+            <tact-switch
               v-model="theme.typography.tabular"
               :label="t.themes.inspector.tabularNumbers"
             />
@@ -438,7 +438,7 @@ const removeCustomColor = () => {
         </template>
 
         <template v-else-if="props.tab === 'surfaces'">
-          <ui-select
+          <tact-select
             v-model="theme.background.style"
             :label="t.themes.inspector.background"
             width="w-full"
@@ -452,7 +452,7 @@ const removeCustomColor = () => {
             :max="1"
             :step="0.01"
           />
-          <ui-select
+          <tact-select
             v-model="theme.surface.style"
             :label="t.themes.inspector.surface"
             width="w-full"
@@ -489,7 +489,7 @@ const removeCustomColor = () => {
           </template>
           <template v-if="['auto', 'outlined', 'glass', 'contrast'].includes(theme.surface.style)">
             <div class="grid grid-cols-2 gap-3">
-              <ui-select
+              <tact-select
                 v-model="theme.surface.borderStyle"
                 :label="t.themes.inspector.border"
                 size="sm"
@@ -497,7 +497,7 @@ const removeCustomColor = () => {
                 min-width="0"
                 :options="optionsFor(['solid', 'dashed', 'dotted'])"
               />
-              <ui-select
+              <tact-select
                 v-model="theme.surface.contrast"
                 :label="t.themes.inspector.contrast"
                 size="sm"
@@ -519,7 +519,7 @@ const removeCustomColor = () => {
           <inspector-audit-hints :issues="surfaceIssues" />
 
           <div class="border-border-100 space-y-3 border-t pt-3">
-            <ui-select
+            <tact-select
               v-model="theme.icons.style"
               :label="t.themes.inspector.icons"
               width="w-full"
@@ -543,12 +543,12 @@ const removeCustomColor = () => {
             />
           </div>
 
-          <base-collapse
+          <tact-collapse
             v-model="shapeOverridesOpen"
             :summary="t.themes.inspector.perComponentRadius"
           >
             <div class="grid grid-cols-2 gap-2.5 pt-2">
-              <ui-select
+              <tact-select
                 v-for="part in SHAPES"
                 :key="part"
                 :label="part"
@@ -576,13 +576,13 @@ const removeCustomColor = () => {
                 "
               />
             </div>
-          </base-collapse>
+          </tact-collapse>
 
           <inspector-audit-hints :issues="radiusIssues" />
         </template>
 
         <template v-else>
-          <ui-select
+          <tact-select
             v-model="theme.motion.preset"
             :label="t.themes.inspector.timing"
             width="w-full"
@@ -598,7 +598,7 @@ const removeCustomColor = () => {
             :step="0.25"
           />
           <div class="grid grid-cols-2 gap-3">
-            <ui-select
+            <tact-select
               v-model="theme.motion.hover"
               :label="t.themes.inspector.hover"
               size="sm"
@@ -606,7 +606,7 @@ const removeCustomColor = () => {
               min-width="0"
               :options="optionsFor(['none', 'lift', 'scale'])"
             />
-            <ui-select
+            <tact-select
               v-model="theme.motion.press"
               :label="t.themes.inspector.press"
               size="sm"
@@ -614,7 +614,7 @@ const removeCustomColor = () => {
               min-width="0"
               :options="optionsFor(['none', 'scale'])"
             />
-            <ui-select
+            <tact-select
               v-model="theme.motion.dialog"
               :label="t.themes.inspector.dialog"
               size="sm"
@@ -622,7 +622,7 @@ const removeCustomColor = () => {
               min-width="0"
               :options="optionsFor(['fade', 'scale', 'slide'])"
             />
-            <ui-select
+            <tact-select
               v-model="theme.motion.dropdown"
               :label="t.themes.inspector.dropdown"
               size="sm"
@@ -631,7 +631,7 @@ const removeCustomColor = () => {
               :options="optionsFor(['fade', 'scale', 'slide'])"
             />
           </div>
-          <ui-select
+          <tact-select
             v-model="theme.motion.page"
             :label="t.themes.inspector.pageTransition"
             size="sm"
@@ -641,15 +641,15 @@ const removeCustomColor = () => {
           />
           <div class="border-border-100 flex items-center justify-between gap-2 border-t pt-3">
             <span class="text-fg-500 text-xs">{{ t.themes.inspector.testEntrance }}</span>
-            <ui-button
+            <tact-button
               size="xs"
               variant="outline"
               @click="motionDialogOpen = true"
             >
               {{ t.themes.actions.openDialog }}
-            </ui-button>
+            </tact-button>
           </div>
-          <ui-dialog v-model="motionDialogOpen">
+          <tact-dialog v-model="motionDialogOpen">
             <div class="space-y-4">
               <dialog-title class="text-h4 text-fg-900 font-semibold">
                 {{ t.themes.inspector.motionPreviewTitle }}
@@ -658,17 +658,17 @@ const removeCustomColor = () => {
                 {{ t.themes.inspector.motionPreviewBody }}
               </p>
               <div class="flex justify-end">
-                <ui-button
+                <tact-button
                   size="sm"
                   @click="motionDialogOpen = false"
                 >
                   {{ t.themes.actions.close }}
-                </ui-button>
+                </tact-button>
               </div>
             </div>
-          </ui-dialog>
+          </tact-dialog>
         </template>
       </div>
-    </ui-scroll-block>
-  </ui-card>
+    </tact-scroll-block>
+  </tact-card>
 </template>

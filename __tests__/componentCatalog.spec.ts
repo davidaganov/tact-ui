@@ -7,7 +7,7 @@ describe("component catalog for the docs and the playground", () => {
     new Map(catalog.get(name)?.props.map((prop) => [prop.name, prop]))
 
   it("reads props declared through interfaces and `Partial`", () => {
-    const props = propsOf("AppKitProvider")
+    const props = propsOf("TactProvider")
     expect([...props.keys()]).toEqual(
       expect.arrayContaining(["locale", "tooltipDelayDuration", "typography", "preset", "accent"])
     )
@@ -16,12 +16,12 @@ describe("component catalog for the docs and the playground", () => {
   })
 
   it("reads inline props with their defaults", () => {
-    expect(propsOf("UiDataTable").get("columns")).toMatchObject({ required: true })
-    expect(propsOf("UiDataTable").get("skeletonRows")).toMatchObject({ initial: "5" })
+    expect(propsOf("TactDataTable").get("columns")).toMatchObject({ required: true })
+    expect(propsOf("TactDataTable").get("skeletonRows")).toMatchObject({ initial: "5" })
   })
 
   it("lists real slots only", () => {
-    expect(catalog.get("UiButton")?.slots).toEqual(["default", "icon-left", "icon-right"])
-    expect(catalog.get("UiDataTable")?.slots).toContain("`cell-${col.key}`")
+    expect(catalog.get("TactButton")?.slots).toEqual(["default", "icon-left", "icon-right"])
+    expect(catalog.get("TactDataTable")?.slots).toContain("`cell-${col.key}`")
   })
 })

@@ -2,11 +2,11 @@ import { flushPromises, mount } from "@vue/test-utils"
 import { describe, expect, it, vi } from "vitest"
 import { h, nextTick } from "vue"
 import { DialogTitle } from "reka-ui"
-import { UiDialog } from "../src"
+import { TactDialog } from "../src"
 
-describe("UiDialog", () => {
+describe("TactDialog", () => {
   it("renders dialog content when open and transitions to closed state", async () => {
-    const wrapper = mount(UiDialog, {
+    const wrapper = mount(TactDialog, {
       props: {
         modelValue: true,
         testId: "test-dialog"
@@ -32,7 +32,7 @@ describe("UiDialog", () => {
   })
 
   it("applies consumer classes and attributes to the dialog content", async () => {
-    const wrapper = mount(UiDialog, {
+    const wrapper = mount(TactDialog, {
       props: { modelValue: true, customClass: "max-w-lg" },
       attrs: {
         class: ["max-w-xl", { "consumer-dialog": true }],
@@ -53,7 +53,7 @@ describe("UiDialog", () => {
 
   it("does not refer to a missing description", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
-    const wrapper = mount(UiDialog, {
+    const wrapper = mount(TactDialog, {
       props: { modelValue: true, testId: "plain" },
       slots: { default: () => h(DialogTitle, null, { default: () => "Dialog title" }) },
       attachTo: document.body

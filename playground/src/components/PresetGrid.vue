@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Check } from "@lucide/vue"
-import { UiIcon, type UiPreset, uiPresets } from "../../../src"
+import { TactIcon, type UiPreset, uiPresets } from "../../../src"
 
 const props = defineProps<{ active: UiPreset }>()
 const emit = defineEmits<{ select: [preset: UiPreset] }>()
@@ -41,7 +41,7 @@ const handleSelect = (preset: UiPreset) => {
         class="flex items-center justify-between px-2 pt-1.5 pb-0.5 text-xs font-medium capitalize"
       >
         <span class="truncate">{{ key }}</span>
-        <ui-icon
+        <tact-icon
           v-if="props.active === key"
           :icon="Check"
           :size="14"

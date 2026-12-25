@@ -22,7 +22,7 @@ export type {
   FilterFieldType,
   FilterValues
 } from "./filter.interface"
-export type { InputSize, TextareaResize } from "./input.type"
+export type { InputLabelPosition, InputSize, TextareaResize } from "./input.type"
 export type {
   OptionPickerGroup,
   OptionPickerItem,
@@ -51,7 +51,12 @@ export type { SortOption, SortValue } from "./sort.interface"
 export type { StatGroupItem } from "./stat-group.interface"
 export type { StatusBadgeSize, StatusBadgeVariant } from "./status-badge.type"
 export type { StatusPageTone } from "./status-page.type"
-export type { TabStripOption, TabStripRounded, TabStripSize } from "./tab-strip.interface"
+export type {
+  TabStripOption,
+  TabStripRounded,
+  TabStripSize,
+  TabStripVariant
+} from "./tab-strip.interface"
 export type {
   DataTableMobileBreakpoint,
   DataTableSort,
@@ -68,7 +73,8 @@ export type {
   ToastOptions,
   ToastPosition,
   ToastType,
-  ToastUpdate
+  ToastUpdate,
+  ToastVariant
 } from "./toast.interface"
 export type { TooltipSide } from "./tooltip.type"
 export type * from "./command-palette.interface"

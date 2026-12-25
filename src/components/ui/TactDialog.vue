@@ -1,0 +1,144 @@
+<script setup lang="ts">
+import {
+  defineComponent,
+  normalizeClass,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  type StyleValue,
+  useAttrs
+} from "vue"
+import {
+  DialogContent,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  injectDialogRootContext
+} from "reka-ui"
+import { useDocumentScrollLock } from "../../composables/useDocumentScrollLock"
+import { useModalLayer } from "../../composables/useModalLayer"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { useUiParts } from "../../composables/useUiParts"
+import { hasOpenPopup } from "../../lib/openPopup"
+import { isToastInteraction } from "../../lib/toastRegion"
+import type { UiParts } from "../../types"
+
+defineOptions({ inheritAttrs: false })
+
+const props = withDefaults(
+  defineProps<{
+    ui?: UiParts<"Dialog">
+    maxWidth?: string
+    backdrop?: "dim" | "blur"
+    zIndex?: string
+    customClass?: string
+    preventOpenAutoFocus?: boolean
+    persistent?: boolean
+    testId?: string
+  }>(),
+  {
+    ui: undefined,
+    maxWidth: undefined,
+    backdrop: undefined,
+    zIndex: "z-[max(var(--ui-z-modal),var(--ui-z-layer,0))]",
+    customClass: "",
+    preventOpenAutoFocus: false,
+    persistent: false,
+    testId: undefined
+  }
+)
+const part = useUiParts("Dialog", props)
+
+const open = defineModel<boolean>({ default: false })
+
+useDocumentScrollLock(open)
+const layerStyle = useModalLayer(open)
+
+const { components } = useUiKitConfig()
+const attrs = useAttrs()
+const contentElRef = ref<HTMLElement | null>(null)
+const describedBy = ref<string>()
+
+// Reka UI refers to a description even when the dialog has none and then warns about it.
+// The dialog is linked to a `DialogDescription` only if the slot has rendered one.
+const DescriptionLink = defineComponent({
+  setup() {
+    const { descriptionId } = injectDialogRootContext()
+    onMounted(() => {
+      describedBy.value = document.getElementById(descriptionId) ? descriptionId : undefined
+    })
+    onBeforeUnmount(() => {
+      describedBy.value = undefined
+    })
+    return () => null
+  }
+})
+
+const getContentAttrs = () => {
+  const { class: contentClass, ...contentAttrs } = attrs
+  return {
+    "data-ui-panel": "dialog",
+    "data-ui-modal": "",
+    "aria-describedby": describedBy.value,
+    ...contentAttrs,
+    "data-testid": props.testId ?? contentAttrs["data-testid"],
+    style: [contentAttrs.style as StyleValue, layerStyle.value],
+    class: part(
+      "content",
+      "bg-(--ui-dialog-bg) shadow-(--ui-dialog-shadow) data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 fixed top-1/2 left-1/2 max-h-[90vh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-(--ui-dialog-radius) p-6 outline-none data-[state=closed]:duration-200 data-[state=open]:duration-300",
+      props.maxWidth ?? components.value.Dialog?.maxWidth ?? "max-w-md",
+      props.zIndex,
+      props.customClass,
+      normalizeClass(contentClass)
+    )
+  }
+}
+
+const handleDismiss = (event: Event) => {
+  if (props.persistent) event.preventDefault()
+}
+
+const handleInteractOutside = (event: Event) => {
+  if (props.persistent || hasOpenPopup() || isToastInteraction(event)) event.preventDefault()
+}
+
+const handleOpenAutoFocus = (event: Event) => {
+  if (!props.preventOpenAutoFocus) return
+  event.preventDefault()
+  contentElRef.value?.focus()
+}
+</script>
+
+<template>
+  <dialog-root v-model:open="open">
+    <dialog-portal>
+      <dialog-overlay
+        :class="
+          part(
+            'overlay',
+            'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fixed inset-0 bg-black/40 data-[state=closed]:duration-200 data-[state=open]:duration-300',
+            (props.backdrop ?? components.Dialog?.backdrop) === 'blur' && 'backdrop-blur-sm',
+            props.zIndex
+          )
+        "
+        :style="layerStyle"
+      />
+
+      <dialog-content
+        as-child
+        @open-auto-focus="handleOpenAutoFocus"
+        @escape-key-down="handleDismiss"
+        @interact-outside="handleInteractOutside"
+      >
+        <div
+          ref="contentElRef"
+          tabindex="-1"
+          v-bind="getContentAttrs()"
+        >
+          <description-link />
+          <slot />
+        </div>
+      </dialog-content>
+    </dialog-portal>
+  </dialog-root>
+</template>

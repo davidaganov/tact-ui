@@ -2,11 +2,11 @@
 import { computed, ref, watch } from "vue"
 import { SearchX } from "@lucide/vue"
 import {
-  BaseEmptyState,
-  BaseSearchField,
-  BaseSidebar,
-  BaseSidebarNavGroup,
-  UiButton
+  TactButton,
+  TactEmptyState,
+  TactSearchField,
+  TactSidebar,
+  TactSidebarNavGroup
 } from "../../../src"
 import { usePlaygroundI18n } from "../i18n"
 import { componentSections } from "../navigation"
@@ -94,14 +94,14 @@ watch(
 </script>
 
 <template>
-  <base-sidebar
+  <tact-sidebar
     width-class="w-64"
     top-offset-class="top-14 h-[calc(100vh-56px)]"
     :open="props.open"
     @close="handleClose"
   >
     <template #header>
-      <base-search-field
+      <tact-search-field
         v-model="filter"
         size="sm"
         :placeholder="t.nav.filterComponents"
@@ -112,7 +112,7 @@ watch(
       v-if="filteredSections.length"
       class="space-y-1"
     >
-      <base-sidebar-nav-group
+      <tact-sidebar-nav-group
         v-for="section in filteredSections"
         :key="section.group"
         :label="section.label"
@@ -121,7 +121,7 @@ watch(
         :show-filter="false"
         @update:open="(value) => setGroupOpen(section.group, value)"
       >
-        <ui-button
+        <tact-button
           v-for="item in section.items"
           :key="item.id"
           size="sm"
@@ -140,15 +140,15 @@ watch(
           >
             {{ item.displayLabel }}
           </span>
-        </ui-button>
-      </base-sidebar-nav-group>
+        </tact-button>
+      </tact-sidebar-nav-group>
     </div>
 
-    <base-empty-state
+    <tact-empty-state
       v-else
       :title="t.nav.noMatches"
       :description="t.nav.tryAnotherName"
       :icon="SearchX"
     />
-  </base-sidebar>
+  </tact-sidebar>
 </template>

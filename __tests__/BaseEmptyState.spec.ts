@@ -1,11 +1,11 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { Database } from "@lucide/vue"
-import { BaseEmptyState } from "../src"
+import { TactEmptyState } from "../src"
 
-describe("BaseEmptyState", () => {
+describe("TactEmptyState", () => {
   it("renders title, description, and optional icon", () => {
-    const wrapper = mount(BaseEmptyState, {
+    const wrapper = mount(TactEmptyState, {
       props: {
         icon: Database,
         title: "No companies yet",
@@ -19,7 +19,7 @@ describe("BaseEmptyState", () => {
   })
 
   it("renders action slot when provided", () => {
-    const wrapper = mount(BaseEmptyState, {
+    const wrapper = mount(TactEmptyState, {
       props: {
         title: "Empty"
       },

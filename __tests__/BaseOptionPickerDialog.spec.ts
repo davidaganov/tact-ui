@@ -1,7 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { h, nextTick } from "vue"
-import { AppKitProvider, BaseOptionPickerDialog, type OptionPickerItem } from "../src"
+import { type OptionPickerItem, TactOptionPickerDialog, TactProvider } from "../src"
 import { ru } from "../src/locales"
 
 const items: OptionPickerItem[] = [
@@ -11,7 +11,7 @@ const items: OptionPickerItem[] = [
   { value: "jp", label: "Japan", badge: "JP", group: "Asia" }
 ]
 
-describe("BaseOptionPickerDialog", () => {
+describe("TactOptionPickerDialog", () => {
   const wrappers: ReturnType<typeof mount>[] = []
 
   afterEach(() => {
@@ -23,7 +23,7 @@ describe("BaseOptionPickerDialog", () => {
     const onSelect = vi.fn()
     const onUpdateOpen = vi.fn()
 
-    const wrapper = mount(BaseOptionPickerDialog, {
+    const wrapper = mount(TactOptionPickerDialog, {
       attachTo: document.body,
       props: {
         modelValue: true,
@@ -60,12 +60,12 @@ describe("BaseOptionPickerDialog", () => {
   })
 
   it("renders detailed variant with search, group headings, and localized empty state", async () => {
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       attachTo: document.body,
       props: { locale: ru },
       slots: {
         default: () =>
-          h(BaseOptionPickerDialog, {
+          h(TactOptionPickerDialog, {
             modelValue: true,
             variant: "detailed",
             title: "Select region",

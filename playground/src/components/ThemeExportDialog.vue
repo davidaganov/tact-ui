@@ -2,7 +2,14 @@
 import { computed, ref } from "vue"
 import { DialogDescription, DialogTitle } from "reka-ui"
 import { Copy, Download, X } from "@lucide/vue"
-import { UiButton, UiDialog, UiTabStrip, type UiTheme, uiThemeCss, useToast } from "../../../src"
+import {
+  TactButton,
+  TactDialog,
+  TactTabStrip,
+  type UiTheme,
+  uiThemeCss,
+  useToast
+} from "../../../src"
 import { usePlaygroundI18n } from "../i18n"
 
 const props = defineProps<{ theme: UiTheme }>()
@@ -60,7 +67,7 @@ const handleClose = () => {
 </script>
 
 <template>
-  <ui-dialog
+  <tact-dialog
     v-model="open"
     max-width="max-w-2xl"
   >
@@ -74,7 +81,7 @@ const handleClose = () => {
             {{ t.themes.exportDialog.description }}
           </dialog-description>
         </div>
-        <ui-button
+        <tact-button
           variant="ghost"
           size="sm"
           :icon="X"
@@ -84,7 +91,7 @@ const handleClose = () => {
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <ui-tab-strip
+        <tact-tab-strip
           v-model="format"
           rounded="md"
           :options="[
@@ -94,21 +101,21 @@ const handleClose = () => {
           ]"
         />
         <div class="flex items-center gap-2">
-          <ui-button
+          <tact-button
             size="sm"
             variant="outline"
             :prepend-icon="Copy"
             @click="handleCopy"
           >
             {{ t.themes.actions.copy }}
-          </ui-button>
-          <ui-button
+          </tact-button>
+          <tact-button
             size="sm"
             :prepend-icon="Download"
             @click="handleDownload"
           >
             {{ t.themes.actions.download }}
-          </ui-button>
+          </tact-button>
         </div>
       </div>
 
@@ -116,5 +123,5 @@ const handleClose = () => {
         class="border-border-200 bg-background text-fg-700 max-h-[52vh] overflow-auto rounded-lg border p-4 font-mono text-xs leading-6"
         >{{ activeCode }}</pre>
     </div>
-  </ui-dialog>
+  </tact-dialog>
 </template>

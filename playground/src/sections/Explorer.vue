@@ -14,21 +14,21 @@ import {
 } from "@lucide/vue"
 import {
   resolveUiTheme,
-  UiButton,
-  UiCard,
-  UiInput,
+  TactButton,
+  TactCard,
+  TactInput,
+  TactScrollBlock,
+  TactSelect,
+  TactStatusBadge,
+  TactSwitch,
+  TactTable,
+  TactTableBody,
+  TactTableCell,
+  TactTableHead,
+  TactTableHeader,
+  TactTableRow,
   type UiPreset,
   uiPresets,
-  UiScrollBlock,
-  UiSelect,
-  UiStatusBadge,
-  UiSwitch,
-  UiTable,
-  UiTableBody,
-  UiTableCell,
-  UiTableHead,
-  UiTableHeader,
-  UiTableRow,
   type UiTheme,
   useToast
 } from "../../../src"
@@ -79,11 +79,12 @@ const widths = [
   { label: "Tablet", icon: Tablet, width: "768px" },
   { label: "Mobile", icon: Smartphone, width: "375px" }
 ]
-const width = ref("100%")
+const width = ref(props.entry.name === "TactMobileTabBar" ? "375px" : "100%")
 const compare = ref(false)
 const preset = ref<UiPreset>(props.theme.preset === "minimal" ? "soft" : "minimal")
 const expanded = ref(false)
 const importCopied = ref(false)
+const sandboxToolbar = ref<HTMLElement>()
 
 const bindings = computed(() => ({
   ...Object.fromEntries(
@@ -100,14 +101,8 @@ const templateCode = computed(() =>
   snippet(props.entry.name, { ...examples[props.entry.name], ...bindings.value }, text.value)
 )
 
-const fullSfcCode = computed(
-  () =>
-    `<script setup lang="ts">\n${importLine.value}\n<` +
-    `/script>\n\n<template>\n${templateCode.value
-      .split("\n")
-      .map((line) => "  " + line)
-      .join("\n")}\n<` +
-    `/template>`
+const fullSfcCode = computed(() =>
+  snippet(props.entry.name, { ...examples[props.entry.name], ...bindings.value }, text.value, true)
 )
 
 const codeTabs = computed<CodeBlockTab[]>(() => [
@@ -142,6 +137,8 @@ const handleCopyImport = async () => {
 
 const handleApplyPatch = (patch: Record<string, string | boolean>) => {
   edits.value = { ...edits.value, ...patch }
+  sandboxToolbar.value?.focus()
+  sandboxToolbar.value?.scrollIntoView({ block: "start" })
 }
 
 const handleApplyPropValue = (propName: string, value: string) => {
@@ -163,13 +160,13 @@ const isVModelProp = (propName: string) =>
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-fg-500 text-xs font-medium">{{ t.nav.components }}</span>
-          <ui-status-badge
+          <tact-status-badge
             size="xxs"
             color="neutral"
             variant="soft"
             :label="props.entry.group"
           />
-          <ui-status-badge
+          <tact-status-badge
             v-if="props.entry.parts.length"
             size="xxs"
             color="primary"
@@ -189,7 +186,7 @@ const isVModelProp = (propName: string) =>
       </div>
 
       <div class="flex max-w-full min-w-0 flex-wrap items-center gap-2">
-        <ui-button
+        <tact-button
           size="sm"
           variant="outline"
           color="neutral"
@@ -200,7 +197,7 @@ const isVModelProp = (propName: string) =>
           <span class="truncate font-mono text-xs">
             {{ importCopied ? t.components.copied : importLine }}
           </span>
-        </ui-button>
+        </tact-button>
       </div>
     </div>
 
@@ -209,7 +206,7 @@ const isVModelProp = (propName: string) =>
       class="flex flex-wrap items-center gap-2"
     >
       <span class="text-fg-500 text-xs font-medium">{{ t.components.subcomponents }}:</span>
-      <ui-button
+      <tact-button
         v-for="sub in relatedSubcomponents"
         :key="sub"
         size="xs"
@@ -219,7 +216,7 @@ const isVModelProp = (propName: string) =>
         @click.prevent="emit('navigate', `component/${sub}`)"
       >
         <span class="font-mono">{{ sub }}</span>
-      </ui-button>
+      </tact-button>
     </div>
 
     <div
@@ -230,12 +227,14 @@ const isVModelProp = (propName: string) =>
         class="grid items-start gap-6"
         :class="{ 'xl:grid-cols-[minmax(0,1fr)_300px]': !expanded }"
       >
-        <ui-card
+        <tact-card
           class="min-w-0 space-y-4"
           :padding="false"
         >
           <div
-            class="border-border-100 flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3"
+            ref="sandboxToolbar"
+            tabindex="-1"
+            class="border-border-100 flex scroll-mt-20 flex-wrap items-center justify-between gap-3 border-b px-4 py-3"
           >
             <div class="flex items-center gap-2">
               <span class="text-body-sm text-fg-900 font-semibold">
@@ -246,7 +245,7 @@ const isVModelProp = (propName: string) =>
                 class="flex items-center gap-2 pl-2"
               >
                 <span class="text-fg-500 text-xs capitalize">{{ props.theme.preset }} vs.</span>
-                <ui-select
+                <tact-select
                   v-model="preset"
                   size="sm"
                   label="Compare with"
@@ -258,7 +257,7 @@ const isVModelProp = (propName: string) =>
             </div>
 
             <div class="flex items-center gap-1">
-              <ui-button
+              <tact-button
                 v-for="item in widths"
                 :key="item.width"
                 size="sm"
@@ -267,9 +266,10 @@ const isVModelProp = (propName: string) =>
                 :icon="item.icon"
                 :aria-label="item.label"
                 :title="item.label"
+                :aria-pressed="width === item.width"
                 @click="width = item.width"
               />
-              <ui-button
+              <tact-button
                 color="neutral"
                 :variant="compare ? 'soft' : 'ghost'"
                 size="sm"
@@ -279,7 +279,7 @@ const isVModelProp = (propName: string) =>
                 :aria-pressed="compare"
                 @click="compare = !compare"
               />
-              <ui-button
+              <tact-button
                 color="neutral"
                 variant="ghost"
                 size="sm"
@@ -310,7 +310,7 @@ const isVModelProp = (propName: string) =>
                     :name="props.entry.name"
                     :text="text"
                     :values="bindings"
-                    class="rounded-md"
+                    class="block rounded-md"
                     :style="{ height: expanded ? '70vh' : '420px' }"
                   />
                 </template>
@@ -330,16 +330,16 @@ const isVModelProp = (propName: string) =>
 
             <code-block :tabs="codeTabs" />
           </div>
-        </ui-card>
+        </tact-card>
 
-        <ui-card
+        <tact-card
           v-if="!expanded"
           :padding="false"
           class="min-w-0 overflow-hidden xl:sticky xl:top-20"
         >
           <div class="border-border-100 flex items-center justify-between border-b px-4 py-3">
             <h2 class="text-body-sm text-fg-900 font-semibold">{{ t.components.properties }}</h2>
-            <ui-button
+            <tact-button
               size="xs"
               variant="ghost"
               color="neutral"
@@ -350,12 +350,12 @@ const isVModelProp = (propName: string) =>
             />
           </div>
 
-          <ui-scroll-block
+          <tact-scroll-block
             class="xl:max-h-[calc(100vh-11rem)]"
             viewport-class="p-4"
           >
             <div class="space-y-4">
-              <ui-input
+              <tact-input
                 v-if="props.entry.name in slotText"
                 v-model="text"
                 size="sm"
@@ -366,7 +366,7 @@ const isVModelProp = (propName: string) =>
                 v-for="field in controls"
                 :key="field.name"
               >
-                <ui-switch
+                <tact-switch
                   v-if="field.type === 'boolean'"
                   :model-value="!!values[field.name]"
                   :label="field.name"
@@ -380,20 +380,21 @@ const isVModelProp = (propName: string) =>
                 >
                   <span class="text-body-sm text-fg-700 block font-medium">{{ field.name }}</span>
                   <div class="flex flex-wrap gap-1.5">
-                    <ui-button
+                    <tact-button
                       v-for="opt in choices(field)"
                       :key="opt"
                       size="xs"
                       :color="String(values[field.name] ?? '') === opt ? 'primary' : 'neutral'"
                       :variant="String(values[field.name] ?? '') === opt ? 'soft' : 'outline'"
+                      :aria-pressed="String(values[field.name] ?? '') === opt"
                       @click="edits[field.name] = opt"
                     >
                       {{ opt }}
-                    </ui-button>
+                    </tact-button>
                   </div>
                 </div>
 
-                <ui-select
+                <tact-select
                   v-else-if="choices(field).length > 5"
                   :label="field.name"
                   :options="optionsFor(choices(field))"
@@ -404,7 +405,7 @@ const isVModelProp = (propName: string) =>
                   @update:model-value="(v) => (edits[field.name] = v)"
                 />
 
-                <ui-input
+                <tact-input
                   v-else
                   :label="field.name"
                   size="sm"
@@ -423,8 +424,8 @@ const isVModelProp = (propName: string) =>
                 {{ t.components.seeApiHint }}
               </p>
             </div>
-          </ui-scroll-block>
-        </ui-card>
+          </tact-scroll-block>
+        </tact-card>
       </div>
     </div>
 
@@ -436,7 +437,7 @@ const isVModelProp = (propName: string) =>
       @apply="handleApplyPatch"
     />
 
-    <ui-card
+    <tact-card
       id="api"
       class="scroll-mt-20 space-y-6"
     >
@@ -449,30 +450,30 @@ const isVModelProp = (propName: string) =>
         <h3 class="text-body-sm text-fg-900 font-semibold">
           {{ t.components.props }} ({{ props.entry.props.length }})
         </h3>
-        <ui-table>
-          <ui-table-header>
-            <ui-table-row>
-              <ui-table-head>{{ t.components.name }}</ui-table-head>
-              <ui-table-head>{{ t.components.type }}</ui-table-head>
-              <ui-table-head>{{ t.components.default }}</ui-table-head>
-            </ui-table-row>
-          </ui-table-header>
-          <ui-table-body>
-            <ui-table-row
+        <tact-table>
+          <tact-table-header>
+            <tact-table-row>
+              <tact-table-head>{{ t.components.name }}</tact-table-head>
+              <tact-table-head>{{ t.components.type }}</tact-table-head>
+              <tact-table-head>{{ t.components.default }}</tact-table-head>
+            </tact-table-row>
+          </tact-table-header>
+          <tact-table-body>
+            <tact-table-row
               v-for="field in props.entry.props"
               :key="field.name"
             >
-              <ui-table-cell class="align-top font-mono text-xs font-semibold">
+              <tact-table-cell class="align-top font-mono text-xs font-semibold">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-fg-900">{{ field.name }}</span>
-                  <ui-status-badge
+                  <tact-status-badge
                     v-if="field.required"
                     size="xxs"
                     color="danger"
                     variant="soft"
                     :label="t.components.required"
                   />
-                  <ui-status-badge
+                  <tact-status-badge
                     v-if="isVModelProp(field.name)"
                     size="xxs"
                     color="info"
@@ -480,9 +481,9 @@ const isVModelProp = (propName: string) =>
                     label="v-model"
                   />
                 </div>
-              </ui-table-cell>
+              </tact-table-cell>
 
-              <ui-table-cell class="align-top font-mono text-xs">
+              <tact-table-cell class="align-top font-mono text-xs">
                 <div
                   v-if="choices(field).length > 1"
                   class="flex flex-wrap gap-1"
@@ -508,9 +509,9 @@ const isVModelProp = (propName: string) =>
                 >
                   {{ field.type }}
                 </span>
-              </ui-table-cell>
+              </tact-table-cell>
 
-              <ui-table-cell class="text-fg-500 align-top font-mono text-xs">
+              <tact-table-cell class="text-fg-500 align-top font-mono text-xs">
                 <code
                   v-if="field.initial"
                   class="bg-surface-100 text-fg-700 rounded-xs px-1.5 py-0.5"
@@ -518,10 +519,10 @@ const isVModelProp = (propName: string) =>
                   {{ field.initial }}
                 </code>
                 <span v-else>—</span>
-              </ui-table-cell>
-            </ui-table-row>
-          </ui-table-body>
-        </ui-table>
+              </tact-table-cell>
+            </tact-table-row>
+          </tact-table-body>
+        </tact-table>
       </div>
 
       <div class="grid gap-4 md:grid-cols-2">
@@ -539,7 +540,7 @@ const isVModelProp = (propName: string) =>
             </code>
             <span
               v-if="!props.entry.events.length"
-              class="text-fg-400 text-xs"
+              class="text-fg-500 text-xs"
             >
               —
             </span>
@@ -560,7 +561,7 @@ const isVModelProp = (propName: string) =>
             </code>
             <span
               v-if="!props.entry.slots.length"
-              class="text-fg-400 text-xs"
+              class="text-fg-500 text-xs"
             >
               —
             </span>
@@ -581,6 +582,6 @@ const isVModelProp = (propName: string) =>
           :label="`${props.entry.name} · :ui`"
         />
       </div>
-    </ui-card>
+    </tact-card>
   </div>
 </template>

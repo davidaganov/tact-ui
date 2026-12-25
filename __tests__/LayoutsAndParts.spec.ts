@@ -2,18 +2,18 @@ import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { h, nextTick } from "vue"
 import {
-  ActivityFeed,
-  AppKitProvider,
-  AppShell,
-  AuthForm,
-  DataToolbar,
   defineUiKitConfig,
-  SplitLayout,
-  UiButton,
-  UiCard,
-  UiDataTable,
-  type UiParts,
-  UiSelect
+  TactActivityFeed,
+  TactAppShell,
+  TactAuthForm,
+  TactButton,
+  TactCard,
+  TactDataTable,
+  TactDataToolbar,
+  TactProvider,
+  TactSelect,
+  TactSplitLayout,
+  type UiParts
 } from "../src"
 
 describe("component parts", () => {
@@ -24,24 +24,24 @@ describe("component parts", () => {
         Button: { ui: { label: "font-bold" } }
       }
     })
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       props: outer,
       slots: {
         default: () =>
-          h(AppKitProvider, { components: { Card: { ui: { header: "px-8" } } } }, () =>
+          h(TactProvider, { components: { Card: { ui: { header: "px-8" } } } }, () =>
             h(
-              UiCard,
+              TactCard,
               { ui: { body: "text-lg" } },
               {
                 header: () => "Title",
-                default: () => h(UiButton, {}, () => "Save"),
+                default: () => h(TactButton, {}, () => "Save"),
                 footer: () => "End"
               }
             )
           )
       }
     })
-    const card = wrapper.getComponent(UiCard)
+    const card = wrapper.getComponent(TactCard)
     expect(card.get("header").classes()).toContain("px-8")
     expect(card.get("footer").classes()).toContain("py-3")
     expect(card.get(".text-lg").text()).toBe("Save")
@@ -55,7 +55,7 @@ describe("component parts", () => {
       option: "custom-option",
       content: "custom-content"
     }
-    const wrapper = mount(UiSelect, {
+    const wrapper = mount(TactSelect, {
       attachTo: document.body,
       props: { ui, options: [{ label: "One", value: "one" }] }
     })
@@ -69,7 +69,7 @@ describe("component parts", () => {
     }
   })
   it("styles desktop and mobile table parts", () => {
-    const wrapper = mount(UiDataTable, {
+    const wrapper = mount(TactDataTable, {
       props: {
         rows: [{ _id: "id", name: "Test" }],
         columns: [{ key: "name", label: "Name" }],
@@ -82,7 +82,7 @@ describe("component parts", () => {
 })
 describe("layouts and blocks", () => {
   it("preserves content and slot overrides when switching shells", async () => {
-    const wrapper = mount(AppShell, {
+    const wrapper = mount(TactAppShell, {
       props: { ui: { navigation: "links", main: "view" } },
       slots: { default: "Main", navigation: "Home", aside: "Activity" }
     })
@@ -90,20 +90,20 @@ describe("layouts and blocks", () => {
     await wrapper.setProps({ variant: "workspace" })
     expect(wrapper.get(".view").text()).toBe("Main")
     expect(wrapper.get("aside").text()).toBe("Activity")
-    const split = mount(SplitLayout, { slots: { panel: "Brand", default: "Form" } })
+    const split = mount(TactSplitLayout, { slots: { panel: "Brand", default: "Form" } })
     expect(split.text()).toContain("Brand")
     await split.setProps({ variant: "centered" })
     expect(split.text()).toBe("Form")
   })
   it("emits toolbar edits and supports an empty feed", async () => {
-    const toolbar = mount(DataToolbar, { props: { modelValue: "", placeholder: "Search" } })
+    const toolbar = mount(TactDataToolbar, { props: { modelValue: "", placeholder: "Search" } })
     await toolbar.get("input").setValue("Orbit")
     expect(toolbar.emitted("update:modelValue")).toEqual([["Orbit"]])
-    const feed = mount(ActivityFeed, { props: { items: [] }, slots: { empty: "No events" } })
+    const feed = mount(TactActivityFeed, { props: { items: [] }, slots: { empty: "No events" } })
     expect(feed.text()).toBe("No events")
   })
   it("hands form data to the consumer and blocks duplicate submissions while loading", async () => {
-    const wrapper = mount(AuthForm, {
+    const wrapper = mount(TactAuthForm, {
       props: { emailLabel: "Email", passwordLabel: "Password", submitLabel: "Continue" }
     })
     await wrapper.get('input[type="email"]').setValue("demo@example.com")

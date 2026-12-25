@@ -2,16 +2,16 @@ import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { Building2, Layers } from "@lucide/vue"
 import {
-  BaseDetailHeader,
-  BaseDetailSection,
-  BasePageHeader,
-  BaseSectionHeader,
-  UiCard
+  TactCard,
+  TactDetailHeader,
+  TactDetailSection,
+  TactPageHeader,
+  TactSectionHeader
 } from "../src"
 
 describe("Wave 4A headers and sections", () => {
-  it("BasePageHeader renders title, subtitle, leading and actions slots", () => {
-    const wrapper = mount(BasePageHeader, {
+  it("TactPageHeader renders title, subtitle, leading and actions slots", () => {
+    const wrapper = mount(TactPageHeader, {
       props: {
         title: "Companies",
         subtitle: "Manage workspace members"
@@ -28,16 +28,16 @@ describe("Wave 4A headers and sections", () => {
     expect(wrapper.find("button").text()).toBe("Create")
   })
 
-  it("BasePageHeader omits subtitle when absent", () => {
-    const wrapper = mount(BasePageHeader, {
+  it("TactPageHeader omits subtitle when absent", () => {
+    const wrapper = mount(TactPageHeader, {
       props: { title: "Dashboard" }
     })
 
     expect(wrapper.find("p").exists()).toBe(false)
   })
 
-  it("BaseSectionHeader renders icon, title, actions and count", () => {
-    const wrapper = mount(BaseSectionHeader, {
+  it("TactSectionHeader renders icon, title, actions and count", () => {
+    const wrapper = mount(TactSectionHeader, {
       props: {
         title: "Collections",
         icon: Layers,
@@ -54,8 +54,8 @@ describe("Wave 4A headers and sections", () => {
     expect(wrapper.find("button").text()).toBe("Sync")
   })
 
-  it("BaseDetailHeader renders leading, badges, meta and actions slots", () => {
-    const wrapper = mount(BaseDetailHeader, {
+  it("TactDetailHeader renders leading, badges, meta and actions slots", () => {
+    const wrapper = mount(TactDetailHeader, {
       props: {
         title: "Ticket #1024",
         subtitle: "Opened today"
@@ -75,8 +75,8 @@ describe("Wave 4A headers and sections", () => {
     expect(wrapper.find("button").text()).toBe("Close")
   })
 
-  it("BaseDetailSection supports card=false and action slot", () => {
-    const withCard = mount(BaseDetailSection, {
+  it("TactDetailSection supports card=false and action slot", () => {
+    const withCard = mount(TactDetailSection, {
       props: {
         title: "Account",
         icon: Building2,
@@ -88,9 +88,9 @@ describe("Wave 4A headers and sections", () => {
       }
     })
     expect(withCard.find('[data-testid="body"]').exists()).toBe(true)
-    expect(withCard.findComponent(UiCard).exists()).toBe(true)
+    expect(withCard.findComponent(TactCard).exists()).toBe(true)
 
-    const withoutCard = mount(BaseDetailSection, {
+    const withoutCard = mount(TactDetailSection, {
       props: {
         title: "Raw Section",
         card: false,
@@ -101,6 +101,6 @@ describe("Wave 4A headers and sections", () => {
       }
     })
     expect(withoutCard.classes()).toContain("h-full")
-    expect(withoutCard.findComponent(UiCard).exists()).toBe(false)
+    expect(withoutCard.findComponent(TactCard).exists()).toBe(false)
   })
 })

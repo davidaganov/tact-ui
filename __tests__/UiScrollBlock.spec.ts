@@ -1,10 +1,10 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
-import { UiScrollBlock } from "../src"
+import { TactScrollBlock } from "../src"
 
-describe("UiScrollBlock", () => {
+describe("TactScrollBlock", () => {
   it("renders slot content and exposes scrollToBottom and contentElement", async () => {
-    const wrapper = mount(UiScrollBlock, {
+    const wrapper = mount(TactScrollBlock, {
       props: {
         height: "120px",
         offsetX: 8,

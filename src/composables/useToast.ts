@@ -5,7 +5,8 @@ import type {
   ToastItem,
   ToastOptions,
   ToastPosition,
-  ToastUpdate
+  ToastUpdate,
+  ToastVariant
 } from "../types"
 
 export interface UseToastReturn {
@@ -31,6 +32,7 @@ export const createToast = () => {
   const items = ref<ToastItem[]>([])
   const defaultTimeout = ref(5000)
   const defaultPosition = ref<ToastPosition>("bottom")
+  const defaultVariant = ref<ToastVariant>("solid")
   const maxStack = ref(5)
   const timers = new Map<string, ReturnType<typeof setTimeout>>()
   const progressIntervals = new Map<string, ReturnType<typeof setInterval>>()
@@ -100,6 +102,7 @@ export const createToast = () => {
       timestamp: Date.now(),
       timeout: defaultTimeout.value,
       position: defaultPosition.value,
+      variant: defaultVariant.value,
       progress: 0,
       ...options
     }
@@ -177,6 +180,7 @@ export const createToast = () => {
   const updateDefaults = (options: ToastDefaults): void => {
     if (options.timeout !== undefined) defaultTimeout.value = options.timeout
     if (options.position) defaultPosition.value = options.position
+    if (options.variant) defaultVariant.value = options.variant
     if (options.maxStack !== undefined && options.maxStack > 0) maxStack.value = options.maxStack
   }
 

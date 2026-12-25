@@ -1,11 +1,11 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { Home } from "@lucide/vue"
-import { BaseSidebar, BaseSidebarNavGroup, BaseSidebarNavItem } from "../src"
+import { TactSidebar, TactSidebarNavGroup, TactSidebarNavItem } from "../src"
 
-describe("BaseSidebar", () => {
+describe("TactSidebar", () => {
   it("renders navigation content, footer slot, and emits close on mobile backdrop click", async () => {
-    const wrapper = mount(BaseSidebar, {
+    const wrapper = mount(TactSidebar, {
       props: { open: true },
       slots: {
         default: "<div class='nav-body'>Items</div>",
@@ -23,9 +23,9 @@ describe("BaseSidebar", () => {
   })
 })
 
-describe("BaseSidebarNavItem", () => {
+describe("TactSidebarNavItem", () => {
   it("renders accordion children, badges, and toggles submenu", async () => {
-    const wrapper = mount(BaseSidebarNavItem, {
+    const wrapper = mount(TactSidebarNavItem, {
       props: {
         item: {
           key: "settings",
@@ -53,9 +53,9 @@ describe("BaseSidebarNavItem", () => {
   })
 })
 
-describe("BaseSidebarNavGroup", () => {
+describe("TactSidebarNavGroup", () => {
   it("toggles open state, updates filter, and emits showAll on show more click", async () => {
-    const wrapper = mount(BaseSidebarNavGroup, {
+    const wrapper = mount(TactSidebarNavGroup, {
       props: {
         label: "Directory",
         count: 12,

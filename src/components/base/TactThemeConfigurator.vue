@@ -1,0 +1,119 @@
+<script setup lang="ts">
+import { computed } from "vue"
+import TactButton from "../ui/TactButton.vue"
+
+const props = withDefaults(
+  defineProps<{
+    accent?: string
+    presets?: readonly string[]
+    accentLabel?: string
+    accentDescription?: string
+    customLabel?: string
+    resetLabel?: string
+    showCustomAccent?: boolean
+    showReset?: boolean
+  }>(),
+  {
+    accent: "",
+    presets: () => ["#7c3aed", "#4f62d6", "#0369a1", "#057561", "#17784c", "#c93915", "#a3583c"],
+    accentLabel: "Accent color",
+    accentDescription: undefined,
+    customLabel: "Pick custom color",
+    resetLabel: "Reset",
+    showCustomAccent: true,
+    showReset: true
+  }
+)
+
+const emit = defineEmits<{
+  "update:accent": [hex: string]
+  resetAccent: []
+}>()
+
+const isAccentActive = (hex: string) =>
+  Boolean(props.accent) && props.accent.toLowerCase() === hex.toLowerCase()
+
+const isCustomAccent = computed(
+  () => Boolean(props.accent) && !props.presets.some((hex) => isAccentActive(hex))
+)
+
+const handleSelectAccent = (hex: string) => {
+  emit("update:accent", hex)
+}
+
+const handleCustomInput = (event: Event) => {
+  const value = (event.target as HTMLInputElement).value
+  if (/^#[0-9a-fA-F]{6}$/.test(value)) {
+    emit("update:accent", value.toLowerCase())
+  }
+}
+
+const handleReset = () => {
+  emit("resetAccent")
+}
+</script>
+
+<template>
+  <div class="space-y-3">
+    <slot name="before" />
+
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div class="space-y-0.5">
+        <span class="text-fg block text-xs font-medium">{{ props.accentLabel }}</span>
+        <span
+          v-if="props.accentDescription"
+          class="text-fg-500 block text-xs"
+        >
+          {{ props.accentDescription }}
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          v-for="hex in props.presets"
+          :key="hex"
+          type="button"
+          class="size-6 cursor-pointer rounded-full border transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+          :class="isAccentActive(hex) ? 'border-surface ring-fg/60 ring-2' : 'border-border-200'"
+          :style="{ backgroundColor: hex }"
+          :title="hex"
+          :aria-label="hex"
+          :aria-pressed="isAccentActive(hex)"
+          @click="() => handleSelectAccent(hex)"
+        />
+
+        <label
+          v-if="props.showCustomAccent"
+          class="border-border-400 hover:border-primary relative size-6 cursor-pointer overflow-hidden rounded-full border border-dashed transition-colors"
+          :title="props.customLabel"
+        >
+          <span
+            v-if="isCustomAccent && props.accent"
+            class="absolute inset-0"
+            :style="{ backgroundColor: props.accent }"
+          />
+          <input
+            type="color"
+            class="absolute inset-0 size-full cursor-pointer opacity-0"
+            :aria-label="props.customLabel"
+            :value="props.accent || props.presets[0] || '#7c3aed'"
+            @input="handleCustomInput"
+          />
+        </label>
+
+        <tact-button
+          v-if="props.showReset && isCustomAccent"
+          color="neutral"
+          variant="ghost"
+          size="xs"
+          type="button"
+          @click="handleReset"
+        >
+          {{ props.resetLabel }}
+        </tact-button>
+      </div>
+    </div>
+
+    <slot name="after" />
+  </div>
+</template>

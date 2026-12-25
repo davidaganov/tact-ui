@@ -1,6 +1,6 @@
 {
   "name": "tact-ui",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Themeable Vue 3 + Reka UI + Tailwind CSS v4 component library for Vue and Nuxt apps",
   "author": "David Aganov <davidaganov21@gmail.com>",
   "license": "MIT",
@@ -52,6 +52,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./unprefixed": {
+      "types": "./dist/unprefixed.d.ts",
+      "import": "./dist/unprefixed.js"
+    },
     "./locales": {
       "types": "./dist/locales/index.d.ts",
       "import": "./dist/locales/index.js"
@@ -75,7 +79,8 @@
     "prepare": "node scripts/install-hooks.mjs",
     "prepack": "pnpm build",
     "dev": "vite --config playground/vite.config.ts",
-    "build": "pnpm build:lib && pnpm build:styles && pnpm build:types && pnpm build:ai",
+    "build": "pnpm build:unprefixed && pnpm build:lib && pnpm build:styles && pnpm build:types && pnpm build:ai",
+    "build:unprefixed": "node scripts/build-unprefixed.mjs",
     "build:lib": "vite build",
     "build:styles": "node scripts/copy-styles.mjs",
     "build:types": "vue-tsc -p tsconfig.build.json --declaration --emitDeclarationOnly",
@@ -91,7 +96,7 @@
     "test:a11y": "vitest run __tests__/a11y.spec.ts",
     "test:geometry": "playwright test",
     "test:watch": "vitest",
-    "check:pkg": "publint",
+    "check:pkg": "publint && node scripts/check-nuxt-components.mjs",
     "check:size": "size-limit && node scripts/check-consumer-size.mjs",
     "i18n:sync": "polyglot-keeper sync",
     "i18n:serve": "polyglot-keeper serve"

@@ -1,7 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { h, nextTick } from "vue"
-import { AppKitProvider, type OptionPickerItem, UiLocaleButton } from "../src"
+import { type OptionPickerItem, TactLocaleButton, TactProvider } from "../src"
 import { en } from "../src/locales"
 
 const locales: OptionPickerItem[] = [
@@ -10,7 +10,7 @@ const locales: OptionPickerItem[] = [
   { value: "tr", label: "Turkish", group: "Europe" }
 ]
 
-describe("UiLocaleButton", () => {
+describe("TactLocaleButton", () => {
   const wrappers: ReturnType<typeof mount>[] = []
 
   afterEach(() => {
@@ -21,12 +21,12 @@ describe("UiLocaleButton", () => {
   it("opens locale dialog on click and emits selected locale", async () => {
     const onSelect = vi.fn()
 
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       attachTo: document.body,
       props: { locale: en },
       slots: {
         default: () =>
-          h(UiLocaleButton, {
+          h(TactLocaleButton, {
             locales,
             selectedLocale: "en",
             onSelect
@@ -53,7 +53,7 @@ describe("UiLocaleButton", () => {
   })
 
   it("supports optional text label mode", () => {
-    const wrapper = mount(UiLocaleButton, {
+    const wrapper = mount(TactLocaleButton, {
       props: {
         locales,
         label: "EN",

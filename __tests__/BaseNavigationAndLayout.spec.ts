@@ -3,16 +3,16 @@ import { describe, expect, it } from "vitest"
 import { defineComponent, h, ref } from "vue"
 import { Folder } from "@lucide/vue"
 import {
-  AppKitProvider,
-  BaseBreadcrumb,
-  BaseCollapse,
-  BaseEntityAvatar,
-  BaseFilterBar,
-  BaseResourceCard,
-  BaseSearchField
+  TactBreadcrumb,
+  TactCollapse,
+  TactEntityAvatar,
+  TactFilterBar,
+  TactProvider,
+  TactResourceCard,
+  TactSearchField
 } from "../src"
 
-describe("BaseBreadcrumb", () => {
+describe("TactBreadcrumb", () => {
   it("renders links via injected linkComponent and marks last static crumb as current", () => {
     const RouterLinkStub = defineComponent({
       props: {
@@ -21,11 +21,11 @@ describe("BaseBreadcrumb", () => {
       template: '<a :data-to="to"><slot /></a>'
     })
 
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       props: { linkComponent: RouterLinkStub },
       slots: {
         default: () =>
-          h(BaseBreadcrumb, {
+          h(TactBreadcrumb, {
             items: [{ label: "Home", to: "/" }, { label: "Tickets" }],
             testId: "crumb-nav"
           })
@@ -38,10 +38,10 @@ describe("BaseBreadcrumb", () => {
   })
 })
 
-describe("BaseCollapse", () => {
+describe("TactCollapse", () => {
   it("toggles modelValue and aria-expanded on button click", async () => {
     const open = ref(false)
-    const wrapper = mount(BaseCollapse, {
+    const wrapper = mount(TactCollapse, {
       props: {
         summary: "Advanced SLA",
         modelValue: open.value,
@@ -64,16 +64,16 @@ describe("BaseCollapse", () => {
   })
 })
 
-describe("BaseEntityAvatar", () => {
+describe("TactEntityAvatar", () => {
   it("renders fallback initial, swaps to image on src, and falls back on error", async () => {
-    const noSrc = mount(BaseEntityAvatar, {
+    const noSrc = mount(TactEntityAvatar, {
       props: { label: "john doe", size: "xs" }
     })
     expect(noSrc.find("img").exists()).toBe(false)
     expect(noSrc.text()).toBe("J")
     expect(noSrc.classes()).toContain("size-6")
 
-    const withSrc = mount(BaseEntityAvatar, {
+    const withSrc = mount(TactEntityAvatar, {
       props: { label: "Alice", src: "https://example.com/a.png" }
     })
     expect(withSrc.find("img").attributes("src")).toBe("https://example.com/a.png")
@@ -84,9 +84,9 @@ describe("BaseEntityAvatar", () => {
   })
 })
 
-describe("BaseResourceCard", () => {
+describe("TactResourceCard", () => {
   it("supports clickable keyboard activation and linkComponent navigation", async () => {
-    const clickable = mount(BaseResourceCard, {
+    const clickable = mount(TactResourceCard, {
       props: {
         title: "Feature Flag",
         keyLabel: "flag_key",
@@ -106,11 +106,11 @@ describe("BaseResourceCard", () => {
       props: { to: { type: [String, Object], required: true } },
       template: '<a :data-to="to"><slot /></a>'
     })
-    const linked = mount(AppKitProvider, {
+    const linked = mount(TactProvider, {
       props: { linkComponent: RouterLinkStub },
       slots: {
         default: () =>
-          h(BaseResourceCard, {
+          h(TactResourceCard, {
             title: "Cars",
             to: "/content/cars"
           })
@@ -120,14 +120,14 @@ describe("BaseResourceCard", () => {
   })
 })
 
-describe("BaseFilterBar & BaseSearchField", () => {
+describe("TactFilterBar & TactSearchField", () => {
   it("renders filter bar slots and clears search input on button click", async () => {
     const query = ref("atlas")
-    const bar = mount(BaseFilterBar, {
+    const bar = mount(TactFilterBar, {
       props: { bordered: false, padded: false },
       slots: {
         default: () =>
-          h(BaseSearchField, {
+          h(TactSearchField, {
             modelValue: query.value,
             placeholder: "Search partners",
             "onUpdate:modelValue": (val: string) => {

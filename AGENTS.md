@@ -1,4 +1,4 @@
-# AGENTS.md — Tact UI Repository Guide
+# AGENTS.md — TactUI Repository Guide
 
 Instructions for AI coding agents working inside the `tact-ui` repository.
 
@@ -19,7 +19,8 @@ Instructions for AI coding agents working inside the `tact-ui` repository.
 3. Every icon-only button or trigger must have an accessible name (`aria-label` or `title`).
 4. Every Reka UI popup (`Select`, `Popover`, `DropdownMenu`, `DatePicker`) must wire `@close-auto-focus="preventPointerCloseAutoFocus"` and use `focus-visible:` on its trigger.
 5. Everything one can type in needs `ios-field-text` next to its text size. Without it Safari on iPhone zooms the page whenever the field gets focus.
-6. Keep `src/` components framework-clean and domain-agnostic (zero product branding).
+6. Every modal surface (dialog, drawer, palette) calls `useModalLayer(open)`, binds the returned style to its overlay and panel, and marks the panel with `data-ui-modal`. Without it, a modal opened from another one can end up below it.
+7. Keep `src/` components framework-clean and domain-agnostic (zero product branding).
 
 ## Verification Suite
 
@@ -29,7 +30,7 @@ Run the relevant checks after changes (and all of them before a release):
 - `pnpm test:ui` — 217-case design-system contract matrix (all 8 presets × radii × densities × neutrals × elevations must score 100/100)
 - `pnpm test:a11y` — WAI-ARIA / WCAG 2.2 accessibility suite (`axe-core`)
 - `pnpm test:geometry` — real Chromium Playwright checks: layout across all 8 presets (light, dark, mobile), plus overlay, focus, keyboard, touch, axe and contrast scenarios on the `playground/e2e.html` fixture and every component page of the playground
-- `pnpm check:pkg` — `publint` package exports verification
+- `pnpm check:pkg` — `publint` package exports verification, component files used by `tact-ui/nuxt`
 - `pnpm check:size` — `size-limit` bundle budget verification
 - `pnpm build:playground` — production build of the playground
 - `pnpm build:ai` — regenerate `llms.txt`, `llms-full.txt`, and `tokens.json` after changing components or tokens

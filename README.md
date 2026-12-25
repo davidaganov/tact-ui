@@ -1,4 +1,4 @@
-# Tact UI
+# TactUI
 
 Themeable Vue 3 & Nuxt component library built on **Reka UI** and **Tailwind CSS v4** with an OKLCH theme engine, WCAG 2.2 + APCA contrast contracts, and concentric radii.
 
@@ -6,7 +6,7 @@ Themeable Vue 3 & Nuxt component library built on **Reka UI** and **Tailwind CSS
 
 ## Features
 
-- **99 components** — primitives (`Ui*`), compositions (`Base*`), layouts (`AppShell`, `SplitLayout`), blocks (`MetricCard`, `DataToolbar`, `FormSection`, `SettingsRow`, `AuthForm`, `PricingCard`), and skeletons.
+- **99 components** — primitives (`Ui*`), compositions (`Base*`), layouts (`TactAppShell`, `TactSplitLayout`), blocks (`TactMetricCard`, `TactDataToolbar`, `TactFormSection`, `TactSettingsRow`, `TactAuthForm`, `TactPricingCard`), and skeletons.
 - **OKLCH theme engine** — 8 presets (`minimal`, `soft`, `sharp`, `glass`, `bold`, `paper`, `studio`, `terminal`), 5 neutral palettes, 3 densities, 6 radius scales, 3 elevations, and custom named colors.
 - **Verified design contracts** — automated WCAG 2.2 AA + APCA contrast, 4 px control grid, concentric radii, axe-core accessibility, and Playwright browser geometry tests.
 - **SSR & i18n ready** — ESM-only, Vue 3 (Vite) & Nuxt 3/4 compatible, 11 built-in locales (`da`, `de`, `en`, `es`, `fi`, `fr`, `lv`, `no`, `ru`, `sv`, `tr`).
@@ -35,9 +35,13 @@ Add the built-in module in `nuxt.config.ts` to auto-import all components, compo
 
 ```ts
 export default defineNuxtConfig({
-  modules: ["tact-ui/nuxt"]
+  modules: ["tact-ui/nuxt"],
+  // Optional, these are the defaults
+  tactUi: { components: true, composables: true, toast: true, prefix: "" }
 })
 ```
+
+A component of your app wins over a Tact UI component with the same name. Every component has a file of its own, so `<LazyUiDatePicker>` loads nothing but the date picker.
 
 ### Vue 3 (Vite)
 
@@ -49,11 +53,11 @@ import { createToast } from "tact-ui"
 app.use(createToast())
 ```
 
-Wrap your app root with `AppKitProvider` and mount `BaseToastContainer`:
+Wrap your app root with `TactProvider` and mount `TactToastContainer`:
 
 ```vue
 <script setup lang="ts">
-import { AppKitProvider, BaseToastContainer, defineUiKitConfig } from "tact-ui"
+import { defineUiKitConfig, TactProvider, TactToastContainer } from "tact-ui"
 import { resolveUiKitLocale } from "tact-ui/locales"
 import { RouterLink } from "vue-router"
 
@@ -70,14 +74,14 @@ const uiConfig = defineUiKitConfig({
 </script>
 
 <template>
-  <AppKitProvider
+  <TactProvider
     v-bind="uiConfig"
     :locale="resolveUiKitLocale('en')"
     :link-component="RouterLink"
   >
     <RouterView />
-    <BaseToastContainer />
-  </AppKitProvider>
+    <TactToastContainer />
+  </TactProvider>
 </template>
 ```
 
@@ -96,7 +100,7 @@ const { mode, isDark, toggleTheme, setAccent } = useTheme({
 
 ### Customizing Styles
 
-- **Theme axes & defaults:** pass `defineUiKitConfig({ preset, accent, typography, motion, components })` to `AppKitProvider` (nested providers inherit and override locally).
+- **Theme axes & defaults:** pass `defineUiKitConfig({ preset, accent, typography, motion, components })` to `TactProvider` (nested providers inherit and override locally).
 - **CSS tokens:** override `--ui-*` variables after `@import "tact-ui/theme.css";` — see [tokens.css](./src/styles/tokens.css).
 - **Per-part classes:** pass `:ui="{ root: '...', label: '...' }"` on supported components (`UiParts<"Button">`).
 
@@ -113,7 +117,7 @@ pnpm dev            # playground at http://localhost:5176
 pnpm test           # unit, design-system, and a11y tests
 pnpm test:geometry  # Playwright browser tests
 pnpm build          # library + styles + types + AI docs
-pnpm check:pkg      # publint package export check
+pnpm check:pkg      # publint package export check, component files for Nuxt
 pnpm check:size     # Brotli bundle size budgets
 ```
 

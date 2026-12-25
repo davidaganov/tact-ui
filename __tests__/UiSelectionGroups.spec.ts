@@ -1,15 +1,19 @@
-import { mount } from "@vue/test-utils"
-import { describe, expect, it } from "vitest"
-import { UiPillGroup, UiTabStrip } from "../src"
+import { flushPromises, mount } from "@vue/test-utils"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { TactPillGroup, TactTabStrip } from "../src"
 
-describe("UiTabStrip", () => {
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe("TactTabStrip", () => {
   const options = [
     { value: "first", label: "First" },
     { value: "second", label: "Second" }
   ]
 
   it("marks selected tab and emits update:modelValue on click", async () => {
-    const wrapper = mount(UiTabStrip, {
+    const wrapper = mount(TactTabStrip, {
       props: { modelValue: "first", options, fullWidth: true, rounded: "sm" }
     })
 
@@ -21,9 +25,20 @@ describe("UiTabStrip", () => {
     await tabs[1]?.trigger("click")
     expect(wrapper.emitted("update:modelValue")?.[0]).toEqual(["second"])
   })
+
+  it("moves the highlight from the tab to the pill once the tabs are measured", async () => {
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(80)
+    const wrapper = mount(TactTabStrip, { props: { modelValue: "first", options } })
+    const highlighted = () => wrapper.findAll(".bg-primary").map(({ element }) => element.tagName)
+    expect(highlighted()).toEqual(["BUTTON"])
+
+    await flushPromises()
+    expect(highlighted()).toEqual(["SPAN"])
+    expect(wrapper.get("span.bg-primary").attributes("style")).toContain("width: 80px")
+  })
 })
 
-describe("UiPillGroup", () => {
+describe("TactPillGroup", () => {
   const options = [
     { value: "a", label: "Alpha" },
     { value: "b", label: "Beta" },
@@ -31,7 +46,7 @@ describe("UiPillGroup", () => {
   ]
 
   it("emits update:modelValue in single-select mode and skips disabled options", async () => {
-    const wrapper = mount(UiPillGroup, {
+    const wrapper = mount(TactPillGroup, {
       props: { modelValue: "a", options, disabledValues: ["c"] }
     })
 
@@ -46,7 +61,7 @@ describe("UiPillGroup", () => {
   })
 
   it("emits toggle in multi-select mode", async () => {
-    const wrapper = mount(UiPillGroup, {
+    const wrapper = mount(TactPillGroup, {
       props: { options, selectedValues: ["a"] }
     })
 

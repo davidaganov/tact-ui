@@ -5,7 +5,7 @@ import {
   colorScale,
   colorSteps,
   semanticColors,
-  UiCard,
+  TactCard,
   type UiTheme,
   useToast
 } from "../../../src"
@@ -49,7 +49,7 @@ const copy = async (value: string) => {
 </script>
 
 <template>
-  <ui-card class="space-y-4">
+  <tact-card class="space-y-4">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
       <h2 class="text-h5 text-fg-900 font-semibold">{{ t.themes.stage.oklchScales }}</h2>
       <p class="text-fg-500 text-xs">{{ t.themes.stage.oklchHint }}</p>
@@ -87,5 +87,5 @@ const copy = async (value: string) => {
         </div>
       </div>
     </div>
-  </ui-card>
+  </tact-card>
 </template>

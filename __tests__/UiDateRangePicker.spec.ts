@@ -2,10 +2,10 @@ import { flushPromises, mount } from "@vue/test-utils"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { createSSRApp, h, nextTick, ref } from "vue"
 import { renderToString } from "vue/server-renderer"
-import { AppKitProvider, UiDateRangeCalendar, UiDateRangePicker } from "../src"
+import { TactDateRangeCalendar, TactDateRangePicker, TactProvider } from "../src"
 import { en } from "../src/locales"
 
-describe("UiDateRangePicker", () => {
+describe("TactDateRangePicker", () => {
   const wrappers: ReturnType<typeof mount>[] = []
 
   afterEach(() => {
@@ -14,7 +14,7 @@ describe("UiDateRangePicker", () => {
   })
 
   it("renders compact formatted range trigger and falls back gracefully on invalid dates", () => {
-    const valid = mount(UiDateRangePicker, {
+    const valid = mount(TactDateRangePicker, {
       props: {
         from: "2026-08-01",
         to: "2026-08-15",
@@ -27,7 +27,7 @@ describe("UiDateRangePicker", () => {
     expect(validText).toContain("2026")
     expect(validText).toContain("–")
 
-    const invalid = mount(UiDateRangePicker, {
+    const invalid = mount(TactDateRangePicker, {
       props: {
         from: "invalid",
         to: "",
@@ -45,12 +45,12 @@ describe("UiDateRangePicker", () => {
     const from = ref("2026-08-01")
     const to = ref("2026-08-15")
 
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       attachTo: document.body,
       props: { locale: en },
       slots: {
         default: () =>
-          h(UiDateRangePicker, {
+          h(TactDateRangePicker, {
             from: from.value,
             to: to.value,
             maxDate: "2026-08-31",
@@ -89,7 +89,7 @@ describe("UiDateRangePicker", () => {
   })
 
   it("applies a forward preset atomically within the date bounds", async () => {
-    const wrapper = mount(UiDateRangePicker, {
+    const wrapper = mount(TactDateRangePicker, {
       attachTo: document.body,
       props: {
         from: "2026-08-29",
@@ -118,7 +118,7 @@ describe("UiDateRangePicker", () => {
   })
 
   it("supports manual confirmation when autoApply is false", async () => {
-    const wrapper = mount(UiDateRangePicker, {
+    const wrapper = mount(TactDateRangePicker, {
       attachTo: document.body,
       props: {
         from: "2026-08-29",
@@ -153,7 +153,7 @@ describe("UiDateRangePicker", () => {
   })
 
   it("restarts start date when clicking an earlier day while picking end date", async () => {
-    const wrapper = mount(UiDateRangePicker, {
+    const wrapper = mount(TactDateRangePicker, {
       attachTo: document.body,
       props: {
         from: "2026-08-05",
@@ -190,7 +190,7 @@ describe("UiDateRangePicker", () => {
   })
 
   it("navigates by one month at a time in two-month mode", async () => {
-    const wrapper = mount(UiDateRangePicker, {
+    const wrapper = mount(TactDateRangePicker, {
       attachTo: document.body,
       props: {
         from: "2026-08-05",
@@ -233,7 +233,9 @@ describe("UiDateRangePicker", () => {
     )
     const report = [vi.spyOn(console, "warn"), vi.spyOn(console, "error")]
     report.forEach((spy) => spy.mockImplementation(() => {}))
-    const root = { render: () => h(UiDateRangeCalendar, { from: "2026-01-01", to: "2026-01-05" }) }
+    const root = {
+      render: () => h(TactDateRangeCalendar, { from: "2026-01-01", to: "2026-01-05" })
+    }
     const container = document.createElement("div")
     container.innerHTML = await renderToString(createSSRApp(root))
     const months = () => container.querySelectorAll("table").length
@@ -252,7 +254,7 @@ describe("UiDateRangePicker", () => {
   it("hydrates with the date of the server and then shows the local one", async () => {
     vi.useFakeTimers({ toFake: ["Date"] })
     vi.setSystemTime(new Date(2026, 11, 31, 20))
-    const root = { render: () => h(UiDateRangeCalendar, { from: "", to: "", numberOfMonths: 1 }) }
+    const root = { render: () => h(TactDateRangeCalendar, { from: "", to: "", numberOfMonths: 1 }) }
     const container = document.createElement("div")
     container.innerHTML = await renderToString(createSSRApp(root))
     expect(container.textContent).toContain("December 2026")
@@ -291,7 +293,7 @@ describe("UiDateRangePicker", () => {
   ])("opens an empty calendar near today: %s", (_, limits, ...months) => {
     vi.useFakeTimers({ toFake: ["Date"] })
     vi.setSystemTime(new Date(2026, 11, 25, 12))
-    const calendar = mount(UiDateRangeCalendar, {
+    const calendar = mount(TactDateRangeCalendar, {
       props: { from: "", to: "", numberOfMonths: 2, ...limits }
     })
     wrappers.push(calendar)

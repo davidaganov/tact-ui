@@ -3,16 +3,16 @@ import axe from "axe-core"
 
 const PRESETS = ["minimal", "soft", "sharp", "glass", "paper", "studio", "terminal", "bold"]
 const POPUPS = [
-  "UiSelect",
-  "UiSearchSelect",
-  "UiPhoneInput",
-  "UiDropdown",
-  "UiColorPicker",
-  "UiDatePicker",
-  "UiTimePicker",
-  "UiDateRangePicker",
-  "BaseFilterMenu",
-  "BaseSortingMenu"
+  "TactSelect",
+  "TactSearchSelect",
+  "TactPhoneInput",
+  "TactDropdown",
+  "TactColorPicker",
+  "TactDatePicker",
+  "TactTimePicker",
+  "TactDateRangePicker",
+  "TactFilterMenu",
+  "TactSortingMenu"
 ]
 
 const openCase = async (page: Page, name: string, params: Record<string, string> = {}) => {
@@ -24,7 +24,7 @@ const popper = (page: Page) => page.locator("[data-reka-popper-content-wrapper]"
 
 const openPopup = async (page: Page, popup: string) => {
   const buttons = page.getByTestId("fields").locator('button:not([aria-label="Clear"])')
-  await (popup === "UiSelect" ? buttons.first() : buttons.last()).click()
+  await (popup === "TactSelect" ? buttons.first() : buttons.last()).click()
   await expect(popper(page)).toBeVisible()
   // Reka UI starts to listen for clicks outside in the next task
   await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)))
@@ -62,6 +62,54 @@ test.describe("overlays", () => {
       await expect(popper(page), popup).toBeHidden()
       await expect(page.getByTestId("dialog"), popup).toBeVisible()
     }
+  })
+
+  test("a modal opened from another one is above it", async ({ page }) => {
+    await openCase(page, "nested")
+    const [dialog, drawer, nestedDialog] = ["dialog", "drawer", "nested-dialog"].map((id) =>
+      page.getByTestId(id)
+    ) as [Locator, Locator, Locator]
+
+    await dialog.getByRole("button", { name: "Open project" }).click()
+    // At once: a level that is set later would be reached only at the end of a transition
+    expect(Number(await styleOf(drawer, "zIndex"))).toBeGreaterThan(
+      Number(await styleOf(dialog, "zIndex"))
+    )
+    await expect.poll(() => isOnTop(drawer)).toBe(true)
+    await drawer.getByRole("combobox").click()
+    await expect.poll(() => isOnTop(popper(page))).toBe(true)
+    await page.keyboard.press("Escape")
+    await expect(popper(page)).toBeHidden()
+
+    await drawer.getByRole("button", { name: "Delete" }).click()
+    await expect.poll(() => isOnTop(nestedDialog)).toBe(true)
+
+    // Every Escape closes only the modal on top
+    await page.keyboard.press("Escape")
+    await expect(nestedDialog).toBeHidden()
+    await expect.poll(() => isOnTop(drawer)).toBe(true)
+    await page.keyboard.press("Escape")
+    await expect(drawer).toBeHidden()
+    await expect.poll(() => isOnTop(dialog)).toBe(true)
+  })
+
+  test("a closing drawer leaves the screen completely", async ({ page }) => {
+    await openCase(page, "drawer")
+    const drawer = page.getByRole("dialog")
+    await expect(drawer).toBeVisible()
+    await finishAnimations(page)
+    // Slow enough to look at the end of the animation before the drawer is removed
+    await page.addStyleTag({
+      content: '[role="dialog"][data-state="closed"] { animation-duration: 10s !important }'
+    })
+    await page.keyboard.press("Escape")
+    await expect(drawer).toHaveAttribute("data-state", "closed")
+    const stillVisible = await drawer.evaluate((panel) => {
+      for (const animation of panel.getAnimations()) animation.finish()
+      const { right, transform, width } = getComputedStyle(panel)
+      return parseFloat(width) + parseFloat(right) - new DOMMatrix(transform).m41
+    })
+    expect(stillVisible).toBeCloseTo(0)
   })
 
   test("the page behind a dialog stays in place", async ({ page }) => {
@@ -130,7 +178,7 @@ test.describe("overlays", () => {
   })
 
   test("a tooltip is above the dialog", async ({ page }) => {
-    await openCase(page, "dialog", { popup: "UiTooltip" })
+    await openCase(page, "dialog", { popup: "TactTooltip" })
     await page.getByRole("button", { name: "Delete the project" }).hover()
     await expect(popper(page)).toBeVisible()
     const layers = [popper(page), page.getByTestId("dialog")].map(async (element) =>
@@ -215,14 +263,19 @@ test.describe("typing and focus", () => {
       await openCase(page, name)
       expect(await findSmallFields(), name).toEqual([])
     }
-    for (const popup of ["UiSearchSelect", "UiPhoneInput", "UiColorPicker", "BaseFilterMenu"]) {
+    for (const popup of [
+      "TactSearchSelect",
+      "TactPhoneInput",
+      "TactColorPicker",
+      "TactFilterMenu"
+    ]) {
       await openCase(page, "dialog", { popup })
       await openPopup(page, popup)
       expect(await findSmallFields(), popup).toEqual([])
     }
     await openCase(page, "selects")
     await page.getByRole("combobox", { name: "Team" }).click()
-    expect(await findSmallFields(), "UiSelect").toEqual([])
+    expect(await findSmallFields(), "TactSelect").toEqual([])
   })
 
   test("the search select works without a mouse", async ({ page }) => {
@@ -324,8 +377,8 @@ test.describe("cards, images and scrolling", () => {
   })
 
   test("the time picker opens at the selected time", async ({ page }) => {
-    await openCase(page, "dialog", { popup: "UiTimePicker" })
-    await openPopup(page, "UiTimePicker")
+    await openCase(page, "dialog", { popup: "TactTimePicker" })
+    await openPopup(page, "TactTimePicker")
     await expect(
       popper(page).getByRole("button", { name: "10", exact: true }).first()
     ).toBeInViewport()
@@ -336,6 +389,26 @@ test.describe("cards, images and scrolling", () => {
     await expect(page.getByText("Line 60", { exact: true })).not.toBeInViewport()
     await page.getByRole("button", { name: "Scroll down" }).click()
     await expect(page.getByText("Line 60", { exact: true })).toBeInViewport()
+  })
+
+  test("a scroll block fits into flex and grid layouts and scrolls there", async ({ page }) => {
+    await openCase(page, "scroll-layouts")
+    for (const layout of ["column", "row", "grid"]) {
+      const sizes = await page.getByTestId(layout).evaluate((frame) => {
+        const viewport = frame.querySelector("[data-reka-scroll-area-viewport]")!
+        return {
+          sticksOut: [
+            frame.scrollWidth - frame.clientWidth,
+            frame.scrollHeight - frame.clientHeight
+          ],
+          scrolls: [
+            viewport.scrollWidth > viewport.clientWidth,
+            viewport.scrollHeight > viewport.clientHeight
+          ]
+        }
+      })
+      expect(sizes, layout).toEqual({ sticksOut: [0, 0], scrolls: [true, true] })
+    }
   })
 })
 

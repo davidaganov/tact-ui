@@ -1,27 +1,29 @@
 <script setup lang="ts">
+import catalog from "virtual:pure-catalog"
 import { type Component, computed, onUnmounted, ref, watch } from "vue"
 import { DialogRoot, DialogTitle } from "reka-ui"
 import { Repeat, RotateCcw } from "@lucide/vue"
 import * as kit from "../../../src"
 import {
-  AppKitProvider,
-  BaseCommandPaletteTrigger,
-  BaseSearchField,
-  BaseToastContainer,
-  UiButton,
-  UiCard,
-  UiInput,
-  UiRadioGroup,
-  UiRadioOption,
-  UiSelect,
-  UiStatusBadge,
-  UiSwitch,
-  UiTable,
-  UiTableBody,
-  UiTableCell,
-  UiTableHead,
-  UiTableHeader,
-  UiTableRow,
+  TactButton,
+  TactCard,
+  TactCommandPaletteTrigger,
+  TactInput,
+  TactProvider,
+  TactRadioGroup,
+  TactRadioOption,
+  TactSearchField,
+  TactSelect,
+  TactSidebarNavItem,
+  TactStatusBadge,
+  TactSwitch,
+  TactTable,
+  TactTableBody,
+  TactTableCell,
+  TactTableHead,
+  TactTableHeader,
+  TactTableRow,
+  TactToastContainer,
   type UiTheme,
   useToast
 } from "../../../src"
@@ -37,11 +39,15 @@ const props = withDefaults(
     theme: UiTheme
     dark: boolean
     inline?: boolean
+    framed?: boolean
+    fullBleed?: boolean
   }>(),
   {
     values: () => ({}),
     text: "",
-    inline: false
+    inline: false,
+    framed: false,
+    fullBleed: false
   }
 )
 
@@ -91,25 +97,33 @@ watch(
   }
 )
 
-const isFullWidthDemo = computed(() =>
-  [
-    "BaseFilterBar",
-    "BasePageHeader",
-    "BaseSectionHeader",
-    "BaseDetailHeader",
-    "BaseStatGroup"
-  ].includes(props.name)
+const isFullWidthDemo = computed(
+  () =>
+    props.fullBleed ||
+    [
+      "TactInput",
+      "TactPhoneInput",
+      "TactMobileTabBar",
+      "TactFilterBar",
+      "TactPageHeader",
+      "TactSectionHeader",
+      "TactDetailHeader",
+      "TactStatGroup"
+    ].includes(props.name)
 )
 
 const component = computed(() => kit[props.name as keyof typeof kit] as Component)
+const entry = computed(() => catalog.find((item) => item.name === props.name))
 
 const bindings = computed(() => {
   const data: Record<string, unknown> = {
     ...examples[props.name],
-    ...localModel.value,
-    ...props.values
+    ...props.values,
+    ...localModel.value
   }
-  for (const key of ["modelValue", "code", "number", "from", "to", "page", "activeKey"]) {
+  for (const field of entry.value?.props ?? []) {
+    const key = field.name
+    if (!entry.value?.events.includes(`update:${key}`) && key !== "activeKey") continue
     data["onUpdate:" + key] = (value: unknown) => {
       localModel.value = { ...localModel.value, [key]: value }
     }
@@ -133,7 +147,7 @@ const handleNotify = () => {
 </script>
 
 <template>
-  <app-kit-provider
+  <tact-provider
     v-bind="props.theme"
     :locale="kitLocale"
     :scheme="props.dark ? 'dark' : 'light'"
@@ -141,15 +155,19 @@ const handleNotify = () => {
     <div
       :class="
         props.inline
-          ? 'flex min-w-0 items-center justify-center'
-          : 'ui-background bg-background text-fg relative flex min-h-64 w-full flex-col items-center justify-center rounded-lg p-6 sm:p-8'
+          ? 'flex w-full min-w-0 items-center justify-center'
+          : props.fullBleed
+            ? 'ui-background bg-background text-fg flex min-h-screen w-full'
+            : props.framed
+              ? 'ui-background bg-background text-fg relative grid min-h-screen w-full items-center p-4 sm:p-6'
+              : 'ui-background bg-background text-fg relative flex min-h-64 w-full flex-col items-center justify-center rounded-lg p-6 sm:p-8'
       "
     >
       <div
         v-if="!props.inline && isAnimated(props.name)"
         class="absolute top-3 right-3 z-10 flex items-center gap-1.5"
       >
-        <ui-button
+        <tact-button
           size="xs"
           color="neutral"
           variant="outline"
@@ -157,8 +175,8 @@ const handleNotify = () => {
           @click="handleReplay"
         >
           {{ t.components.replay }}
-        </ui-button>
-        <ui-button
+        </tact-button>
+        <tact-button
           size="xs"
           :color="looping ? 'primary' : 'neutral'"
           :variant="looping ? 'soft' : 'outline'"
@@ -167,38 +185,44 @@ const handleNotify = () => {
           @click="handleToggleLoop"
         >
           {{ looping ? t.components.stopLoop : t.components.loop }}
-        </ui-button>
+        </tact-button>
       </div>
 
       <div
         class="min-w-0"
-        :class="props.inline ? '' : 'mx-auto w-full max-w-xl'"
+        :class="
+          props.fullBleed
+            ? 'flex w-full flex-col'
+            : props.inline
+              ? 'w-full'
+              : 'mx-auto w-full max-w-xl'
+        "
       >
         <div
           v-if="isOverlay(props.name)"
           class="text-center"
         >
-          <ui-button @click="handleOpen">Open preview</ui-button>
+          <tact-button @click="handleOpen">Open preview</tact-button>
         </div>
 
         <div
-          v-if="props.name === 'BaseCommandPalette' || props.name === 'BaseCommandPaletteTrigger'"
+          v-if="props.name === 'TactCommandPalette' || props.name === 'TactCommandPaletteTrigger'"
           class="flex justify-center"
         >
-          <base-command-palette-trigger
-            v-if="props.name === 'BaseCommandPaletteTrigger'"
+          <tact-command-palette-trigger
+            v-if="props.name === 'TactCommandPaletteTrigger'"
             v-bind="bindings"
             :placeholder="String(bindings.placeholder ?? 'Search')"
             :title="String(bindings.title ?? 'Search')"
             :mobile-label="String(bindings.mobileLabel ?? 'Search')"
             @open="handleOpen"
           />
-          <ui-button
+          <tact-button
             v-else
             @click="handleOpen"
           >
             Search components
-          </ui-button>
+          </tact-button>
           <playground-command-palette
             v-model:open="open"
             :enabled="false"
@@ -206,15 +230,15 @@ const handleNotify = () => {
         </div>
 
         <div
-          v-else-if="props.name === 'BaseToastContainer'"
+          v-else-if="props.name === 'TactToastContainer'"
           class="flex justify-center"
         >
-          <ui-button @click="handleNotify">Show toast</ui-button>
-          <base-toast-container v-bind="bindings" />
+          <tact-button @click="handleNotify">Show toast</tact-button>
+          <tact-toast-container v-bind="bindings" />
         </div>
 
         <dialog-root
-          v-else-if="props.name === 'BaseDrawerHeader'"
+          v-else-if="props.name === 'TactDrawerHeader'"
           open
           :modal="false"
         >
@@ -224,95 +248,195 @@ const handleNotify = () => {
           />
         </dialog-root>
 
-        <ui-radio-group
-          v-else-if="props.name === 'UiRadioGroup' || props.name === 'UiRadioOption'"
-          v-bind="props.name === 'UiRadioGroup' ? bindings : {}"
+        <tact-radio-group
+          v-else-if="props.name === 'TactRadioGroup' || props.name === 'TactRadioOption'"
+          v-bind="props.name === 'TactRadioGroup' ? bindings : {}"
         >
-          <ui-radio-option
+          <tact-radio-option
             value="design"
-            v-bind="props.name === 'UiRadioOption' ? bindings : {}"
+            v-bind="props.name === 'TactRadioOption' ? bindings : {}"
           >
             Design
-          </ui-radio-option>
-          <ui-radio-option value="dev">Engineering</ui-radio-option>
-        </ui-radio-group>
+          </tact-radio-option>
+          <tact-radio-option value="dev">Engineering</tact-radio-option>
+        </tact-radio-group>
 
-        <ui-table
-          v-else-if="props.name.startsWith('UiTable')"
-          v-bind="props.name === 'UiTable' ? bindings : {}"
+        <tact-table
+          v-else-if="props.name.startsWith('TactTable')"
+          v-bind="props.name === 'TactTable' ? bindings : {}"
           class="min-w-0"
         >
-          <ui-table-header v-bind="props.name === 'UiTableHeader' ? bindings : {}">
-            <ui-table-row v-bind="props.name === 'UiTableRow' ? bindings : {}">
-              <ui-table-head v-bind="props.name === 'UiTableHead' ? bindings : {}">
+          <tact-table-header v-bind="props.name === 'TactTableHeader' ? bindings : {}">
+            <tact-table-row v-bind="props.name === 'TactTableRow' ? bindings : {}">
+              <tact-table-head v-bind="props.name === 'TactTableHead' ? bindings : {}">
                 Project
-              </ui-table-head>
-              <ui-table-head v-bind="props.name === 'UiTableHead' ? bindings : {}">
+              </tact-table-head>
+              <tact-table-head v-bind="props.name === 'TactTableHead' ? bindings : {}">
                 Status
-              </ui-table-head>
-            </ui-table-row>
-          </ui-table-header>
-          <ui-table-body v-bind="props.name === 'UiTableBody' ? bindings : {}">
-            <ui-table-row v-bind="props.name === 'UiTableRow' ? bindings : {}">
-              <ui-table-cell v-bind="props.name === 'UiTableCell' ? bindings : {}">
+              </tact-table-head>
+            </tact-table-row>
+          </tact-table-header>
+          <tact-table-body v-bind="props.name === 'TactTableBody' ? bindings : {}">
+            <tact-table-row v-bind="props.name === 'TactTableRow' ? bindings : {}">
+              <tact-table-cell v-bind="props.name === 'TactTableCell' ? bindings : {}">
                 Orbit
-              </ui-table-cell>
-              <ui-table-cell v-bind="props.name === 'UiTableCell' ? bindings : {}">
+              </tact-table-cell>
+              <tact-table-cell v-bind="props.name === 'TactTableCell' ? bindings : {}">
                 Active
-              </ui-table-cell>
-            </ui-table-row>
-          </ui-table-body>
-        </ui-table>
+              </tact-table-cell>
+            </tact-table-row>
+          </tact-table-body>
+        </tact-table>
 
         <div
           v-else
           class="flex min-w-0"
-          :class="isFullWidthDemo ? 'w-full' : 'justify-center'"
+          :class="props.fullBleed ? 'flex-1' : isFullWidthDemo ? 'w-full' : 'justify-center'"
         >
           <component
             :is="component"
             :key="isAnimated(props.name) ? replayKey : undefined"
             v-bind="bindings"
-            :class="isFullWidthDemo ? 'w-full' : undefined"
+            :class="isFullWidthDemo ? 'w-full min-w-0' : undefined"
           >
             <template
-              v-if="props.name === 'BaseFilterBar'"
+              v-if="props.name === 'TactPopover' || props.name === 'TactMultiSelectPopover'"
+              #trigger
+            >
+              <tact-button>
+                {{ props.name === "TactPopover" ? "Open popover" : "Choose teams" }}
+              </tact-button>
+            </template>
+            <template
+              v-if="props.name === 'TactAppShell'"
+              #header
+            >
+              <span class="text-body-sm text-fg-900 font-semibold">Tact Studio</span>
+              <tact-button size="xs">New project</tact-button>
+            </template>
+            <template
+              v-else-if="props.name === 'TactSidebar'"
+              #header
+            >
+              <span class="text-body-sm text-fg-900 font-semibold">Tact Studio</span>
+            </template>
+            <template
+              v-if="props.name === 'TactAppShell'"
+              #navigation
+            >
+              <tact-button
+                size="sm"
+                variant="soft"
+                class="justify-start"
+              >
+                Overview
+              </tact-button>
+              <tact-button
+                size="sm"
+                variant="ghost"
+                color="neutral"
+                class="justify-start"
+              >
+                Projects
+              </tact-button>
+              <tact-button
+                size="sm"
+                variant="ghost"
+                color="neutral"
+                class="justify-start"
+              >
+                Settings
+              </tact-button>
+            </template>
+            <template
+              v-if="props.name === 'TactSplitLayout'"
+              #panel
+            >
+              <div class="space-y-2">
+                <p class="text-h4 text-fg-900 font-semibold">Tact Studio</p>
+                <p class="text-body-sm text-fg-600">
+                  Design system workspace with shared tokens and accessible components.
+                </p>
+              </div>
+            </template>
+            <template
+              v-if="props.name === 'TactFilterBar'"
               #trailing
             >
-              <ui-button size="sm">New project</ui-button>
+              <tact-button size="md">New project</tact-button>
             </template>
             <template
-              v-if="props.name === 'BasePageHeader'"
+              v-if="props.name === 'TactPageHeader'"
               #actions
             >
-              <ui-button size="sm">New project</ui-button>
+              <tact-button size="sm">New project</tact-button>
             </template>
             <template
-              v-if="props.name === 'BaseResourceCard'"
+              v-if="props.name === 'TactResourceCard'"
               #footer
             >
               <div class="flex items-center justify-between pt-2">
-                <ui-status-badge
+                <tact-status-badge
                   size="xs"
                   color="success"
                   variant="dot"
                   label="Active"
                 />
-                <span class="text-fg-400 text-xs">12 components</span>
+                <span class="text-fg-500 text-xs">12 components</span>
               </div>
             </template>
             <template
-              v-if="props.name === 'BaseFilterBar'"
+              v-if="props.name === 'TactAppShell'"
               #default
             >
-              <base-search-field
-                v-model="filterQuery"
-                placeholder="Search projects..."
-                class="w-full sm:w-52"
+              <div class="space-y-3">
+                <tact-card>
+                  <p class="text-body-md text-fg-900 font-semibold">Workspace overview</p>
+                  <p class="text-fg-500 mt-1 text-xs">
+                    Responsive container-aware shell with header, sidebar, and main content.
+                  </p>
+                </tact-card>
+              </div>
+            </template>
+            <template
+              v-else-if="props.name === 'TactSplitLayout'"
+              #default
+            >
+              <tact-card class="space-y-3">
+                <p class="text-body-md text-fg-900 font-semibold">Sign in</p>
+                <tact-input
+                  label="Email"
+                  placeholder="team@tact-ui.dev"
+                />
+                <tact-button class="w-full">Continue</tact-button>
+              </tact-card>
+            </template>
+            <template
+              v-else-if="props.name === 'TactSidebar'"
+              #default
+            >
+              <tact-sidebar-nav-item
+                :item="{ key: 'overview', label: 'Overview' }"
+                active
               />
-              <ui-select
+              <tact-sidebar-nav-item :item="{ key: 'projects', label: 'Projects' }" />
+              <tact-sidebar-nav-item :item="{ key: 'settings', label: 'Settings' }" />
+            </template>
+            <template
+              v-else-if="props.name === 'TactFilterBar'"
+              #default
+            >
+              <tact-search-field
+                v-model="filterQuery"
+                size="md"
+                placeholder="Search projects..."
+                class="w-full md:max-w-52"
+              />
+              <tact-select
                 v-model="filterTeam"
-                size="sm"
+                size="md"
+                label="Team"
+                hide-label
                 :options="[
                   { value: 'design', label: 'Design' },
                   { value: 'dev', label: 'Engineering' }
@@ -320,45 +444,55 @@ const handleNotify = () => {
               />
             </template>
             <template
-              v-else-if="props.name === 'UiTransition' || props.name === 'UiReveal'"
+              v-else-if="props.name === 'TactTransition' || props.name === 'TactReveal'"
               #default
             >
-              <ui-card class="px-6 py-4 text-center">
+              <tact-card class="px-6 py-4 text-center">
                 <p class="text-body-md text-fg-900 font-semibold">{{ props.text || "Welcome" }}</p>
                 <p class="text-fg-500 mt-0.5 text-xs">Animated with theme motion tokens</p>
-              </ui-card>
+              </tact-card>
             </template>
             <template
-              v-else-if="props.name === 'UiDialog'"
+              v-else-if="props.name === 'TactDialog'"
               #default
             >
               <dialog-title>Project settings</dialog-title>
-              <ui-button
+              <tact-button
                 class="mt-4"
                 @click="open = false"
               >
                 Close
-              </ui-button>
+              </tact-button>
             </template>
             <template
-              v-else-if="props.name === 'SettingsRow'"
+              v-else-if="props.name === 'TactSettingsRow'"
               #default
             >
-              <ui-switch label="Enabled" />
+              <tact-switch label="Enabled" />
             </template>
             <template
-              v-else-if="props.name === 'FormSection'"
+              v-else-if="props.name === 'TactFormSection'"
               #default
             >
-              <ui-input label="Name" />
+              <tact-input label="Name" />
             </template>
             <template
-              v-else-if="
-                ['UiTooltip', 'AppKitProvider', 'AppShell', 'SplitLayout'].includes(props.name)
-              "
+              v-else-if="['TactTooltip', 'TactProvider'].includes(props.name)"
               #default
             >
-              <ui-button>Continue</ui-button>
+              <tact-button>Continue</tact-button>
+            </template>
+            <template
+              v-else-if="props.name === 'TactScrollBlock'"
+              #default
+            >
+              <p
+                v-for="(line, index) in props.text.split(' · ').filter(Boolean)"
+                :key="index"
+                class="flex h-8 items-center px-3 text-sm"
+              >
+                {{ line }}
+              </p>
             </template>
             <template
               v-else-if="props.text"
@@ -370,5 +504,5 @@ const handleNotify = () => {
         </div>
       </div>
     </div>
-  </app-kit-provider>
+  </tact-provider>
 </template>

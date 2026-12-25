@@ -2,21 +2,21 @@
 import { computed, ref } from "vue"
 import { SearchX } from "@lucide/vue"
 import {
-  BaseEmptyState,
-  BaseSearchField,
   type ButtonVariant,
-  UiAlert,
-  UiButton,
-  UiCard,
+  TactAlert,
+  TactButton,
+  TactCard,
+  TactEmptyState,
+  TactInput,
+  TactSearchField,
+  TactStatusBadge,
+  TactTable,
+  TactTableBody,
+  TactTableCell,
+  TactTableHead,
+  TactTableHeader,
+  TactTableRow,
   type UiColor,
-  UiInput,
-  UiStatusBadge,
-  UiTable,
-  UiTableBody,
-  UiTableCell,
-  UiTableHead,
-  UiTableHeader,
-  UiTableRow,
   type UiTheme,
   uiThemeTokens,
   useToast
@@ -64,75 +64,75 @@ const copy = async (key: string) => {
 
 <template>
   <template v-if="props.matrix">
-    <ui-card :padding="false">
-      <ui-table>
-        <ui-table-header>
-          <ui-table-row>
-            <ui-table-head>{{ t.components.color }}</ui-table-head>
-            <ui-table-head
+    <tact-card :padding="false">
+      <tact-table>
+        <tact-table-header>
+          <tact-table-row>
+            <tact-table-head>{{ t.components.color }}</tact-table-head>
+            <tact-table-head
               v-for="variant in variants"
               :key="variant"
               class="capitalize"
             >
               {{ variant }}
-            </ui-table-head>
-          </ui-table-row>
-        </ui-table-header>
-        <ui-table-body>
-          <ui-table-row
+            </tact-table-head>
+          </tact-table-row>
+        </tact-table-header>
+        <tact-table-body>
+          <tact-table-row
             v-for="color in colors"
             :key="color"
           >
-            <ui-table-cell class="font-medium capitalize">
+            <tact-table-cell class="font-medium capitalize">
               {{ color }}
-            </ui-table-cell>
-            <ui-table-cell
+            </tact-table-cell>
+            <tact-table-cell
               v-for="variant in variants"
               :key="variant"
             >
-              <ui-button
+              <tact-button
                 size="sm"
                 :color="color"
                 :variant="variant"
               >
                 Continue
-              </ui-button>
-            </ui-table-cell>
-          </ui-table-row>
-        </ui-table-body>
-      </ui-table>
-    </ui-card>
+              </tact-button>
+            </tact-table-cell>
+          </tact-table-row>
+        </tact-table-body>
+      </tact-table>
+    </tact-card>
 
-    <ui-card class="space-y-4">
+    <tact-card class="space-y-4">
       <h2 class="text-h5 text-fg-900 font-semibold">{{ t.components.interactiveStates }}</h2>
       <div class="flex flex-wrap gap-2">
-        <ui-button>Default</ui-button>
-        <ui-button loading>Loading</ui-button>
-        <ui-button disabled>Disabled</ui-button>
+        <tact-button>Default</tact-button>
+        <tact-button loading>Loading</tact-button>
+        <tact-button disabled>Disabled</tact-button>
       </div>
       <div class="grid gap-4 sm:grid-cols-3">
-        <ui-input label="Default" />
-        <ui-input
+        <tact-input label="Default" />
+        <tact-input
           disabled
           label="Disabled"
         />
-        <ui-input
+        <tact-input
           label="Error"
           error="Required"
         />
       </div>
-    </ui-card>
+    </tact-card>
 
-    <ui-card class="space-y-3">
+    <tact-card class="space-y-3">
       <h2 class="text-h5 text-fg-900 font-semibold">{{ t.components.alertsBadges }}</h2>
       <div
         v-for="color in colors"
         :key="color"
         class="grid items-center gap-3 lg:grid-cols-2"
       >
-        <ui-alert :color="color">Status update</ui-alert>
+        <tact-alert :color="color">Status update</tact-alert>
         <div class="flex flex-wrap items-center gap-2">
-          <ui-status-badge
+          <tact-status-badge
             v-for="v in ['soft', 'outline', 'solid', 'dot'] as const"
             :key="v"
             :variant="v"
@@ -141,15 +141,15 @@ const copy = async (key: string) => {
           />
         </div>
       </div>
-    </ui-card>
+    </tact-card>
   </template>
 
-  <ui-card
+  <tact-card
     v-else
     class="space-y-4"
   >
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <base-search-field
+      <tact-search-field
         v-model="filter"
         size="sm"
         :placeholder="t.components.filterTokens"
@@ -160,24 +160,24 @@ const copy = async (key: string) => {
       </span>
     </div>
 
-    <ui-table v-if="tokens.length">
-      <ui-table-header>
-        <ui-table-row>
-          <ui-table-head>{{ t.components.token }}</ui-table-head>
-          <ui-table-head>{{ t.components.value }}</ui-table-head>
-        </ui-table-row>
-      </ui-table-header>
-      <ui-table-body>
-        <ui-table-row
+    <tact-table v-if="tokens.length">
+      <tact-table-header>
+        <tact-table-row>
+          <tact-table-head>{{ t.components.token }}</tact-table-head>
+          <tact-table-head>{{ t.components.value }}</tact-table-head>
+        </tact-table-row>
+      </tact-table-header>
+      <tact-table-body>
+        <tact-table-row
           v-for="[key, value] in tokens"
           :key="key"
           class="cursor-pointer"
           @click="() => copy(key)"
         >
-          <ui-table-cell class="font-mono text-xs font-medium">
+          <tact-table-cell class="font-mono text-xs font-medium">
             {{ key }}
-          </ui-table-cell>
-          <ui-table-cell class="font-mono text-xs break-all">
+          </tact-table-cell>
+          <tact-table-cell class="font-mono text-xs break-all">
             <span class="inline-flex items-center gap-2">
               <span
                 v-if="isColorValue(value)"
@@ -186,16 +186,16 @@ const copy = async (key: string) => {
               />
               <span class="text-fg-700">{{ value }}</span>
             </span>
-          </ui-table-cell>
-        </ui-table-row>
-      </ui-table-body>
-    </ui-table>
+          </tact-table-cell>
+        </tact-table-row>
+      </tact-table-body>
+    </tact-table>
 
-    <base-empty-state
+    <tact-empty-state
       v-else
       :title="t.components.noTokens"
       :description="t.components.noTokensHint"
       :icon="SearchX"
     />
-  </ui-card>
+  </tact-card>
 </template>

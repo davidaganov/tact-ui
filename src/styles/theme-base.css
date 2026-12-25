@@ -16,6 +16,7 @@
   /* Surfaces */
   --color-background: var(--ui-bg);
   --color-surface: var(--ui-surface);
+  --color-surface-hover: var(--ui-surface-hover);
   --color-surface-50: var(--ui-surface-50);
   --color-surface-100: var(--ui-surface-100);
   --color-surface-200: var(--ui-surface-200);
@@ -191,7 +192,7 @@
     overflow: visible !important;
   }
 
-  /* Without AppKitProvider Reka UI pads the body while a modal is open, although the gutter above
+  /* Without TactProvider Reka UI pads the body while a modal is open, although the gutter above
      already keeps the page in place */
   body[style*="padding-right"] {
     padding-right: 0 !important;

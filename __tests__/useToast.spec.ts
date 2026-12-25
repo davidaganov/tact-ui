@@ -1,10 +1,10 @@
 import { mount } from "@vue/test-utils"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createApp, h, nextTick } from "vue"
-import { AppKitProvider, BaseToastContainer, createToast, useToast } from "../src"
+import { createToast, TactProvider, TactToastContainer, useToast } from "../src"
 import { ru } from "../src/locales"
 
-describe("useToast & BaseToastContainer", () => {
+describe("useToast & TactToastContainer", () => {
   let toast: ReturnType<typeof createToast>
 
   beforeEach(() => {
@@ -92,11 +92,11 @@ describe("useToast & BaseToastContainer", () => {
       actions: [{ text: "Retry", variant: "outline", handler: actionHandler }]
     })
 
-    const wrapper = mount(AppKitProvider, {
+    const wrapper = mount(TactProvider, {
       props: { locale: ru },
       global: { plugins: [toast] },
       slots: {
-        default: () => h(BaseToastContainer)
+        default: () => h(TactToastContainer)
       }
     })
 
@@ -124,7 +124,7 @@ describe("useToast & BaseToastContainer", () => {
   })
 
   it("interrupts screen readers only for errors", async () => {
-    const wrapper = mount(BaseToastContainer, { global: { plugins: [toast] } })
+    const wrapper = mount(TactToastContainer, { global: { plugins: [toast] } })
     toast.success("Saved", { timeout: 0 })
     toast.error("Failed", { timeout: 0 })
     await nextTick()

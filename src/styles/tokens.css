@@ -17,6 +17,7 @@
   /* Surface */
   --ui-bg: #f6f6f8;
   --ui-surface: #ffffff;
+  --ui-surface-hover: color-mix(in srgb, var(--ui-fg) 5%, transparent);
   --ui-surface-50: #fafafa;
   --ui-surface-100: #f6f6f6;
   --ui-surface-200: #f0f0f0;
@@ -129,6 +130,7 @@
   /* Surface */
   --ui-bg: #0f1117;
   --ui-surface: #171923;
+  --ui-surface-hover: color-mix(in srgb, var(--ui-fg) 7%, transparent);
   --ui-surface-50: #1c1f2b;
   --ui-surface-100: #232736;
   --ui-surface-200: #2c3144;

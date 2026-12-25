@@ -1,11 +1,11 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { Search } from "@lucide/vue"
-import { UiInput } from "../src"
+import { TactInput } from "../src"
 
-describe("UiInput", () => {
+describe("TactInput", () => {
   it("renders input, reflects v-model, and emits updates", async () => {
-    const wrapper = mount(UiInput, {
+    const wrapper = mount(TactInput, {
       props: { modelValue: "Initial", placeholder: "Enter text" }
     })
 
@@ -19,7 +19,7 @@ describe("UiInput", () => {
   })
 
   it("renders label with generated id when id prop is omitted", () => {
-    const wrapper = mount(UiInput, {
+    const wrapper = mount(TactInput, {
       props: { label: "Email" }
     })
 
@@ -32,7 +32,7 @@ describe("UiInput", () => {
   })
 
   it("renders error border and message even without label", () => {
-    const wrapper = mount(UiInput, {
+    const wrapper = mount(TactInput, {
       props: { error: "Required field" }
     })
 
@@ -41,7 +41,7 @@ describe("UiInput", () => {
   })
 
   it("renders leading icon, sm size, and disabled state", () => {
-    const wrapper = mount(UiInput, {
+    const wrapper = mount(TactInput, {
       props: { leadingIcon: Search, size: "sm", disabled: true }
     })
 
@@ -51,7 +51,7 @@ describe("UiInput", () => {
   })
 
   it("exposes focus method", () => {
-    const wrapper = mount(UiInput, { attachTo: document.body })
+    const wrapper = mount(TactInput, { attachTo: document.body })
     wrapper.vm.focus()
     expect(document.activeElement).toBe(wrapper.find("input").element)
     wrapper.unmount()
