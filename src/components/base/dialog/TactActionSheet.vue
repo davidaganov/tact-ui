@@ -10,6 +10,7 @@ import {
 } from "reka-ui"
 import { Check } from "@lucide/vue"
 import { useDocumentScrollLock } from "../../../composables/useDocumentScrollLock"
+import { useModalLayer } from "../../../composables/useModalLayer"
 import { cn } from "../../../lib/cn"
 import TactIcon from "../../ui/TactIcon.vue"
 
@@ -45,6 +46,7 @@ const emit = defineEmits<{
 }>()
 
 useDocumentScrollLock(open)
+const layerStyle = useModalLayer(open)
 
 const handleSelect = (item: ActionSheetItem) => {
   if (item.disabled) return
@@ -57,15 +59,18 @@ const handleSelect = (item: ActionSheetItem) => {
   <dialog-root v-model:open="open">
     <dialog-portal>
       <dialog-overlay
-        class="data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fixed inset-0 z-(--ui-z-drawer) bg-black/50 backdrop-blur-[2px]"
+        class="data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fixed inset-0 z-[max(var(--ui-z-drawer),var(--ui-z-layer,0))] bg-black/50 backdrop-blur-[2px]"
+        :style="layerStyle"
       />
       <dialog-content
+        data-ui-modal
         :class="
           cn(
-            'border-border-200 bg-surface text-fg shadow-4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-bottom-full data-[state=closed]:slide-out-to-bottom-full fixed inset-x-0 bottom-0 z-(--ui-z-drawer) max-h-[85vh] overflow-y-auto rounded-t-2xl border-t px-4 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none duration-200',
+            'border-border-200 bg-surface text-fg shadow-4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-bottom-full data-[state=closed]:slide-out-to-bottom-full fixed inset-x-0 bottom-0 z-[max(var(--ui-z-drawer),var(--ui-z-layer,0))] max-h-[85vh] overflow-y-auto rounded-t-2xl border-t px-4 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none duration-200',
             props.contentClass
           )
         "
+        :style="layerStyle"
       >
         <div class="bg-border-400/50 mx-auto mb-3 h-1 w-10 rounded-full" />
         <dialog-title

@@ -10,6 +10,7 @@ All notable changes to **tact-ui** are documented in this file.
 - **`tact-ui/nuxt`:** components can be imported from `#components`, the `tactUi` options in `nuxt.config.ts` are read, a component of the app wins over a library component with the same name, and a `Lazy` component loads only itself instead of the whole library.
 - **`BaseDrawer`:** slides out of the screen completely when it closes.
 - **`UiTabStrip`:** the selected tab is readable in server-rendered HTML, before JavaScript loads.
+- **Dialogs, drawers and the command palette:** the one opened last is always on top. A drawer opened from a dialog was below it.
 
 ## [1.0.0] - 2026-12-25
 

@@ -64,6 +64,35 @@ test.describe("overlays", () => {
     }
   })
 
+  test("a modal opened from another one is above it", async ({ page }) => {
+    await openCase(page, "nested")
+    const [dialog, drawer, nestedDialog] = ["dialog", "drawer", "nested-dialog"].map((id) =>
+      page.getByTestId(id)
+    ) as [Locator, Locator, Locator]
+
+    await dialog.getByRole("button", { name: "Open project" }).click()
+    // At once: a level that is set later would be reached only at the end of a transition
+    expect(Number(await styleOf(drawer, "zIndex"))).toBeGreaterThan(
+      Number(await styleOf(dialog, "zIndex"))
+    )
+    await expect.poll(() => isOnTop(drawer)).toBe(true)
+    await drawer.getByRole("combobox").click()
+    await expect.poll(() => isOnTop(popper(page))).toBe(true)
+    await page.keyboard.press("Escape")
+    await expect(popper(page)).toBeHidden()
+
+    await drawer.getByRole("button", { name: "Delete" }).click()
+    await expect.poll(() => isOnTop(nestedDialog)).toBe(true)
+
+    // Every Escape closes only the modal on top
+    await page.keyboard.press("Escape")
+    await expect(nestedDialog).toBeHidden()
+    await expect.poll(() => isOnTop(drawer)).toBe(true)
+    await page.keyboard.press("Escape")
+    await expect(drawer).toBeHidden()
+    await expect.poll(() => isOnTop(dialog)).toBe(true)
+  })
+
   test("a closing drawer leaves the screen completely", async ({ page }) => {
     await openCase(page, "drawer")
     const drawer = page.getByRole("dialog")

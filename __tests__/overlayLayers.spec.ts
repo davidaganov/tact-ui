@@ -19,12 +19,16 @@ const tokens = readFileSync(join(srcDir, "styles/tokens.css"), "utf8")
 const layer = (name: string) =>
   Number(new RegExp(`--ui-z-${name}: (\\d+);`).exec(tokens)?.[1] ?? Number.NaN)
 
-const popups = readdirSync(join(srcDir, "components"), { recursive: true, encoding: "utf8" })
+const components = readdirSync(join(srcDir, "components"), { recursive: true, encoding: "utf8" })
   .filter((file) => file.endsWith(".vue"))
   .map((file) => ({ file, source: readFileSync(join(srcDir, "components", file), "utf8") }))
   .filter(({ source }) =>
     /<(popover|dropdown-menu|select|date-picker|tooltip|dialog)-content\b/.test(source)
   )
+const modals = components.filter(({ source }) => source.includes("<dialog-content"))
+const popups = components.filter((component) => !modals.includes(component))
+/** A token, or a level above the modals that are open already, see `useModalLayer` */
+const MODAL_LAYER = /\bz-\[max\(var\(--ui-z-[a-z]+\),var\(--ui-z-layer,0\)\)\]/g
 
 const settle = async () => {
   await flushPromises()
@@ -66,7 +70,19 @@ describe("overlay layers", () => {
     expect(popups.length).toBeGreaterThan(10)
     for (const { file, source } of popups) {
       expect(source, file).toContain("z-(--ui-z-")
-      expect(source, file).not.toMatch(/\bz-(?:[4-9]\d|\d{3,}|\[)/)
+    }
+    for (const { file, source } of components) {
+      expect(source.replace(MODAL_LAYER, ""), file).not.toMatch(/\bz-(?:[4-9]\d|\d{3,}|\[)/)
+    }
+  })
+
+  it("lets every modal go above the ones that are open already", () => {
+    expect(modals.length).toBeGreaterThan(2)
+    for (const { file, source } of modals) {
+      expect(source, file).toMatch(MODAL_LAYER)
+      expect(source, file).not.toContain("z-(--ui-z-")
+      expect(source, file).toContain("useModalLayer(")
+      expect(source, file).toContain("data-ui-modal")
     }
   })
 

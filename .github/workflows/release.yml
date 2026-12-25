@@ -37,6 +37,8 @@ jobs:
       - run: pnpm build
       - run: pnpm check:pkg
       - run: pnpm check:size
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm test:geometry
 
       - name: Verify tag matches package.json version
         if: startsWith(github.ref, 'refs/tags/v')
