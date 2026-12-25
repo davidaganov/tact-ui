@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { h, nextTick, reactive } from "vue"
 import {
   AppKitProvider,
@@ -119,5 +119,34 @@ describe("design controls", () => {
     await wrapper.setProps({ value: 1300 })
     expect(wrapper.text()).toBe("1,300")
     wrapper.unmount()
+  })
+
+  it("animates numbers without inventing decimals", async () => {
+    const frames: FrameRequestCallback[] = []
+    vi.spyOn(performance, "now").mockReturnValue(0)
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
+      frames.push(callback)
+    )
+    const runFrame = async (time: number) => {
+      frames.pop()!(time)
+      await nextTick()
+    }
+    const wrapper = mount(UiAnimatedNumber, {
+      props: { value: 0, duration: 1000, locale: "en-US" }
+    })
+    frames.length = 0
+
+    await wrapper.setProps({ value: 1234 })
+    await runFrame(300)
+    expect(wrapper.text()).toMatch(/^\d+$/)
+    await runFrame(1000)
+    expect(wrapper.text()).toBe("1,234")
+
+    await wrapper.setProps({ value: 1250.5 })
+    await runFrame(300)
+    expect(wrapper.text()).toMatch(/^1,2\d\d(\.\d)?$/)
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
 })

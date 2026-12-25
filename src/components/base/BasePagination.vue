@@ -36,7 +36,8 @@ const hasPrev = computed(() => props.page > 1)
 const hasNext = computed(() => props.page < totalPages.value)
 
 const summaryText = computed(() => {
-  if (props.total <= 0) return messages.value.common.noResults
+  // The page may be past the end, for example after rows were deleted or filtered out
+  if (rangeStart.value > props.total || props.total <= 0) return messages.value.common.noResults
   return formatMessage(messages.value.common.showing, {
     start: rangeStart.value,
     end: rangeEnd.value,
@@ -46,7 +47,7 @@ const summaryText = computed(() => {
 
 const handlePrev = () => {
   if (hasPrev.value) {
-    emit("update:page", props.page - 1)
+    emit("update:page", Math.min(props.page - 1, totalPages.value))
   }
 }
 

@@ -34,14 +34,15 @@ const props = withDefaults(
   }
 )
 
-const viewportRef = ref<{ $el?: HTMLElement } | null>(null)
+const viewportRef = ref<InstanceType<typeof ScrollAreaViewport> | null>(null)
 
 const contentElement = (): HTMLElement | null => viewportRef.value?.$el ?? null
 
 const scrollToBottom = async () => {
   await nextTick()
-  const el = contentElement()
-  if (el) el.scrollTop = el.scrollHeight
+  // The content grows inside the viewport, and only the viewport scrolls
+  const viewport = viewportRef.value?.viewportElement
+  if (viewport) viewport.scrollTop = viewport.scrollHeight
 }
 
 const showVertical = computed(

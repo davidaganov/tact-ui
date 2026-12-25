@@ -116,4 +116,14 @@ describe("BasePagination", () => {
     expect(buttons[0]!.attributes("disabled")).toBeDefined()
     expect(buttons[1]!.attributes("disabled")).toBeDefined()
   })
+
+  it("leads back to the last page when the current one no longer exists", async () => {
+    const wrapper = mount(BasePagination, { props: { page: 7, pageSize: 10, total: 25 } })
+    expect(wrapper.text()).toContain("No results")
+
+    const [previous, next] = wrapper.findAll("button")
+    expect(next!.attributes("disabled")).toBeDefined()
+    await previous!.trigger("click")
+    expect(wrapper.emitted("update:page")).toEqual([[3]])
+  })
 })

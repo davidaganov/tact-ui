@@ -114,4 +114,12 @@ describe("useToast & BaseToastContainer", () => {
     expect(toast.exists(id)).toBe(false)
     wrapper.unmount()
   })
+
+  it("notifies every toast when all of them are closed", () => {
+    const onClose = vi.fn()
+    const ids = ["one", "two"].map((message) => toast.info(message, { timeout: 0, onClose }))
+    toast.closeAll()
+    expect(onClose.mock.calls).toEqual(ids.map((id) => [id]))
+    expect(toast.items.value).toEqual([])
+  })
 })

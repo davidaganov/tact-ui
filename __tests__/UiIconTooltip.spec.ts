@@ -1,7 +1,9 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
+import { h } from "vue"
+import { TooltipRoot } from "reka-ui"
 import { Check } from "@lucide/vue"
-import { UiIcon, UiTooltip } from "../src"
+import { AppKitProvider, UiIcon, UiTooltip } from "../src"
 
 describe("UiIcon", () => {
   it("renders provided icon component with size and strokeWidth", () => {
@@ -37,5 +39,19 @@ describe("UiTooltip", () => {
     })
 
     expect(wrapper.find("button").text()).toBe("Hover")
+  })
+
+  it.each([
+    ["the provider delay", {}, 900],
+    ["its own delay", { delayDuration: 0 }, 0]
+  ])("uses %s", (_name, props, expected) => {
+    const wrapper = mount(AppKitProvider, {
+      props: { tooltipDelayDuration: 900 },
+      slots: {
+        default: () =>
+          h(UiTooltip, { content: "Tip", ...props }, { default: () => h("button", "Hover") })
+      }
+    })
+    expect(wrapper.getComponent(TooltipRoot).props("delayDuration")).toBe(expected)
   })
 })

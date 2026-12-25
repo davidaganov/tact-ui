@@ -165,11 +165,13 @@ export const createToast = () => {
   }
 
   const closeAll = (): void => {
-    for (const item of items.value) {
+    const closed = items.value
+    items.value = []
+    for (const item of closed) {
       clearTimer(item.id)
       clearProgressInterval(item.id)
+      item.onClose?.(item.id)
     }
-    items.value = []
   }
 
   const updateDefaults = (options: ToastDefaults): void => {
