@@ -89,7 +89,7 @@
   "unsavedChangesDialog": {
     "title": "Kaydedilmemiş değişiklikler",
     "description": "Kaydedilmemiş değişiklikleriniz var. Ne yapmak istersiniz?",
-    "discard": "Vazgeç",
+    "discard": "Değişiklikleri sil",
     "stay": "Kal"
   }
 }

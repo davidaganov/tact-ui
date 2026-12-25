@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from "vue"
+import { computed } from "vue"
 import { DialogDescription, DialogTitle } from "reka-ui"
 import { AlertTriangle, Check } from "@lucide/vue"
 import { useUiKitConfig } from "../../../composables/useUiKitConfig"
@@ -64,18 +64,19 @@ const handleSaveAndLeave = () => {
   emit("save")
 }
 
-watch(open, (isOpen) => {
-  if (!isOpen && props.saving) {
-    open.value = true
-  }
-})
+// Escape and a click outside answer the question too: nothing is discarded, the user stays
+const handleOpenUpdate = (value: boolean) => {
+  if (value) open.value = true
+  else handleStay()
+}
 </script>
 
 <template>
   <ui-dialog
-    v-model="open"
+    :model-value="open"
     max-width="max-w-lg"
     :prevent-open-auto-focus="true"
+    @update:model-value="handleOpenUpdate"
   >
     <div class="flex flex-col items-center text-center">
       <div
