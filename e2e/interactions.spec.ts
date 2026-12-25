@@ -188,6 +188,43 @@ test.describe("typing and focus", () => {
     await expect.poll(() => styleOf(day, "boxShadow")).not.toBe(idleDay)
   })
 
+  test("no field makes an iPhone zoom in", async ({ page }) => {
+    test.setTimeout(60_000)
+    const findSmallFields = async () => {
+      // The rule exists only on iOS, so its condition is replaced with one that is true here
+      await page.evaluate(() => {
+        for (const style of document.querySelectorAll("style")) {
+          style.textContent = style.textContent!.replaceAll(
+            "-webkit-touch-callout: none",
+            "display: block"
+          )
+        }
+      })
+      const fields = page.locator(
+        'input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]), textarea, [contenteditable="true"]'
+      )
+      await expect(fields).not.toHaveCount(0)
+      return fields.evaluateAll((nodes) =>
+        nodes
+          .filter((node) => parseFloat(getComputedStyle(node).fontSize) < 16)
+          .map((node) => node.outerHTML)
+      )
+    }
+
+    for (const name of ["catalog", "palette"]) {
+      await openCase(page, name)
+      expect(await findSmallFields(), name).toEqual([])
+    }
+    for (const popup of ["UiSearchSelect", "UiPhoneInput", "UiColorPicker", "BaseFilterMenu"]) {
+      await openCase(page, "dialog", { popup })
+      await openPopup(page, popup)
+      expect(await findSmallFields(), popup).toEqual([])
+    }
+    await openCase(page, "selects")
+    await page.getByRole("combobox", { name: "Team" }).click()
+    expect(await findSmallFields(), "UiSelect").toEqual([])
+  })
+
   test("the search select works without a mouse", async ({ page }) => {
     await openCase(page, "selects")
     const trigger = page.getByRole("combobox", { name: "Country" })

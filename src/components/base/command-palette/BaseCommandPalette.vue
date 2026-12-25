@@ -181,7 +181,7 @@ if (typeof window !== "undefined") {
             <input
               v-model="query"
               type="text"
-              class="h-7 w-full bg-transparent text-sm text-fg placeholder:text-fg-500 focus:outline-none"
+              class="h-7 w-full bg-transparent text-sm ios-field-text text-fg placeholder:text-fg-500 focus:outline-none"
               role="combobox"
               aria-autocomplete="list"
               :aria-activedescendant="props.items.length ? optionId(selectedIndex) : undefined"

@@ -171,6 +171,14 @@
   --transition-timing-function-ease-out: var(--ui-ease-out);
 }
 
+/* For everything one can type in, next to its usual text size. Safari on iPhone zooms the page into a
+   focused field whose text is smaller than 16px. The property in the condition exists only on iOS. */
+@utility ios-field-text {
+  @supports (-webkit-touch-callout: none) {
+    font-size: max(16px, calc(1rem * var(--ui-type-scale, 1)));
+  }
+}
+
 @layer base {
   html {
     scrollbar-gutter: stable;

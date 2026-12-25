@@ -158,7 +158,7 @@ const handleSelectMinute = (minute: number) => {
           <time-field-root
             :id="resolvedId"
             v-slot="{ segments }"
-            class="text-fg flex min-w-0 flex-1 items-center text-sm select-none"
+            class="text-fg ios-field-text flex min-w-0 flex-1 items-center text-sm select-none"
             granularity="minute"
             :model-value="timeValue"
             :hour-cycle="24"

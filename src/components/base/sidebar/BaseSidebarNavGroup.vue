@@ -84,7 +84,8 @@ const handleShowMore = () => {
           <base-search-field
             v-if="props.showFilter && (!props.loading || props.count > 0)"
             v-model="filter"
-            class="mb-1 [&_input]:h-8 [&_input]:text-xs"
+            class="mb-1"
+            input-class="h-8 text-xs"
             :placeholder="props.filterPlaceholder ?? messages.common.filter"
           />
 

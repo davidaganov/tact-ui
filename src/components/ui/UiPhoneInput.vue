@@ -212,7 +212,7 @@ onBeforeUnmount(() => {
             :class="
               part(
                 'input',
-                'h-full min-w-0 flex-1 rounded-r-[7px] bg-transparent px-3 text-sm text-fg outline-none placeholder:text-fg-500 disabled:cursor-not-allowed'
+                'h-full min-w-0 flex-1 rounded-r-[7px] bg-transparent px-3 text-sm ios-field-text text-fg outline-none placeholder:text-fg-500 disabled:cursor-not-allowed'
               )
             "
             :value="number"
@@ -246,7 +246,7 @@ onBeforeUnmount(() => {
             />
             <input
               type="text"
-              class="min-w-0 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-fg-500"
+              class="min-w-0 flex-1 bg-transparent text-sm ios-field-text text-fg outline-none placeholder:text-fg-500"
               :value="searchQuery"
               :placeholder="props.searchPlaceholder ?? messages.common.search"
               ref="searchInputRef"

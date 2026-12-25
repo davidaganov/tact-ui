@@ -282,7 +282,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                   ref="searchInputRef"
                   v-model="searchQuery"
                   type="text"
-                  class="border-border-200 bg-surface-50 text-fg placeholder:text-fg-500 focus:border-primary focus:bg-surface focus:ring-primary/20 h-7.5 w-full rounded border pr-6 pl-7 text-xs focus:ring-1 focus:outline-none"
+                  class="ios-field-text border-border-200 bg-surface-50 text-fg placeholder:text-fg-500 focus:border-primary focus:bg-surface focus:ring-primary/20 h-7.5 w-full rounded border pr-6 pl-7 text-xs focus:ring-1 focus:outline-none"
                   :aria-label="resolvedSearchPlaceholder"
                   :placeholder="resolvedSearchPlaceholder"
                   @pointerdown.stop

@@ -99,7 +99,7 @@ const wrappedRootClasses = computed(() =>
 const standaloneClasses = computed(() => {
   return cn(
     fieldClasses.value,
-    "w-full px-3 text-sm text-fg outline-none transition-colors duration-fast placeholder:text-fg-500 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
+    "w-full px-3 text-sm ios-field-text text-fg outline-none transition-colors duration-fast placeholder:text-fg-500 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
     part("root"),
     part("field"),
     part("input"),
@@ -111,7 +111,7 @@ const standaloneClasses = computed(() => {
 const innerInputClasses = computed(() => {
   return part(
     "input",
-    "h-auto min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 text-sm text-fg outline-none transition-colors duration-fast placeholder:text-fg-500 focus:ring-0 disabled:cursor-not-allowed"
+    "h-auto min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 text-sm ios-field-text text-fg outline-none transition-colors duration-fast placeholder:text-fg-500 focus:ring-0 disabled:cursor-not-allowed"
   )
 })
 

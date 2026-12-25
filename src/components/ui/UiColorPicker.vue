@@ -187,7 +187,7 @@ const handleUpdateColor = (value: unknown) => {
                 @update:model-value="handleUpdateColor"
               >
                 <color-field-input
-                  class="border-border-200 bg-surface-50 text-fg focus:border-primary h-8 w-full rounded-md border px-2.5 font-mono text-xs uppercase outline-none"
+                  class="border-border-200 bg-surface-50 text-fg ios-field-text focus:border-primary h-8 w-full rounded-md border px-2.5 font-mono text-xs uppercase outline-none"
                   :aria-label="messages.common.hexColor"
                 />
               </color-field-root>
@@ -208,7 +208,7 @@ const handleUpdateColor = (value: unknown) => {
               >
                 <label class="flex flex-col items-center gap-1">
                   <color-field-input
-                    class="border-border-200 bg-surface-50 text-fg focus:border-primary h-7 w-full rounded-md border px-1.5 text-center font-mono text-xs tabular-nums outline-none"
+                    class="border-border-200 bg-surface-50 text-fg ios-field-text focus:border-primary h-7 w-full rounded-md border px-1.5 text-center font-mono text-xs tabular-nums outline-none"
                   />
                   <span class="text-fg-500 text-[10px] font-semibold uppercase">
                     {{ channel[0] }}

@@ -151,7 +151,7 @@ watch(open, (isOpen) => {
         <div :class="part('trigger', triggerBoxClasses)">
           <date-picker-field
             v-slot="{ segments }"
-            class="text-fg flex min-w-0 flex-1 items-center text-sm select-none"
+            class="text-fg ios-field-text flex min-w-0 flex-1 items-center text-sm select-none"
           >
             <template
               v-for="segment in segments"
