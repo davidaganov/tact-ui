@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends CommandPaletteDisplayItem">
-import { type ComponentPublicInstance, nextTick, onBeforeUpdate, ref, watch } from "vue"
+import { type ComponentPublicInstance, nextTick, onBeforeUpdate, ref, useId, watch } from "vue"
 import {
   DialogContent,
   DialogDescription,
@@ -46,6 +46,9 @@ const emit = defineEmits<{
   selectCurrent: []
 }>()
 
+const listboxId = useId()
+const optionId = (index: number) => `${listboxId}-${index}`
+
 const inputRef = ref<HTMLInputElement | null>(null)
 const itemRefs = ref<Array<HTMLElement | null>>([])
 const isKeyboardNavigating = ref(false)
@@ -78,6 +81,8 @@ const scrollActiveIntoView = () => {
 }
 
 const onKeydown = (e: KeyboardEvent) => {
+  // An input method editor uses the same keys to pick a candidate
+  if (e.isComposing) return
   if (e.key === "ArrowDown") {
     e.preventDefault()
     isKeyboardNavigating.value = true
@@ -88,7 +93,7 @@ const onKeydown = (e: KeyboardEvent) => {
     isKeyboardNavigating.value = true
     emit("navigateUp")
     scrollActiveIntoView()
-  } else if (e.key === "Enter") {
+  } else if (e.key === "Enter" && e.target === inputRef.value) {
     e.preventDefault()
     emit("selectCurrent")
   }
@@ -176,6 +181,9 @@ if (typeof window !== "undefined") {
               class="h-7 w-full bg-transparent text-sm text-fg placeholder:text-fg-400 focus:outline-none"
               role="combobox"
               aria-autocomplete="list"
+              :aria-activedescendant="props.items.length ? optionId(selectedIndex) : undefined"
+              :aria-controls="props.items.length ? listboxId : undefined"
+              :aria-label="props.labels.title"
               :placeholder="props.labels.placeholder"
               :aria-expanded="isOpen"
               :data-testid="props.inputTestId"
@@ -190,7 +198,8 @@ if (typeof window !== "undefined") {
             <button
               v-if="query"
               type="button"
-              class="flex size-5 cursor-pointer items-center justify-center rounded text-fg-400 transition-colors hover:bg-gray-100 hover:text-fg"
+              class="flex size-5 cursor-pointer items-center justify-center rounded text-fg-400 transition-colors hover:bg-surface-100 hover:text-fg"
+              :aria-label="props.labels.clear"
               :title="props.labels.clear"
               @click="clearQuery"
             >
@@ -208,8 +217,10 @@ if (typeof window !== "undefined") {
           </div>
 
           <div
+            :id="listboxId"
             class="flex min-h-0 flex-1 max-h-92 flex-col overflow-y-auto px-2 py-2"
-            role="listbox"
+            :role="props.items.length ? 'listbox' : undefined"
+            :aria-label="props.items.length ? props.labels.title : undefined"
           >
             <div
               v-if="props.items.length === 0"
@@ -231,15 +242,21 @@ if (typeof window !== "undefined") {
             <div
               v-for="(group, groupIndex) in props.groupedItems"
               class="flex flex-col gap-0.5"
+              role="group"
+              :aria-label="group.category"
               :class="groupIndex > 0 ? 'mt-2 border-t border-border-100 pt-2' : ''"
               :key="group.category"
             >
-              <div class="px-2.5 pb-1 text-[11px] font-medium text-fg-500">
+              <div
+                aria-hidden="true"
+                class="px-2.5 pb-1 text-[11px] font-medium text-fg-500"
+              >
                 {{ group.category }}
               </div>
 
               <base-command-palette-item
                 v-for="entry in group.items"
+                :id="optionId(entry.index)"
                 :item="entry.item"
                 :query="query"
                 :active="entry.index === selectedIndex"

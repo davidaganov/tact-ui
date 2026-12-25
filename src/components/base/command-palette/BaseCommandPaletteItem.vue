@@ -36,9 +36,10 @@ const handleHover = () => {
     class="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left outline-none transition-colors duration-fast"
     type="button"
     role="option"
+    tabindex="-1"
     :aria-selected="props.active"
     :data-active="props.active"
-    :class="props.active ? 'bg-gray-100 text-fg-900' : 'text-fg-700 hover:bg-gray-50'"
+    :class="props.active ? 'bg-surface-100 text-fg-900' : 'text-fg-700 hover:bg-surface-50'"
     @click="handleSelect"
     @mousemove="handleHover"
   >
@@ -67,7 +68,7 @@ const handleHover = () => {
 
       <div
         v-if="props.item.subtitle"
-        class="truncate text-[11px] leading-snug text-fg-400"
+        class="truncate text-[11px] leading-snug text-fg-500"
       >
         <template
           v-for="(part, i) in subtitleParts"
@@ -87,7 +88,7 @@ const handleHover = () => {
     <div class="flex shrink-0 items-center gap-2">
       <span
         v-if="Number(props.item.badge) > 0"
-        class="rounded-full bg-gray-200/80 px-1.5 py-0.5 text-[11px] font-medium leading-none text-fg-700"
+        class="rounded-full bg-surface-200 px-1.5 py-0.5 text-[11px] font-medium leading-none text-fg-700"
       >
         {{ props.item.badge }}
       </span>

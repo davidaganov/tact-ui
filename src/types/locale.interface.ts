@@ -33,6 +33,7 @@ export interface UiKitMessages {
     today: string
     closeConfirmTitle: string
     closeConfirmText: string
+    actions: string
   }
   avatar: {
     change: string

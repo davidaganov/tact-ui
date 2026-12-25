@@ -26,7 +26,8 @@
     "today": "Šodien",
     "closeConfirmTitle": "Apstiprināt aizvēršanu",
     "closeConfirmText": "Vai tiešām vēlaties aizvērt? Nesaglabātās izmaiņas tiks zaudētas.",
-    "save": "Saglabāt"
+    "save": "Saglabāt",
+    "actions": "Darbības"
   },
   "avatar": {
     "change": "Mainīt avatāru",

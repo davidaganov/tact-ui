@@ -26,7 +26,8 @@
     "today": "I dag",
     "closeConfirmTitle": "Bekräfta stängning",
     "closeConfirmText": "Är du säker på att du vill stänga? Osparade ändringar går förlorade.",
-    "save": "Spara"
+    "save": "Spara",
+    "actions": "Åtgärder"
   },
   "avatar": {
     "change": "Byt avatar",

@@ -26,7 +26,8 @@
     "today": "Bugün",
     "closeConfirmTitle": "Kapatma onayı",
     "closeConfirmText": "Kapatmak istediğinizden emin misiniz? Kaydedilmemiş değişiklikler kaybolacak.",
-    "save": "Kaydet"
+    "save": "Kaydet",
+    "actions": "İşlemler"
   },
   "avatar": {
     "change": "Avatarı değiştir",

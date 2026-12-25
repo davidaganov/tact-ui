@@ -26,7 +26,8 @@
     "today": "Heute",
     "closeConfirmTitle": "Schließen bestätigen",
     "closeConfirmText": "Möchten Sie wirklich schließen? Nicht gespeicherte Änderungen gehen verloren.",
-    "save": "Speichern"
+    "save": "Speichern",
+    "actions": "Aktionen"
   },
   "avatar": {
     "change": "Profilbild ändern",

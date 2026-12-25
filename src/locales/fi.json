@@ -26,7 +26,8 @@
     "today": "Tänään",
     "closeConfirmTitle": "Vahvista sulkeminen",
     "closeConfirmText": "Haluatko varmasti sulkea? Tallentamattomat muutokset menetetään.",
-    "save": "Tallenna"
+    "save": "Tallenna",
+    "actions": "Toiminnot"
   },
   "avatar": {
     "change": "Vaihda avatar",

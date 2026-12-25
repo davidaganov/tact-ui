@@ -26,7 +26,8 @@
     "today": "I dag",
     "closeConfirmTitle": "Bekreft lukking",
     "closeConfirmText": "Er du sikker på at du vil lukke? Ulagrede endringer går tapt.",
-    "save": "Lagre"
+    "save": "Lagre",
+    "actions": "Handlinger"
   },
   "avatar": {
     "change": "Endre profilbilde",

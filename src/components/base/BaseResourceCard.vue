@@ -70,8 +70,10 @@ const handleClick = (event: MouseEvent) => {
   }
 }
 
+// Links work on their own, only the `role="button"` card needs help from the keyboard
 const handleKeyActivate = (event: KeyboardEvent) => {
   if (props.clickable && !hasRoute.value && event.currentTarget instanceof HTMLElement) {
+    event.preventDefault()
     event.currentTarget.click()
   }
 }
@@ -88,8 +90,8 @@ const handleKeyActivate = (event: KeyboardEvent) => {
     }"
     :data-testid="props.dataTestid"
     @click="handleClick"
-    @keydown.enter.prevent="handleKeyActivate"
-    @keydown.space.prevent="handleKeyActivate"
+    @keydown.enter.self="handleKeyActivate"
+    @keydown.space.self="handleKeyActivate"
   >
     <div class="flex items-center gap-2.5">
       <div

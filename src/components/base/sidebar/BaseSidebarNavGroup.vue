@@ -74,6 +74,7 @@ const handleShowMore = () => {
     <div
       class="sidebar-collapse mt-0.5"
       :class="{ 'sidebar-collapse--open': open }"
+      :inert="!open"
     >
       <div class="sidebar-collapse__inner">
         <div class="flex flex-col gap-0.5 pt-0.5 pb-1 pl-2">

@@ -26,7 +26,8 @@
     "today": "Aujourd’hui",
     "closeConfirmTitle": "Confirmer la fermeture",
     "closeConfirmText": "Voulez-vous vraiment fermer ? Les modifications non enregistrées seront perdues.",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "actions": "Actions"
   },
   "avatar": {
     "change": "Modifier l’avatar",

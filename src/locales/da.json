@@ -26,7 +26,8 @@
     "today": "I dag",
     "closeConfirmTitle": "Bekræft lukning",
     "closeConfirmText": "Er du sikker på, at du vil lukke? Ikke-gemte ændringer går tabt.",
-    "save": "Gem"
+    "save": "Gem",
+    "actions": "Handlinger"
   },
   "avatar": {
     "change": "Skift profilbillede",

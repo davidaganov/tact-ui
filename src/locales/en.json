@@ -26,7 +26,8 @@
     "today": "Today",
     "closeConfirmTitle": "Close confirmation",
     "closeConfirmText": "Are you sure you want to close? Unsaved changes will be lost.",
-    "save": "Save"
+    "save": "Save",
+    "actions": "Actions"
   },
   "avatar": {
     "change": "Change avatar",

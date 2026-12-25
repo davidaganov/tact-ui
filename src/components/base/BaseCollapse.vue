@@ -43,6 +43,7 @@ const toggle = () => {
     <div
       class="base-collapse"
       :class="{ 'base-collapse--open': open }"
+      :inert="!open"
     >
       <div class="base-collapse__inner">
         <div class="border-border-200 border-t p-3">

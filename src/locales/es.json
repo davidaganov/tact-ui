@@ -26,7 +26,8 @@
     "today": "Hoy",
     "closeConfirmTitle": "Confirmar cierre",
     "closeConfirmText": "¿Seguro que quieres cerrar? Se perderán los cambios sin guardar.",
-    "save": "Guardar"
+    "save": "Guardar",
+    "actions": "Acciones"
   },
   "avatar": {
     "change": "Cambiar avatar",

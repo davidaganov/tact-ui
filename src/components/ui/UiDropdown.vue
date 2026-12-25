@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { type ComponentPublicInstance, computed, onMounted, onUpdated, ref } from "vue"
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "reka-ui"
+import { unrefElement } from "@vueuse/core"
 import { Check, MoreVertical } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
@@ -29,7 +30,7 @@ const TRIGGER_SIZE_MAP: Record<UiDropdownSize, string> = {
   lg: "h-(--ui-control-h-lg) aspect-square"
 }
 
-const { components } = useUiKitConfig()
+const { components, messages } = useUiKitConfig()
 const props = withDefaults(
   defineProps<{
     ui?: UiParts<"Dropdown">
@@ -53,7 +54,7 @@ const props = withDefaults(
     minWidthClass: "min-w-40",
     triggerClass: undefined,
     contentClass: "",
-    ariaLabel: "Actions",
+    ariaLabel: undefined,
     testId: undefined
   }
 )
@@ -68,6 +69,20 @@ const part = useUiParts("Dropdown", props)
 const emit = defineEmits<{
   select: [value: string]
 }>()
+
+const triggerRef = ref<ComponentPublicInstance | null>(null)
+const slots = defineSlots<{ trigger?: () => unknown }>()
+const isTriggerNamed = ref(Boolean(slots.trigger))
+
+// A label would replace the visible text of the trigger, so the generic one is only for icons
+const detectTriggerName = () => {
+  const trigger = unrefElement(triggerRef)
+  isTriggerNamed.value = Boolean(
+    trigger?.textContent?.trim() || trigger?.querySelector('[aria-label], img[alt]:not([alt=""])')
+  )
+}
+onMounted(detectTriggerName)
+onUpdated(detectTriggerName)
 
 const showCheckColumn = computed(() => props.items.some((item) => item.checked !== undefined))
 
@@ -92,9 +107,10 @@ const handleOpenChange = (open: boolean) => {
 <template>
   <dropdown-menu-root @update:open="handleOpenChange">
     <dropdown-menu-trigger
+      ref="triggerRef"
       :class="part('trigger', resolvedTriggerClass)"
       :disabled="props.disabled"
-      :aria-label="props.ariaLabel"
+      :aria-label="props.ariaLabel ?? (isTriggerNamed ? undefined : messages.common.actions)"
       @click.stop
     >
       <slot name="trigger">

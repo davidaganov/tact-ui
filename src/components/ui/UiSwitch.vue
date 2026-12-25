@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, useId } from "vue"
+import { computed, useAttrs, useId } from "vue"
 import { SwitchRoot, SwitchThumb } from "reka-ui"
 import { useUiParts } from "../../composables/useUiParts"
 import type { UiParts } from "../../types"
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
@@ -25,11 +27,22 @@ const part = useUiParts("Switch", props)
 const model = defineModel<boolean>({ default: false })
 const generatedId = useId()
 const id = computed(() => props.id ?? generatedId)
+
+const attrs = useAttrs()
+// `aria-label` and similar describe the switch itself, the rest belongs to the wrapper
+const pickAttrs = (isForSwitch: boolean) =>
+  Object.fromEntries(
+    Object.entries(attrs).filter(([name]) => name.startsWith("aria-") === isForSwitch)
+  )
 </script>
 
 <template>
-  <div :class="part('root', 'inline-flex items-center gap-2.5')">
+  <div
+    v-bind="pickAttrs(false)"
+    :class="part('root', 'inline-flex items-center gap-2.5')"
+  >
     <switch-root
+      v-bind="pickAttrs(true)"
       :id="id"
       v-model="model"
       :disabled="props.disabled"
