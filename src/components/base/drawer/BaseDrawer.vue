@@ -118,6 +118,10 @@ const handleBack = () => {
   emit("back")
 }
 
+// Without a description Reka UI would refer to an element that does not exist
+const contentAttrs = (attrs: Record<string, unknown>) =>
+  props.description ? attrs : { "aria-describedby": undefined, ...attrs }
+
 const handleInteractOutside = (event: Event) => {
   if (typeof document === "undefined") return
   const openDialogs = document.querySelectorAll('[role="dialog"][data-state="open"]')
@@ -157,7 +161,7 @@ watch(open, (isOpen) => {
       >
         <div
           ref="dialogContentRef"
-          v-bind="$attrs"
+          v-bind="contentAttrs($attrs)"
           class="bg-surface shadow-4 sm:border-border-200 data-[state=open]:animate-in data-[state=closed]:animate-out fill-mode-both fixed z-(--ui-z-drawer) flex max-w-full flex-col overflow-x-hidden outline-none data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out sm:inset-y-0 sm:right-0 sm:h-full sm:w-10/12 sm:border-l md:w-1/2 md:min-w-145 lg:max-w-3xl"
           :class="[
             props.fullScreen

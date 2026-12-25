@@ -141,7 +141,7 @@ describe("BaseFilterBar & BaseSearchField", () => {
     expect(bar.classes()).not.toContain("border-b")
     expect(bar.text()).toContain("Trailing")
 
-    await bar.find('button[aria-label="Close"]').trigger("click")
+    await bar.find('button[aria-label="Clear"]').trigger("click")
     expect(query.value).toBe("")
   })
 })

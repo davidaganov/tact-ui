@@ -26,7 +26,7 @@ const props = withDefaults(
   {
     ui: undefined,
     src: null,
-    alt: "User avatar",
+    alt: undefined,
     compact: false,
     isUploading: false,
     actionMode: "upload",
@@ -124,7 +124,7 @@ watch(
           v-if="props.src && !imageLoadError"
           :class="part('image', 'size-full object-cover')"
           :src="props.src"
-          :alt="props.alt"
+          :alt="props.alt ?? messages.avatar.alt"
           @loading-status-change="handleLoadingStatus"
         />
 
@@ -183,7 +183,7 @@ watch(
           v-if="props.src && !imageLoadError"
           :class="part('image', 'size-full object-cover')"
           :src="props.src"
-          :alt="props.alt"
+          :alt="props.alt ?? messages.avatar.alt"
           @loading-status-change="handleLoadingStatus"
         />
 

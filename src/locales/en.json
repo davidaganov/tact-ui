@@ -27,11 +27,21 @@
     "closeConfirmTitle": "Close confirmation",
     "closeConfirmText": "Are you sure you want to close? Unsaved changes will be lost.",
     "save": "Save",
-    "actions": "Actions"
+    "actions": "Actions",
+    "enable": "Enable",
+    "disable": "Disable",
+    "filter": "Filter…",
+    "showMore": "Show more",
+    "toggleSubmenu": "Toggle submenu",
+    "breadcrumb": "Breadcrumb",
+    "panel": "Panel",
+    "hexColor": "Hex color",
+    "digit": "Digit {index} of {count}"
   },
   "avatar": {
     "change": "Change avatar",
-    "view": "Avatar"
+    "view": "Avatar",
+    "alt": "User avatar"
   },
   "media": {
     "add": "Add",

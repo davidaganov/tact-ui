@@ -37,7 +37,7 @@ const INSET_VAR: Record<InputSize, string> = {
   lg: "--ui-control-inset-lg"
 }
 
-const { components } = useUiKitConfig()
+const { components, messages } = useUiKitConfig()
 const props = withDefaults(
   defineProps<{
     ui?: UiParts<"ColorPicker">
@@ -188,7 +188,7 @@ const handleUpdateColor = (value: unknown) => {
               >
                 <color-field-input
                   class="border-border-200 bg-surface-50 text-fg focus:border-primary h-8 w-full rounded-md border px-2.5 font-mono text-xs uppercase outline-none"
-                  aria-label="Hex color"
+                  :aria-label="messages.common.hexColor"
                 />
               </color-field-root>
             </div>

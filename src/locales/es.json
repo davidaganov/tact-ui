@@ -27,11 +27,21 @@
     "closeConfirmTitle": "Confirmar cierre",
     "closeConfirmText": "¿Seguro que quieres cerrar? Se perderán los cambios sin guardar.",
     "save": "Guardar",
-    "actions": "Acciones"
+    "actions": "Acciones",
+    "enable": "Activar",
+    "disable": "Desactivar",
+    "filter": "Filtrar…",
+    "showMore": "Mostrar más",
+    "toggleSubmenu": "Mostrar u ocultar el submenú",
+    "breadcrumb": "Ruta de navegación",
+    "panel": "Panel",
+    "hexColor": "Color hexadecimal",
+    "digit": "Dígito {index} de {count}"
   },
   "avatar": {
     "change": "Cambiar avatar",
-    "view": "Avatar"
+    "view": "Avatar",
+    "alt": "Avatar del usuario"
   },
   "media": {
     "add": "Añadir",

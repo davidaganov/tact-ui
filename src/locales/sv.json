@@ -27,11 +27,21 @@
     "closeConfirmTitle": "Bekräfta stängning",
     "closeConfirmText": "Är du säker på att du vill stänga? Osparade ändringar går förlorade.",
     "save": "Spara",
-    "actions": "Åtgärder"
+    "actions": "Åtgärder",
+    "enable": "Aktivera",
+    "disable": "Inaktivera",
+    "filter": "Filtrera…",
+    "showMore": "Visa fler",
+    "toggleSubmenu": "Visa eller dölj undermeny",
+    "breadcrumb": "Brödsmulor",
+    "panel": "Panel",
+    "hexColor": "Hexfärg",
+    "digit": "Siffra {index} av {count}"
   },
   "avatar": {
     "change": "Byt avatar",
-    "view": "Avatar"
+    "view": "Avatar",
+    "alt": "Användarens avatar"
   },
   "media": {
     "add": "Lägg till",

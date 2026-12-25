@@ -27,11 +27,21 @@
     "closeConfirmTitle": "Apstiprināt aizvēršanu",
     "closeConfirmText": "Vai tiešām vēlaties aizvērt? Nesaglabātās izmaiņas tiks zaudētas.",
     "save": "Saglabāt",
-    "actions": "Darbības"
+    "actions": "Darbības",
+    "enable": "Iespējot",
+    "disable": "Atspējot",
+    "filter": "Filtrēt…",
+    "showMore": "Rādīt vairāk",
+    "toggleSubmenu": "Rādīt vai paslēpt apakšizvēlni",
+    "breadcrumb": "Navigācijas ceļš",
+    "panel": "Panelis",
+    "hexColor": "Hex krāsa",
+    "digit": "Cipars {index} no {count}"
   },
   "avatar": {
     "change": "Mainīt avatāru",
-    "view": "Avatārs"
+    "view": "Avatārs",
+    "alt": "Lietotāja avatars"
   },
   "media": {
     "add": "Pievienot",

@@ -122,6 +122,21 @@ describe("BaseDrawer, BaseDrawerBody, BaseDrawerActions & composables", () => {
     wrapper.unmount()
   })
 
+  it("is described only when it has a description", async () => {
+    const wrapper = mount(BaseDrawer, {
+      attachTo: document.body,
+      props: { modelValue: true, description: "All fields are optional" }
+    })
+    await flushPromises()
+    const dialog = document.body.querySelector('[role="dialog"]')!
+    const id = dialog.getAttribute("aria-describedby")!
+    expect(document.getElementById(id)?.textContent).toContain("All fields are optional")
+
+    await wrapper.setProps({ description: undefined })
+    expect(dialog.hasAttribute("aria-describedby")).toBe(false)
+    wrapper.unmount()
+  })
+
   it.each([
     [{ showBack: true }, "Back"],
     [{ showBack: false }, undefined]

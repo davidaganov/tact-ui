@@ -27,11 +27,21 @@
     "closeConfirmTitle": "Bekræft lukning",
     "closeConfirmText": "Er du sikker på, at du vil lukke? Ikke-gemte ændringer går tabt.",
     "save": "Gem",
-    "actions": "Handlinger"
+    "actions": "Handlinger",
+    "enable": "Aktivér",
+    "disable": "Deaktivér",
+    "filter": "Filtrer…",
+    "showMore": "Vis flere",
+    "toggleSubmenu": "Vis eller skjul undermenu",
+    "breadcrumb": "Brødkrummesti",
+    "panel": "Panel",
+    "hexColor": "Hex-farve",
+    "digit": "Ciffer {index} af {count}"
   },
   "avatar": {
     "change": "Skift profilbillede",
-    "view": "Profilbillede"
+    "view": "Profilbillede",
+    "alt": "Brugerens avatar"
   },
   "media": {
     "add": "Tilføj",

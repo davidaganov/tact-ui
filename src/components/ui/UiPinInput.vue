@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { formatMessage } from "../../lib/formatMessage"
 
 const DEFAULT_LENGTH = 6
 
@@ -27,6 +29,8 @@ const emit = defineEmits<{
   complete: [code: string]
   focus: [index: number]
 }>()
+
+const { messages } = useUiKitConfig()
 
 const digits = ref<string[]>(Array(props.length).fill(""))
 const inputRefs = ref<(HTMLInputElement | null)[]>([])
@@ -160,7 +164,7 @@ onMounted(() => {
       pattern="[0-9]*"
       inputmode="numeric"
       :aria-invalid="props.error"
-      :aria-label="`Digit ${index + 1} of ${props.length}`"
+      :aria-label="formatMessage(messages.common.digit, { index: index + 1, count: props.length })"
       :class="{
         'border-danger bg-danger-light text-danger': props.error,
         'border-success bg-success-light text-success': props.success

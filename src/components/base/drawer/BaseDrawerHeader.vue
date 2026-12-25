@@ -110,7 +110,7 @@ const handleSwipeStart = (event: TouchEvent) => {
           v-else
           class="sr-only"
         >
-          {{ toolbar.title || "Drawer" }}
+          {{ messages.common.panel }}
         </dialog-title>
         <p
           v-if="toolbar.subtitle"
@@ -123,12 +123,6 @@ const handleSwipeStart = (event: TouchEvent) => {
           class="text-body-md text-fg-500"
         >
           {{ props.description }}
-        </dialog-description>
-        <dialog-description
-          v-else
-          class="sr-only"
-        >
-          Drawer content
         </dialog-description>
       </div>
     </div>

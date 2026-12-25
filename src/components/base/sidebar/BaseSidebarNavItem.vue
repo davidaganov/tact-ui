@@ -15,7 +15,7 @@ const props = withDefaults(
   }>(),
   {
     defaultExpanded: false,
-    toggleLabel: "Toggle submenu"
+    toggleLabel: undefined
   }
 )
 
@@ -124,7 +124,7 @@ const handleToggle = (event: Event) => {
       <button
         type="button"
         class="text-fg-400 hover:text-fg flex size-7 shrink-0 cursor-pointer items-center justify-center rounded transition-colors hover:bg-black/5 dark:hover:bg-white/10"
-        :aria-label="props.toggleLabel"
+        :aria-label="props.toggleLabel ?? messages.common.toggleSubmenu"
         :aria-expanded="isExpanded"
         @click="handleToggle"
       >

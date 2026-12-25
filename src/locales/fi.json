@@ -27,11 +27,21 @@
     "closeConfirmTitle": "Vahvista sulkeminen",
     "closeConfirmText": "Haluatko varmasti sulkea? Tallentamattomat muutokset menetetään.",
     "save": "Tallenna",
-    "actions": "Toiminnot"
+    "actions": "Toiminnot",
+    "enable": "Ota käyttöön",
+    "disable": "Poista käytöstä",
+    "filter": "Suodata…",
+    "showMore": "Näytä lisää",
+    "toggleSubmenu": "Näytä tai piilota alavalikko",
+    "breadcrumb": "Murupolku",
+    "panel": "Paneeli",
+    "hexColor": "Heksaväri",
+    "digit": "Numero {index}/{count}"
   },
   "avatar": {
     "change": "Vaihda avatar",
-    "view": "Avatar"
+    "view": "Avatar",
+    "alt": "Käyttäjän avatar"
   },
   "media": {
     "add": "Lisää",

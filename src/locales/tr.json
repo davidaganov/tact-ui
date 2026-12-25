@@ -27,11 +27,21 @@
     "closeConfirmTitle": "Kapatma onayı",
     "closeConfirmText": "Kapatmak istediğinizden emin misiniz? Kaydedilmemiş değişiklikler kaybolacak.",
     "save": "Kaydet",
-    "actions": "İşlemler"
+    "actions": "İşlemler",
+    "enable": "Etkinleştir",
+    "disable": "Devre dışı bırak",
+    "filter": "Filtrele…",
+    "showMore": "Daha fazla göster",
+    "toggleSubmenu": "Alt menüyü göster veya gizle",
+    "breadcrumb": "Gezinti yolu",
+    "panel": "Panel",
+    "hexColor": "Hex renk",
+    "digit": "{count} haneden {index}. hane"
   },
   "avatar": {
     "change": "Avatarı değiştir",
-    "view": "Avatar"
+    "view": "Avatar",
+    "alt": "Kullanıcı avatarı"
   },
   "media": {
     "add": "Ekle",

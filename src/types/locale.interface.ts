@@ -34,10 +34,20 @@ export interface UiKitMessages {
     closeConfirmTitle: string
     closeConfirmText: string
     actions: string
+    enable: string
+    disable: string
+    filter: string
+    showMore: string
+    toggleSubmenu: string
+    breadcrumb: string
+    panel: string
+    hexColor: string
+    digit: string
   }
   avatar: {
     change: string
     view: string
+    alt: string
   }
   media: {
     add: string

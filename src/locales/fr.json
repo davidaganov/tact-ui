@@ -27,11 +27,21 @@
     "closeConfirmTitle": "Confirmer la fermeture",
     "closeConfirmText": "Voulez-vous vraiment fermer ? Les modifications non enregistrées seront perdues.",
     "save": "Enregistrer",
-    "actions": "Actions"
+    "actions": "Actions",
+    "enable": "Activer",
+    "disable": "Désactiver",
+    "filter": "Filtrer…",
+    "showMore": "Afficher plus",
+    "toggleSubmenu": "Afficher ou masquer le sous-menu",
+    "breadcrumb": "Fil d’Ariane",
+    "panel": "Panneau",
+    "hexColor": "Couleur hexadécimale",
+    "digit": "Chiffre {index} sur {count}"
   },
   "avatar": {
     "change": "Modifier l’avatar",
-    "view": "Avatar"
+    "view": "Avatar",
+    "alt": "Avatar de l’utilisateur"
   },
   "media": {
     "add": "Ajouter",

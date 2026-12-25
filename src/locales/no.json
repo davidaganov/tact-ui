@@ -27,11 +27,21 @@
     "closeConfirmTitle": "Bekreft lukking",
     "closeConfirmText": "Er du sikker på at du vil lukke? Ulagrede endringer går tapt.",
     "save": "Lagre",
-    "actions": "Handlinger"
+    "actions": "Handlinger",
+    "enable": "Aktiver",
+    "disable": "Deaktiver",
+    "filter": "Filtrer…",
+    "showMore": "Vis flere",
+    "toggleSubmenu": "Vis eller skjul undermeny",
+    "breadcrumb": "Brødsmulesti",
+    "panel": "Panel",
+    "hexColor": "Hex-farge",
+    "digit": "Siffer {index} av {count}"
   },
   "avatar": {
     "change": "Endre profilbilde",
-    "view": "Profilbilde"
+    "view": "Profilbilde",
+    "alt": "Brukerens avatar"
   },
   "media": {
     "add": "Legg til",
