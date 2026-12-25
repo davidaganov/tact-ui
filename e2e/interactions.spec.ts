@@ -64,6 +64,25 @@ test.describe("overlays", () => {
     }
   })
 
+  test("a closing drawer leaves the screen completely", async ({ page }) => {
+    await openCase(page, "drawer")
+    const drawer = page.getByRole("dialog")
+    await expect(drawer).toBeVisible()
+    await finishAnimations(page)
+    // Slow enough to look at the end of the animation before the drawer is removed
+    await page.addStyleTag({
+      content: '[role="dialog"][data-state="closed"] { animation-duration: 10s !important }'
+    })
+    await page.keyboard.press("Escape")
+    await expect(drawer).toHaveAttribute("data-state", "closed")
+    const stillVisible = await drawer.evaluate((panel) => {
+      for (const animation of panel.getAnimations()) animation.finish()
+      const { right, transform, width } = getComputedStyle(panel)
+      return parseFloat(width) + parseFloat(right) - new DOMMatrix(transform).m41
+    })
+    expect(stillVisible).toBeCloseTo(0)
+  })
+
   test("the page behind a dialog stays in place", async ({ page }) => {
     await openCase(page, "page")
     await page.addStyleTag({ content: "body { padding-right: 24px }" })

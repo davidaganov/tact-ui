@@ -77,13 +77,15 @@ const closeConfirmText = computed(
   () => props.closeConfirmText || messages.value.common.closeConfirmText
 )
 
-const slideAnimationClass = computed(() => {
-  if (props.fullScreen) {
-    return "data-[state=open]:slide-in-from-right-full data-[state=closed]:slide-out-to-right-full"
-  }
+// From `sm` up the panel stands `right-3` away from the edge, so it has to travel that far as well
+const DESKTOP_SLIDE_CLASS =
+  "sm:data-[state=open]:slide-in-from-right-[calc(100%+--spacing(3))] sm:data-[state=closed]:slide-out-to-right-[calc(100%+--spacing(3))]"
 
-  return "max-sm:data-[state=open]:slide-in-from-bottom-full max-sm:data-[state=closed]:slide-out-to-bottom-full sm:data-[state=open]:slide-in-from-right-full sm:data-[state=closed]:slide-out-to-right-full"
-})
+const mobileSlideClass = computed(() =>
+  props.fullScreen
+    ? "max-sm:data-[state=open]:slide-in-from-right-full max-sm:data-[state=closed]:slide-out-to-right-full"
+    : "max-sm:data-[state=open]:slide-in-from-bottom-full max-sm:data-[state=closed]:slide-out-to-bottom-full"
+)
 
 const requestClose = () => {
   if (props.closeConfirm) {
@@ -160,7 +162,8 @@ watch(open, (isOpen) => {
             props.fullScreen
               ? 'max-sm:inset-0 max-sm:h-full max-sm:max-h-none max-sm:w-full max-sm:rounded-none'
               : 'max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[90vh] max-sm:touch-pan-y max-sm:rounded-t-2xl',
-            slideAnimationClass,
+            DESKTOP_SLIDE_CLASS,
+            mobileSlideClass,
             { 'animate-none touch-none transition-none': isSwiping }
           ]"
           :style="cardStyle"
