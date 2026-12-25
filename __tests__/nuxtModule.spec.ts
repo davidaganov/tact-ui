@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs"
 import { describe, expect, it, vi } from "vitest"
 import * as kit from "../src"
 import tactUiModule, {
@@ -46,13 +47,10 @@ describe("tact-ui/nuxt module", () => {
     expect(nuxt.options.build.transpile).toContain("tact-ui")
     expect(nuxt.options.plugins).toContain("tact-ui/nuxt/toast-plugin")
 
-    const components: Array<{ pascalName: string; kebabName: string; export: string }> = []
+    const components: Array<{ pascalName: string; kebabName: string }> = []
     nuxt.callHook("components:extend", components)
     expect(components.length).toBe(NUXT_COMPONENT_NAMES.length)
-    expect(components.find((c) => c.export === "TactButton")).toMatchObject({
-      pascalName: "TactButton",
-      kebabName: "tact-button"
-    })
+    expect(components.find((c) => c.pascalName === "TactButton")?.kebabName).toBe("tact-button")
 
     const presets: Array<{ from: string; imports: string[] }> = []
     nuxt.callHook("imports:sources", presets)
@@ -65,26 +63,34 @@ describe("tact-ui/nuxt module", () => {
 
     expect(nuxt.options.plugins).toEqual([])
 
-    const components: Array<{ pascalName: string; kebabName: string; export: string }> = []
+    const components: Array<{ pascalName: string; kebabName: string }> = []
     nuxt.callHook("components:extend", components)
-    expect(components.find((c) => c.export === "TactButton")).toMatchObject({
-      pascalName: "UiButton",
-      kebabName: "ui-button"
-    })
+    expect(components.find((c) => c.pascalName === "UiButton")?.kebabName).toBe("ui-button")
 
     const unprefixedNuxt = createMockNuxt()
     tactUiModule({ prefix: "", composables: false, toast: false }, unprefixedNuxt)
-    const unprefixedComponents: Array<{ pascalName: string; kebabName: string; export: string }> =
-      []
+    const unprefixedComponents: Array<{ pascalName: string; kebabName: string }> = []
     unprefixedNuxt.callHook("components:extend", unprefixedComponents)
-    expect(unprefixedComponents.find((c) => c.export === "TactButton")).toMatchObject({
-      pascalName: "Button",
-      kebabName: "button"
-    })
+    expect(unprefixedComponents.find((c) => c.pascalName === "Button")?.kebabName).toBe("button")
 
     const presets: unknown[] = []
     nuxt.callHook("imports:sources", presets)
     expect(presets).toEqual([])
+  })
+
+  // With the common entry of the package, a single `Lazy` component would load the whole library.
+  // `pnpm check:pkg` looks at the same files in the built package.
+  it("registers every component from its own file", () => {
+    const nuxt = createMockNuxt()
+    tactUiModule({}, nuxt)
+
+    const components: Array<{ pascalName: string; filePath: string; export: string }> = []
+    nuxt.callHook("components:extend", components)
+    for (const { pascalName, filePath, export: exportName } of components) {
+      expect(filePath).toMatch(new RegExp(`/components/.*/?${pascalName}\\.vue\\.js$`))
+      expect(existsSync(filePath.replace(/\.js$/, "")), filePath).toBe(true)
+      expect(exportName).toBe("default")
+    }
   })
 
   // Nuxt builds `#components` from the components whose mode is "all" or that of the current build
@@ -101,10 +107,10 @@ describe("tact-ui/nuxt module", () => {
     const nuxt = createMockNuxt()
     tactUiModule({}, nuxt)
 
-    const own = { pascalName: "UiButton", filePath: "/app/components/UiButton.vue" }
+    const own = { pascalName: "TactButton", filePath: "/app/components/TactButton.vue" }
     const components = [own]
     nuxt.callHook("components:extend", components)
-    expect(components.filter(({ pascalName }) => pascalName === "UiButton")).toEqual([own])
+    expect(components.filter(({ pascalName }) => pascalName === "TactButton")).toEqual([own])
     expect(components).toHaveLength(NUXT_COMPONENT_NAMES.length)
   })
 
@@ -115,7 +121,7 @@ describe("tact-ui/nuxt module", () => {
     expect(nuxt.options.plugins).toEqual([])
     const components: Array<{ pascalName: string }> = []
     nuxt.callHook("components:extend", components)
-    expect(components[0]?.pascalName).toBe(`Inline${NUXT_COMPONENT_NAMES[0]}`)
+    expect(components[0]?.pascalName).toBe(`Inline${NUXT_COMPONENT_NAMES[0].replace(/^Tact/, "")}`)
   })
 
   it("does nothing when tactUi is false", () => {

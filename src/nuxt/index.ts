@@ -1,3 +1,6 @@
+/// <reference types="node" />
+import { fileURLToPath } from "node:url"
+
 export interface TactUiNuxtOptions {
   /** Auto-import all TactUI components. Defaults to `true`. */
   components?: boolean
@@ -37,123 +40,126 @@ interface NuxtLike {
   hook: (name: string, fn: (...args: unknown[]) => void) => void
 }
 
-export const NUXT_COMPONENT_NAMES = [
-  "TactActivityFeed",
-  "TactProvider",
-  "TactAppShell",
-  "TactAuthForm",
-  "TactActionSheet",
-  "TactAttachmentPreview",
-  "TactAvatarDialog",
-  "TactBreadcrumb",
-  "TactCollapse",
-  "TactCommandPalette",
-  "TactCommandPaletteTrigger",
-  "TactConfirmDialog",
-  "TactDetailHeader",
-  "TactDetailSection",
-  "TactDrawer",
-  "TactDrawerActions",
-  "TactDrawerBody",
-  "TactDrawerHeader",
-  "TactEmptyState",
-  "TactEntityAvatar",
-  "TactFilterBar",
-  "TactFilterMenu",
-  "TactFilterMenuField",
-  "TactImageItem",
-  "TactImageManagerDialog",
-  "TactImagePreviewDialog",
-  "TactImagesPanel",
-  "TactImageUndoOverlay",
-  "TactLoadingScreen",
-  "TactLogo",
-  "TactMobileTabBar",
-  "TactModal",
-  "TactOfflineBanner",
-  "TactOptionPickerDialog",
-  "TactPageHeader",
-  "TactPagination",
-  "TactPillSwitcher",
-  "TactResourceCard",
-  "TactSearchField",
-  "TactSectionHeader",
-  "TactSidebar",
-  "TactSidebarNavGroup",
-  "TactSidebarNavItem",
-  "TactSortingMenu",
-  "TactStatGroup",
-  "TactStatusPage",
-  "TactThemeConfigurator",
-  "TactStatWidget",
-  "TactToastContainer",
-  "TactToastItem",
-  "TactTopNav",
-  "TactUnsavedChangesDialog",
-  "TactUploadDropzone",
-  "TactChatComposer",
-  "TactChatMessage",
-  "TactChatThinkingIndicator",
-  "TactDataToolbar",
-  "TactFormSection",
-  "TactHeroSection",
-  "TactMetricCard",
-  "TactPricingCard",
-  "TactSettingsRow",
-  "TactSkeletonLine",
-  "TactSplitLayout",
-  "TactAlert",
-  "TactAnimatedNumber",
-  "TactAvatar",
-  "TactButton",
-  "TactCard",
-  "TactCheckbox",
-  "TactColorPicker",
-  "TactContainer",
-  "TactCopyButton",
-  "TactDataTable",
-  "TactDataTableSkeleton",
-  "TactDatePicker",
-  "TactDateRangeCalendar",
-  "TactDateRangePicker",
-  "TactDialog",
-  "TactDivider",
-  "TactDropdown",
-  "TactIcon",
-  "TactInput",
-  "TactKbd",
-  "TactLocaleButton",
-  "TactLocaleFlag",
-  "TactMonthRangePicker",
-  "TactMultiSelectPopover",
-  "TactPhoneInput",
-  "TactPillGroup",
-  "TactPinInput",
-  "TactPopover",
-  "TactProgressBar",
-  "TactProse",
-  "TactRadioGroup",
-  "TactRadioOption",
-  "TactRange",
-  "TactReveal",
-  "TactScrollBlock",
-  "TactSearchSelect",
-  "TactSelect",
-  "TactSpinner",
-  "TactStatusBadge",
-  "TactSwitch",
-  "TactTable",
-  "TactTableBody",
-  "TactTableCell",
-  "TactTableHead",
-  "TactTableHeader",
-  "TactTableRow",
-  "TactTabStrip",
-  "TactTextarea",
-  "TactTimePicker",
-  "TactTooltip",
-  "TactTransition"
-] as const
+/** The components of the library by their folder in `components` */
+const COMPONENT_FOLDERS = {
+  app: ["TactProvider"],
+  layouts: ["TactAppShell", "TactSplitLayout"],
+  blocks: [
+    "TactActivityFeed",
+    "TactAuthForm",
+    "TactDataToolbar",
+    "TactFormSection",
+    "TactHeroSection",
+    "TactMetricCard",
+    "TactPricingCard",
+    "TactSettingsRow"
+  ],
+  "blocks/chat": ["TactChatComposer", "TactChatMessage", "TactChatThinkingIndicator"],
+  skeleton: ["TactDataTableSkeleton", "TactSkeletonLine"],
+  ui: [
+    "TactAlert",
+    "TactAnimatedNumber",
+    "TactAvatar",
+    "TactButton",
+    "TactCard",
+    "TactCheckbox",
+    "TactColorPicker",
+    "TactContainer",
+    "TactCopyButton",
+    "TactDataTable",
+    "TactDatePicker",
+    "TactDateRangeCalendar",
+    "TactDateRangePicker",
+    "TactDialog",
+    "TactDivider",
+    "TactDropdown",
+    "TactIcon",
+    "TactInput",
+    "TactKbd",
+    "TactLocaleButton",
+    "TactLocaleFlag",
+    "TactMonthRangePicker",
+    "TactMultiSelectPopover",
+    "TactPhoneInput",
+    "TactPillGroup",
+    "TactPinInput",
+    "TactPopover",
+    "TactProgressBar",
+    "TactProse",
+    "TactRadioGroup",
+    "TactRadioOption",
+    "TactRange",
+    "TactReveal",
+    "TactScrollBlock",
+    "TactSearchSelect",
+    "TactSelect",
+    "TactSpinner",
+    "TactStatusBadge",
+    "TactSwitch",
+    "TactTabStrip",
+    "TactTextarea",
+    "TactTimePicker",
+    "TactTooltip",
+    "TactTransition"
+  ],
+  "ui/table": [
+    "TactTable",
+    "TactTableBody",
+    "TactTableCell",
+    "TactTableHead",
+    "TactTableHeader",
+    "TactTableRow"
+  ],
+  base: [
+    "TactBreadcrumb",
+    "TactCollapse",
+    "TactEmptyState",
+    "TactEntityAvatar",
+    "TactLoadingScreen",
+    "TactLogo",
+    "TactOfflineBanner",
+    "TactPageHeader",
+    "TactPagination",
+    "TactPillSwitcher",
+    "TactResourceCard",
+    "TactSectionHeader",
+    "TactStatusPage",
+    "TactThemeConfigurator"
+  ],
+  "base/command-palette": ["TactCommandPalette", "TactCommandPaletteTrigger"],
+  "base/detail": ["TactDetailHeader", "TactDetailSection"],
+  "base/dialog": [
+    "TactActionSheet",
+    "TactAvatarDialog",
+    "TactConfirmDialog",
+    "TactModal",
+    "TactOptionPickerDialog",
+    "TactUnsavedChangesDialog"
+  ],
+  "base/drawer": ["TactDrawer", "TactDrawerActions", "TactDrawerBody", "TactDrawerHeader"],
+  "base/filter": [
+    "TactFilterBar",
+    "TactFilterMenu",
+    "TactFilterMenuField",
+    "TactSearchField",
+    "TactSortingMenu"
+  ],
+  "base/media": [
+    "TactAttachmentPreview",
+    "TactImageItem",
+    "TactImageManagerDialog",
+    "TactImagePreviewDialog",
+    "TactImagesPanel",
+    "TactImageUndoOverlay",
+    "TactUploadDropzone"
+  ],
+  "base/navigation": ["TactMobileTabBar", "TactTopNav"],
+  "base/sidebar": ["TactSidebar", "TactSidebarNavGroup", "TactSidebarNavItem"],
+  "base/stat": ["TactStatGroup", "TactStatWidget"],
+  "base/toast": ["TactToastContainer", "TactToastItem"]
+} as const
+
+export const NUXT_COMPONENT_NAMES = Object.values(COMPONENT_FOLDERS).flat()
 
 export const NUXT_COMPOSABLE_NAMES = [
   "useTheme",
@@ -173,6 +179,14 @@ const toKebabCase = (name: string) =>
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
     .replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
     .toLowerCase()
+
+// The address is in a variable, because Vite treats `new URL("…", import.meta.url)` as an asset
+const moduleUrl = import.meta.url
+
+// Nuxt loads every component from its own file: with the common entry of the package, a single `Lazy`
+// component would load the whole library
+const getComponentFile = (folder: string, name: string) =>
+  fileURLToPath(new URL(`../components/${folder}/${name}.vue.js`, moduleUrl)).replaceAll("\\", "/")
 
 const tactUiModule = (inlineOptions: TactUiNuxtOptions | undefined, nuxt: NuxtLike) => {
   if (nuxt.options.tactUi === false) return
@@ -197,22 +211,25 @@ const tactUiModule = (inlineOptions: TactUiNuxtOptions | undefined, nuxt: NuxtLi
     nuxt.hook("components:extend", (rawComponents: unknown) => {
       const components = rawComponents as NuxtComponentEntry[]
       const appNames = new Set(components.map(({ pascalName }) => pascalName))
-      for (const name of NUXT_COMPONENT_NAMES) {
-        const baseName = name.replace(/^Tact/, "")
-        const pascalName = `${prefix}${baseName}`
-        // A component of the app with the same name wins
-        if (appNames.has(pascalName)) continue
-        components.push({
-          pascalName,
-          kebabName: toKebabCase(pascalName),
-          export: name,
-          filePath: "tact-ui",
-          shortPath: "tact-ui",
-          chunkName: `tact-ui/${name}`,
-          mode: "all",
-          prefetch: false,
-          preload: false
-        })
+      for (const [folder, names] of Object.entries(COMPONENT_FOLDERS)) {
+        for (const name of names) {
+          const baseName = name.replace(/^Tact/, "")
+          const pascalName = `${prefix}${baseName}`
+          // A component of the app with the same name wins
+          if (appNames.has(pascalName)) continue
+          const filePath = getComponentFile(folder, name)
+          components.push({
+            pascalName,
+            kebabName: toKebabCase(pascalName),
+            export: "default",
+            filePath,
+            shortPath: filePath,
+            chunkName: `tact-ui/${name}`,
+            mode: "all",
+            prefetch: false,
+            preload: false
+          })
+        }
       }
     })
   }

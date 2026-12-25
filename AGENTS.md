@@ -29,7 +29,7 @@ Run the relevant checks after changes (and all of them before a release):
 - `pnpm test:ui` — 217-case design-system contract matrix (all 8 presets × radii × densities × neutrals × elevations must score 100/100)
 - `pnpm test:a11y` — WAI-ARIA / WCAG 2.2 accessibility suite (`axe-core`)
 - `pnpm test:geometry` — real Chromium Playwright checks: layout across all 8 presets (light, dark, mobile), plus overlay, focus, keyboard, touch, axe and contrast scenarios on the `playground/e2e.html` fixture and every component page of the playground
-- `pnpm check:pkg` — `publint` package exports verification
+- `pnpm check:pkg` — `publint` package exports verification, component files used by `tact-ui/nuxt`
 - `pnpm check:size` — `size-limit` bundle budget verification
 - `pnpm build:playground` — production build of the playground
 - `pnpm build:ai` — regenerate `llms.txt`, `llms-full.txt`, and `tokens.json` after changing components or tokens
