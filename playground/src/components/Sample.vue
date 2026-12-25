@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import catalog from "virtual:pure-catalog"
 import { type Component, computed, onMounted, onUnmounted, ref } from "vue"
-import { DialogTitle } from "reka-ui"
+import { DialogRoot, DialogTitle } from "reka-ui"
 import * as kit from "../../../src"
 import {
   AppKitProvider,
@@ -107,6 +107,16 @@ const notify = () => toast.success("Project saved")
           <ui-button @click="notify">Show toast</ui-button>
           <base-toast-container v-bind="bindings" />
         </template>
+        <dialog-root
+          v-else-if="name === 'BaseDrawerHeader'"
+          open
+          :modal="false"
+        >
+          <component
+            v-bind="bindings"
+            :is="component"
+          />
+        </dialog-root>
         <ui-radio-group
           v-else-if="name === 'UiRadioGroup' || name === 'UiRadioOption'"
           v-bind="name === 'UiRadioGroup' ? bindings : {}"
