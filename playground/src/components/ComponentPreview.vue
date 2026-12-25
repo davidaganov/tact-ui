@@ -125,7 +125,10 @@ const handleNotify = () => {
           >
             Search components
           </ui-button>
-          <playground-command-palette v-model:open="open" />
+          <playground-command-palette
+            v-model:open="open"
+            :enabled="false"
+          />
         </template>
 
         <template v-else-if="props.name === 'BaseToastContainer'">

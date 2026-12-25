@@ -98,7 +98,10 @@ const notify = () => toast.success("Project saved")
           >
             Search components
           </ui-button>
-          <playground-command-palette v-model:open="open" />
+          <playground-command-palette
+            v-model:open="open"
+            :enabled="false"
+          />
         </template>
         <template v-else-if="name === 'BaseToastContainer'">
           <ui-button @click="notify">Show toast</ui-button>

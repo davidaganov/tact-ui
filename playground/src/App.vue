@@ -171,14 +171,23 @@ const handleOpenCommandPalette = () => {
   commandPaletteOpen.value = true
 }
 
+// The palette is loaded when it is first opened, so it cannot listen for its own shortcut before that
+const handlePaletteShortcut = (event: KeyboardEvent) => {
+  if (commandPaletteOpen.value || event.code !== "KeyK" || !(event.ctrlKey || event.metaKey)) return
+  event.preventDefault()
+  handleOpenCommandPalette()
+}
+
 readRoute()
 
 onMounted(() => {
   window.addEventListener("hashchange", readRoute)
+  window.addEventListener("keydown", handlePaletteShortcut)
 })
 
 onUnmounted(() => {
   window.removeEventListener("hashchange", readRoute)
+  window.removeEventListener("keydown", handlePaletteShortcut)
 })
 </script>
 
