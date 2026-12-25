@@ -175,7 +175,7 @@ const items = computed(() => {
             </div>
             <div
               v-else
-              class="text-fg-400 flex flex-col items-center gap-1.5"
+              class="text-fg-500 flex flex-col items-center gap-1.5"
             >
               <ui-icon
                 :icon="item.icon"
@@ -214,7 +214,7 @@ const items = computed(() => {
                 {{ item.description }}
               </p>
             </div>
-            <p class="text-fg-400 font-mono text-[11px] tabular-nums">
+            <p class="text-fg-500 font-mono text-[11px] tabular-nums">
               {{ item.propsCount }} {{ t.components.propsCount }}
             </p>
           </div>

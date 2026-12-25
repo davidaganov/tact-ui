@@ -130,6 +130,7 @@ export const examples: Record<string, Record<string, unknown>> = {
     subtitle: "Track active projects, recent releases, and team metrics."
   },
   BaseSectionHeader: { title: "Team activity", subtitle: "Updated 5 minutes ago" },
+  BaseDetailHeader: { title: "Website redesign", subtitle: "Project started on 12 August" },
   BaseCollapse: { summary: "Details" },
   BaseOptionPickerDialog: { items: options },
   BaseDrawerHeader: { title: "Project details", isMobile: false },

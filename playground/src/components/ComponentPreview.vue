@@ -298,7 +298,7 @@ const handleNotify = () => {
                   variant="dot"
                   label="Active"
                 />
-                <span class="text-fg-400 text-xs">12 components</span>
+                <span class="text-fg-500 text-xs">12 components</span>
               </div>
             </template>
             <template

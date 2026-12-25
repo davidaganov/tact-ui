@@ -68,7 +68,7 @@ test.describe("Playground real-browser geometry & layout audit (all presets × m
     await page.waitForSelector('[role="tablist"]')
 
     const applyToSiteBtn = page
-      .locator("main button", { hasText: /Apply to site|Применить к сайту/i })
+      .locator("main button", { hasText: /^\s*(Apply|Применить)\s*$/ })
       .first()
     const themeToggleBtn = page.locator("header button").last()
     const mobileToggleBtn = page

@@ -539,7 +539,7 @@ const isVModelProp = (propName: string) =>
             </code>
             <span
               v-if="!props.entry.events.length"
-              class="text-fg-400 text-xs"
+              class="text-fg-500 text-xs"
             >
               —
             </span>
@@ -560,7 +560,7 @@ const isVModelProp = (propName: string) =>
             </code>
             <span
               v-if="!props.entry.slots.length"
-              class="text-fg-400 text-xs"
+              class="text-fg-500 text-xs"
             >
               —
             </span>

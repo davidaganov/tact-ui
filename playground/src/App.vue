@@ -294,6 +294,7 @@ onUnmounted(() => {
             variant="outline"
             size="sm"
             icon
+            class="max-sm:hidden"
             href="https://github.com/davidaganov/tact-ui"
             target="_blank"
             rel="noopener noreferrer"
