@@ -38,6 +38,22 @@ describe("imported theme configuration", () => {
 })
 
 describe("design controls", () => {
+  it("quotes font names and leaves generic families alone", () => {
+    const tokens: Record<string, string> = uiThemeTokens({
+      typography: { display: "Exo 2", body: "system-ui" }
+    })
+    expect(tokens["--ui-font-display"]).toBe('"Exo 2", "Inter Variable", system-ui, sans-serif')
+    expect(tokens["--ui-font-body"]).toBe('system-ui, "Inter Variable", system-ui, sans-serif')
+    expect(uiThemeCss({ preset: "bold" })).toContain('--ui-font-display: "Space Grotesk Variable"')
+  })
+
+  it("treats empty nested options as not set", () => {
+    const empty = { scale: undefined, bodyWeight: Number.NaN, lineHeight: undefined }
+    expect(
+      uiThemeTokens({ preset: "soft", typography: empty, motion: { speed: undefined } })
+    ).toEqual(uiThemeTokens({ preset: "soft" }))
+  })
+
   it("keeps independent dimensions after export and resolution", () => {
     const theme = resolveUiTheme({
       preset: "studio",

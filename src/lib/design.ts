@@ -43,6 +43,11 @@ const palette = (values: Record<string, string> = {}) =>
   )
 const clamp = (value: number, min: number, max: number) =>
   Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min
+/** Drops empty values, so that they fall back to the defaults instead of replacing them. */
+export const definedValues = <T extends object>(values: T | undefined) =>
+  Object.fromEntries(
+    Object.entries(values ?? {}).filter(([, value]) => value !== undefined && !Number.isNaN(value))
+  ) as Partial<T>
 export const resolveDesign = (preset: UiPreset, options: UiThemeOptions): UiDesign => {
   const [type, movement] = defaults[preset]
   const colors = palette(options.colors)
@@ -57,7 +62,7 @@ export const resolveDesign = (preset: UiPreset, options: UiThemeOptions): UiDesi
       tracking: -0.02,
       lineHeight: 1.5,
       tabular: false,
-      ...options.typography
+      ...definedValues(options.typography)
     },
     motion: {
       preset: movement,
@@ -67,7 +72,7 @@ export const resolveDesign = (preset: UiPreset, options: UiThemeOptions): UiDesi
       dialog: "scale",
       dropdown: "slide",
       page: "fade",
-      ...options.motion
+      ...definedValues(options.motion)
     },
     surface: {
       style: "auto",
@@ -76,7 +81,7 @@ export const resolveDesign = (preset: UiPreset, options: UiThemeOptions): UiDesi
       borderStyle: "solid",
       blur: 18,
       opacity: 0.68,
-      ...options.surface
+      ...definedValues(options.surface)
     },
     background: {
       style:
@@ -88,9 +93,9 @@ export const resolveDesign = (preset: UiPreset, options: UiThemeOptions): UiDesi
               ? "glow"
               : "solid",
       intensity: 0.12,
-      ...options.background
+      ...definedValues(options.background)
     },
-    icons: { strokeWidth: 1.8, scale: 1, style: "outline", ...options.icons },
+    icons: { strokeWidth: 1.8, scale: 1, style: "outline", ...definedValues(options.icons) },
     shape: { ...options.shape },
     colors,
     darkColors: palette(options.darkColors),
@@ -184,8 +189,12 @@ export const autoDarkTone = (hex: string) => {
   }
   return hex
 }
-const safeFont = (value: string | undefined, fallback: string) =>
-  value && /^[\w -]{1,60}$/.test(value) ? value : fallback
+const genericFont = /^(?:ui-)?(?:system-ui|serif|sans-serif|monospace|rounded|cursive|fantasy)$/
+// Family names are quoted: "Exo 2" or "Source Sans 3" are invalid CSS without quotes
+const safeFont = (value: string | undefined, fallback: string) => {
+  const name = value && /^[\w -]{1,60}$/.test(value) ? value : fallback
+  return genericFont.test(name) ? name : `"${name}"`
+}
 const radius = {
   none: "0px",
   sm: "4px",
@@ -248,8 +257,8 @@ export const designTokens = (theme: UiTheme, foreground: (hex: string) => string
     "--ui-page-enter": transition(m.page),
     "--ui-dropdown-enter": transition(m.dropdown),
     "--ui-dialog-enter": transition(m.dialog),
-    "--ui-font-display": safeFont(t.display, display) + ", Inter Variable, system-ui, sans-serif",
-    "--ui-font-body": safeFont(t.body, body) + ", Inter Variable, system-ui, sans-serif",
+    "--ui-font-display": safeFont(t.display, display) + ', "Inter Variable", system-ui, sans-serif',
+    "--ui-font-body": safeFont(t.body, body) + ', "Inter Variable", system-ui, sans-serif',
     "--ui-heading-scale": t.adaptive ? "clamp(0.82rem, 0.72rem + 0.4vw, 1rem)" : "1rem",
     "--ui-type-scale": String(clamp(t.scale, 0.75, 1.5)),
     "--ui-heading-weight": String(clamp(t.headingWeight, 100, 900)),
