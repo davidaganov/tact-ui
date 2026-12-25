@@ -57,7 +57,7 @@ Wrap your app root with `TactProvider` and mount `TactToastContainer`:
 
 ```vue
 <script setup lang="ts">
-import { TactProvider, TactToastContainer, defineUiKitConfig } from "tact-ui"
+import { defineUiKitConfig, TactProvider, TactToastContainer } from "tact-ui"
 import { resolveUiKitLocale } from "tact-ui/locales"
 import { RouterLink } from "vue-router"
 

@@ -400,7 +400,7 @@ Props:
 - `ui`: `UiParts<"Dialog">`
 - `maxWidth`: `string`
 - `backdrop`: `"dim" | "blur"`
-- `zIndex`: `string` = "z-(--ui-z-modal)"
+- `zIndex`: `string` = "z-[max(var(--ui-z-modal),var(--ui-z-layer,0))]"
 - `customClass`: `string` = ""
 - `preventOpenAutoFocus`: `boolean` = false
 - `persistent`: `boolean` = false

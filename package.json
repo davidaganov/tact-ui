@@ -1,6 +1,6 @@
 {
   "name": "tact-ui",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Themeable Vue 3 + Reka UI + Tailwind CSS v4 component library for Vue and Nuxt apps",
   "author": "David Aganov <davidaganov21@gmail.com>",
   "license": "MIT",

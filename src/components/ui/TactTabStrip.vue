@@ -252,13 +252,13 @@ useResizeObserver(containerRef, () => updatePill())
             ? [
                 activeTabClasses,
                 !pillStyle &&
-                  (resolvedVariant === "segmented"
-                    ? "border-border-200 bg-surface shadow-1 border"
-                    : resolvedVariant === "subtle"
-                      ? "bg-primary-100"
-                      : resolvedVariant === "pill"
-                        ? "bg-primary shadow-1"
-                        : "")
+                  (resolvedVariant === 'segmented'
+                    ? 'border-border-200 bg-surface shadow-1 border'
+                    : resolvedVariant === 'subtle'
+                      ? 'bg-primary-100'
+                      : resolvedVariant === 'pill'
+                        ? 'bg-primary shadow-1'
+                        : '')
               ]
             : 'text-fg-700 hover:text-fg font-medium'
         )

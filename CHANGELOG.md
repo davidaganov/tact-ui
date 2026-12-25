@@ -2,15 +2,26 @@
 
 All notable changes to **tact-ui** are documented in this file.
 
-## [Unreleased]
+## [1.0.1] - 2026-12-26
+
+### Added
+
+- **16 new components (115 total):** `TactModal`, `TactPopover`, `TactKbd`, `TactDivider`, `TactCopyButton`, `TactMultiSelectPopover`, `TactMonthRangePicker`, `TactProse`, `TactThemeConfigurator`, `TactContainer`, `TactActionSheet`, `TactMobileTabBar`, `TactTopNav`, `TactChatComposer`, `TactChatMessage`, `TactChatThinkingIndicator`.
+- **Optional unprefixed entry (`tact-ui/unprefixed`):** import components without the `Tact` prefix, and configure custom prefixes (including `""`) in `tact-ui/nuxt`.
+- **Component upgrades:** `--ui-surface-hover` / `bg-surface-hover` token, `TactInput` floating/hidden label positions & clearable support, `TactTabStrip` variants (`pill`, `segmented`, `underline`, `subtle`), `TactDrawer` size presets & `#header-actions`, `TactSelect` variants & config width, `TactCheckbox` label/description, `TactTextarea` `autoResize`, `TactTooltip` `#content` slot, `TactToastItem` variants (`solid`, `surface`, `soft`).
+
+### Changed
+
+- **Unified `Tact*` naming:** renamed all components to `Tact*` (`TactProvider`, `TactButton`, `TactDrawer`, etc.).
 
 ### Fixed
 
-- **`UiScrollBlock`:** scrolls again inside flex and grid layouts.
+- **`TactScrollBlock`:** scrolls again inside flex and grid layouts.
 - **`tact-ui/nuxt`:** components can be imported from `#components`, the `tactUi` options in `nuxt.config.ts` are read, a component of the app wins over a library component with the same name, and a `Lazy` component loads only itself instead of the whole library.
-- **`BaseDrawer`:** slides out of the screen completely when it closes.
-- **`UiTabStrip`:** the selected tab is readable in server-rendered HTML, before JavaScript loads.
-- **Dialogs, drawers and the command palette:** the one opened last is always on top. A drawer opened from a dialog was below it.
+- **`TactDrawer`:** slides out of the screen completely when it closes.
+- **`TactTabStrip`:** the selected tab is readable in server-rendered HTML, before JavaScript loads.
+- **Dialogs, drawers, action sheets, and the command palette:** the one opened last is always on top via `useModalLayer`.
+- **Release CI:** runs Playwright browser tests before publishing.
 
 ## [1.0.0] - 2026-12-25
 

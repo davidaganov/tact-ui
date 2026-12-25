@@ -237,6 +237,7 @@ defineExpose({
             cn(
               innerInputClasses,
               floatingLabel && 'floating-input h-full w-full leading-none',
+              floatingLabel && !isFloated && 'opacity-0',
               isFloated && 'pt-3'
             )
           "
