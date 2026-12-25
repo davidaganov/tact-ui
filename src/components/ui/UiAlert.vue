@@ -66,7 +66,7 @@ const handleClose = () => {
 
 <template>
   <div
-    role="alert"
+    :role="color === 'danger' ? 'alert' : 'status'"
     :style="toneStyle(color)"
     :class="
       part(

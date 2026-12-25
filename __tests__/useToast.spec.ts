@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { createApp, h } from "vue"
+import { createApp, h, nextTick } from "vue"
 import { AppKitProvider, BaseToastContainer, createToast, useToast } from "../src"
 import { ru } from "../src/locales"
 
@@ -121,5 +121,15 @@ describe("useToast & BaseToastContainer", () => {
     toast.closeAll()
     expect(onClose.mock.calls).toEqual(ids.map((id) => [id]))
     expect(toast.items.value).toEqual([])
+  })
+
+  it("interrupts screen readers only for errors", async () => {
+    const wrapper = mount(BaseToastContainer, { global: { plugins: [toast] } })
+    toast.success("Saved", { timeout: 0 })
+    toast.error("Failed", { timeout: 0 })
+    await nextTick()
+    const roles = wrapper.findAll("[data-toast-id]").map((item) => item.attributes("role"))
+    expect(roles).toEqual(["status", "alert"])
+    wrapper.unmount()
   })
 })

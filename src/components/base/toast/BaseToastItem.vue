@@ -60,7 +60,7 @@ const handleClose = () => {
 <template>
   <div
     class="relative overflow-hidden rounded-sm bg-(--tone) text-(--on) shadow-md"
-    role="alert"
+    :role="props.toast.type === 'error' ? 'alert' : 'status'"
     :class="toneClass"
     :data-toast-id="props.toast.id"
     :aria-live="props.toast.type === 'error' ? 'assertive' : 'polite'"
