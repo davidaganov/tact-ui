@@ -1,0 +1,334 @@
+import { formatHex, oklch } from "culori"
+import type { UiDesign, UiMotion, UiPreset, UiTheme, UiThemeOptions, UiTypography } from "../types"
+
+export const fontPresets: Record<UiTypography, [string, string]> = {
+  system: ["system-ui", "system-ui"],
+  modern: ["Geist Variable", "Geist Variable"],
+  clean: ["Inter Variable", "Inter Variable"],
+  geometric: ["Manrope Variable", "Manrope Variable"],
+  friendly: ["Nunito Sans Variable", "Nunito Sans Variable"],
+  editorial: ["Playfair Display Variable", "DM Sans Variable"],
+  technical: ["Space Grotesk Variable", "Inter Variable"],
+  minimal: ["DM Sans Variable", "DM Sans Variable"]
+}
+export const motionPresets: Record<UiMotion, { duration: number; ease: string }> = {
+  instant: { duration: 0, ease: "linear" },
+  snappy: { duration: 110, ease: "ease-out" },
+  smooth: { duration: 190, ease: "cubic-bezier(.2,.8,.2,1)" },
+  spring: { duration: 320, ease: "cubic-bezier(.2,1.45,.45,1)" },
+  expressive: { duration: 420, ease: "cubic-bezier(.16,1.6,.3,1)" }
+}
+const defaults: Record<UiPreset, [UiTypography, UiMotion]> = {
+  minimal: ["minimal", "snappy"],
+  soft: ["friendly", "smooth"],
+  sharp: ["clean", "snappy"],
+  glass: ["geometric", "smooth"],
+  bold: ["technical", "spring"],
+  paper: ["editorial", "smooth"],
+  studio: ["modern", "expressive"],
+  terminal: ["technical", "instant"]
+}
+export const validHex = (value: unknown): value is string =>
+  typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)
+const palette = (values: Record<string, string> = {}) =>
+  Object.fromEntries(
+    Object.entries(values)
+      .filter(
+        ([name, value]) =>
+          /^[a-z][a-z0-9-]{0,30}$/.test(name) &&
+          validHex(value) &&
+          !["bg", "surface", "fg", "border", "neutral", "gray"].includes(name)
+      )
+      .slice(0, 30)
+  )
+const clamp = (value: number, min: number, max: number) =>
+  Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min
+export const resolveDesign = (preset: UiPreset, options: UiThemeOptions): UiDesign => {
+  const [type, movement] = defaults[preset]
+  const colors = palette(options.colors)
+  delete colors.primary
+  return {
+    typography: {
+      preset: type,
+      adaptive: false,
+      scale: 1,
+      headingWeight: 700,
+      bodyWeight: 400,
+      tracking: -0.02,
+      lineHeight: 1.5,
+      tabular: false,
+      ...options.typography
+    },
+    motion: {
+      preset: movement,
+      speed: 1,
+      hover: preset === "studio" ? "lift" : "none",
+      press: "scale",
+      dialog: "scale",
+      dropdown: "slide",
+      page: "fade",
+      ...options.motion
+    },
+    surface: {
+      style: "auto",
+      contrast: "subtle",
+      borderWidth: preset === "bold" ? 2 : 1,
+      borderStyle: "solid",
+      blur: 18,
+      opacity: 0.68,
+      ...options.surface
+    },
+    background: {
+      style:
+        preset === "paper"
+          ? "noise"
+          : preset === "terminal"
+            ? "grid"
+            : preset === "studio"
+              ? "glow"
+              : "solid",
+      intensity: 0.12,
+      ...options.background
+    },
+    icons: { strokeWidth: 1.8, scale: 1, style: "outline", ...options.icons },
+    shape: { ...options.shape },
+    colors,
+    darkColors: palette(options.darkColors),
+    saturation: clamp(options.saturation ?? 1, 0, 2)
+  }
+}
+
+export const colorSteps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const
+const lightness = [0.975, 0.94, 0.88, 0.8, 0.71, 0.605, 0.52, 0.435, 0.36, 0.285, 0.205]
+const colorScaleCache = new Map<string, string[]>()
+export const colorScale = (hex: string, saturation = 1) => {
+  const safeHex = validHex(hex) ? hex.toLowerCase() : "#7251b5"
+  const safeSat = clamp(saturation, 0, 2)
+  const key = `${safeHex}:${safeSat}`
+  const cached = colorScaleCache.get(key)
+  if (cached) return cached
+  const color = oklch(safeHex)!
+  const scale = colorSteps.map((_, i) =>
+    formatHex({
+      mode: "oklch",
+      l: lightness[i],
+      c:
+        Math.min(0.235, color.c * safeSat) *
+        [0.09, 0.22, 0.44, 0.68, 0.88, 1, 1, 0.9, 0.76, 0.56, 0.36][i],
+      h: color.h ?? 0
+    })
+  )
+  if (colorScaleCache.size >= 256) colorScaleCache.clear()
+  colorScaleCache.set(key, scale)
+  return scale
+}
+export const semanticColors = {
+  secondary: "#0f766e",
+  success: "#15803d",
+  warning: "#b45309",
+  danger: "#dc3545",
+  info: "#1d6fc2"
+}
+export const darkDefaults = {
+  secondary: "#2dd4bf",
+  success: "#73cf78",
+  warning: "#ffa726",
+  danger: "#dc3545",
+  info: "#68b8fc"
+}
+const hexLuminance = (hex: string) => {
+  const ch = (start: number) => {
+    const v = parseInt(hex.slice(start, start + 2), 16) / 255
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * ch(1) + 0.7152 * ch(3) + 0.0722 * ch(5)
+}
+const hexContrast = (a: string, b: string) => {
+  const x = hexLuminance(a)
+  const y = hexLuminance(b)
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+}
+const apcaY = (hex: string) => {
+  const ch = (start: number) => (parseInt(hex.slice(start, start + 2), 16) / 255) ** 2.4
+  const y = 0.2126729 * ch(1) + 0.7151522 * ch(3) + 0.072175 * ch(5)
+  return y < 0.022 ? y + (0.022 - y) ** 1.414 : y
+}
+const apcaContrast = (textHex: string, bgHex: string) => {
+  const yTxt = apcaY(textHex)
+  const yBg = apcaY(bgHex)
+  if (Math.abs(yBg - yTxt) < 0.0005) return 0
+  if (yBg > yTxt) {
+    const s = (yBg ** 0.56 - yTxt ** 0.57) * 1.14
+    return s < 0.1 ? 0 : (s - 0.027) * 100
+  }
+  const s = (yBg ** 0.65 - yTxt ** 0.62) * 1.14
+  return s > -0.1 ? 0 : Math.abs((s + 0.027) * 100)
+}
+export const autoDarkTone = (hex: string) => {
+  if (!validHex(hex)) return hex
+  const refDark = "#2c2317"
+  const currentFg = hexContrast(hex, "#ffffff") >= 4.5 ? "#ffffff" : "#000000"
+  if (hexContrast(hex, refDark) >= 3.2 && apcaContrast(currentFg, hex) >= 58) return hex
+  const base = oklch(hex)
+  if (!base) return hex
+  for (let l = base.l + 0.02; l <= 0.85; l += 0.015) {
+    const candidate = formatHex({ mode: "oklch", l, c: base.c, h: base.h ?? 0 })
+    const fg = hexContrast(candidate, "#ffffff") >= 4.5 ? "#ffffff" : "#000000"
+    if (
+      hexContrast(candidate, refDark) >= 3.2 &&
+      hexContrast(candidate, fg) >= 4.5 &&
+      apcaContrast(fg, candidate) >= 58
+    ) {
+      return candidate
+    }
+  }
+  return hex
+}
+const safeFont = (value: string | undefined, fallback: string) =>
+  value && /^[\w -]{1,60}$/.test(value) ? value : fallback
+const radius = {
+  none: "0px",
+  sm: "4px",
+  md: "8px",
+  lg: "14px",
+  xl: "20px",
+  full: "9999px",
+  pill: "9999px",
+  circle: "50%"
+}
+export const designTokens = (theme: UiTheme, foreground: (hex: string) => string) => {
+  const { typography: t, motion: m, surface: s, background: b, icons, shape } = theme
+  const [display, body] = Object.hasOwn(fontPresets, t.preset)
+    ? fontPresets[t.preset]
+    : fontPresets.system
+  const animation = Object.hasOwn(motionPresets, m.preset)
+    ? motionPresets[m.preset]
+    : motionPresets.smooth
+  const duration = Math.round(animation.duration / clamp(m.speed, 0.25, 3))
+  const intensity = clamp(b.intensity, 0, 1)
+  const wash =
+    "color-mix(in srgb,var(--ui-primary) " + Math.round(intensity * 100) + "%,transparent)"
+  const backgrounds = {
+    solid: "none",
+    gradient: "linear-gradient(145deg," + wash + ",transparent 72%)",
+    glow: "radial-gradient(ellipse at 60% 0%," + wash + ",transparent 65%)",
+    dots: "radial-gradient(" + wash + " 1px,transparent 1.3px)",
+    grid:
+      "linear-gradient(" +
+      wash +
+      " 1px,transparent 1px),linear-gradient(90deg," +
+      wash +
+      " 1px,transparent 1px)",
+    noise:
+      "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' opacity='" +
+      intensity +
+      "' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E\")"
+  }
+  const glass = s.style === "glass" || (s.style === "auto" && theme.preset === "glass")
+  const outlined =
+    s.style === "outlined" ||
+    s.style === "contrast" ||
+    glass ||
+    (s.style === "auto" && (theme.elevation === "flat" || theme.preset === "bold"))
+  const border =
+    s.style === "contrast" || theme.preset === "bold"
+      ? "var(--ui-fg)"
+      : s.contrast === "strong"
+        ? "var(--ui-border-400)"
+        : "var(--ui-card-border)"
+  const transition = (name: string) =>
+    name === "none"
+      ? "none"
+      : name === "slide"
+        ? "ui-slide-in"
+        : name === "scale"
+          ? "ui-scale-in"
+          : "ui-fade-in"
+  const tokens: Record<string, string> = {
+    "--ui-page-enter": transition(m.page),
+    "--ui-dropdown-enter": transition(m.dropdown),
+    "--ui-dialog-enter": transition(m.dialog),
+    "--ui-font-display": safeFont(t.display, display) + ", Inter Variable, system-ui, sans-serif",
+    "--ui-font-body": safeFont(t.body, body) + ", Inter Variable, system-ui, sans-serif",
+    "--ui-heading-scale": t.adaptive ? "clamp(0.82rem, 0.72rem + 0.4vw, 1rem)" : "1rem",
+    "--ui-type-scale": String(clamp(t.scale, 0.75, 1.5)),
+    "--ui-heading-weight": String(clamp(t.headingWeight, 100, 900)),
+    "--ui-body-weight": String(clamp(t.bodyWeight, 100, 900)),
+    "--ui-tracking": clamp(t.tracking, -0.08, 0.12) + "em",
+    "--ui-leading": String(clamp(t.lineHeight, 1, 2)),
+    "--ui-numeric": t.tabular ? "tabular-nums" : "normal",
+    "--ui-bg-image": backgrounds[b.style] ?? "none",
+    "--ui-bg-size":
+      b.style === "noise"
+        ? "160px 160px"
+        : b.style === "dots" || b.style === "grid"
+          ? "22px 22px"
+          : "100% 100%",
+    "--ui-panel-bg": glass
+      ? "color-mix(in srgb, var(--ui-card-bg) " + clamp(s.opacity, 0, 1) * 100 + "%, transparent)"
+      : s.style === "tinted"
+        ? "var(--ui-primary-50)"
+        : s.style === "layered"
+          ? "var(--ui-surface-100)"
+          : "var(--ui-card-bg)",
+    "--ui-panel-filter": glass ? "blur(" + clamp(s.blur, 0, 50) + "px) saturate(150%)" : "none",
+    "--ui-panel-border": outlined
+      ? clamp(s.borderWidth, 0, 5) +
+        "px " +
+        (["solid", "dashed", "dotted"].includes(s.borderStyle) ? s.borderStyle : "solid") +
+        " " +
+        border
+      : "0 solid transparent",
+    "--ui-panel-shadow":
+      s.style === "borderless" || s.style === "outlined" ? "none" : "var(--ui-card-shadow)",
+    "--ui-dur": duration + "ms",
+    "--ui-dur-fast": Math.round(duration * 0.65) + "ms",
+    "--ui-dur-slow": Math.round(duration * 1.5) + "ms",
+    "--ui-ease": animation.ease,
+    "--ui-hover-lift": m.hover === "lift" ? "-2px" : "0px",
+    "--ui-hover-scale": m.hover === "scale" ? "1.04" : "1",
+    "--ui-press-scale": m.press === "scale" ? ".96" : "1",
+    "--ui-icon-scale": String(clamp(icons.scale, 0.65, 1.6)),
+    "--ui-icon-stroke": String(clamp(icons.strokeWidth, 0.5, 4)),
+    "--ui-icon-fill":
+      icons.style === "duotone" ? "color-mix(in srgb,currentColor 16%,transparent)" : "none"
+  }
+  for (const [key, value] of Object.entries(shape))
+    if (
+      value &&
+      Object.hasOwn(radius, value) &&
+      ["button", "input", "card", "dialog", "avatar", "badge", "dropdown"].includes(key)
+    )
+      tokens["--ui-" + key + "-radius"] = radius[value]
+  const colors: Record<string, string> = {
+    ...semanticColors,
+    ...theme.colors,
+    primary: theme.accent
+  }
+  const night: Record<string, string> = {
+    ...darkDefaults,
+    primary: autoDarkTone(theme.accent),
+    ...theme.colors,
+    ...theme.darkColors
+  }
+  const pair = (a: string, d: string) => (a === d ? a : "light-dark(" + a + "," + d + ")")
+  for (const [index, [key, base]] of Object.entries(colors).entries()) {
+    const dark = night[key] ?? base
+    const dayScale = colorScale(base, theme.saturation)
+    const darkScale = dark === base ? dayScale : colorScale(dark, theme.saturation)
+    const prefix =
+      Object.hasOwn(semanticColors, key) || key === "primary" ? "--ui-" + key : "--ui-custom-" + key
+    tokens[prefix] = pair(base, dark)
+    tokens[prefix + "-solid-on"] = pair(foreground(base), foreground(dark))
+    tokens[prefix + "-on"] = tokens[prefix + "-solid-on"]
+    tokens[prefix + "-ink"] = pair(dayScale[7], darkScale[2])
+    tokens[prefix + "-light"] = pair(dayScale[0], darkScale[10])
+    for (const [i, step] of colorSteps.entries()) {
+      tokens[prefix + "-" + step] = pair(dayScale[i], darkScale[10 - i])
+      tokens["--ui-palette-" + key + "-" + step] = tokens[prefix + "-" + step]
+    }
+    if (key === "primary") tokens[prefix + "-500"] = tokens[prefix + "-ink"]
+    tokens["--ui-chart-" + (index + 1)] = pair(dayScale[6], darkScale[3])
+  }
+  return tokens
+}

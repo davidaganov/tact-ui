@@ -1,4 +1,5 @@
-:root {
+:root,
+[data-ui-scope] {
   /* Brand — override --ui-primary to re-theme the entire palette automatically */
   --ui-primary: #7251b5;
   --ui-primary-50: color-mix(in srgb, var(--ui-primary) 8%, #ffffff);
@@ -114,7 +115,8 @@
 }
 
 .dark,
-[data-theme="dark"] {
+[data-theme="dark"],
+:where(.dark, [data-theme="dark"]) [data-ui-scope]:where(:not([data-theme="light"])) {
   color-scheme: dark;
 
   /* Brand surfaces & readable accent shades derived from --ui-primary */
@@ -188,4 +190,205 @@
   --ui-shadow-3: 0 12px 28px rgba(0, 0, 0, 0.55);
   --ui-shadow-4: 0 20px 40px rgba(0, 0, 0, 0.65);
   --ui-shadow-focus: 0 0 0 3px color-mix(in srgb, var(--ui-primary) 35%, transparent);
+}
+
+/* Semantic roles. Recompute aliases at the dark theme boundary too. */
+:root,
+[data-ui-scope],
+.dark,
+[data-theme="dark"],
+:where(.dark, [data-theme="dark"]) [data-ui-scope]:where(:not([data-theme="light"])) {
+  --ui-radius-control: var(--ui-radius-md);
+  --ui-radius-field: var(--ui-radius-sm);
+  --ui-radius-container: var(--ui-radius-xl);
+  --ui-radius-overlay: var(--ui-radius-xl);
+  --ui-elevation-control: var(--ui-shadow-1);
+  --ui-elevation-container: var(--ui-shadow-2);
+  --ui-elevation-overlay: var(--ui-shadow-4);
+  --ui-field-bg: var(--ui-surface);
+  --ui-field-border: var(--ui-border-200);
+  --ui-primary-on: #fff;
+  --ui-danger-ink: var(--ui-danger);
+  --ui-secondary-on: #001e1b;
+  --ui-secondary-ink: var(--ui-fg);
+  --ui-secondary-light: color-mix(in srgb, var(--ui-secondary) 15%, var(--ui-surface));
+  --ui-avatar-radius: 9999px;
+  --ui-dropdown-radius: min(14px, var(--ui-radius-lg));
+  --ui-info-on: #071f32;
+  --ui-info-ink: #075985;
+  --ui-success-ink: #166534;
+  --ui-warning-ink: #92400e;
+  --ui-success-solid-on: #062b05;
+  --ui-warning-solid-on: #2d1a00;
+  --ui-danger-solid-on: var(--ui-danger-on);
+
+  /* Unified control height & inset scale */
+  --ui-control-h-xxs: 20px;
+  --ui-control-h-xs: 28px;
+  --ui-control-h-sm: 32px;
+  --ui-control-h-md: 40px;
+  --ui-control-h-lg: 48px;
+  --ui-control-inset-sm: 4px;
+  --ui-control-inset-md: 4px;
+  --ui-control-inset-lg: 6px;
+  --ui-control-px-sm: 12px;
+  --ui-control-px-md: 14px;
+  --ui-control-px-lg: 18px;
+
+  /* Component defaults */
+  --ui-button-radius: var(--ui-radius-control);
+  --ui-button-shadow: var(--ui-elevation-control);
+  --ui-button-height-sm: var(--ui-control-h-sm);
+  --ui-button-height-md: var(--ui-control-h-md);
+  --ui-button-height-lg: var(--ui-control-h-lg);
+  --ui-card-radius: var(--ui-radius-container);
+  --ui-card-shadow: var(--ui-elevation-container);
+  --ui-card-bg: var(--ui-surface);
+  --ui-card-border: var(--ui-border-200);
+  --ui-card-padding: 1rem;
+  --ui-card-padding-wide: 1.5rem;
+  --ui-input-radius: var(--ui-radius-field);
+  --ui-input-bg: var(--ui-field-bg);
+  --ui-input-border: var(--ui-field-border);
+  --ui-input-height-sm: var(--ui-control-h-sm);
+  --ui-input-height-md: var(--ui-control-h-md);
+  --ui-input-height-lg: var(--ui-control-h-lg);
+  --ui-dialog-radius: var(--ui-radius-overlay);
+  --ui-dialog-shadow: var(--ui-elevation-overlay);
+  --ui-dialog-bg: var(--ui-surface);
+  --ui-alert-radius: var(--ui-radius-lg);
+  --ui-badge-radius: 9999px;
+}
+
+.dark,
+[data-theme="dark"],
+:where(.dark, [data-theme="dark"]) [data-ui-scope]:where(:not([data-theme="light"])) {
+  --ui-danger-solid-on: #200506;
+  --ui-info-ink: #7dd3fc;
+  --ui-success-ink: var(--ui-success-on);
+  --ui-warning-ink: var(--ui-warning-on);
+}
+
+[data-ui-scope] {
+  display: contents;
+  color: var(--ui-fg);
+}
+[data-ui-scope][data-theme="light"] {
+  color-scheme: light;
+}
+@layer components {
+  .ui-panel {
+    background: var(--ui-panel-bg, var(--ui-card-bg));
+    border: var(--ui-panel-border, 0 solid transparent);
+    backdrop-filter: var(--ui-panel-filter, none);
+    box-shadow: var(--ui-panel-shadow, var(--ui-card-shadow));
+  }
+}
+
+@layer base {
+  :where([data-ui-scope], .ui-background) {
+    font-family: var(--ui-font-body);
+    font-weight: var(--ui-body-weight, 400);
+    font-variant-numeric: var(--ui-numeric, normal);
+    line-height: var(--ui-leading, 1.5);
+  }
+  :where(.text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6) {
+    font-family: var(--ui-font-display);
+    letter-spacing: var(--ui-tracking, normal);
+  }
+}
+.ui-background {
+  background-image: var(--ui-bg-image, none);
+  background-size: var(--ui-bg-size, auto);
+}
+[data-ui-button] {
+  transition-timing-function: var(--ui-ease);
+}
+@media (hover: hover) {
+  [data-ui-button]:enabled:hover,
+  [data-ui-button][href]:hover {
+    translate: 0 var(--ui-hover-lift, 0);
+    scale: var(--ui-hover-scale, 1);
+  }
+}
+[data-ui-button]:active {
+  scale: var(--ui-press-scale, 1);
+}
+[data-ui-panel][data-state] {
+  animation-duration: var(--ui-dur);
+  animation-timing-function: var(--ui-ease);
+}
+[data-ui-panel="dialog"][data-state="open"] {
+  animation-name: var(--ui-dialog-enter, ui-scale-in);
+}
+[data-ui-panel="dropdown"][data-state="open"] {
+  animation-name: var(--ui-dropdown-enter, ui-slide-in);
+}
+.ui-page {
+  animation: var(--ui-page-enter, none) var(--ui-dur) var(--ui-ease);
+}
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ui-scale-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@keyframes ui-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.ui-fade-enter-active,
+.ui-fade-leave-active,
+.ui-slide-up-enter-active,
+.ui-slide-up-leave-active,
+.ui-scale-enter-active,
+.ui-scale-leave-active {
+  transition:
+    opacity var(--ui-dur) var(--ui-ease),
+    transform var(--ui-dur) var(--ui-ease);
+}
+.ui-fade-enter-from,
+.ui-fade-leave-to,
+.ui-scale-enter-from,
+.ui-scale-leave-to,
+.ui-slide-up-enter-from,
+.ui-slide-up-leave-to {
+  opacity: 0;
+}
+.ui-slide-up-enter-from,
+.ui-slide-up-leave-to {
+  transform: translateY(12px);
+}
+.ui-scale-enter-from,
+.ui-scale-leave-to {
+  transform: scale(0.96);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-ui-scope] *,
+  [data-ui-button],
+  [data-ui-panel],
+  .ui-page,
+  .ui-fade-enter-active,
+  .ui-fade-leave-active,
+  .ui-slide-up-enter-active,
+  .ui-slide-up-leave-active,
+  .ui-scale-enter-active,
+  .ui-scale-leave-active {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-ui-button] {
+    --ui-hover-lift: 0;
+    --ui-hover-scale: 1;
+    --ui-press-scale: 1;
+  }
 }

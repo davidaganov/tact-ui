@@ -3,7 +3,9 @@ import { computed, nextTick, onBeforeUnmount, ref, useId } from "vue"
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui"
 import { Check, ChevronDown, Loader2, Search, X } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
+import type { UiParts } from "../../types"
 import UiIcon from "./UiIcon.vue"
 
 const SEARCH_DEBOUNCE_MS = 300
@@ -21,6 +23,7 @@ const number = defineModel<string>("number", { default: "" })
 
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"PhoneInput">
     searchPlaceholder?: string
     codeTestId?: string
     numberTestId?: string
@@ -36,6 +39,7 @@ const props = withDefaults(
     numberError?: string
   }>(),
   {
+    ui: undefined,
     searchPlaceholder: undefined,
     codeTestId: undefined,
     numberTestId: undefined,
@@ -50,6 +54,7 @@ const props = withDefaults(
     numberError: undefined
   }
 )
+const part = useUiParts("PhoneInput", props)
 
 const emit = defineEmits<{
   search: [query: string]
@@ -148,11 +153,11 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="container"
-    class="flex min-w-0 flex-col gap-1.5"
+    :class="part('root', 'flex min-w-0 flex-col gap-1.5')"
   >
     <label
       v-if="props.label"
-      class="text-body-sm font-semibold leading-none text-fg-500"
+      :class="part('label', 'text-body-sm font-semibold leading-none text-fg-500')"
       :for="resolvedId"
     >
       {{ props.label }}
@@ -166,7 +171,7 @@ onBeforeUnmount(() => {
         <div
           :class="
             cn(
-              'flex h-11.5 items-center rounded-sm border bg-surface transition-[border-color,box-shadow] duration-fast',
+              'flex h-(--ui-input-height-md) items-center rounded-(--ui-input-radius) border bg-surface transition-[border-color,box-shadow] duration-fast',
               props.disabled
                 ? 'cursor-not-allowed border-border-200 opacity-50'
                 : resolvedError
@@ -204,7 +209,12 @@ onBeforeUnmount(() => {
             :name="props.numberName"
             :data-testid="props.numberTestId"
             :aria-invalid="Boolean(resolvedError)"
-            class="h-full min-w-0 flex-1 rounded-r-[7px] bg-transparent px-3 text-sm text-fg outline-none placeholder:text-fg-300 disabled:cursor-not-allowed"
+            :class="
+              part(
+                'input',
+                'h-full min-w-0 flex-1 rounded-r-[7px] bg-transparent px-3 text-sm text-fg outline-none placeholder:text-fg-300 disabled:cursor-not-allowed'
+              )
+            "
             :value="number"
             :placeholder="props.placeholder ?? ''"
             :disabled="props.disabled"
@@ -219,7 +229,12 @@ onBeforeUnmount(() => {
           side="bottom"
           align="start"
           avoid-collisions
-          class="z-70 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-sm border border-border-200 bg-surface shadow-3 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95"
+          :class="
+            part(
+              'content',
+              'z-70 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-(--ui-input-radius) border border-border-200 bg-surface shadow-3 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95'
+            )
+          "
           :side-offset="4"
         >
           <div class="flex items-center gap-2 border-b border-border-100 px-3 py-2">
@@ -301,7 +316,7 @@ onBeforeUnmount(() => {
 
     <p
       v-if="resolvedError"
-      class="text-xs leading-snug text-danger"
+      :class="part('error', 'text-xs leading-snug text-danger')"
     >
       {{ resolvedError }}
     </p>

@@ -99,6 +99,7 @@ watch(
 <template>
   <popover-portal :to="props.portalTarget">
     <popover-content
+      data-ui-panel="dropdown"
       position-strategy="fixed"
       side="bottom"
       align="start"
@@ -198,11 +199,5 @@ watch(
 <style scoped>
 .search-select-scroll {
   max-height: calc(min(260px, var(--reka-popper-available-height, 260px)) - 52px);
-}
-
-.search-select-scroll :deep(.simplebar-wrapper),
-.search-select-scroll :deep(.simplebar-mask),
-.search-select-scroll :deep(.simplebar-content-wrapper) {
-  max-height: inherit;
 }
 </style>

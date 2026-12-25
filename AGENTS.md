@@ -1,0 +1,34 @@
+# AGENTS.md — Pure UI Repository Guide
+
+Instructions for AI coding agents working inside the `pure-ui` repository.
+
+## Architecture
+
+- `src/components/ui/` — core primitives (Reka UI + Tailwind CSS v4 + CVA).
+- `src/components/base/` — composite patterns (dialogs, drawers, filters, sidebars, media, command palette, toasts).
+- `src/components/blocks/` & `src/components/layouts/` — higher-level UI blocks and page shells.
+- `src/lib/theme.ts` & `src/lib/design.ts` — OKLCH palette generator, `radiusScales`, density scales (`--ui-control-h-*`, `--ui-control-inset-*`, `--ui-control-px-*`), `autoDarkTone`, and CSS token emitters.
+- `src/lib/themeAudit.ts` — live design-system contract checker (WCAG 2.2, APCA, concentricity, Safe Area, 4px spacing grid, typography, surfaces).
+- `src/lib/focusModality.ts` — global pointer/keyboard modality tracker (`preventPointerCloseAutoFocus`).
+- `playground/` — interactive workbench and component explorer.
+
+## Mandatory Design & Code Rules
+
+1. Follow [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) strictly — every invariant there is enforced by tests.
+2. Never hardcode colors (`#...`, `bg-white`, `bg-gray-*`) or arbitrary control heights (`h-9`, `size-9`) in components; use CSS tokens (`--ui-control-h-*`, `--ui-control-inset-*`, `--ui-control-px-*`, `--ui-surface`, `--ui-fg-*`, `--ui-border-*`).
+3. Every icon-only button or trigger must have an accessible name (`aria-label` or `title`).
+4. Every Reka UI popup (`Select`, `Popover`, `DropdownMenu`, `DatePicker`) must wire `@close-auto-focus="preventPointerCloseAutoFocus"` and use `focus-visible:` on its trigger.
+5. Keep `src/` components framework-clean and domain-agnostic (zero product branding).
+
+## Verification Suite
+
+Run the relevant checks after changes (and all of them before a release):
+
+- `pnpm test` — unit & component tests (Vitest + happy-dom)
+- `pnpm test:ui` — 217-case design-system contract matrix (all 8 presets × radii × densities × neutrals × elevations must score 100/100)
+- `pnpm test:a11y` — WAI-ARIA / WCAG 2.2 accessibility suite (`axe-core`)
+- `pnpm test:geometry` — real Chromium Playwright layout & geometry audit across all 8 presets (light, dark, mobile)
+- `pnpm check:pkg` — `publint` package exports verification
+- `pnpm check:size` — `size-limit` bundle budget verification
+- `pnpm build:ai` — regenerate `llms.txt`, `llms-full.txt`, and `tokens.json` after changing components or tokens
+- `pnpm type-check` and `pnpm lint` — TypeScript and ESLint validation

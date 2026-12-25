@@ -10,6 +10,7 @@ import {
 } from "reka-ui"
 import { Clock } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
 import {
   findAvailableHour,
@@ -18,14 +19,17 @@ import {
   isTimeOptionDisabled,
   parseSafeTime
 } from "../../lib/timePicker"
+import type { UiParts } from "../../types"
 import type { DatePickerSize } from "../../types"
 import UiIcon from "./UiIcon.vue"
 import UiTimePickerDropdown from "./UiTimePickerDropdown.vue"
 
 const MINUTES_IN_HOUR = 60
 
+const { components } = useUiKitConfig()
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"TimePicker">
     id?: string
     label?: string
     min?: string
@@ -41,6 +45,7 @@ const props = withDefaults(
     class?: HTMLAttributes["class"]
   }>(),
   {
+    ui: undefined,
     id: undefined,
     label: undefined,
     min: undefined,
@@ -49,13 +54,15 @@ const props = withDefaults(
     readonly: false,
     error: undefined,
     invalid: false,
-    size: "md",
+    size: undefined,
     minuteStep: 5,
     title: undefined,
     locale: undefined,
     class: undefined
   }
 )
+const part = useUiParts("TimePicker", props)
+const fieldSize = computed(() => props.size ?? components.value.TimePicker?.size ?? "md")
 
 const model = defineModel<string>({ default: "" })
 
@@ -86,8 +93,12 @@ const isInteractive = computed(() => !props.disabled && !props.readonly)
 
 const triggerBoxClasses = computed(() =>
   cn(
-    "group flex w-full items-center justify-between gap-2 rounded-sm border bg-surface transition-[border-color,box-shadow] duration-fast",
-    props.size === "sm" ? "h-9 px-2.5" : "h-11.5 px-3",
+    "group flex w-full items-center justify-between gap-2 rounded-(--ui-input-radius) border bg-surface transition-[border-color,box-shadow] duration-fast",
+    fieldSize.value === "sm"
+      ? "h-(--ui-input-height-sm) px-2.5"
+      : fieldSize.value === "lg"
+        ? "h-(--ui-input-height-lg) px-3"
+        : "h-(--ui-input-height-md) px-3",
     props.disabled
       ? "cursor-not-allowed border-border-200 opacity-50"
       : hasError.value
@@ -128,13 +139,12 @@ const handleSelectMinute = (minute: number) => {
 
 <template>
   <div
-    class="flex flex-col gap-1.5"
-    :class="props.class"
+    :class="part('root', 'flex flex-col gap-1.5', props.class)"
     :title="props.title"
   >
     <label
       v-if="props.label"
-      class="text-body-sm text-fg-500 leading-none font-semibold"
+      :class="part('label', 'text-body-sm text-fg-500 leading-none font-semibold')"
       :for="resolvedId"
     >
       {{ props.label }}
@@ -142,7 +152,7 @@ const handleSelectMinute = (minute: number) => {
 
     <popover-root v-model:open="open">
       <popover-anchor as-child>
-        <div :class="triggerBoxClasses">
+        <div :class="part('trigger', triggerBoxClasses)">
           <time-field-root
             :id="resolvedId"
             v-slot="{ segments }"
@@ -188,14 +198,14 @@ const handleSelectMinute = (minute: number) => {
               :class="
                 isInteractive
                   ? 'hover:bg-primary-50 hover:text-primary cursor-pointer'
-                  : 'opacity-60'
+                  : 'cursor-not-allowed opacity-60'
               "
               :disabled="!isInteractive"
               :aria-label="props.label || props.title || messages.common.select"
             >
               <ui-icon
                 :icon="Clock"
-                :size="props.size === 'sm' ? 14 : 16"
+                :size="fieldSize === 'sm' ? 14 : 16"
               />
             </button>
           </popover-trigger>
@@ -216,7 +226,7 @@ const handleSelectMinute = (minute: number) => {
 
     <p
       v-if="props.error"
-      class="text-danger text-xs leading-snug"
+      :class="part('error', 'text-danger text-xs leading-snug')"
     >
       {{ props.error }}
     </p>

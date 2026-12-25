@@ -92,7 +92,26 @@ export {
 export { isPendingMediaItem, useMediaUpload } from "./composables/useMediaUpload"
 export { useTheme } from "./composables/useTheme"
 export { createToast, useToast } from "./composables/useToast"
-export { useUiKitConfig } from "./composables/useUiKitConfig"
+export { defineUiKitConfig, useUiKitConfig } from "./composables/useUiKitConfig"
+export {
+  uiPresets,
+  isUiThemeOptions,
+  resolveUiTheme,
+  uiThemeTokens,
+  uiThemeCss,
+  contrastRatio,
+  accentForeground
+} from "./lib/theme"
+export { fontPresets, motionPresets, colorScale, colorSteps, semanticColors } from "./lib/design"
+export { useUiParts } from "./composables/useUiParts"
+export {
+  auditUiTheme,
+  type ThemeAuditCategory,
+  type ThemeAuditCode,
+  type ThemeAuditIssue,
+  type ThemeAuditReport,
+  type ThemeAuditSeverity
+} from "./lib/themeAudit"
 export { cn } from "./lib/cn"
 export { downloadFileFromUrl, isImageFile } from "./lib/file"
 export type * from "./types"
@@ -104,3 +123,16 @@ export { default as UiPhoneInput } from "./components/ui/UiPhoneInput.vue"
 export { default as UiPinInput } from "./components/ui/UiPinInput.vue"
 export { default as UiRadioGroup } from "./components/ui/UiRadioGroup.vue"
 export { default as UiRadioOption } from "./components/ui/UiRadioOption.vue"
+export { default as AppShell } from "./components/layouts/AppShell.vue"
+export { default as SplitLayout } from "./components/layouts/SplitLayout.vue"
+export { default as FormSection } from "./components/blocks/FormSection.vue"
+export { default as SettingsRow } from "./components/blocks/SettingsRow.vue"
+export { default as DataToolbar } from "./components/blocks/DataToolbar.vue"
+export { default as MetricCard } from "./components/blocks/MetricCard.vue"
+export { default as ActivityFeed } from "./components/blocks/ActivityFeed.vue"
+export { default as AuthForm } from "./components/blocks/AuthForm.vue"
+export { default as HeroSection } from "./components/blocks/HeroSection.vue"
+export { default as PricingCard } from "./components/blocks/PricingCard.vue"
+export { default as UiTransition } from "./components/ui/UiTransition.vue"
+export { default as UiAnimatedNumber } from "./components/ui/UiAnimatedNumber.vue"
+export { default as UiReveal } from "./components/ui/UiReveal.vue"

@@ -16,7 +16,7 @@ describe("UiCard", () => {
       slots: { default: "Content" }
     })
 
-    expect(wrapper.classes()).toContain("p-4")
+    expect(wrapper.classes()).toContain("p-(--ui-card-padding)")
   })
 
   it("omits padding when padding prop is false", () => {
@@ -25,17 +25,17 @@ describe("UiCard", () => {
       slots: { default: "Content" }
     })
 
-    expect(wrapper.classes()).not.toContain("p-4")
-    expect(wrapper.classes()).not.toContain("sm:p-6")
+    expect(wrapper.classes()).not.toContain("p-(--ui-card-padding)")
+    expect(wrapper.classes()).not.toContain("sm:p-(--ui-card-padding-wide)")
   })
 
-  it("always has shrink-0, border and rounded-xl classes", () => {
+  it("uses component tokens for radius and elevation", () => {
     const wrapper = mount(UiCard, {
       slots: { default: "Content" }
     })
 
     expect(wrapper.classes()).toContain("shrink-0")
-    expect(wrapper.classes()).toContain("rounded-xl")
-    expect(wrapper.classes()).toContain("border")
+    expect(wrapper.classes()).toContain("rounded-(--ui-card-radius)")
+    expect(wrapper.classes()).toContain("ui-panel")
   })
 })

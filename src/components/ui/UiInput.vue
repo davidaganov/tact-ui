@@ -10,14 +10,23 @@ import {
   useSlots
 } from "vue"
 import { Primitive } from "reka-ui"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
-import type { InputSize } from "../../types"
+import type { InputSize, InputVariant, UiParts } from "../../types"
 import UiIcon from "./UiIcon.vue"
 
 defineOptions({ inheritAttrs: false })
 
+const variants: Record<InputVariant, string> = {
+  outlined: "rounded-(--ui-input-radius) border border-(--ui-input-border) bg-(--ui-input-bg)",
+  filled: "rounded-(--ui-input-radius) border border-transparent bg-surface-200",
+  underlined: "rounded-none border-b border-(--ui-input-border) bg-transparent",
+  ghost: "rounded-(--ui-input-radius) border border-transparent bg-transparent"
+}
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"Input">
     as?: string | Component
     asChild?: boolean
     type?: HTMLInputElement["type"]
@@ -28,9 +37,13 @@ const props = withDefaults(
     label?: string
     error?: string
     size?: InputSize
+    variant?: InputVariant
     leadingIcon?: Component
   }>(),
   {
+    ui: undefined,
+    variant: undefined,
+    size: undefined,
     as: "input",
     type: "text",
     id: undefined,
@@ -39,13 +52,14 @@ const props = withDefaults(
     class: undefined,
     label: undefined,
     error: undefined,
-    size: "md",
     leadingIcon: undefined
   }
 )
+const part = useUiParts("Input", props)
 
 const model = defineModel<string>({ default: "" })
 
+const { components } = useUiKitConfig()
 const attrs = useAttrs()
 const slots = useSlots()
 const generatedId = useId()
@@ -57,21 +71,36 @@ const isWrapped = computed(() =>
   Boolean(props.label || props.error || props.leadingIcon || slots.trailing)
 )
 const hasError = computed(() => Boolean(props.error))
-const wrapperHeightClass = computed(() => (props.size === "sm" ? "h-9" : "h-11.5"))
+const fieldClasses = computed(() =>
+  cn(
+    variants[props.variant ?? components.value.Input?.variant ?? "outlined"],
+    (props.size ?? components.value.Input?.size) === "sm"
+      ? "h-(--ui-input-height-sm)"
+      : (props.size ?? components.value.Input?.size) === "lg"
+        ? "h-(--ui-input-height-lg)"
+        : "h-(--ui-input-height-md)"
+  )
+)
 
-const wrappedRootClasses = computed(() => cn("flex flex-col gap-1.5", props.class, attrs.class))
+const wrappedRootClasses = computed(() =>
+  part("root", "flex flex-col gap-1.5", props.class, attrs.class)
+)
 
 const standaloneClasses = computed(() => {
   return cn(
-    props.size === "sm" ? "h-9" : "h-11.5",
-    "w-full rounded-sm border border-border-200 bg-surface px-3 text-sm text-fg outline-none transition-colors duration-fast placeholder:text-fg-300 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
+    fieldClasses.value,
+    "w-full px-3 text-sm text-fg outline-none transition-colors duration-fast placeholder:text-fg-300 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
+    part("root"),
+    part("field"),
+    part("input"),
     props.class,
     attrs.class
   )
 })
 
 const innerInputClasses = computed(() => {
-  return cn(
+  return part(
+    "input",
     "h-auto min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 text-sm text-fg outline-none transition-colors duration-fast placeholder:text-fg-300 focus:ring-0 disabled:cursor-not-allowed"
   )
 })
@@ -106,22 +135,23 @@ defineExpose({
   >
     <label
       v-if="props.label"
-      class="text-body-sm text-fg-500 leading-none font-semibold"
+      :class="part('label', 'text-body-sm text-fg-500 leading-none font-semibold')"
       :for="resolvedId"
     >
       {{ props.label }}
     </label>
 
     <div
-      class="group bg-surface duration-fast flex items-center gap-2 rounded-sm border px-3 transition-[border-color,box-shadow]"
       :class="
         cn(
-          wrapperHeightClass,
+          'group duration-fast flex items-center gap-2 px-3 transition-[border-color,box-shadow]',
+          fieldClasses,
+          part('field'),
           props.disabled
             ? 'border-border-200 cursor-not-allowed opacity-50'
             : hasError
               ? 'border-danger bg-danger-light focus-within:border-danger focus-within:ring-danger/20'
-              : 'border-border-200 focus-within:border-primary focus-within:ring-primary/20 focus-within:ring-2'
+              : 'focus-within:border-primary focus-within:ring-primary/20 focus-within:ring-2'
         )
       "
     >
@@ -158,7 +188,7 @@ defineExpose({
 
     <p
       v-if="hasError"
-      class="text-danger text-xs leading-snug"
+      :class="part('error', 'text-danger text-xs leading-snug')"
     >
       {{ props.error }}
     </p>

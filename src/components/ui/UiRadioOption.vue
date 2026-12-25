@@ -20,7 +20,7 @@ const clearIfChecked = (event: MouseEvent) => {
 
 <template>
   <radio-group-item
-    class="text-fg-500 focus-visible:ring-primary flex cursor-pointer items-center gap-2 rounded-sm text-left text-sm focus-visible:ring-2 focus-visible:outline-none"
+    class="text-fg-500 focus-visible:ring-primary flex cursor-pointer items-center gap-2 rounded-sm text-left text-sm data-disabled:cursor-not-allowed data-disabled:opacity-50 focus-visible:ring-2 focus-visible:outline-none"
     :value="props.value"
     :disabled="props.disabled"
     @click.capture="clearIfChecked"

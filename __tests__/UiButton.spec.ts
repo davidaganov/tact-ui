@@ -50,23 +50,23 @@ describe("UiButton", () => {
 
   it("applies variant classes correctly", () => {
     const primary = mount(UiButton, { slots: { default: "Primary" } })
-    expect(primary.find("button").classes()).toContain("bg-primary")
-    expect(primary.find("button").classes()).toContain("text-white")
+    expect(primary.find("button").classes()).toContain("bg-(--tone)")
+    expect(primary.find("button").classes()).toContain("text-(--on)")
 
     const outline = mount(UiButton, {
       props: { variant: "outline" },
       slots: { default: "Outline" }
     })
     expect(outline.find("button").classes()).toContain("border")
-    expect(outline.find("button").classes()).toContain("bg-surface")
-    expect(outline.find("button").classes()).toContain("text-fg")
+    expect(outline.find("button").classes()).toContain("bg-transparent")
+    expect(outline.find("button").classes()).toContain("text-(--ink)")
 
     const dangerOutline = mount(UiButton, {
-      props: { variant: "danger-outline" },
+      props: { color: "danger", variant: "outline" },
       slots: { default: "Reject" }
     })
     expect(dangerOutline.find("button").classes()).toContain("border")
-    expect(dangerOutline.find("button").classes()).toContain("text-danger")
+    expect(dangerOutline.find("button").classes()).toContain("[--tone:var(--ui-danger)]")
 
     const ghost = mount(UiButton, {
       props: { variant: "ghost" },
@@ -75,10 +75,10 @@ describe("UiButton", () => {
     expect(ghost.find("button").classes()).toContain("bg-transparent")
 
     const danger = mount(UiButton, {
-      props: { variant: "danger" },
+      props: { color: "danger" },
       slots: { default: "Delete" }
     })
-    expect(danger.find("button").classes()).toContain("bg-danger")
+    expect(danger.find("button").classes()).toContain("[--tone:var(--ui-danger)]")
   })
 
   it("applies loading opacity and supports custom button type", () => {

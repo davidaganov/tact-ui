@@ -2,7 +2,7 @@
 import { type Component, computed } from "vue"
 import { CircleAlert, CircleCheck, Info, Pin, TriangleAlert, X } from "@lucide/vue"
 import { useUiKitConfig } from "../../../composables/useUiKitConfig"
-import type { ToastAction, ToastActionVariant, ToastItem, ToastType } from "../../../types"
+import type { ToastItem, ToastType } from "../../../types"
 import UiButton from "../../ui/UiButton.vue"
 import UiIcon from "../../ui/UiIcon.vue"
 import UiSpinner from "../../ui/UiSpinner.vue"
@@ -68,23 +68,6 @@ const toastContainerClass = computed(
 const toastProgressClass = computed(
   () => STYLE_MAP[props.toast.type]?.progress ?? STYLE_MAP.info.progress
 )
-
-const mapActionVariant = (action: ToastAction): ToastActionVariant => {
-  if (action.variant === "outlined" || action.variant === "text") {
-    return "ghost"
-  }
-
-  if (
-    action.variant === "primary" ||
-    action.variant === "secondary" ||
-    action.variant === "ghost" ||
-    action.variant === "danger"
-  ) {
-    return action.variant
-  }
-
-  return "secondary"
-}
 
 const handleClose = () => {
   emit("close", props.toast.id)
@@ -168,11 +151,12 @@ const handleClose = () => {
           size="sm"
           class="flex-1 tracking-wider"
           :class="
-            mapActionVariant(action) === 'secondary'
+            !action.color && !action.variant
               ? 'border border-white/25 bg-white/15 text-white hover:bg-white/25'
               : ''
           "
-          :variant="mapActionVariant(action)"
+          :color="action.color"
+          :variant="action.variant ?? 'soft'"
           @click.stop="action.handler(props.toast.id)"
         >
           {{ action.text }}

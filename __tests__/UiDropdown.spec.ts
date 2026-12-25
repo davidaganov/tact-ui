@@ -8,7 +8,7 @@ describe("UiDropdown", () => {
   const items: UiDropdownItem[] = [
     { value: "group", label: "Group", type: "label" },
     { value: "edit", label: "Edit" },
-    { value: "remove", label: "Remove", icon: Trash2, variant: "danger", separatorBefore: true }
+    { value: "remove", label: "Remove", icon: Trash2, color: "danger", separatorBefore: true }
   ]
 
   it("renders trigger and respects disabled prop", () => {

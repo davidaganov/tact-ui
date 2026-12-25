@@ -1,32 +1,22 @@
 <script setup lang="ts">
 import { type Component, computed, type HTMLAttributes } from "vue"
-import { cva, type VariantProps } from "class-variance-authority"
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
-import { cn } from "../../lib/cn"
+import { useUiParts } from "../../composables/useUiParts"
+import { colorClasses, toneStyle } from "../../lib/appearance"
+import type { AlertVariant, UiColor, UiParts } from "../../types"
 import UiIcon from "./UiIcon.vue"
 
-type AlertVariant = NonNullable<VariantProps<typeof alertVariants>["variant"]>
+const variants: Record<AlertVariant, string> = {
+  soft: "border-(--tone)/25 bg-(--soft) text-(--ink)",
+  solid: "border-transparent bg-(--tone) text-(--on)",
+  outline: "border-(--tone)/50 text-(--ink)",
+  accent: "border-border-200 bg-surface ps-6 text-fg"
+}
 
-const alertVariants = cva(
-  "relative flex w-full items-start gap-3 rounded-lg border px-4 py-3 text-body-md transition-colors",
-  {
-    variants: {
-      variant: {
-        info: "border-info/25 bg-info-50 text-fg",
-        success: "border-success/25 bg-success-light text-success-on",
-        warning: "border-warning/30 bg-warning-50 text-warning-on",
-        danger: "border-danger/25 bg-danger-light text-danger",
-        neutral: "border-border-200 bg-surface-50 text-fg"
-      }
-    },
-    defaultVariants: {
-      variant: "info"
-    }
-  }
-)
-
-const DEFAULT_ICONS: Record<AlertVariant, Component> = {
+const DEFAULT_ICONS: Record<UiColor, Component> = {
+  secondary: Info,
+  primary: Info,
   info: Info,
   success: CircleCheck,
   warning: TriangleAlert,
@@ -34,16 +24,10 @@ const DEFAULT_ICONS: Record<AlertVariant, Component> = {
   neutral: Info
 }
 
-const ICON_COLORS: Record<AlertVariant, string> = {
-  info: "text-info",
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-danger",
-  neutral: "text-fg-500"
-}
-
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"Alert">
+    color?: UiColor
     variant?: AlertVariant
     title?: string
     icon?: Component | false
@@ -51,23 +35,28 @@ const props = withDefaults(
     class?: HTMLAttributes["class"]
   }>(),
   {
-    variant: "info",
+    ui: undefined,
+    color: undefined,
+    variant: undefined,
     title: undefined,
     icon: undefined,
     closable: false,
     class: undefined
   }
 )
+const part = useUiParts("Alert", props)
 
 const emit = defineEmits<{
   (e: "close"): void
 }>()
 
-const { messages } = useUiKitConfig()
+const { messages, components } = useUiKitConfig()
+const color = computed(() => props.color ?? components.value.Alert?.color ?? "info")
+const variant = computed(() => props.variant ?? components.value.Alert?.variant ?? "soft")
 
 const resolvedIcon = computed(() => {
   if (props.icon === false) return null
-  return props.icon ?? DEFAULT_ICONS[props.variant]
+  return props.icon ?? DEFAULT_ICONS[color.value] ?? Info
 })
 
 const handleClose = () => {
@@ -78,12 +67,27 @@ const handleClose = () => {
 <template>
   <div
     role="alert"
-    :class="cn(alertVariants({ variant: props.variant }), props.class)"
+    :style="toneStyle(color)"
+    :class="
+      part(
+        'root',
+        'relative flex w-full items-start gap-3 rounded-(--ui-alert-radius) border px-4 py-3 text-body-md transition-colors',
+        colorClasses[color],
+        variants[variant],
+        props.class
+      )
+    "
   >
+    <span
+      v-if="variant === 'accent'"
+      aria-hidden="true"
+      class="bg-(--tone) pointer-events-none absolute inset-y-3 start-3 w-0.5 rounded-full"
+    />
     <ui-icon
       v-if="resolvedIcon"
-      class="mt-0.5 shrink-0"
-      :class="ICON_COLORS[props.variant]"
+      :class="
+        part('icon', 'mt-0.5 shrink-0', variant === 'solid' ? 'text-current' : 'text-(--tone)')
+      "
       :icon="resolvedIcon"
       :size="18"
     />
@@ -91,11 +95,11 @@ const handleClose = () => {
     <div class="min-w-0 flex-1 space-y-1">
       <div
         v-if="props.title"
-        class="text-label-md font-semibold"
+        :class="part('title', 'text-label-md font-semibold')"
       >
         {{ props.title }}
       </div>
-      <div class="text-body-sm leading-relaxed">
+      <div :class="part('body', 'text-body-sm leading-relaxed')">
         <slot />
       </div>
     </div>
@@ -103,7 +107,12 @@ const handleClose = () => {
     <button
       v-if="props.closable"
       type="button"
-      class="shrink-0 cursor-pointer rounded-sm p-1 opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      :class="
+        part(
+          'close',
+          'shrink-0 cursor-pointer rounded-sm p-1 opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+        )
+      "
       :aria-label="messages.common.close"
       @click="handleClose"
     >

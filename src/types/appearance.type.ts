@@ -1,0 +1,72 @@
+import type { ButtonSize, ButtonVariant } from "./button.type"
+import type { UiDropdownAlign } from "./dropdown.interface"
+import type { InputSize, TextareaResize } from "./input.type"
+import type { StatusBadgeSize, StatusBadgeVariant } from "./status-badge.type"
+
+export type UiColor =
+  | "secondary"
+  | (string & Record<never, never>)
+  | "primary"
+  | "neutral"
+  | "success"
+  | "warning"
+  | "danger"
+  | "info"
+export type AlertVariant = "soft" | "solid" | "outline" | "accent"
+export type CardVariant = "flat" | "outlined" | "elevated" | "tinted" | "glass"
+export type InputVariant = "outlined" | "filled" | "underlined" | "ghost"
+
+export interface UiPartNames {
+  DatePicker: "label" | "content" | "error" | "root" | "trigger"
+  TimePicker: "label" | "error" | "root" | "trigger"
+  ColorPicker: "label" | "trigger" | "content"
+  PhoneInput: "root" | "label" | "input" | "content" | "error"
+  SearchSelect: "root" | "label" | "error"
+  Checkbox: "indicator" | "root"
+  Switch: "root" | "label" | "thumb" | "track"
+  Textarea: "error" | "label" | "root" | "input"
+  Avatar: "image" | "fallback" | "root"
+  Range: "thumb" | "root" | "track" | "range"
+  DateRangePicker: "trigger" | "content"
+  Card: "root" | "header" | "body" | "footer"
+  Button: "root" | "icon" | "label"
+  Input: "root" | "label" | "field" | "input" | "error"
+  Select: "root" | "label" | "trigger" | "content" | "option" | "indicator" | "error"
+  Alert: "root" | "title" | "body" | "icon" | "close"
+  StatusBadge: "root" | "dot"
+  Dropdown: "trigger" | "content" | "item" | "label" | "separator"
+  DataTable: "root" | "table" | "head" | "row" | "cell" | "mobileRow"
+  Dialog: "content" | "overlay"
+  AppShell: "root" | "header" | "navigation" | "main" | "aside" | "footer"
+  SplitLayout: "root" | "panel" | "main"
+  FormSection: "root" | "header" | "body" | "footer"
+  SettingsRow: "root" | "title" | "description" | "control"
+  DataToolbar: "root" | "search" | "actions"
+  MetricCard: "root" | "label" | "value" | "detail"
+  ActivityFeed: "root" | "item" | "marker" | "body"
+  AuthForm: "root" | "fields" | "submit"
+  HeroSection: "root" | "title" | "description" | "actions" | "media"
+  PricingCard: "root" | "price" | "features" | "footer"
+}
+export type UiParts<K extends keyof UiPartNames> = Partial<Record<UiPartNames[K], string>>
+interface ComponentOptions {
+  Select: { size?: InputSize }
+  TimePicker: { size?: InputSize }
+  DatePicker: { size?: InputSize }
+  Textarea: { resize?: TextareaResize; rows?: number }
+  Dropdown: { align?: UiDropdownAlign }
+  DateRangePicker: { align?: UiDropdownAlign }
+  ColorPicker: { align?: UiDropdownAlign }
+  Button: { color?: UiColor; variant?: ButtonVariant; size?: ButtonSize }
+  Alert: { color?: UiColor; variant?: AlertVariant }
+  StatusBadge: { color?: UiColor; variant?: StatusBadgeVariant; size?: StatusBadgeSize }
+  Card: { variant?: CardVariant; padding?: boolean }
+  Input: { variant?: InputVariant; size?: InputSize }
+  Dialog: { maxWidth?: string; backdrop?: "dim" | "blur" }
+}
+
+export type UiComponentDefaults = {
+  [K in keyof UiPartNames]?: { ui?: UiParts<K> } & (K extends keyof ComponentOptions
+    ? ComponentOptions[K]
+    : object)
+}

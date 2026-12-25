@@ -112,50 +112,53 @@
   --font-body: var(--ui-font-body);
   --font-mono: var(--ui-font-mono);
 
+  --text-sm: calc(0.875rem * var(--ui-type-scale, 1));
+  --text-base: calc(1rem * var(--ui-type-scale, 1));
+  --text-xs: calc(0.75rem * var(--ui-type-scale, 1));
   /* Font Sizes */
-  --text-h1: 30px;
-  --text-h1-line-height: 38px;
-  --text-h1-font-weight: 700;
-  --text-h1-letter-spacing: -0.02em;
+  --text-h1: calc(1.875 * var(--ui-heading-scale, 1rem) * var(--ui-type-scale, 1));
+  --text-h1--line-height: calc(2.375 * var(--ui-heading-scale, 1rem) * var(--ui-type-scale, 1));
+  --text-h1--font-weight: var(--ui-heading-weight, 700);
+  --text-h1--letter-spacing: var(--ui-tracking, -0.02em);
 
-  --text-h2: 24px;
-  --text-h2-line-height: 32px;
-  --text-h2-font-weight: 700;
-  --text-h2-letter-spacing: -0.01em;
+  --text-h2: calc(1.5 * var(--ui-heading-scale, 1rem) * var(--ui-type-scale, 1));
+  --text-h2--line-height: calc(2 * var(--ui-heading-scale, 1rem) * var(--ui-type-scale, 1));
+  --text-h2--font-weight: var(--ui-heading-weight, 700);
+  --text-h2--letter-spacing: var(--ui-tracking, -0.02em);
 
-  --text-h3: 20px;
-  --text-h3-line-height: 28px;
-  --text-h3-font-weight: 700;
+  --text-h3: calc(1.25 * var(--ui-heading-scale, 1rem) * var(--ui-type-scale, 1));
+  --text-h3--line-height: calc(1.75 * var(--ui-heading-scale, 1rem) * var(--ui-type-scale, 1));
+  --text-h3--font-weight: var(--ui-heading-weight, 700);
 
-  --text-h4: 18px;
-  --text-h4-line-height: 26px;
-  --text-h4-font-weight: 700;
+  --text-h4: calc(18px * var(--ui-type-scale, 1));
+  --text-h4--line-height: calc(26px * var(--ui-type-scale, 1));
+  --text-h4--font-weight: var(--ui-heading-weight, 700);
 
-  --text-h5: 16px;
-  --text-h5-line-height: 24px;
-  --text-h5-font-weight: 700;
+  --text-h5: calc(16px * var(--ui-type-scale, 1));
+  --text-h5--line-height: calc(24px * var(--ui-type-scale, 1));
+  --text-h5--font-weight: var(--ui-heading-weight, 700);
 
-  --text-h6: 14px;
-  --text-h6-line-height: 20px;
-  --text-h6-font-weight: 700;
+  --text-h6: calc(14px * var(--ui-type-scale, 1));
+  --text-h6--line-height: calc(20px * var(--ui-type-scale, 1));
+  --text-h6--font-weight: var(--ui-heading-weight, 700);
 
-  --text-body-lg: 16px;
-  --text-body-lg-line-height: 24px;
+  --text-body-lg: calc(16px * var(--ui-type-scale, 1));
+  --text-body-lg--line-height: calc(24px * var(--ui-type-scale, 1));
 
-  --text-body-md: 14px;
-  --text-body-md-line-height: 20px;
+  --text-body-md: calc(14px * var(--ui-type-scale, 1));
+  --text-body-md--line-height: calc(20px * var(--ui-type-scale, 1));
 
-  --text-body-sm: 13px;
-  --text-body-sm-line-height: 18px;
+  --text-body-sm: calc(13px * var(--ui-type-scale, 1));
+  --text-body-sm--line-height: calc(18px * var(--ui-type-scale, 1));
 
-  --text-label-md: 14px;
-  --text-label-md-line-height: 20px;
-  --text-label-md-font-weight: 600;
+  --text-label-md: calc(14px * var(--ui-type-scale, 1));
+  --text-label-md--line-height: calc(20px * var(--ui-type-scale, 1));
+  --text-label-md--font-weight: 600;
 
-  --text-label-sm: 12px;
-  --text-label-sm-line-height: 16px;
-  --text-label-sm-font-weight: 600;
-  --text-label-sm-letter-spacing: 0.06em;
+  --text-label-sm: calc(12px * var(--ui-type-scale, 1));
+  --text-label-sm--line-height: calc(16px * var(--ui-type-scale, 1));
+  --text-label-sm--font-weight: 600;
+  --text-label-sm--letter-spacing: 0.06em;
 
   /* Transitions */
   --transition-duration-fast: var(--ui-dur-fast);
@@ -173,6 +176,27 @@
 
   body {
     padding-right: 0 !important;
+  }
+
+  [data-ui-scope]
+    :is(button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"]):not(
+      :disabled
+    ):not([aria-disabled="true"]):not([data-disabled]) {
+    cursor: pointer;
+  }
+
+  [data-ui-scope]
+    :is(
+      button,
+      input,
+      select,
+      textarea,
+      [role="button"],
+      [role="tab"],
+      [role="menuitem"],
+      [role="option"]
+    ):is(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: not-allowed;
   }
 }
 

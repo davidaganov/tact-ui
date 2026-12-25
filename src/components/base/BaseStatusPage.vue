@@ -127,7 +127,7 @@ const handleAction = () => {
         >
           <slot name="actions">
             <ui-button
-              variant="primary"
+              variant="solid"
               size="md"
               class="w-full sm:w-auto"
               :prepend-icon="ArrowLeft"

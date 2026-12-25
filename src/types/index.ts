@@ -1,7 +1,7 @@
 export type { UiAvatarActionMode } from "./avatar.type"
 export type { BreadcrumbItem } from "./breadcrumb.interface"
 export type { ButtonRouteLocation, ButtonSize, ButtonType, ButtonVariant } from "./button.type"
-export type { ConfirmDialogVariant } from "./confirm-dialog.type"
+export type * from "./appearance.type"
 export type { DatePickerSize, DateRangePreset } from "./date-range.interface"
 export type { DragDropOptions, DragState } from "./drag-drop.interface"
 export type {
@@ -9,7 +9,12 @@ export type {
   ManagerCloseConfirmContext,
   UseDrawerSwipeCloseOptions
 } from "./drawer.interface"
-export type { UiDropdownAlign, UiDropdownItem, UiDropdownItemVariant } from "./dropdown.interface"
+export type {
+  UiDropdownAlign,
+  UiDropdownItem,
+  UiDropdownItemColor,
+  UiDropdownSize
+} from "./dropdown.interface"
 export type { EntityAvatarSize } from "./entity-avatar.type"
 export type {
   FilterFieldDefinition,
@@ -46,7 +51,7 @@ export type { SortOption, SortValue } from "./sort.interface"
 export type { StatGroupItem } from "./stat-group.interface"
 export type { StatusBadgeSize, StatusBadgeVariant } from "./status-badge.type"
 export type { StatusPageTone } from "./status-page.type"
-export type { TabStripOption, TabStripRounded } from "./tab-strip.interface"
+export type { TabStripOption, TabStripRounded, TabStripSize } from "./tab-strip.interface"
 export type {
   DataTableMobileBreakpoint,
   DataTableSort,
@@ -54,10 +59,9 @@ export type {
   TableColumn,
   TableColumnAlign
 } from "./table.interface"
-export type { ThemeMode, UseThemeOptions } from "./theme.interface"
+export type * from "./theme.interface"
 export type {
   ToastAction,
-  ToastActionVariant,
   ToastDefaults,
   ToastInput,
   ToastItem,
@@ -68,3 +72,4 @@ export type {
 } from "./toast.interface"
 export type { TooltipSide } from "./tooltip.type"
 export type * from "./command-palette.interface"
+export type * from "./layout.type"

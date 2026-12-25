@@ -4,12 +4,15 @@ import { AvatarFallback, AvatarImage, AvatarRoot } from "reka-ui"
 import { useFileDialog } from "@vueuse/core"
 import { Camera, Eye, Loader2, UserRound } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { useUiParts } from "../../composables/useUiParts"
+import type { UiParts } from "../../types"
 import type { UiAvatarActionMode } from "../../types"
 import SkeletonLine from "../skeleton/SkeletonLine.vue"
 import UiIcon from "./UiIcon.vue"
 
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"Avatar">
     src?: string | null
     alt?: string
     compact?: boolean
@@ -21,6 +24,7 @@ const props = withDefaults(
     viewLabel?: string
   }>(),
   {
+    ui: undefined,
     src: null,
     alt: "User avatar",
     compact: false,
@@ -32,6 +36,7 @@ const props = withDefaults(
     viewLabel: undefined
   }
 )
+const part = useUiParts("Avatar", props)
 
 const emit = defineEmits<{
   (e: "upload", file: File): void
@@ -99,21 +104,21 @@ watch(
     <button
       v-if="!props.compact"
       type="button"
-      class="group bg-primary-100 ring-border-200 focus-visible:ring-primary relative shrink-0 cursor-pointer overflow-hidden rounded-full ring-1 transition-opacity outline-none focus-visible:ring-2"
-      :class="props.sizeClass"
+      class="group bg-primary-100 ring-border-200 focus-visible:ring-primary relative shrink-0 cursor-pointer overflow-hidden rounded-(--ui-avatar-radius) ring-1 transition-opacity outline-none focus-visible:ring-2"
+      :class="part('root', props.sizeClass)"
       :aria-label="resolvedChangeLabel"
       :title="resolvedChangeLabel"
       @click="handleOpen"
     >
-      <avatar-root class="block size-full rounded-full">
+      <avatar-root class="block size-full rounded-(--ui-avatar-radius)">
         <skeleton-line
           v-if="props.src && !isImageLoaded && !props.isUploading && !imageLoadError"
-          class="absolute inset-0 rounded-full"
+          class="absolute inset-0 rounded-(--ui-avatar-radius)"
         />
 
         <div
           v-if="props.isUploading"
-          class="bg-surface/90 absolute inset-0 z-20 flex items-center justify-center rounded-full"
+          class="bg-surface/90 absolute inset-0 z-20 flex items-center justify-center rounded-(--ui-avatar-radius)"
         >
           <ui-icon
             class="text-primary animate-spin"
@@ -124,7 +129,7 @@ watch(
 
         <avatar-image
           v-if="props.src && !imageLoadError"
-          class="size-full object-cover"
+          :class="part('image', 'size-full object-cover')"
           :src="props.src"
           :alt="props.alt"
           @load="handleImageLoad"
@@ -132,7 +137,13 @@ watch(
         />
 
         <avatar-fallback
-          class="bg-primary-100 text-primary flex size-full items-center justify-center"
+          aria-hidden="true"
+          :class="
+            part(
+              'fallback',
+              'bg-primary-100 text-primary flex size-full items-center justify-center'
+            )
+          "
         >
           <slot name="fallback">
             <user-round
@@ -144,7 +155,8 @@ watch(
       </avatar-root>
 
       <span
-        class="bg-primary/70 absolute inset-0 z-10 flex items-center justify-center rounded-full opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+        aria-hidden="true"
+        class="bg-primary/70 absolute inset-0 z-10 flex items-center justify-center rounded-(--ui-avatar-radius) opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
       >
         <ui-icon
           class="text-white"
@@ -158,7 +170,7 @@ watch(
     <button
       v-else
       type="button"
-      class="group bg-primary focus-visible:ring-primary relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full text-xs font-bold text-white transition-colors outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-offset-2"
+      class="group bg-primary focus-visible:ring-primary relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-(--ui-avatar-radius) text-xs font-bold text-(--ui-primary-on) transition-colors outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-offset-2"
       :aria-label="resolvedCompactLabel"
       :title="resolvedCompactLabel"
       @click="handleOpen"
@@ -166,7 +178,7 @@ watch(
       <avatar-root class="flex size-full items-center justify-center">
         <div
           v-if="props.isUploading"
-          class="bg-primary/90 absolute inset-0 z-20 flex items-center justify-center rounded-full"
+          class="bg-primary/90 absolute inset-0 z-20 flex items-center justify-center rounded-(--ui-avatar-radius)"
         >
           <ui-icon
             class="animate-spin text-white"
@@ -177,20 +189,24 @@ watch(
 
         <avatar-image
           v-if="props.src && !imageLoadError"
-          class="size-full object-cover"
+          :class="part('image', 'size-full object-cover')"
           :src="props.src"
           :alt="props.alt"
           @load="handleImageLoad"
           @error="handleImageError"
         />
 
-        <avatar-fallback class="flex size-full items-center justify-center">
+        <avatar-fallback
+          aria-hidden="true"
+          class="flex size-full items-center justify-center"
+        >
           <slot name="fallback" />
         </avatar-fallback>
       </avatar-root>
 
       <span
-        class="bg-primary/70 absolute inset-0 z-10 flex items-center justify-center rounded-full opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+        aria-hidden="true"
+        class="bg-primary/70 absolute inset-0 z-10 flex items-center justify-center rounded-(--ui-avatar-radius) opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
       >
         <ui-icon
           class="text-white"

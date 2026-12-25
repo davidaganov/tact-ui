@@ -4,4 +4,4 @@ export interface DateRangePreset {
   label: string
 }
 
-export type DatePickerSize = "sm" | "md"
+export type DatePickerSize = "sm" | "md" | "lg"

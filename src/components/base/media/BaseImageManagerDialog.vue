@@ -110,7 +110,7 @@ const handleDrop = (event: DragEvent) => {
   <div>
     <ui-button
       type="button"
-      variant="secondary"
+      variant="soft"
       class="text-body-md h-11.5 w-full justify-between rounded-sm px-3 font-medium"
       :disabled="props.disabled"
       :prepend-icon="ImageIcon"
@@ -122,7 +122,7 @@ const handleDrop = (event: DragEvent) => {
       </span>
       <span
         v-if="props.items.length > 0"
-        class="bg-primary inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold text-white"
+        class="bg-primary inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold text-(--ui-primary-on)"
       >
         {{ props.items.length }}
       </span>
@@ -177,7 +177,7 @@ const handleDrop = (event: DragEvent) => {
       <div class="mt-4 flex justify-end">
         <ui-button
           type="button"
-          variant="primary"
+          variant="solid"
           size="sm"
           class="w-full sm:w-auto sm:min-w-36"
           @click="handleClose"

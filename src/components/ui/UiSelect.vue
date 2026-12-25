@@ -12,14 +12,18 @@ import {
 } from "reka-ui"
 import { Check, ChevronDown, Search, X } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
-import type { UiSelectOption, UiSelectSize } from "../../types"
+import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
+import type { UiParts, UiSelectOption, UiSelectSize } from "../../types"
 import UiIcon from "./UiIcon.vue"
 
 defineOptions({ inheritAttrs: false })
 
+const { components } = useUiKitConfig()
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"Select">
     label?: string
     hideLabel?: boolean
     error?: string
@@ -39,6 +43,7 @@ const props = withDefaults(
     portalTarget?: HTMLElement
   }>(),
   {
+    ui: undefined,
     label: undefined,
     hideLabel: false,
     error: undefined,
@@ -50,13 +55,15 @@ const props = withDefaults(
     minWidth: "160px",
     width: "w-fit",
     disabled: false,
-    size: "md",
+    size: undefined,
     triggerClass: undefined,
     prependIcon: undefined,
     testId: undefined,
     portalTarget: undefined
   }
 )
+const part = useUiParts("Select", props)
+const fieldSize = computed(() => props.size ?? components.value.Select?.size ?? "md")
 
 const emit = defineEmits<{ closeAutoFocus: [event: Event] }>()
 
@@ -99,24 +106,25 @@ const filteredOptions = computed(() => {
 })
 
 const sizeClasses = computed(() => {
-  switch (props.size) {
+  switch (fieldSize.value) {
     case "sm":
-      return "h-8 px-2.5 text-xs"
+      return "h-(--ui-button-height-sm) px-2.5 text-xs"
     case "lg":
-      return "h-10 px-3.5 text-sm"
+      return "h-(--ui-button-height-lg) px-3.5 text-sm"
     case "md":
     default:
-      return "h-9 px-3 text-body-md"
+      return "h-(--ui-button-height-md) px-3 text-body-md"
   }
 })
 
-const iconSize = computed(() => (props.size === "sm" ? 12 : 14))
+const iconSize = computed(() => (fieldSize.value === "sm" ? 12 : 14))
 
 const triggerClasses = computed(() => {
   return cn(
-    "flex cursor-pointer items-center justify-between gap-2 rounded-sm border border-border-200 bg-surface outline-none transition-colors duration-fast focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 text-fg",
+    "flex cursor-pointer items-center justify-between gap-2 rounded-(--ui-input-radius) border border-(--ui-field-border) bg-(--ui-field-bg) outline-none transition-colors duration-fast hover:border-border-300 data-[state=open]:border-primary data-[state=open]:ring-2 data-[state=open]:ring-primary/20 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 text-fg",
     sizeClasses.value,
     props.width,
+    part("trigger"),
     props.triggerClass,
     props.error && "border-danger",
     attrs.class
@@ -128,9 +136,13 @@ const triggerAttrs = computed(() => {
   return rest
 })
 
-const handleCloseAutoFocus = (event: Event) => emit("closeAutoFocus", event)
+const handleCloseAutoFocus = (event: Event) => {
+  emit("closeAutoFocus", event)
+  preventPointerCloseAutoFocus(event)
+}
 
 const handleOpenChange = (open: boolean) => {
+  initFocusModality()
   isOpen.value = open
   searchQuery.value = ""
   if (open && props.searchable) {
@@ -166,12 +178,14 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
 <template>
   <div
     ref="field"
-    class="grid min-w-0 gap-1.5"
+    :class="part('root', 'grid min-w-0 gap-1.5')"
   >
     <label
       v-if="props.label"
       :for="resolvedId"
-      :class="props.hideLabel ? 'sr-only' : 'text-fg-500 truncate text-sm font-medium'"
+      :class="
+        part('label', props.hideLabel ? 'sr-only' : 'text-fg-700 truncate text-body-sm font-medium')
+      "
     >
       {{ props.label }}
     </label>
@@ -208,7 +222,8 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
           <span class="truncate">{{ currentLabel }}</span>
         </span>
         <ui-icon
-          class="text-fg-500 shrink-0"
+          class="text-fg-500 shrink-0 transition-transform"
+          :class="{ 'rotate-180': isOpen }"
           :icon="ChevronDown"
           :size="iconSize"
         />
@@ -216,10 +231,17 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
 
       <select-portal :to="resolvedPortalTarget">
         <select-content
+          data-ui-panel="dropdown"
           position="popper"
-          class="border-border-200 bg-surface text-fg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-70 max-h-60 min-w-(--reka-select-trigger-width) overflow-hidden rounded-sm border shadow-md"
+          :class="
+            part(
+              'content',
+              'border-border-200 bg-surface text-fg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-70 max-h-[min(18rem,var(--reka-select-content-available-height))] min-w-[max(var(--reka-select-trigger-width),10rem)] overflow-hidden rounded-(--ui-dropdown-radius) border shadow-3'
+            )
+          "
           :data-testid="props.testId"
-          :side-offset="4"
+          :side-offset="6"
+          :collision-padding="10"
           :body-lock="false"
           @close-auto-focus="handleCloseAutoFocus"
         >
@@ -260,11 +282,17 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
             <div
               v-if="filteredOptions.length > 0"
               ref="optionsRef"
+              class="flex flex-col gap-0.5"
             >
               <select-item
                 v-for="opt in filteredOptions"
                 :key="opt.value"
-                class="text-body-md focus:bg-primary-100 focus:text-fg relative flex w-full cursor-pointer items-center rounded-sm py-1.5 pr-8 pl-2.5 outline-none select-none data-checked:font-semibold data-disabled:pointer-events-none data-disabled:opacity-50"
+                :class="
+                  part(
+                    'option',
+                    'text-body-md focus:bg-primary-100 focus:text-fg relative flex w-full cursor-pointer items-center rounded-[max(2px,calc(var(--ui-dropdown-radius)-4px))] py-2 pr-8 pl-2.5 outline-none select-none data-[state=checked]:font-semibold data-[state=checked]:bg-primary-50 data-[state=checked]:text-primary-500 data-[highlighted]:bg-primary-100 data-disabled:pointer-events-none data-disabled:opacity-50'
+                  )
+                "
                 :value="opt.value"
                 :data-testid="opt.testId"
               >
@@ -280,7 +308,12 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                   </span>
                 </select-item-text>
                 <span
-                  class="absolute top-1/2 right-2.5 flex h-3.5 w-3.5 -translate-y-1/2 items-center justify-center"
+                  :class="
+                    part(
+                      'indicator',
+                      'absolute top-1/2 right-2.5 flex h-3.5 w-3.5 -translate-y-1/2 items-center justify-center'
+                    )
+                  "
                 >
                   <select-item-indicator>
                     <ui-icon
@@ -304,7 +337,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
     <p
       v-if="props.error"
       :id="`${resolvedId}-error`"
-      class="text-danger text-xs"
+      :class="part('error', 'text-danger text-xs')"
     >
       {{ props.error }}
     </p>

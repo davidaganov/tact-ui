@@ -17,7 +17,7 @@ describe("BaseConfirmDialog", () => {
             modelValue: true,
             title: "Delete record?",
             subtitle: "This cannot be undone.",
-            confirmVariant: "primary",
+            confirmColor: "primary",
             "onUpdate:modelValue": onUpdate,
             onConfirm
           })

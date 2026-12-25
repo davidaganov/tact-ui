@@ -46,7 +46,7 @@ describe("UiInput", () => {
     })
 
     expect(wrapper.find("svg").exists()).toBe(true)
-    expect(wrapper.html()).toContain("h-9")
+    expect(wrapper.get(".group").classes()).toContain("h-(--ui-input-height-sm)")
     expect((wrapper.find("input").element as HTMLInputElement).disabled).toBe(true)
   })
 

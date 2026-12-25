@@ -59,7 +59,7 @@ const dayButtonClasses = (state: {
     state.disabled
       ? "cursor-not-allowed text-fg-300 opacity-40"
       : state.selected
-        ? "cursor-pointer bg-primary text-white hover:bg-primary/90"
+        ? "cursor-pointer bg-primary text-(--ui-primary-on) hover:bg-primary/90"
         : state.today
           ? "cursor-pointer border border-primary bg-primary-50/70 text-primary hover:bg-primary-50"
           : state.outsideView
@@ -103,21 +103,21 @@ watch(
     >
       <button
         type="button"
-        class="text-body-sm text-fg hover:bg-surface-100 flex h-7 cursor-pointer items-center gap-1 rounded-sm px-2 font-semibold transition-colors"
+        class="text-body-sm text-fg hover:bg-surface-100 flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-sm px-2 font-semibold whitespace-nowrap transition-colors"
         @click="viewMode = 'month'"
       >
-        <date-picker-heading />
+        <date-picker-heading class="whitespace-nowrap" />
         <ui-icon
           :icon="ChevronDown"
           :size="14"
-          class="text-fg-400"
+          class="text-fg-400 shrink-0"
         />
       </button>
 
-      <div class="flex items-center gap-1">
+      <div class="flex shrink-0 items-center gap-1">
         <button
           type="button"
-          class="h-7 rounded-sm px-2 text-xs font-medium transition-colors"
+          class="h-7 shrink-0 rounded-sm px-2 text-xs font-medium whitespace-nowrap transition-colors"
           :disabled="props.isTodayDisabled"
           :class="
             props.isTodayDisabled
@@ -253,7 +253,7 @@ watch(
         class="text-body-sm flex h-full cursor-pointer items-center justify-center rounded-sm font-medium capitalize transition-colors"
         :class="
           placeholder.month === item.month
-            ? 'bg-primary text-white'
+            ? 'bg-primary text-(--ui-primary-on)'
             : 'text-fg hover:bg-surface-100'
         "
         @click="handleSelectMonth(item.month)"
@@ -272,7 +272,9 @@ watch(
         type="button"
         class="text-body-sm flex h-full cursor-pointer items-center justify-center rounded-sm font-medium tabular-nums transition-colors"
         :class="
-          placeholder.year === year ? 'bg-primary text-white' : 'text-fg hover:bg-surface-100'
+          placeholder.year === year
+            ? 'bg-primary text-(--ui-primary-on)'
+            : 'text-fg hover:bg-surface-100'
         "
         @click="handleSelectYear(year)"
       >

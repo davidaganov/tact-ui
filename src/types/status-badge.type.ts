@@ -1,3 +1,3 @@
-export type StatusBadgeVariant = "success" | "warning" | "danger" | "neutral" | "primary"
+export type StatusBadgeVariant = "solid" | "soft" | "outline" | "dot"
 
-export type StatusBadgeSize = "sm" | "md"
+export type StatusBadgeSize = "xxs" | "xs" | "sm" | "md"

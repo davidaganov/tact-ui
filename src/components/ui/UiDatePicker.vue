@@ -11,14 +11,19 @@ import {
 } from "reka-ui"
 import { Calendar } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
 import { parseSafeDate } from "../../lib/datePicker"
+import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
+import type { UiParts } from "../../types"
 import type { DatePickerSize } from "../../types"
 import UiDatePickerGrid from "./UiDatePickerGrid.vue"
 import UiIcon from "./UiIcon.vue"
 
+const { components } = useUiKitConfig()
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"DatePicker">
     id?: string
     label?: string
     min?: string
@@ -31,6 +36,7 @@ const props = withDefaults(
     class?: HTMLAttributes["class"]
   }>(),
   {
+    ui: undefined,
     id: undefined,
     label: undefined,
     min: undefined,
@@ -38,11 +44,13 @@ const props = withDefaults(
     disabled: false,
     readonly: false,
     error: undefined,
-    size: "md",
+    size: undefined,
     locale: undefined,
     class: undefined
   }
 )
+const part = useUiParts("DatePicker", props)
+const fieldSize = computed(() => props.size ?? components.value.DatePicker?.size ?? "md")
 
 const model = defineModel<string>({ default: "" })
 
@@ -79,8 +87,12 @@ const isInteractive = computed(() => !props.disabled && !props.readonly)
 
 const triggerBoxClasses = computed(() =>
   cn(
-    "group flex w-full items-center justify-between gap-2 rounded-sm border bg-surface px-3 transition-[border-color,box-shadow] duration-fast",
-    props.size === "sm" ? "h-9" : "h-11.5",
+    "group flex w-full items-center justify-between gap-2 rounded-(--ui-input-radius) border bg-surface px-3 transition-[border-color,box-shadow] duration-fast",
+    fieldSize.value === "sm"
+      ? "h-(--ui-input-height-sm)"
+      : fieldSize.value === "lg"
+        ? "h-(--ui-input-height-lg) px-3"
+        : "h-(--ui-input-height-md)",
     props.disabled
       ? "cursor-not-allowed border-border-200 opacity-50"
       : hasError.value
@@ -104,19 +116,17 @@ const handleGoToToday = () => {
 
 watch(open, (isOpen) => {
   if (isOpen) {
+    initFocusModality()
     placeholderDate.value = parseSafeDate(model.value) ?? openDate.value
   }
 })
 </script>
 
 <template>
-  <div
-    class="flex flex-col gap-1.5"
-    :class="props.class"
-  >
+  <div :class="part('root', 'flex flex-col gap-1.5', props.class)">
     <label
       v-if="props.label"
-      class="text-body-sm text-fg-500 leading-none font-semibold"
+      :class="part('label', 'text-body-sm text-fg-500 leading-none font-semibold')"
       :for="resolvedId"
     >
       {{ props.label }}
@@ -136,7 +146,7 @@ watch(open, (isOpen) => {
       :readonly="props.readonly"
     >
       <date-picker-anchor as-child>
-        <div :class="triggerBoxClasses">
+        <div :class="part('trigger', triggerBoxClasses)">
           <date-picker-field
             v-slot="{ segments }"
             class="text-fg flex min-w-0 flex-1 items-center text-sm select-none"
@@ -170,14 +180,16 @@ watch(open, (isOpen) => {
               type="button"
               class="text-fg-400 flex size-7 shrink-0 items-center justify-center rounded-xs transition-colors"
               :class="
-                isInteractive ? 'hover:bg-surface-100 hover:text-fg cursor-pointer' : 'opacity-60'
+                isInteractive
+                  ? 'hover:bg-surface-100 hover:text-fg cursor-pointer'
+                  : 'cursor-not-allowed opacity-60'
               "
               :disabled="!isInteractive"
               :aria-label="props.label || messages.dateRange.selectDate"
             >
               <ui-icon
                 :icon="Calendar"
-                :size="props.size === 'sm' ? 14 : 16"
+                :size="fieldSize === 'sm' ? 14 : 16"
               />
             </button>
           </date-picker-trigger>
@@ -185,14 +197,21 @@ watch(open, (isOpen) => {
       </date-picker-anchor>
 
       <date-picker-content
+        data-ui-panel="dropdown"
         position-strategy="fixed"
         side="bottom"
         align="start"
-        class="border-border-200 bg-surface shadow-2 z-[60] w-72 overflow-hidden rounded-lg border p-3"
+        :class="
+          part(
+            'content',
+            'border-border-200 bg-surface shadow-2 z-[60] w-80 overflow-hidden rounded-(--ui-dropdown-radius) border p-3'
+          )
+        "
         :side-offset="6"
         :collision-padding="16"
         :avoid-collisions="true"
         :body-lock="false"
+        @close-auto-focus="preventPointerCloseAutoFocus"
       >
         <ui-date-picker-grid
           v-model:placeholder="placeholderDate"
@@ -206,7 +225,7 @@ watch(open, (isOpen) => {
 
     <p
       v-if="hasError"
-      class="text-danger text-xs leading-snug"
+      :class="part('error', 'text-danger text-xs leading-snug')"
     >
       {{ props.error }}
     </p>

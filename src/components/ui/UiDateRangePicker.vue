@@ -5,14 +5,18 @@ import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka
 import { useMediaQuery } from "@vueuse/core"
 import { CalendarDays } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
-import { cn } from "../../lib/cn"
+import { useUiParts } from "../../composables/useUiParts"
 import { formatCompactDateRange, parseSafeDate } from "../../lib/datePicker"
+import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
+import type { UiParts } from "../../types"
 import type { DateRangePreset } from "../../types"
 import UiButton from "./UiButton.vue"
 import UiDateRangeCalendar from "./UiDateRangeCalendar.vue"
 
+const { components } = useUiKitConfig()
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"DateRangePicker">
     from: string
     to: string
     maxDays?: number
@@ -31,13 +35,14 @@ const props = withDefaults(
     closeOnSelect?: boolean
   }>(),
   {
+    ui: undefined,
     maxDays: 366,
     minDate: undefined,
     maxDate: undefined,
     presets: undefined,
     testId: undefined,
     side: "bottom",
-    align: "center",
+    align: undefined,
     locale: undefined,
     presetAnchor: "end",
     triggerClass: undefined,
@@ -47,6 +52,7 @@ const props = withDefaults(
     closeOnSelect: true
   }
 )
+const part = useUiParts("DateRangePicker", props)
 
 const open = defineModel<boolean>("open", { default: false })
 
@@ -91,6 +97,7 @@ const handleApply = (from: string, to: string) => {
 
 watch(open, (isOpen) => {
   if (isOpen) {
+    initFocusModality()
     calendarRef.value?.syncFromProps()
   }
 })
@@ -101,9 +108,9 @@ watch(open, (isOpen) => {
     <popover-trigger as-child>
       <ui-button
         type="button"
-        variant="secondary"
+        variant="soft"
         size="md"
-        :class="cn('max-w-full min-w-0 sm:max-w-60', props.triggerClass)"
+        :class="part('trigger', 'max-w-full min-w-0 sm:max-w-60', props.triggerClass)"
         :prepend-icon="CalendarDays"
         :data-testid="props.testId"
       >
@@ -112,9 +119,11 @@ watch(open, (isOpen) => {
     </popover-trigger>
     <popover-portal>
       <popover-content
+        data-ui-panel="dropdown"
         position-strategy="fixed"
         :class="
-          cn(
+          part(
+            'content',
             'border-border-200 bg-surface shadow-4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 max-h-[min(calc(100vh-2rem),var(--reka-popover-content-available-height,100vh))] overflow-y-auto rounded-2xl border duration-150',
             visibleMonths > 1
               ? 'w-[min(37rem,calc(100vw-2rem))]'
@@ -123,12 +132,13 @@ watch(open, (isOpen) => {
           )
         "
         :side="props.side"
-        :align="props.align"
+        :align="props.align ?? components.DateRangePicker?.align ?? 'center'"
         :side-offset="8"
         :collision-padding="16"
         :avoid-collisions="true"
         :body-lock="false"
         :data-testid="props.testId ? props.testId + '-calendar' : undefined"
+        @close-auto-focus="preventPointerCloseAutoFocus"
       >
         <ui-date-range-calendar
           ref="calendarRef"

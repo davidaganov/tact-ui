@@ -99,7 +99,8 @@ watch(open, (isOpen) => {
         class="border-border-100 mt-6 flex w-full flex-col-reverse gap-2.5 border-t pt-5 sm:flex-row sm:items-center sm:justify-between"
       >
         <ui-button
-          variant="danger-ghost"
+          color="danger"
+          variant="ghost"
           size="md"
           class="w-full sm:w-auto"
           :disabled="props.saving"
@@ -120,7 +121,7 @@ watch(open, (isOpen) => {
           </ui-button>
 
           <ui-button
-            variant="primary"
+            variant="solid"
             size="md"
             class="w-full sm:w-auto"
             :prepend-icon="Check"

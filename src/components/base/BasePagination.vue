@@ -67,7 +67,7 @@ const handleNext = () => {
 
     <div class="flex items-center gap-1.5">
       <ui-button
-        variant="secondary"
+        variant="soft"
         size="sm"
         :disabled="props.disabled || !hasPrev"
         @click="handlePrev"
@@ -82,7 +82,7 @@ const handleNext = () => {
       </ui-button>
 
       <ui-button
-        variant="secondary"
+        variant="soft"
         size="sm"
         :disabled="props.disabled || !hasNext"
         @click="handleNext"

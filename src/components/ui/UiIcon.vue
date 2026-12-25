@@ -9,7 +9,7 @@ const props = withDefaults(
   }>(),
   {
     size: 18,
-    strokeWidth: 1.8
+    strokeWidth: undefined
   }
 )
 </script>
@@ -19,7 +19,12 @@ const props = withDefaults(
     <component
       :is="props.icon"
       :size="props.size"
-      :stroke-width="props.strokeWidth"
+      :stroke-width="props.strokeWidth ?? 'var(--ui-icon-stroke,1.8)'"
+      :style="{
+        width: 'calc(' + props.size + 'px * var(--ui-icon-scale,1))',
+        height: 'calc(' + props.size + 'px * var(--ui-icon-scale,1))',
+        fill: 'var(--ui-icon-fill,none)'
+      }"
     />
   </div>
 </template>

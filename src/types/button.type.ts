@@ -1,5 +1,4 @@
-export type ButtonVariant =
-  "primary" | "secondary" | "outline" | "ghost" | "danger" | "danger-ghost" | "danger-outline"
+export type ButtonVariant = "solid" | "soft" | "outline" | "ghost" | "link"
 
 export type ButtonSize = "xxs" | "xs" | "sm" | "md" | "lg"
 

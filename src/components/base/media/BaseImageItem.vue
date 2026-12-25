@@ -262,7 +262,8 @@ const handleConfirmRemove = () => {
       <ui-button
         v-if="!props.readonly && props.canRemove"
         type="button"
-        variant="danger-ghost"
+        color="danger"
+        variant="ghost"
         size="xxs"
         :icon="true"
         :disabled="props.disabled"

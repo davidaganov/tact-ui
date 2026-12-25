@@ -10,43 +10,72 @@ import {
   DropdownMenuTrigger
 } from "reka-ui"
 import { Check, MoreVertical } from "@lucide/vue"
-import { cn } from "../../lib/cn"
-import type { UiDropdownAlign, UiDropdownItem, UiDropdownItemVariant } from "../../types"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { useUiParts } from "../../composables/useUiParts"
+import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
+import type {
+  UiDropdownAlign,
+  UiDropdownItem,
+  UiDropdownItemColor,
+  UiDropdownSize,
+  UiParts
+} from "../../types"
 import UiIcon from "./UiIcon.vue"
 
+const TRIGGER_SIZE_MAP: Record<UiDropdownSize, string> = {
+  xs: "h-(--ui-control-h-xs) aspect-square",
+  sm: "h-(--ui-control-h-sm) aspect-square",
+  md: "h-(--ui-control-h-md) aspect-square",
+  lg: "h-(--ui-control-h-lg) aspect-square"
+}
+
+const { components } = useUiKitConfig()
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"Dropdown">
     items: UiDropdownItem[]
     disabled?: boolean
     align?: UiDropdownAlign
+    size?: UiDropdownSize
     sideOffset?: number
     minWidthClass?: string
     triggerClass?: string
     contentClass?: string
+    ariaLabel?: string
     testId?: string
   }>(),
   {
+    ui: undefined,
     disabled: false,
-    align: "end",
+    align: undefined,
+    size: "md",
     sideOffset: 6,
     minWidthClass: "min-w-40",
-    triggerClass:
-      "inline-flex size-9 items-center justify-center rounded-md border border-border-200 bg-surface text-fg-500 transition-colors hover:bg-surface-200 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50",
+    triggerClass: undefined,
     contentClass: "",
+    ariaLabel: "Actions",
     testId: undefined
   }
 )
 
+const resolvedTriggerClass = computed(
+  () =>
+    props.triggerClass ??
+    `inline-flex ${TRIGGER_SIZE_MAP[props.size]} cursor-pointer items-center justify-center rounded-(--ui-button-radius) border border-border-200 bg-surface text-fg-500 transition-colors hover:bg-surface-200 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50`
+)
+
+const part = useUiParts("Dropdown", props)
 const emit = defineEmits<{
   select: [value: string]
 }>()
 
 const showCheckColumn = computed(() => props.items.some((item) => item.checked !== undefined))
 
-const itemClass = (variant: UiDropdownItemVariant | undefined) =>
-  cn(
-    "flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-body-sm outline-none data-disabled:pointer-events-none data-disabled:opacity-50",
-    variant === "danger"
+const itemClass = (color: UiDropdownItemColor | undefined) =>
+  part(
+    "item",
+    "flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-body-sm outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
+    color === "danger"
       ? "text-danger data-highlighted:bg-danger-light"
       : "text-fg data-highlighted:bg-surface-200"
   )
@@ -54,13 +83,18 @@ const itemClass = (variant: UiDropdownItemVariant | undefined) =>
 const handleSelect = (value: string) => {
   emit("select", value)
 }
+
+const handleOpenChange = (open: boolean) => {
+  if (open) initFocusModality()
+}
 </script>
 
 <template>
-  <dropdown-menu-root>
+  <dropdown-menu-root @update:open="handleOpenChange">
     <dropdown-menu-trigger
-      :class="props.triggerClass"
+      :class="part('trigger', resolvedTriggerClass)"
       :disabled="props.disabled"
+      :aria-label="props.ariaLabel"
       @click.stop
     >
       <slot name="trigger">
@@ -73,19 +107,22 @@ const handleSelect = (value: string) => {
 
     <dropdown-menu-portal>
       <dropdown-menu-content
+        data-ui-panel="dropdown"
         :data-testid="props.testId"
         :class="
-          cn(
-            'border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 overflow-hidden rounded-lg border p-1 data-[state=closed]:duration-150 data-[state=open]:duration-150',
+          part(
+            'content',
+            'border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 overflow-hidden rounded-(--ui-dropdown-radius) border p-1 data-[state=closed]:duration-150 data-[state=open]:duration-150',
             props.minWidthClass,
             props.contentClass
           )
         "
-        :align="props.align"
+        :align="props.align ?? components.Dropdown?.align ?? 'end'"
         :side-offset="props.sideOffset"
         :avoid-collisions="true"
         :collision-padding="12"
         :body-lock="false"
+        @close-auto-focus="preventPointerCloseAutoFocus"
         @click.stop
       >
         <template
@@ -94,19 +131,24 @@ const handleSelect = (value: string) => {
         >
           <dropdown-menu-separator
             v-if="item.separatorBefore"
-            class="bg-border-200 my-1 h-px"
+            :class="part('separator', 'bg-border-200 my-1 h-px')"
           />
 
           <dropdown-menu-label
             v-if="item.type === 'label'"
-            class="text-label-sm text-fg-400 px-2.5 py-1.5 font-semibold tracking-wide uppercase"
+            :class="
+              part(
+                'label',
+                'text-label-sm text-fg-400 px-2.5 py-1.5 font-semibold tracking-wide uppercase'
+              )
+            "
           >
             {{ item.label }}
           </dropdown-menu-label>
 
           <dropdown-menu-item
             v-else
-            :class="itemClass(item.variant)"
+            :class="itemClass(item.color)"
             :disabled="item.disabled"
             @select="() => handleSelect(item.value)"
           >

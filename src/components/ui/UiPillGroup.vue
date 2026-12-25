@@ -52,7 +52,7 @@ const optionClass = (value: string) => {
 
   if (isSelected(value)) {
     return props.variant === "editor"
-      ? "border-primary bg-primary text-white"
+      ? "border-primary bg-primary text-(--ui-primary-on)"
       : "border-primary-300 bg-primary-100 text-primary-500"
   }
 

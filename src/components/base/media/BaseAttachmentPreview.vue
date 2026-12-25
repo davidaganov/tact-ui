@@ -156,7 +156,8 @@ watch(
       <ui-button
         v-if="props.removable"
         type="button"
-        variant="danger-ghost"
+        color="danger"
+        variant="ghost"
         size="xxs"
         :icon="true"
         :prepend-icon="Trash2"

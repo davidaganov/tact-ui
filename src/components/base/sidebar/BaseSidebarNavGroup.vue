@@ -57,7 +57,7 @@ const handleShowMore = () => {
 
       <span
         class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold transition-colors"
-        :class="open ? 'bg-primary text-white' : 'bg-primary-100 text-fg-700'"
+        :class="open ? 'bg-primary text-(--ui-primary-on)' : 'bg-primary-100 text-fg-700'"
       >
         <ui-spinner
           v-if="props.loading && props.count === 0"

@@ -19,7 +19,6 @@ const themeCss = [
   '@import "./tokens.css";',
   '@import "./theme-base.css";',
   '@import "tw-animate-css";',
-  '@import "simplebar-vue/dist/simplebar.min.css";',
   '@import "./components.css";',
   '@source "..";',
   ""

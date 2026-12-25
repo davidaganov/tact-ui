@@ -1,14 +1,19 @@
 <script setup lang="ts">
 import { type Component, computed, type HTMLAttributes, useAttrs, useId, useSlots } from "vue"
 import { Primitive } from "reka-ui"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
+import type { UiParts } from "../../types"
 import type { TextareaResize } from "../../types"
 import UiIcon from "./UiIcon.vue"
 
 defineOptions({ inheritAttrs: false })
 
+const { components } = useUiKitConfig()
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"Textarea">
     as?: string | Component
     asChild?: boolean
     id?: string
@@ -22,18 +27,20 @@ const props = withDefaults(
     leadingIcon?: Component
   }>(),
   {
+    ui: undefined,
     as: "textarea",
     id: undefined,
     disabled: false,
     placeholder: undefined,
-    rows: 4,
-    resize: "none",
+    rows: undefined,
+    resize: undefined,
     class: undefined,
     label: undefined,
     error: undefined,
     leadingIcon: undefined
   }
 )
+const part = useUiParts("Textarea", props)
 
 const model = defineModel<string>({ default: "" })
 
@@ -50,15 +57,15 @@ const hasError = computed(() => Boolean(props.error))
 const wrappedRootClasses = computed(() => cn("flex flex-col gap-1.5", props.class, attrs.class))
 
 const resizeClasses = computed(() => ({
-  "resize-none": props.resize === "none",
-  "resize-y": props.resize === "vertical",
-  "resize-x": props.resize === "horizontal",
-  resize: props.resize === "both"
+  "resize-none": (props.resize ?? components.value.Textarea?.resize ?? "none") === "none",
+  "resize-y": (props.resize ?? components.value.Textarea?.resize ?? "none") === "vertical",
+  "resize-x": (props.resize ?? components.value.Textarea?.resize ?? "none") === "horizontal",
+  resize: (props.resize ?? components.value.Textarea?.resize ?? "none") === "both"
 }))
 
 const standaloneClasses = computed(() => {
   return cn(
-    "w-full rounded-sm border border-border-200 bg-surface px-3 py-2.5 text-sm text-fg outline-none transition-colors duration-fast placeholder:text-fg-300 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
+    "w-full rounded-(--ui-radius-field) border border-(--ui-field-border) bg-(--ui-field-bg) px-3 py-2.5 text-sm text-fg outline-none transition-colors duration-fast placeholder:text-fg-300 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
     resizeClasses.value,
     props.class,
     attrs.class
@@ -85,23 +92,23 @@ const handleInput = (event: Event) => {
 <template>
   <div
     v-if="isWrapped"
-    :class="wrappedRootClasses"
+    :class="part('root', wrappedRootClasses)"
   >
     <label
       v-if="props.label"
-      class="text-body-sm text-fg-500 leading-none font-semibold"
+      :class="part('label', 'text-body-sm text-fg-500 leading-none font-semibold')"
       :for="resolvedId"
     >
       {{ props.label }}
     </label>
 
     <div
-      class="group bg-surface duration-fast focus-within:border-primary focus-within:ring-primary/20 flex items-start gap-2 rounded-sm border px-3 py-3 transition-[border-color,box-shadow] focus-within:ring-2"
+      class="group bg-(--ui-field-bg) duration-fast focus-within:border-primary focus-within:ring-primary/20 flex items-start gap-2 rounded-(--ui-radius-field) border px-3 py-3 transition-[border-color,box-shadow] focus-within:ring-2"
       :class="
         cn(
           hasError
             ? 'border-danger bg-danger-light focus-within:border-danger focus-within:ring-danger/20'
-            : 'border-border-200'
+            : 'border-(--ui-field-border)'
         )
       "
     >
@@ -122,13 +129,13 @@ const handleInput = (event: Event) => {
         :id="resolvedId"
         :as="props.as"
         :as-child="props.asChild"
-        :rows="props.rows"
+        :rows="props.rows ?? components.Textarea?.rows ?? 4"
         :value="model"
         :placeholder="props.placeholder"
         :disabled="props.disabled ? true : undefined"
         :data-disabled="props.disabled ? '' : undefined"
         :aria-disabled="props.disabled || undefined"
-        :class="innerTextareaClasses"
+        :class="part('input', innerTextareaClasses)"
         @input="handleInput"
       />
 
@@ -137,7 +144,7 @@ const handleInput = (event: Event) => {
 
     <p
       v-if="hasError"
-      class="text-danger text-xs leading-snug"
+      :class="part('error', 'text-danger text-xs leading-snug')"
     >
       {{ props.error }}
     </p>
@@ -149,13 +156,13 @@ const handleInput = (event: Event) => {
     :id="props.id"
     :as="props.as"
     :as-child="props.asChild"
-    :rows="props.rows"
+    :rows="props.rows ?? components.Textarea?.rows ?? 4"
     :value="model"
     :placeholder="props.placeholder"
     :disabled="props.disabled ? true : undefined"
     :data-disabled="props.disabled ? '' : undefined"
     :aria-disabled="props.disabled || undefined"
-    :class="standaloneClasses"
+    :class="part('input', standaloneClasses)"
     @input="handleInput"
   />
 </template>

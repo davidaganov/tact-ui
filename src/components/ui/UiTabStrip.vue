@@ -2,15 +2,33 @@
 import { computed, nextTick, onMounted, ref, watch } from "vue"
 import { useResizeObserver } from "@vueuse/core"
 import { cn } from "../../lib/cn"
-import type { TabStripOption, TabStripRounded } from "../../types"
+import type { TabStripOption, TabStripRounded, TabStripSize } from "../../types"
 import UiIcon from "./UiIcon.vue"
 
-const ROUNDED_CLASSES: Record<TabStripRounded, { container: string; pill: string }> = {
-  xs: { container: "rounded-xs", pill: "rounded-[2px]" },
-  sm: { container: "rounded-sm", pill: "rounded-xs" },
-  md: { container: "rounded-md", pill: "rounded-[6px]" },
-  lg: { container: "rounded-lg", pill: "rounded-sm" },
-  full: { container: "rounded-full", pill: "rounded-full" }
+const SIZE_MAP: Record<
+  TabStripSize,
+  { container: string; tab: string; inset: string; insetVar: string }
+> = {
+  sm: {
+    container: "h-(--ui-control-h-sm) p-(--ui-control-inset-sm)",
+    tab: "px-(--ui-control-px-sm) text-xs",
+    inset: "inset-y-(--ui-control-inset-sm)",
+    insetVar: "--ui-control-inset-sm"
+  },
+  md: {
+    container: "h-(--ui-control-h-md) p-(--ui-control-inset-md)",
+    tab: "px-(--ui-control-px-md) text-sm",
+    inset: "inset-y-(--ui-control-inset-md)",
+    insetVar: "--ui-control-inset-md"
+  }
+}
+
+const ROUNDED_MAP: Record<TabStripRounded, { container: string; outerVar: string }> = {
+  xs: { container: "rounded-xs", outerVar: "var(--ui-radius-xs)" },
+  sm: { container: "rounded-sm", outerVar: "var(--ui-radius-sm)" },
+  md: { container: "rounded-md", outerVar: "var(--ui-radius-md)" },
+  lg: { container: "rounded-lg", outerVar: "var(--ui-radius-lg)" },
+  full: { container: "rounded-full", outerVar: "9999px" }
 }
 
 const props = withDefaults(
@@ -19,10 +37,12 @@ const props = withDefaults(
     options: TabStripOption[]
     fullWidth?: boolean
     rounded?: TabStripRounded
+    size?: TabStripSize
   }>(),
   {
     fullWidth: false,
-    rounded: "full"
+    rounded: "full",
+    size: "sm"
   }
 )
 
@@ -37,7 +57,16 @@ const pillStyle = ref<{ transform: string; width: string }>({
   width: "0px"
 })
 
-const roundedClasses = computed(() => ROUNDED_CLASSES[props.rounded])
+const roundedConfig = computed(() => ROUNDED_MAP[props.rounded])
+const sizeConfig = computed(() => SIZE_MAP[props.size])
+const innerRadius = computed(() =>
+  props.rounded === "full" ? "9999px" : roundedConfig.value.outerVar
+)
+const outerRadius = computed(() =>
+  props.rounded === "full"
+    ? "9999px"
+    : `min(calc(${roundedConfig.value.outerVar} * 9999), calc(${roundedConfig.value.outerVar} + var(${sizeConfig.value.insetVar})))`
+)
 
 const activeIndex = computed(() => {
   const idx = props.options.findIndex((option) => option.value === props.modelValue)
@@ -64,7 +93,7 @@ const handleSelect = (value: string) => {
 }
 
 watch(
-  () => [activeIndex.value, props.options.length, props.fullWidth],
+  () => [activeIndex.value, props.options.length, props.fullWidth, props.size],
   () => {
     void nextTick(updatePill)
   },
@@ -84,21 +113,23 @@ useResizeObserver(containerRef, () => updatePill())
     role="tablist"
     :class="
       cn(
-        'border-border-200 bg-surface-200 relative isolate h-9 items-center border p-1',
-        roundedClasses.container,
+        'border-border-200 bg-surface-200 relative isolate items-center border',
+        sizeConfig.container,
+        roundedConfig.container,
         props.fullWidth ? 'flex w-full' : 'inline-flex w-fit'
       )
     "
+    :style="{ borderRadius: outerRadius }"
   >
     <span
       aria-hidden="true"
       :class="
         cn(
-          'bg-primary shadow-1 absolute inset-y-1 left-0 z-0 transition-[transform,width] duration-200 ease-out',
-          roundedClasses.pill
+          'bg-primary shadow-1 absolute left-0 z-0 transition-[transform,width] duration-200 ease-out',
+          sizeConfig.inset
         )
       "
-      :style="pillStyle"
+      :style="{ ...pillStyle, borderRadius: innerRadius }"
     />
 
     <button
@@ -110,10 +141,11 @@ useResizeObserver(containerRef, () => updatePill())
       :aria-selected="props.modelValue === option.value"
       :class="
         cn(
-          'relative z-10 flex h-full cursor-pointer items-center gap-1.5 px-3 text-xs whitespace-nowrap transition-colors duration-200',
-          props.fullWidth && 'flex-1 justify-center',
+          'relative z-10 flex h-full cursor-pointer items-center gap-1.5 whitespace-nowrap transition-colors duration-200',
+          sizeConfig.tab,
+          props.fullWidth && 'min-w-0 flex-auto justify-center px-2.5',
           props.modelValue === option.value
-            ? 'font-semibold text-white'
+            ? 'font-semibold text-(--ui-primary-on)'
             : 'text-fg-700 hover:text-fg font-medium'
         )
       "

@@ -101,7 +101,7 @@ const handleToggle = (event: Event) => {
           v-if="props.item.loading && !props.item.badge"
           class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold transition-colors"
           role="status"
-          :class="isActive ? 'bg-primary text-white' : 'bg-primary-100 text-fg-700'"
+          :class="isActive ? 'bg-primary text-(--ui-primary-on)' : 'bg-primary-100 text-fg-700'"
           :aria-label="messages.common.loading"
         >
           <ui-spinner
@@ -115,7 +115,7 @@ const handleToggle = (event: Event) => {
         <span
           v-else-if="props.item.badge && props.item.badge > 0"
           class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold transition-colors"
-          :class="isActive ? 'bg-primary text-white' : 'bg-primary-100 text-fg-700'"
+          :class="isActive ? 'bg-primary text-(--ui-primary-on)' : 'bg-primary-100 text-fg-700'"
         >
           {{ props.item.badge }}
         </span>
@@ -145,7 +145,7 @@ const handleToggle = (event: Event) => {
       :href="props.item.href"
       :data-testid="props.item.testId"
       :prepend-icon="props.item.icon"
-      :variant="isActive ? 'secondary' : 'ghost'"
+      :variant="isActive ? 'soft' : 'ghost'"
       @click="handleSelect(props.item.key)"
     >
       <span class="flex-1 truncate text-left">
@@ -156,7 +156,7 @@ const handleToggle = (event: Event) => {
         v-if="props.item.loading && !props.item.badge"
         class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold transition-colors"
         role="status"
-        :class="isActive ? 'bg-primary text-white' : 'bg-primary-100 text-fg-700'"
+        :class="isActive ? 'bg-primary text-(--ui-primary-on)' : 'bg-primary-100 text-fg-700'"
         :aria-label="messages.common.loading"
       >
         <ui-spinner
@@ -170,7 +170,7 @@ const handleToggle = (event: Event) => {
       <span
         v-else-if="props.item.badge && props.item.badge > 0"
         class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold transition-colors"
-        :class="isActive ? 'bg-primary text-white' : 'bg-primary-100 text-fg-700'"
+        :class="isActive ? 'bg-primary text-(--ui-primary-on)' : 'bg-primary-100 text-fg-700'"
       >
         {{ props.item.badge }}
       </span>
@@ -191,7 +191,7 @@ const handleToggle = (event: Event) => {
             :to="child.to"
             :href="child.href"
             :data-testid="child.testId"
-            :variant="child.active ? 'secondary' : 'ghost'"
+            :variant="child.active ? 'soft' : 'ghost'"
             @click="handleSelectChild(child)"
           >
             <span class="flex-1 truncate text-left">
@@ -201,7 +201,9 @@ const handleToggle = (event: Event) => {
             <span
               v-if="child.badge && child.badge > 0"
               class="flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold transition-colors"
-              :class="child.active ? 'bg-primary text-white' : 'bg-primary-100 text-fg-700'"
+              :class="
+                child.active ? 'bg-primary text-(--ui-primary-on)' : 'bg-primary-100 text-fg-700'
+              "
             >
               {{ child.badge }}
             </span>

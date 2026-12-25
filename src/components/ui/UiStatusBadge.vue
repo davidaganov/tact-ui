@@ -1,67 +1,56 @@
 <script setup lang="ts">
 import { computed } from "vue"
-import { cn } from "../../lib/cn"
-import type { StatusBadgeSize, StatusBadgeVariant } from "../../types"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { useUiParts } from "../../composables/useUiParts"
+import { colorClasses, toneStyle } from "../../lib/appearance"
+import type { StatusBadgeSize, StatusBadgeVariant, UiColor, UiParts } from "../../types"
 
-const VARIANT_STYLES: Record<StatusBadgeVariant, { dot: string; bg: string; text: string }> = {
-  success: {
-    dot: "bg-success",
-    bg: "bg-success-light",
-    text: "text-success-on"
-  },
-  warning: {
-    dot: "bg-warning",
-    bg: "bg-warning-50",
-    text: "text-warning-on"
-  },
-  danger: {
-    dot: "bg-danger",
-    bg: "bg-danger-light",
-    text: "text-danger"
-  },
-  neutral: {
-    dot: "bg-gray-400",
-    bg: "bg-surface-200",
-    text: "text-fg-500"
-  },
-  primary: {
-    dot: "bg-primary-500",
-    bg: "bg-primary-100",
-    text: "text-primary-500"
-  }
+const variants: Record<StatusBadgeVariant, string> = {
+  soft: "bg-(--soft) text-(--ink)",
+  solid: "bg-(--tone) text-(--on)",
+  outline: "border border-(--tone)/40 text-(--ink)",
+  dot: "text-fg"
 }
+const sizes: Record<StatusBadgeSize, string> = {
+  xxs: "h-(--ui-control-h-xxs) px-2 text-[10px] leading-none",
+  xs: "h-(--ui-control-h-xs) px-2.5 text-label-sm leading-none",
+  sm: "h-(--ui-control-h-sm) px-3 text-xs leading-none",
+  md: "h-(--ui-control-h-md) px-3.5 text-sm leading-none"
+}
+const props = defineProps<{
+  ui?: UiParts<"StatusBadge">
+  label: string
+  color?: UiColor
+  variant?: StatusBadgeVariant
+  size?: StatusBadgeSize
+}>()
+const part = useUiParts("StatusBadge", props)
 
-const props = withDefaults(
-  defineProps<{
-    label: string
-    variant?: StatusBadgeVariant
-    size?: StatusBadgeSize
-  }>(),
-  {
-    variant: "neutral",
-    size: "md"
-  }
+const { components } = useUiKitConfig()
+const color = computed(() => props.color ?? components.value.StatusBadge?.color ?? "neutral")
+const variant = computed(() => props.variant ?? components.value.StatusBadge?.variant ?? "soft")
+const size = computed<StatusBadgeSize>(
+  () => props.size ?? components.value.StatusBadge?.size ?? "xs"
 )
-
-const config = computed(() => VARIANT_STYLES[props.variant])
-
-const sizeClasses = computed(() => {
-  return props.size === "sm" ? "px-2 py-0.5 text-[10px] leading-[1.2]" : "px-2.5 py-1 text-label-sm"
-})
 </script>
 
 <template>
   <span
+    :style="toneStyle(color)"
     :class="
-      cn(
-        'inline-flex items-center gap-1.5 rounded-full font-semibold whitespace-nowrap',
-        config.bg,
-        config.text,
-        sizeClasses
+      part(
+        'root',
+        'inline-flex items-center gap-1.5 rounded-(--ui-badge-radius) font-semibold whitespace-nowrap',
+        colorClasses[color],
+        variants[variant],
+        sizes[size]
       )
     "
   >
-    <span :class="cn('size-1.5 shrink-0 rounded-full', config.dot)" />
+    <span
+      v-if="variant === 'dot'"
+      :class="part('dot', 'size-1.5 shrink-0 rounded-full bg-(--tone)')"
+    />
     {{ props.label }}
   </span>
 </template>

@@ -1,0 +1,1171 @@
+# Pure UI — Full Component API Reference
+
+> Auto-generated from `src/index.ts` and component SFCs via `pnpm build:ai`.
+
+## ActivityFeed
+Source: `src/components/blocks/ActivityFeed.vue` | Group: `blocks`
+Props:
+- `ui`: `UiParts<"ActivityFeed">`
+- `items` (required): `readonly ActivityEntry[]`
+Slots: `marker`, `default`, `empty`
+UI parts: `root`, `item`, `marker`, `body`
+
+## AppKitProvider
+Source: `src/components/app/AppKitProvider.vue` | Group: `app`
+Slots: `default`
+
+## AppShell
+Source: `src/components/layouts/AppShell.vue` | Group: `layouts`
+Props:
+- `ui`: `UiParts<"AppShell">`
+- `variant`: `"sidebar" | "topbar" | "workspace" | "floating"` = "sidebar"
+Slots: `header`, `navigation`, `default`, `aside`, `footer`
+UI parts: `root`, `header`, `navigation`, `main`, `aside`, `footer`
+
+## AuthForm
+Source: `src/components/blocks/AuthForm.vue` | Group: `blocks`
+Props:
+- `ui`: `UiParts<"AuthForm">`
+- `emailLabel` (required): `string`
+- `passwordLabel` (required): `string`
+- `submitLabel` (required): `string`
+- `loading`: `boolean`
+- `error`: `string`
+Events: `submit: [credentials: { email: string; password: string }]`
+Slots: `header`, `default`, `footer`
+UI parts: `root`, `fields`, `submit`
+
+## BaseAttachmentPreview
+Source: `src/components/base/media/BaseAttachmentPreview.vue` | Group: `base`
+Props:
+- `name` (required): `string`
+- `url`: `string` = ""
+- `file`: `File | null` = null
+- `mimeType`: `string`
+- `removable`: `boolean` = false
+- `editable`: `boolean`
+Events: `remove: []`, `edit: []`
+
+## BaseAvatarDialog
+Source: `src/components/base/dialog/BaseAvatarDialog.vue` | Group: `base`
+Props:
+- `avatarUrl`: `string | null` = null
+- `userName` (required): `string`
+- `userRole` (required): `string`
+- `isLoading`: `boolean` = false
+- `labels` (required): `{ title: string close: string emptyHint: string remove: string change: string upload: string }`
+- `modelValue`: `boolean`
+Events: `update:modelValue`, `upload: [file: File]`, `remove: []`
+
+## BaseBreadcrumb
+Source: `src/components/base/BaseBreadcrumb.vue` | Group: `base`
+Props:
+- `items` (required): `BreadcrumbItem[]`
+- `testId`: `string`
+
+## BaseCollapse
+Source: `src/components/base/BaseCollapse.vue` | Group: `base`
+Props:
+- `modelValue`: `boolean`
+- `summary` (required): `string`
+- `muted`: `boolean` = false
+Events: `update:modelValue`
+Slots: `default`
+
+## BaseCommandPalette
+Source: `src/components/base/command-palette/BaseCommandPalette.vue` | Group: `base`
+Props:
+- `labels` (required): `CommandPaletteLabels`
+- `items` (required): `readonly T[]`
+- `groupedItems` (required): `readonly CommandPaletteDisplayGroup<T>[]`
+- `enabled`: `boolean` = true
+- `loading`: `boolean`
+- `testId`: `string`
+- `inputTestId`: `string`
+- `open` (required): `boolean`
+- `query` (required): `string`
+- `selectedIndex` (required): `number`
+Events: `update:open`, `update:query`, `update:selectedIndex`, `toggle: []`, `navigateUp: []`, `navigateDown: []`, `select: [item: T]`, `selectCurrent: []`
+
+## BaseCommandPaletteTrigger
+Source: `src/components/base/command-palette/BaseCommandPaletteTrigger.vue` | Group: `base`
+Props:
+- `placeholder` (required): `string`
+- `title` (required): `string`
+- `mobileLabel` (required): `string`
+- `testId`: `string`
+- `mobileTestId`: `string`
+Events: `open: []`
+
+## BaseConfirmDialog
+Source: `src/components/base/dialog/BaseConfirmDialog.vue` | Group: `base`
+Props:
+- `modelValue`: `boolean`
+- `title` (required): `string`
+- `subtitle`: `string`
+- `confirmText`: `string`
+- `cancelText`: `string`
+- `loading`: `boolean` = false
+- `autoClose`: `boolean` = true
+- `maxWidth`: `string` = "max-w-md"
+- `confirmColor`: `"primary" | "danger"` = "danger"
+- `confirmVariant`: `"solid" | "soft" | "outline" | "ghost" | "link"` = "solid"
+Events: `update:modelValue`, `(e: "confirm"): void`
+Slots: `default`
+
+## BaseDetailHeader
+Source: `src/components/base/detail/BaseDetailHeader.vue` | Group: `base`
+Props:
+- `title` (required): `string`
+- `subtitle`: `string`
+Slots: `leading`, `badges`, `meta`, `actions`
+
+## BaseDetailSection
+Source: `src/components/base/detail/BaseDetailSection.vue` | Group: `base`
+Props:
+- `title` (required): `string`
+- `icon`: `Component`
+- `subtitle`: `string`
+- `card`: `boolean` = true
+- `fullHeight`: `boolean` = false
+Slots: `action`, `default`
+
+## BaseDrawer
+Source: `src/components/base/drawer/BaseDrawer.vue` | Group: `base`
+Props:
+- `title`: `string` = ""
+- `description`: `string`
+- `showBack`: `boolean` = false
+- `closeConfirm`: `boolean` = false
+- `closeConfirmText`: `string` = ""
+- `fullScreen`: `boolean` = false
+- `modelValue`: `boolean`
+Events: `update:modelValue`, `(e: "close"): void`, `(e: "back"): void`
+Slots: `default`, `footer`
+
+## BaseDrawerActions
+Source: `src/components/base/drawer/BaseDrawerActions.vue` | Group: `base`
+Props:
+- `layout`: `"narrow-end" | "full" | "grid" | "full-fixed"` = "narrow-end"
+- `gridCols`: `number` = 2
+- `stickyMobile`: `boolean` = true
+Slots: `default`
+
+## BaseDrawerBody
+Source: `src/components/base/drawer/BaseDrawerBody.vue` | Group: `base`
+Props:
+- `as`: `keyof globalThis.HTMLElementTagNameMap` = "div"
+Slots: `default`
+
+## BaseDrawerHeader
+Source: `src/components/base/drawer/BaseDrawerHeader.vue` | Group: `base`
+Props:
+- `title`: `string` = ""
+- `description`: `string`
+- `showBack`: `boolean` = false
+- `fullScreen`: `boolean` = false
+- `isMobile` (required): `boolean`
+Events: `(e: "back"): void`, `(e: "requestClose"): void`, `(e: "swipeStart", event: TouchEvent): void`
+
+## BaseEmptyState
+Source: `src/components/base/BaseEmptyState.vue` | Group: `base`
+Props:
+- `icon`: `Component`
+- `title` (required): `string`
+- `description`: `string`
+Slots: `action`
+
+## BaseEntityAvatar
+Source: `src/components/base/BaseEntityAvatar.vue` | Group: `base`
+Props:
+- `label`: `string | null`
+- `src`: `string | null`
+- `size`: `"xs" | "sm" | "md"` = "md"
+
+## BaseFilterBar
+Source: `src/components/base/filter/BaseFilterBar.vue` | Group: `base`
+Props:
+- `class`: `HTMLAttributes["class"]`
+- `padded`: `boolean` = true
+- `bordered`: `boolean` = true
+Slots: `default`, `trailing`
+
+## BaseFilterMenu
+Source: `src/components/base/filter/BaseFilterMenu.vue` | Group: `base`
+Props:
+- `modelValue` (required): `FilterValues`
+- `fields` (required): `FilterFieldDefinition[]`
+- `buttonLabel`: `string`
+- `disabled`: `boolean` = false
+- `btnClass`: `string` = ""
+- `size`: `"xxs" | "xs" | "sm" | "md" | "lg"` = "md"
+- `defaultValues`: `FilterValues`
+Events: `(e: "update:modelValue", value: FilterValues): void`, `(e: "field-search", key: string, query: string): void`, `(e: "reset"): void`
+Slots: ``field-${field.key}``
+
+## BaseFilterMenuField
+Source: `src/components/base/filter/BaseFilterMenuField.vue` | Group: `base`
+Props:
+- `field` (required): `FilterFieldDefinition`
+- `draftValues` (required): `Record<string, string>`
+Events: `(e: "update-draft", key: string, value: string): void`, `(e: "field-search", key: string, query: string): void`
+
+## BaseImageItem
+Source: `src/components/base/media/BaseImageItem.vue` | Group: `base`
+Props:
+- `item` (required): `MediaManagerItem<T>`
+- `disabled`: `boolean` = false
+- `readonly`: `boolean` = false
+- `selectable`: `boolean` = false
+- `isSelected`: `boolean` = false
+- `canEdit`: `boolean` = true
+- `canRemove`: `boolean` = true
+- `height`: `number`
+- `width`: `number`
+- `internalPreview`: `boolean` = true
+Events: `preview: [url: string, filename: string]`, `edit: []`, `remove: []`, `select: []`
+
+## BaseImageManagerDialog
+Source: `src/components/base/media/BaseImageManagerDialog.vue` | Group: `base`
+Props:
+- `items` (required): `MediaManagerItem<T>[]`
+- `title`: `string`
+- `buttonLabel`: `string`
+- `confirmLabel`: `string`
+- `columns`: `number` = 4
+- `itemHeight`: `number` = 110
+- `mode`: `"edit" | "view"` = "edit"
+- `disabled`: `boolean` = false
+- `canAddMore`: `boolean` = true
+- `canEdit`: `boolean` = true
+- `canRemove`: `boolean` = true
+- `selectable`: `boolean` = false
+- `selectedIndex`: `number | null`
+- `error`: `string`
+- `isDragging`: `boolean` = false
+- `maxWidth`: `string` = "max-w-2xl"
+- `modelValue`: `boolean`
+Events: `update:modelValue`, `add: []`, `edit: [item: MediaManagerItem<T>]`, `remove: [item: MediaManagerItem<T>]`, `select: [item: MediaManagerItem<T>, index: number]`, `dragenter: [event: DragEvent]`, `dragleave: [event: DragEvent]`, `dragover: [event: DragEvent]`, `drop: [event: DragEvent]`
+
+## BaseImagePreviewDialog
+Source: `src/components/base/media/BaseImagePreviewDialog.vue` | Group: `base`
+Props:
+- `modelValue`: `boolean`
+- `src`: `string` = ""
+- `filename`: `string` = "image"
+- `alt`: `string` = ""
+Events: `update:modelValue`
+
+## BaseImagesPanel
+Source: `src/components/base/media/BaseImagesPanel.vue` | Group: `base`
+Props:
+- `items` (required): `MediaManagerItem<T>[]`
+- `layout`: `"row" | "grid" | "wrap"` = "row"
+- `columns`: `number` = 4
+- `itemHeight`: `number` = 120
+- `itemWidth`: `number`
+- `mode`: `"edit" | "view"` = "edit"
+- `disabled`: `boolean` = false
+- `canAddMore`: `boolean` = true
+- `canEdit`: `boolean` = true
+- `canRemove`: `boolean` = true
+- `selectable`: `boolean` = false
+- `selectedIndex`: `number | null`
+- `error`: `string`
+- `isDragging`: `boolean` = false
+- `scrollOffsetY`: `number` = 10
+- `compactButtonWidthClass`: `string` = "w-35"
+- `icon`: `Component`
+- `iconSize`: `number` = 28
+Events: `add: []`, `edit: [item: MediaManagerItem<T>]`, `remove: [item: MediaManagerItem<T>]`, `select: [item: MediaManagerItem<T>, index: number]`, `dragenter: [event: DragEvent]`, `dragleave: [event: DragEvent]`, `dragover: [event: DragEvent]`, `drop: [event: DragEvent]`
+
+## BaseImageUndoOverlay
+Source: `src/components/base/media/BaseImageUndoOverlay.vue` | Group: `base`
+Props:
+- `modelValue`: `boolean`
+- `delaySeconds`: `number` = 3
+Events: `update:modelValue`, `(e: "confirm"): void`
+
+## BaseLoadingScreen
+Source: `src/components/base/BaseLoadingScreen.vue` | Group: `base`
+Props:
+- `logoSrc`: `string`
+- `logoAlt`: `string` = ""
+- `spinnerSize`: `number` = 64
+Slots: `logo`
+
+## BaseLogo
+Source: `src/components/base/BaseLogo.vue` | Group: `base`
+Props:
+- `src` (required): `string`
+- `alt` (required): `string`
+- `to`: `ButtonRouteLocation`
+- `component`: `Component`
+- `link`: `boolean` = true
+- `inverted`: `boolean` = false
+- `class`: `string`
+- `width`: `number | string`
+- `height`: `number | string`
+
+## BaseOfflineBanner
+Source: `src/components/base/BaseOfflineBanner.vue` | Group: `base`
+Props:
+- `message`: `string`
+Slots: `actions`
+
+## BaseOptionPickerDialog
+Source: `src/components/base/dialog/BaseOptionPickerDialog.vue` | Group: `base`
+Props:
+- `items` (required): `readonly T[]`
+- `excludedValues`: `readonly (string | number)[]` = () => []
+- `selectedValue`: `string | number` = ""
+- `title`: `string`
+- `hint`: `string`
+- `searchPlaceholder`: `string`
+- `emptyText`: `string`
+- `variant`: `"simple" | "detailed"` = "simple"
+- `groupBy`: `(items: readonly T[], search: string) => OptionPickerGroup<T>[]`
+- `modelValue`: `boolean`
+Events: `update:modelValue`, `select: [item: T]`
+Slots: `leading`, `trailing`
+
+## BasePageHeader
+Source: `src/components/base/BasePageHeader.vue` | Group: `base`
+Props:
+- `title` (required): `string`
+- `subtitle`: `string`
+Slots: `leading`, `actions`
+
+## BasePagination
+Source: `src/components/base/BasePagination.vue` | Group: `base`
+Props:
+- `page` (required): `number`
+- `pageSize` (required): `number`
+- `total` (required): `number`
+- `disabled`: `boolean` = false
+Events: `(e: "update:page", page: number): void`
+
+## BasePillSwitcher
+Source: `src/components/base/BasePillSwitcher.vue` | Group: `base`
+Props:
+- `modelValue` (required): `string`
+- `items` (required): `readonly (string | PillGroupOption)[]`
+- `variant`: `"filter" | "editor"` = "filter"
+- `availableItems`: `ReadonlySet<string> | readonly string[]` = () => new Set<string>()
+- `publishedItems`: `ReadonlySet<string> | readonly string[]` = () => new Set<string>()
+- `modifiedItems`: `ReadonlySet<string> | readonly string[]` = () => new Set<string>()
+- `selectionMode`: `boolean` = false
+- `selectedItems`: `readonly string[]` = () => []
+- `disabledItems`: `readonly string[]` = () => []
+- `mutedItems`: `readonly string[]` = () => []
+- `lockedItem`: `string` = ""
+- `toggleBusy`: `boolean` = false
+- `canToggleItem`: `boolean` = false
+- `enableLabel`: `string`
+- `disableLabel`: `string`
+- `deleteLabel`: `string`
+Events: `"update:modelValue": [value: string]`, `"update:selectedItems": [value: string[]]`, `"enable-item": [value: string]`, `"disable-item": [value: string]`, `"delete-item": [value: string]`
+
+## BaseResourceCard
+Source: `src/components/base/BaseResourceCard.vue` | Group: `base`
+Props:
+- `title`: `string` = ""
+- `keyLabel`: `string` = ""
+- `description`: `string` = ""
+- `icon`: `Component | null` = null
+- `iconBg`: `string` = "bg-primary-50"
+- `iconColor`: `string` = "text-primary-500"
+- `iconSize`: `number` = 14
+- `to`: `ButtonRouteLocation` = ""
+- `clickable`: `boolean` = false
+- `dataTestid`: `string`
+Events: `click: [event: MouseEvent]`
+Slots: `icon`, `title`, `headerRight`, `key`, `description`, `meta`, `footer`
+
+## BaseSearchField
+Source: `src/components/base/filter/BaseSearchField.vue` | Group: `base`
+Props:
+- `placeholder`: `string`
+- `maxWidth`: `string`
+- `size`: `"sm" | "md"` = "md"
+- `inputClass`: `HTMLAttributes["class"]`
+- `modelValue`: `string`
+Events: `update:modelValue`
+
+## BaseSectionHeader
+Source: `src/components/base/BaseSectionHeader.vue` | Group: `base`
+Props:
+- `title`: `string` = ""
+- `icon`: `Component | null` = null
+- `iconBg`: `string` = "bg-primary-50"
+- `iconColor`: `string` = "text-primary-500"
+- `iconSize`: `number` = 15
+- `count`: `number | string`
+Slots: `icon`, `title`, `actions`, `count`
+
+## BaseSidebar
+Source: `src/components/base/sidebar/BaseSidebar.vue` | Group: `base`
+Props:
+- `open`: `boolean` = false
+- `widthClass`: `string` = "w-62"
+- `topOffsetClass`: `string` = "top-16 h-[calc(100vh-64px)]"
+- `testId`: `string`
+Events: `(e: "close"): void`
+Slots: `header`, `default`, `footer`
+
+## BaseSidebarNavGroup
+Source: `src/components/base/sidebar/BaseSidebarNavGroup.vue` | Group: `base`
+Props:
+- `label` (required): `string`
+- `count` (required): `number`
+- `loading`: `boolean` = false
+- `filterPlaceholder`: `string` = "Filter..."
+- `hiddenCount`: `number` = 0
+- `showMoreLabel`: `string` = "Show more"
+- `showFilter`: `boolean` = true
+- `open`: `boolean`
+- `filter`: `string`
+- `showAll`: `boolean`
+Events: `update:open`, `update:filter`, `update:showAll`
+Slots: `default`
+
+## BaseSidebarNavItem
+Source: `src/components/base/sidebar/BaseSidebarNavItem.vue` | Group: `base`
+Props:
+- `item` (required): `SidebarNavItem`
+- `defaultExpanded`: `boolean` = false
+- `toggleLabel`: `string` = "Toggle submenu"
+Events: `(e: "select", key: string): void`
+
+## BaseSortingMenu
+Source: `src/components/base/filter/BaseSortingMenu.vue` | Group: `base`
+Props:
+- `modelValue` (required): `SortValue<TOrder>`
+- `options` (required): `SortOption[]`
+- `buttonLabel`: `string`
+- `disabled`: `boolean` = false
+- `btnClass`: `string` = ""
+- `size`: `"xxs" | "xs" | "sm" | "md" | "lg"` = "md"
+Events: `(e: "update:modelValue", value: SortValue<TOrder>): void`
+
+## BaseStatGroup
+Source: `src/components/base/stat/BaseStatGroup.vue` | Group: `base`
+Props:
+- `items` (required): `StatGroupItem<TKey>[]`
+- `activeKey` (required): `TKey | TAllKey | null`
+- `allKey`: `TAllKey`
+- `columns`: `number` = 4
+- `static`: `boolean` = false
+Events: `(e: "update:active-key", key: TKey | TAllKey): void`
+
+## BaseStatusPage
+Source: `src/components/base/BaseStatusPage.vue` | Group: `base`
+Props:
+- `code` (required): `string`
+- `statusLabel` (required): `string`
+- `title` (required): `string`
+- `subtitle` (required): `string`
+- `path`: `string`
+- `icon`: `Component`
+- `tone`: `"primary" | "danger"` = "primary"
+- `actionLabel`: `string`
+- `showAction`: `boolean` = true
+Events: `(e: "action"): void`
+Slots: `logo`, `header-actions`, `actions`
+
+## BaseStatWidget
+Source: `src/components/base/stat/BaseStatWidget.vue` | Group: `base`
+Props:
+- `icon` (required): `Component`
+- `label` (required): `string`
+- `count`: `number | string` = 0
+- `loading`: `boolean` = false
+- `active`: `boolean` = false
+- `iconBg` (required): `string`
+- `iconColor` (required): `string`
+- `static`: `boolean` = false
+- `activeBg`: `string` = "var(--ui-surface)"
+- `activeBorder`: `string` = "var(--ui-border-200)"
+- `colSpanFull`: `boolean` = false
+Events: `(e: "click"): void`
+
+## BaseToastContainer
+Source: `src/components/base/toast/BaseToastContainer.vue` | Group: `base`
+
+## BaseToastItem
+Source: `src/components/base/toast/BaseToastItem.vue` | Group: `base`
+Props:
+- `toast` (required): `ToastItem`
+Events: `(e: "close", id: string): void`
+
+## BaseUnsavedChangesDialog
+Source: `src/components/base/dialog/BaseUnsavedChangesDialog.vue` | Group: `base`
+Props:
+- `saving`: `boolean` = false
+- `title`: `string`
+- `description`: `string`
+- `discardLabel`: `string`
+- `stayLabel`: `string`
+- `saveLabel`: `string`
+- `modelValue`: `boolean`
+Events: `update:modelValue`, `(e: "stay"): void`, `(e: "discard"): void`, `(e: "save"): void`
+
+## BaseUploadDropzone
+Source: `src/components/base/media/BaseUploadDropzone.vue` | Group: `base`
+Props:
+- `isDragging`: `boolean` = false
+- `canAddMore`: `boolean` = true
+- `hasItems`: `boolean` = false
+- `disabled`: `boolean` = false
+- `error`: `string | null`
+- `icon`: `Component`
+- `iconSize`: `number` = 28
+- `scrollOffsetY`: `number` = 10
+- `compactButtonWidthClass`: `string` = "w-35"
+- `rowClass`: `string` = "gap-3 py-1"
+- `containerClass`: `string` = "gap-1.5"
+- `hideErrorWhileDragging`: `boolean` = false
+- `addAriaLabel`: `string`
+Events: `add: []`, `dragenter: [event: DragEvent]`, `dragleave: [event: DragEvent]`, `dragover: [event: DragEvent]`, `drop: [event: DragEvent]`
+Slots: `default`, `after`, `footer`
+
+## DataToolbar
+Source: `src/components/blocks/DataToolbar.vue` | Group: `blocks`
+Props:
+- `ui`: `UiParts<"DataToolbar">`
+- `placeholder` (required): `string`
+- `modelValue` (required): `string`
+Events: `update:modelValue`
+Slots: `leading`, `default`
+UI parts: `root`, `search`, `actions`
+
+## FormSection
+Source: `src/components/blocks/FormSection.vue` | Group: `blocks`
+Props:
+- `ui`: `UiParts<"FormSection">`
+- `title` (required): `string`
+- `description`: `string`
+Slots: `header`, `default`, `footer`
+UI parts: `root`, `header`, `body`, `footer`
+
+## HeroSection
+Source: `src/components/blocks/HeroSection.vue` | Group: `blocks`
+Props:
+- `ui`: `UiParts<"HeroSection">`
+- `title` (required): `string`
+- `description`: `string`
+Slots: `eyebrow`, `default`, `media`
+UI parts: `root`, `title`, `description`, `actions`, `media`
+
+## MetricCard
+Source: `src/components/blocks/MetricCard.vue` | Group: `blocks`
+Props:
+- `ui`: `UiParts<"MetricCard">`
+- `label` (required): `string`
+- `value` (required): `string | number`
+- `detail`: `string`
+Slots: `icon`, `value`, `default`
+UI parts: `root`, `label`, `value`, `detail`
+
+## PricingCard
+Source: `src/components/blocks/PricingCard.vue` | Group: `blocks`
+Props:
+- `ui`: `UiParts<"PricingCard">`
+- `title` (required): `string`
+- `price` (required): `string`
+- `features` (required): `readonly string[]`
+Slots: `suffix`, `default`
+UI parts: `root`, `price`, `features`, `footer`
+
+## SettingsRow
+Source: `src/components/blocks/SettingsRow.vue` | Group: `blocks`
+Props:
+- `ui`: `UiParts<"SettingsRow">`
+- `title` (required): `string`
+- `description`: `string`
+Slots: `title`, `default`
+UI parts: `root`, `title`, `description`, `control`
+
+## SkeletonLine
+Source: `src/components/skeleton/SkeletonLine.vue` | Group: `skeleton`
+Props:
+- `class`: `string` = ""
+- `rounded`: `string` = "rounded-md"
+
+## SplitLayout
+Source: `src/components/layouts/SplitLayout.vue` | Group: `layouts`
+Props:
+- `ui`: `UiParts<"SplitLayout">`
+- `variant`: `"start" | "end" | "centered"` = "start"
+Slots: `panel`, `default`
+UI parts: `root`, `panel`, `main`
+
+## UiAlert
+Source: `src/components/ui/UiAlert.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"Alert">`
+- `color`: `| "secondary" | (string & Record<never, never>) | "primary" | "neutral" | "success" | "warning" | "danger" | "info"`
+- `variant`: `"soft" | "solid" | "outline" | "accent"`
+- `title`: `string`
+- `icon`: `Component | false`
+- `closable`: `boolean` = false
+- `class`: `HTMLAttributes["class"]`
+Events: `(e: "close"): void`
+Slots: `default`
+UI parts: `root`, `title`, `body`, `icon`, `close`
+
+## UiAnimatedNumber
+Source: `src/components/ui/UiAnimatedNumber.vue` | Group: `ui`
+Props:
+- `value` (required): `number`
+- `duration`: `number` = 560
+- `locale`: `string`
+- `format`: `Intl.NumberFormatOptions`
+
+## UiAvatar
+Source: `src/components/ui/UiAvatar.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"Avatar">`
+- `src`: `string | null` = null
+- `alt`: `string` = "User avatar"
+- `compact`: `boolean` = false
+- `isUploading`: `boolean` = false
+- `actionMode`: `"upload" | "click"` = "upload"
+- `sizeClass`: `string` = "size-30"
+- `hoverIconSize`: `number` = 32
+- `changeLabel`: `string`
+- `viewLabel`: `string`
+Events: `(e: "upload", file: File): void`, `(e: "click", event: MouseEvent): void`
+Slots: `fallback`
+UI parts: `image`, `fallback`, `root`
+
+## UiButton
+Source: `src/components/ui/UiButton.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"Button">`
+- `type`: `"button" | "submit" | "reset"` = "button"
+- `color`: `| "secondary" | (string & Record<never, never>) | "primary" | "neutral" | "success" | "warning" | "danger" | "info"`
+- `variant`: `"solid" | "soft" | "outline" | "ghost" | "link"`
+- `size`: `"xxs" | "xs" | "sm" | "md" | "lg"`
+- `disabled`: `boolean` = false
+- `loading`: `boolean` = false
+- `to`: `ButtonRouteLocation`
+- `href`: `string`
+- `icon`: `boolean | Component` = false
+- `prependIcon`: `Component`
+- `appendIcon`: `Component`
+- `iconSize`: `number` = 18
+- `title`: `string`
+- `ariaLabel`: `string`
+Events: `(e: "click", event: MouseEvent): void`
+Slots: `default`, `icon-left`, `icon-right`
+UI parts: `root`, `icon`, `label`
+
+## UiCard
+Source: `src/components/ui/UiCard.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"Card">`
+- `variant`: `"flat" | "outlined" | "elevated" | "tinted" | "glass"`
+- `padding`: `boolean`
+- `class`: `string`
+Slots: `header`, `default`, `footer`
+UI parts: `root`, `header`, `body`, `footer`
+
+## UiCheckbox
+Source: `src/components/ui/UiCheckbox.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"Checkbox">`
+- `id`: `string`
+- `disabled`: `boolean` = false
+- `class`: `string`
+- `modelValue`: `boolean`
+Events: `update:modelValue`
+UI parts: `indicator`, `root`
+
+## UiColorPicker
+Source: `src/components/ui/UiColorPicker.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"ColorPicker">`
+- `label`: `string`
+- `presets`: `readonly string[]` = () => []
+- `disabled`: `boolean` = false
+- `showRgb`: `boolean` = false
+- `size`: `"sm" | "md" | "lg"` = "md"
+- `align`: `"start" | "center" | "end"`
+- `side`: `"top" | "bottom" | "left" | "right"` = "bottom"
+- `testId`: `string`
+- `modelValue`: `string`
+Events: `update:modelValue`
+Slots: `trigger`
+UI parts: `label`, `trigger`, `content`
+
+## UiDataTable
+Source: `src/components/ui/UiDataTable.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"DataTable">`
+- `columns` (required): `TableColumn[]`
+- `rows` (required): `T[]`
+- `rowKey`: `string` = "_id"
+- `loading`: `boolean` = false
+- `skeletonRows`: `number` = 5
+- `emptyIcon`: `Component`
+- `emptyTitle`: `string`
+- `emptyDescription`: `string`
+- `sortBy`: `string`
+- `sortDirection`: `"asc" | "desc"`
+- `desktopClickable`: `boolean` = true
+- `tableClass`: `string`
+- `mobileBreakpoint`: `"sm" | "md" | "lg"` = "sm"
+Events: `(e: "row-click", row: T): void`, `(e: "update:sort", sort: DataTableSort): void`
+Slots: `empty-action`, `rows`, ``cell-${col.key}``, `mobile-rows`, `mobile-row`
+UI parts: `root`, `table`, `head`, `row`, `cell`, `mobileRow`
+
+## UiDataTableSkeleton
+Source: `src/components/skeleton/UiDataTableSkeleton.vue` | Group: `skeleton`
+Props:
+- `rows`: `number` = 5
+- `cols`: `number` = 4
+- `hasAvatar`: `boolean` = false
+- `mobileBreakpoint`: `"sm" | "md" | "lg"` = "sm"
+
+## UiDatePicker
+Source: `src/components/ui/UiDatePicker.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"DatePicker">`
+- `id`: `string`
+- `label`: `string`
+- `min`: `string`
+- `max`: `string`
+- `disabled`: `boolean` = false
+- `readonly`: `boolean` = false
+- `error`: `string`
+- `size`: `"sm" | "md" | "lg"`
+- `locale`: `string`
+- `class`: `HTMLAttributes["class"]`
+- `modelValue`: `string`
+Events: `update:modelValue`
+UI parts: `label`, `content`, `error`, `root`, `trigger`
+
+## UiDateRangeCalendar
+Source: `src/components/ui/UiDateRangeCalendar.vue` | Group: `ui`
+Props:
+- `from` (required): `string`
+- `to` (required): `string`
+- `maxDays`: `number` = 366
+- `minDate`: `string`
+- `maxDate`: `string`
+- `presets`: `readonly DateRangePreset[]`
+- `testId`: `string`
+- `locale`: `string`
+- `presetAnchor`: `"start" | "end"` = "end"
+- `numberOfMonths`: `number`
+- `autoApply`: `boolean` = true
+Events: `(e: "update:from", value: string): void`, `(e: "update:to", value: string): void`, `(e: "apply", from: string, to: string): void`, `(e: "select-complete", from: string, to: string): void`
+
+## UiDateRangePicker
+Source: `src/components/ui/UiDateRangePicker.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"DateRangePicker">`
+- `from` (required): `string`
+- `to` (required): `string`
+- `maxDays`: `number` = 366
+- `minDate`: `string`
+- `maxDate`: `string`
+- `presets`: `readonly DateRangePreset[]`
+- `testId`: `string`
+- `side`: `"top" | "right" | "bottom" | "left"` = "bottom"
+- `align`: `"start" | "center" | "end"`
+- `locale`: `string`
+- `presetAnchor`: `"start" | "end"` = "end"
+- `triggerClass`: `string`
+- `contentClass`: `string`
+- `numberOfMonths`: `number`
+- `autoApply`: `boolean` = true
+- `closeOnSelect`: `boolean` = true
+- `open`: `boolean`
+Events: `update:open`, `(e: "update:from", value: string): void`, `(e: "update:to", value: string): void`, `(e: "apply", from: string, to: string): void`
+UI parts: `trigger`, `content`
+
+## UiDialog
+Source: `src/components/ui/UiDialog.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"Dialog">`
+- `maxWidth`: `string`
+- `backdrop`: `"dim" | "blur"`
+- `zIndex`: `string` = "z-[60]"
+- `customClass`: `string` = ""
+- `preventOpenAutoFocus`: `boolean` = false
+- `persistent`: `boolean` = false
+- `testId`: `string`
+- `modelValue`: `boolean`
+Events: `update:modelValue`
+Slots: `default`
+UI parts: `content`, `overlay`
+
+## UiDropdown
+Source: `src/components/ui/UiDropdown.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"Dropdown">`
+- `items` (required): `UiDropdownItem[]`
+- `disabled`: `boolean` = false
+- `align`: `"start" | "center" | "end"`
+- `size`: `"xs" | "sm" | "md" | "lg"` = "md"
+- `sideOffset`: `number` = 6
+- `minWidthClass`: `string` = "min-w-40"
+- `triggerClass`: `string`
+- `contentClass`: `string` = ""
+- `ariaLabel`: `string` = "Actions"
+- `testId`: `string`
+Events: `select: [value: string]`
+Slots: `trigger`
+UI parts: `trigger`, `content`, `item`, `label`, `separator`
+
+## UiIcon
+Source: `src/components/ui/UiIcon.vue` | Group: `ui`
+Props:
+- `icon` (required): `Component`
+- `size`: `number` = 18
+- `strokeWidth`: `number`
+
+## UiInput
+Source: `src/components/ui/UiInput.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"Input">`
+- `as`: `string | Component` = "input"
+- `asChild`: `boolean`
+- `type`: `HTMLInputElement["type"]` = "text"
+- `id`: `string`
+- `placeholder`: `string`
+- `disabled`: `boolean` = false
+- `class`: `HTMLAttributes["class"]`
+- `label`: `string`
+- `error`: `string`
+- `size`: `"sm" | "md" | "lg"`
+- `variant`: `"outlined" | "filled" | "underlined" | "ghost"`
+- `leadingIcon`: `Component`
+- `modelValue`: `string`
+Events: `update:modelValue`
+Slots: `trailing`
+UI parts: `root`, `label`, `field`, `input`, `error`
+
+## UiLocaleButton
+Source: `src/components/ui/UiLocaleButton.vue` | Group: `ui`
+Props:
+- `locales` (required): `readonly T[]`
+- `selectedLocale`: `string` = ""
+- `label`: `string`
+- `color`: `| "secondary" | (string & Record<never, never>) | "primary" | "neutral" | "success" | "warning" | "danger" | "info"`
+- `variant`: `"solid" | "soft" | "outline" | "ghost" | "link"` = "ghost"
+- `size`: `"xxs" | "xs" | "sm" | "md" | "lg"` = "sm"
+- `title`: `string`
+- `ariaLabel`: `string`
+- `dialogTitle`: `string`
+- `dialogHint`: `string`
+- `dialogVariant`: `"simple" | "detailed"` = "simple"
+- `showFlags`: `boolean` = false
+- `excludedLocales`: `readonly string[]` = () => []
+- `groupBy`: `(items: readonly T[], search: string) => OptionPickerGroup<T>[]`
+- `modelValue`: `boolean`
+Events: `update:modelValue`, `select: [locale: T]`
+
+## UiLocaleFlag
+Source: `src/components/ui/UiLocaleFlag.vue` | Group: `ui`
+Props:
+- `code`: `string | number | null` = ""
+- `size`: `"sm" | "md"` = "md"
+
+## UiPhoneInput
+Source: `src/components/ui/UiPhoneInput.vue` | Group: `ui`
+Props:
+- `code`: `T | null`
+- `number`: `string`
+- `ui`: `UiParts<"PhoneInput">`
+- `searchPlaceholder`: `string`
+- `codeTestId`: `string`
+- `numberTestId`: `string`
+- `numberName`: `string`
+- `id`: `string`
+- `label`: `string`
+- `placeholder`: `string`
+- `options` (required): `T[]`
+- `loading`: `boolean` = false
+- `hasMore`: `boolean` = false
+- `disabled`: `boolean` = false
+- `codeError`: `string`
+- `numberError`: `string`
+Events: `update:code`, `update:number`, `search: [query: string]`, `loadMore: []`
+UI parts: `root`, `label`, `input`, `content`, `error`
+
+## UiPillGroup
+Source: `src/components/ui/UiPillGroup.vue` | Group: `ui`
+Props:
+- `modelValue`: `string` = ""
+- `options` (required): `PillGroupOption[]`
+- `variant`: `"filter" | "editor"` = "filter"
+- `selectedValues`: `readonly string[]`
+- `disabledValues`: `readonly string[]` = () => []
+- `mutedValues`: `readonly string[]` = () => []
+Events: `(e: "update:modelValue", value: string): void`, `(e: "toggle", value: string): void`
+Slots: `prefix`, `suffix`
+
+## UiPinInput
+Source: `src/components/ui/UiPinInput.vue` | Group: `ui`
+Props:
+- `modelValue`: `string` = ""
+- `length`: `number` = DEFAULT_LENGTH
+- `disabled`: `boolean` = false
+- `error`: `boolean` = false
+- `success`: `boolean` = false
+- `autofocus`: `boolean` = false
+Events: `"update:modelValue": [value: string]`, `complete: [code: string]`, `focus: [index: number]`
+
+## UiProgressBar
+Source: `src/components/ui/UiProgressBar.vue` | Group: `ui`
+Props:
+- `class`: `string` = ""
+- `height`: `string` = "h-0.5"
+- `ariaLabel`: `string`
+
+## UiRadioGroup
+Source: `src/components/ui/UiRadioGroup.vue` | Group: `ui`
+Props:
+- `label`: `string`
+- `disabled`: `boolean`
+- `orientation`: `"horizontal" | "vertical"`
+- `modelValue`: `string | null`
+Events: `update:modelValue`
+Slots: `default`
+
+## UiRadioOption
+Source: `src/components/ui/UiRadioOption.vue` | Group: `ui`
+Props:
+- `value` (required): `string`
+- `clearable`: `boolean`
+- `checked`: `boolean`
+- `disabled`: `boolean`
+Events: `clear: []`
+Slots: `default`
+
+## UiRange
+Source: `src/components/ui/UiRange.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"Range">`
+- `min` (required): `number`
+- `max` (required): `number`
+- `mode` (required): `"single" | "range"`
+- `label` (required): `string`
+- `step`: `number` = 1
+- `disabled`: `boolean` = false
+- `class`: `HTMLAttributes["class"]`
+- `trackClass`: `HTMLAttributes["class"]`
+- `rangeClass`: `HTMLAttributes["class"]`
+- `thumbClass`: `HTMLAttributes["class"]`
+- `minLabel`: `string`
+- `maxLabel`: `string`
+- `testId`: `string`
+- `modelValue` (required): `number | [number, number]`
+Events: `valueCommit: [value: number | [number, number]]`, `update:modelValue`
+UI parts: `thumb`, `root`, `track`, `range`
+
+## UiReveal
+Source: `src/components/ui/UiReveal.vue` | Group: `ui`
+Props:
+- `name`: `"fade" | "slide-up" | "scale"` = "slide-up"
+Slots: `default`
+
+## UiScrollBlock
+Source: `src/components/ui/UiScrollBlock.vue` | Group: `ui`
+Props:
+- `type`: `"auto" | "always" | "scroll" | "hover"` = "hover"
+- `orientation`: `"vertical" | "horizontal" | "both"` = "vertical"
+- `width`: `string`
+- `height`: `string`
+- `maxHeight`: `string`
+- `offsetX`: `number` = 0
+- `offsetY`: `number` = 0
+- `class`: `HTMLAttributes["class"]`
+- `viewportClass`: `HTMLAttributes["class"]`
+Slots: `default`
+
+## UiSearchSelect
+Source: `src/components/ui/UiSearchSelect.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"SearchSelect">`
+- `options` (required): `SearchSelectOption[]`
+- `id`: `string`
+- `label`: `string`
+- `placeholder`: `string`
+- `searchPlaceholder`: `string`
+- `selectedLabel`: `string`
+- `disabled`: `boolean` = false
+- `loading`: `boolean` = false
+- `serverFilter`: `boolean` = false
+- `error`: `string`
+- `allowCustom`: `boolean` = false
+- `testId`: `string`
+- `portalTarget`: `HTMLElement`
+- `clearable`: `boolean` = true
+- `modelValue`: `string`
+Events: `update:modelValue`, `select: [option: SearchSelectOption]`, `search: [query: string]`, `clear: []`
+UI parts: `root`, `label`, `error`
+
+## UiSelect
+Source: `src/components/ui/UiSelect.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"Select">`
+- `label`: `string`
+- `hideLabel`: `boolean` = false
+- `error`: `string`
+- `id`: `string`
+- `options` (required): `UiSelectOption[]`
+- `placeholder`: `string`
+- `selectedLabel`: `string`
+- `searchPlaceholder`: `string`
+- `searchable`: `boolean` = false
+- `width`: `string` = "w-fit"
+- `minWidth`: `string` = "160px"
+- `disabled`: `boolean` = false
+- `size`: `"sm" | "md" | "lg"`
+- `triggerClass`: `HTMLAttributes["class"]`
+- `prependIcon`: `Component`
+- `testId`: `string`
+- `portalTarget`: `HTMLElement`
+- `modelValue`: `string`
+- `open`: `boolean`
+Events: `closeAutoFocus: [event: Event]`, `update:modelValue`, `update:open`
+UI parts: `root`, `label`, `trigger`, `content`, `option`, `indicator`, `error`
+
+## UiSpinner
+Source: `src/components/ui/UiSpinner.vue` | Group: `ui`
+Props:
+- `size`: `number` = 64
+- `class`: `string`
+- `ariaLabel`: `string`
+
+## UiStatusBadge
+Source: `src/components/ui/UiStatusBadge.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"StatusBadge">`
+- `label` (required): `string`
+- `color`: `| "secondary" | (string & Record<never, never>) | "primary" | "neutral" | "success" | "warning" | "danger" | "info"`
+- `variant`: `"solid" | "soft" | "outline" | "dot"`
+- `size`: `"xxs" | "xs" | "sm" | "md"`
+UI parts: `root`, `dot`
+
+## UiSwitch
+Source: `src/components/ui/UiSwitch.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"Switch">`
+- `id`: `string`
+- `disabled`: `boolean` = false
+- `label`: `string`
+- `class`: `string`
+- `modelValue`: `boolean`
+Events: `update:modelValue`
+Slots: `default`
+UI parts: `root`, `label`, `thumb`, `track`
+
+## UiTable
+Source: `src/components/ui/table/UiTable.vue` | Group: `ui`
+Props:
+- `class`: `string`
+Slots: `default`
+
+## UiTableBody
+Source: `src/components/ui/table/UiTableBody.vue` | Group: `ui`
+Props:
+- `class`: `string`
+Slots: `default`
+
+## UiTableCell
+Source: `src/components/ui/table/UiTableCell.vue` | Group: `ui`
+Props:
+- `class`: `string`
+- `colspan`: `number`
+Slots: `default`
+
+## UiTableHead
+Source: `src/components/ui/table/UiTableHead.vue` | Group: `ui`
+Props:
+- `class`: `string`
+Slots: `default`
+
+## UiTableHeader
+Source: `src/components/ui/table/UiTableHeader.vue` | Group: `ui`
+Props:
+- `class`: `string | Record<string, boolean>`
+Slots: `default`
+
+## UiTableRow
+Source: `src/components/ui/table/UiTableRow.vue` | Group: `ui`
+Props:
+- `class`: `string`
+Slots: `default`
+
+## UiTabStrip
+Source: `src/components/ui/UiTabStrip.vue` | Group: `ui`
+Props:
+- `modelValue` (required): `string`
+- `options` (required): `TabStripOption[]`
+- `fullWidth`: `boolean` = false
+- `rounded`: `"xs" | "sm" | "md" | "lg" | "full"` = "full"
+- `size`: `"sm" | "md"` = "sm"
+Events: `"update:modelValue": [value: string]`
+
+## UiTextarea
+Source: `src/components/ui/UiTextarea.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"Textarea">`
+- `as`: `string | Component` = "textarea"
+- `asChild`: `boolean`
+- `id`: `string`
+- `placeholder`: `string`
+- `rows`: `number`
+- `disabled`: `boolean` = false
+- `resize`: `"none" | "vertical" | "horizontal" | "both"`
+- `class`: `HTMLAttributes["class"]`
+- `label`: `string`
+- `error`: `string`
+- `leadingIcon`: `Component`
+- `modelValue`: `string`
+Events: `update:modelValue`
+Slots: `trailing`
+UI parts: `error`, `label`, `root`, `input`
+
+## UiTimePicker
+Source: `src/components/ui/UiTimePicker.vue` | Group: `ui`
+Props:
+- `ui`: `UiParts<"TimePicker">`
+- `id`: `string`
+- `label`: `string`
+- `min`: `string`
+- `max`: `string`
+- `disabled`: `boolean` = false
+- `readonly`: `boolean` = false
+- `error`: `string`
+- `invalid`: `boolean` = false
+- `size`: `"sm" | "md" | "lg"`
+- `minuteStep`: `number` = 5
+- `title`: `string`
+- `locale`: `string`
+- `class`: `HTMLAttributes["class"]`
+- `modelValue`: `string`
+- `open`: `boolean`
+Events: `update:modelValue`, `update:open`
+UI parts: `label`, `error`, `root`, `trigger`
+
+## UiTooltip
+Source: `src/components/ui/UiTooltip.vue` | Group: `ui`
+Props:
+- `content`: `string`
+- `side`: `"top" | "bottom" | "left" | "right"` = "top"
+- `delayDuration`: `number` = 250
+- `testId`: `string`
+Slots: `default`
+
+## UiTransition
+Source: `src/components/ui/UiTransition.vue` | Group: `ui`
+Props:
+- `name`: `"fade" | "slide-up" | "scale"` = "fade"
+- `appear`: `boolean` = true
+Slots: `default`

@@ -8,7 +8,8 @@ import type {
   ButtonVariant,
   OptionPickerGroup,
   OptionPickerItem,
-  OptionPickerVariant
+  OptionPickerVariant,
+  UiColor
 } from "../../types"
 import BaseOptionPickerDialog from "../base/dialog/BaseOptionPickerDialog.vue"
 import UiButton from "./UiButton.vue"
@@ -21,6 +22,7 @@ const props = withDefaults(
     locales: readonly T[]
     selectedLocale?: string
     label?: string
+    color?: UiColor
     variant?: ButtonVariant
     size?: ButtonSize
     title?: string
@@ -33,6 +35,7 @@ const props = withDefaults(
     groupBy?: (items: readonly T[], search: string) => OptionPickerGroup<T>[]
   }>(),
   {
+    color: undefined,
     selectedLocale: "",
     label: undefined,
     variant: "ghost",
@@ -61,11 +64,21 @@ const resolvedTitle = computed(() => props.title ?? messages.value.localePicker.
 const resolvedAriaLabel = computed(() => props.ariaLabel ?? props.label ?? resolvedTitle.value)
 const resolvedDialogTitle = computed(() => props.dialogTitle ?? messages.value.localePicker.title)
 const resolvedDialogHint = computed(() => props.dialogHint ?? messages.value.localePicker.hint)
-const buttonClass = computed(() =>
-  cn(!props.label && "size-8 overflow-hidden", attrs.class as string)
-)
-
 const showTriggerFlag = computed(() => Boolean(props.showFlags && props.selectedLocale))
+
+const buttonClass = computed(() =>
+  cn(
+    !props.label && "overflow-hidden",
+    showTriggerFlag.value &&
+      props.label &&
+      (props.size === "lg"
+        ? "ps-(--ui-control-inset-lg) pe-(--ui-control-px-lg)"
+        : props.size === "md"
+          ? "ps-(--ui-control-inset-md) pe-(--ui-control-px-md)"
+          : "ps-(--ui-control-inset-sm) pe-(--ui-control-px-sm)"),
+    attrs.class as string
+  )
+)
 
 const handleOpenDialog = () => {
   open.value = true
@@ -79,10 +92,11 @@ const handleSelect = (locale: T) => {
 <template>
   <ui-button
     v-bind="attrs"
+    :color="props.color"
     :variant="props.variant"
     :size="props.size"
     :class="buttonClass"
-    :icon="!props.label && !showTriggerFlag ? Globe : false"
+    :icon="!props.label && !showTriggerFlag ? Globe : !props.label"
     :prepend-icon="props.label && !showTriggerFlag ? Globe : undefined"
     :aria-label="resolvedAriaLabel"
     :title="resolvedTitle"

@@ -205,7 +205,7 @@ watch(
               {{ messages.common.cancel }}
             </ui-button>
             <ui-button
-              variant="primary"
+              variant="solid"
               size="sm"
               @click="handleApply"
             >

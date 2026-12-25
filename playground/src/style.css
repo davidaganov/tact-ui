@@ -2,5 +2,4 @@
 @import "../../src/styles/tokens.css";
 @import "../../src/styles/theme-base.css";
 @import "tw-animate-css";
-@import "simplebar-vue/dist/simplebar.min.css";
 @source "../../src";

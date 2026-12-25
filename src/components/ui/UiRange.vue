@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, type HTMLAttributes } from "vue"
 import { SliderRange, SliderRoot, SliderThumb, SliderTrack } from "reka-ui"
-import { cn } from "../../lib/cn"
+import { useUiParts } from "../../composables/useUiParts"
+import type { UiParts } from "../../types"
 
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"Range">
     min: number
     max: number
     mode: "single" | "range"
@@ -20,6 +22,7 @@ const props = withDefaults(
     testId?: string
   }>(),
   {
+    ui: undefined,
     step: 1,
     disabled: false,
     class: undefined,
@@ -31,6 +34,7 @@ const props = withDefaults(
     testId: undefined
   }
 )
+const part = useUiParts("Range", props)
 
 const emit = defineEmits<{
   valueCommit: [value: number | [number, number]]
@@ -84,8 +88,8 @@ const handleValueCommit = (values: number[]) => {
 <template>
   <slider-root
     v-model="sliderValue"
-    class="relative flex h-8 w-full touch-none select-none items-center data-disabled:opacity-50"
-    :class="props.class"
+    class="relative flex h-8 w-full touch-none items-center select-none data-disabled:cursor-not-allowed data-disabled:opacity-50"
+    :class="part('root', props.class)"
     :min="props.min"
     :max="props.max"
     :step="props.step"
@@ -94,12 +98,12 @@ const handleValueCommit = (values: number[]) => {
     @value-commit="handleValueCommit"
   >
     <slider-track
-      class="bg-primary/20 relative h-1.5 grow rounded-full"
-      :class="props.trackClass"
+      class="bg-primary/20 relative h-1.5 grow cursor-pointer rounded-full data-disabled:cursor-not-allowed"
+      :class="part('track', props.trackClass)"
     >
       <slider-range
         class="bg-primary absolute h-full rounded-full"
-        :class="props.rangeClass"
+        :class="part('range', props.rangeClass)"
       />
     </slider-track>
     <slider-thumb
@@ -107,8 +111,9 @@ const handleValueCommit = (values: number[]) => {
       :key="thumbLabel"
       :aria-label="thumbLabel"
       :class="
-        cn(
-          'border-primary bg-surface focus-visible:ring-primary/40 block size-5 rounded-full border-2 shadow-1 focus-visible:ring-2 focus-visible:outline-none',
+        part(
+          'thumb',
+          'border-primary bg-surface focus-visible:ring-primary/40 shadow-1 block size-5 cursor-grab rounded-full border-2 active:cursor-grabbing data-disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:outline-none',
           props.thumbClass
         )
       "

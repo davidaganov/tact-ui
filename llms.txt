@@ -1,0 +1,127 @@
+# Pure UI
+
+> Themeable Vue 3 + Reka UI + Tailwind CSS v4 component library and framework-agnostic design system (OKLCH palettes, WCAG 2.2 + APCA contrast, concentric radii, unified 4px control sizing, overlay scrollbars, pointer-aware focus).
+
+## Documentation & Reference
+- [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md): Stack-agnostic design contract (control height scale, concentric radius math, Safe Area, OKLCH + APCA rules, cursor/focus/scrollbar rules). Use when porting Pure UI principles to another stack or keeping it as a non-dependency reference.
+- [llms-full.txt](./llms-full.txt): Complete compact API reference for all exported Vue components (props, types, defaults, events, slots, ui parts).
+- [tokens.json](./tokens.json): Machine-readable JSON export of all 8 presets, semantic colors, and resolved CSS tokens.
+- [AGENTS.md](./AGENTS.md): Repository rules and QA commands (`test:ui`, `test:a11y`, `test:geometry`, `check:pkg`, `check:size`).
+- [skills/pure-ui/SKILL.md](./skills/pure-ui/SKILL.md): Portable Agent Skill supporting both direct package consumption and reference-only usage.
+
+## Quick Setup (Vue / Nuxt)
+```ts
+import "pure-ui/theme.css"
+import { AppKitProvider, UiButton, resolveUiTheme } from "pure-ui"
+```
+
+## Provider & Setup
+- [AppKitProvider](./src/components/app/AppKitProvider.vue): Primitive component.
+
+## Core Primitives
+- [UiAlert](./src/components/ui/UiAlert.vue): Props: color, variant, title, icon, closable; ui parts: root, title, body, icon, close.
+- [UiAnimatedNumber](./src/components/ui/UiAnimatedNumber.vue): Props: value, duration, locale, format.
+- [UiAvatar](./src/components/ui/UiAvatar.vue): Props: src, alt, compact, isUploading, actionMode, sizeClass; ui parts: image, fallback, root.
+- [UiButton](./src/components/ui/UiButton.vue): Props: type, color, variant, size, disabled, loading; ui parts: root, icon, label.
+- [UiCard](./src/components/ui/UiCard.vue): Props: variant, padding; ui parts: root, header, body, footer.
+- [UiCheckbox](./src/components/ui/UiCheckbox.vue): Props: disabled, modelValue; ui parts: indicator, root.
+- [UiColorPicker](./src/components/ui/UiColorPicker.vue): Props: label, presets, disabled, showRgb, size, align; ui parts: label, trigger, content.
+- [UiDataTable](./src/components/ui/UiDataTable.vue): Props: columns, rows, rowKey, loading, skeletonRows, emptyIcon; ui parts: root, table, head, row, cell, mobileRow.
+- [UiDatePicker](./src/components/ui/UiDatePicker.vue): Props: label, min, max, disabled, readonly, error; ui parts: label, content, error, root, trigger.
+- [UiDateRangeCalendar](./src/components/ui/UiDateRangeCalendar.vue): Props: from, to, maxDays, minDate, maxDate, presets.
+- [UiDateRangePicker](./src/components/ui/UiDateRangePicker.vue): Props: from, to, maxDays, minDate, maxDate, presets; ui parts: trigger, content.
+- [UiDialog](./src/components/ui/UiDialog.vue): Props: maxWidth, backdrop, zIndex, customClass, preventOpenAutoFocus, persistent; ui parts: content, overlay.
+- [UiDropdown](./src/components/ui/UiDropdown.vue): Props: items, disabled, align, size, sideOffset, minWidthClass; ui parts: trigger, content, item, label, separator.
+- [UiIcon](./src/components/ui/UiIcon.vue): Props: icon, size, strokeWidth.
+- [UiInput](./src/components/ui/UiInput.vue): Props: as, asChild, type, placeholder, disabled, label; ui parts: root, label, field, input, error.
+- [UiLocaleButton](./src/components/ui/UiLocaleButton.vue): Props: locales, selectedLocale, label, color, variant, size.
+- [UiLocaleFlag](./src/components/ui/UiLocaleFlag.vue): Props: code, size.
+- [UiPhoneInput](./src/components/ui/UiPhoneInput.vue): Props: code, number, searchPlaceholder, codeTestId, numberTestId, numberName; ui parts: root, label, input, content, error.
+- [UiPillGroup](./src/components/ui/UiPillGroup.vue): Props: modelValue, options, variant, selectedValues, disabledValues, mutedValues.
+- [UiPinInput](./src/components/ui/UiPinInput.vue): Props: modelValue, length, disabled, error, success, autofocus.
+- [UiProgressBar](./src/components/ui/UiProgressBar.vue): Props: height, ariaLabel.
+- [UiRadioGroup](./src/components/ui/UiRadioGroup.vue): Props: label, disabled, orientation, modelValue.
+- [UiRadioOption](./src/components/ui/UiRadioOption.vue): Props: value, clearable, checked, disabled.
+- [UiRange](./src/components/ui/UiRange.vue): Props: min, max, mode, label, step, disabled; ui parts: thumb, root, track, range.
+- [UiReveal](./src/components/ui/UiReveal.vue): Props: name.
+- [UiScrollBlock](./src/components/ui/UiScrollBlock.vue): Props: type, orientation, width, height, maxHeight, offsetX.
+- [UiSearchSelect](./src/components/ui/UiSearchSelect.vue): Props: options, label, placeholder, searchPlaceholder, selectedLabel, disabled; ui parts: root, label, error.
+- [UiSelect](./src/components/ui/UiSelect.vue): Props: label, hideLabel, error, options, placeholder, selectedLabel; ui parts: root, label, trigger, content, option, indicator, error.
+- [UiSpinner](./src/components/ui/UiSpinner.vue): Props: size, ariaLabel.
+- [UiStatusBadge](./src/components/ui/UiStatusBadge.vue): Props: label, color, variant, size; ui parts: root, dot.
+- [UiSwitch](./src/components/ui/UiSwitch.vue): Props: disabled, label, modelValue; ui parts: root, label, thumb, track.
+- [UiTable](./src/components/ui/table/UiTable.vue): Primitive component.
+- [UiTableBody](./src/components/ui/table/UiTableBody.vue): Primitive component.
+- [UiTableCell](./src/components/ui/table/UiTableCell.vue): Props: colspan.
+- [UiTableHead](./src/components/ui/table/UiTableHead.vue): Primitive component.
+- [UiTableHeader](./src/components/ui/table/UiTableHeader.vue): Primitive component.
+- [UiTableRow](./src/components/ui/table/UiTableRow.vue): Primitive component.
+- [UiTabStrip](./src/components/ui/UiTabStrip.vue): Props: modelValue, options, fullWidth, rounded, size.
+- [UiTextarea](./src/components/ui/UiTextarea.vue): Props: as, asChild, placeholder, rows, disabled, resize; ui parts: error, label, root, input.
+- [UiTimePicker](./src/components/ui/UiTimePicker.vue): Props: label, min, max, disabled, readonly, error; ui parts: label, error, root, trigger.
+- [UiTooltip](./src/components/ui/UiTooltip.vue): Props: content, side, delayDuration.
+- [UiTransition](./src/components/ui/UiTransition.vue): Props: name, appear.
+
+## Composite Patterns
+- [BaseAttachmentPreview](./src/components/base/media/BaseAttachmentPreview.vue): Props: name, url, file, mimeType, removable, editable.
+- [BaseAvatarDialog](./src/components/base/dialog/BaseAvatarDialog.vue): Props: avatarUrl, userName, userRole, isLoading, labels, modelValue.
+- [BaseBreadcrumb](./src/components/base/BaseBreadcrumb.vue): Props: items.
+- [BaseCollapse](./src/components/base/BaseCollapse.vue): Props: modelValue, summary, muted.
+- [BaseCommandPalette](./src/components/base/command-palette/BaseCommandPalette.vue): Props: labels, items, groupedItems, enabled, loading, inputTestId.
+- [BaseCommandPaletteTrigger](./src/components/base/command-palette/BaseCommandPaletteTrigger.vue): Props: placeholder, title, mobileLabel, mobileTestId.
+- [BaseConfirmDialog](./src/components/base/dialog/BaseConfirmDialog.vue): Props: modelValue, title, subtitle, confirmText, cancelText, loading.
+- [BaseDetailHeader](./src/components/base/detail/BaseDetailHeader.vue): Props: title, subtitle.
+- [BaseDetailSection](./src/components/base/detail/BaseDetailSection.vue): Props: title, icon, subtitle, card, fullHeight.
+- [BaseDrawer](./src/components/base/drawer/BaseDrawer.vue): Props: title, description, showBack, closeConfirm, closeConfirmText, fullScreen.
+- [BaseDrawerActions](./src/components/base/drawer/BaseDrawerActions.vue): Props: layout, gridCols, stickyMobile.
+- [BaseDrawerBody](./src/components/base/drawer/BaseDrawerBody.vue): Props: as.
+- [BaseDrawerHeader](./src/components/base/drawer/BaseDrawerHeader.vue): Props: title, description, showBack, fullScreen, isMobile.
+- [BaseEmptyState](./src/components/base/BaseEmptyState.vue): Props: icon, title, description.
+- [BaseEntityAvatar](./src/components/base/BaseEntityAvatar.vue): Props: label, src, size.
+- [BaseFilterBar](./src/components/base/filter/BaseFilterBar.vue): Props: padded, bordered.
+- [BaseFilterMenu](./src/components/base/filter/BaseFilterMenu.vue): Props: modelValue, fields, buttonLabel, disabled, btnClass, size.
+- [BaseFilterMenuField](./src/components/base/filter/BaseFilterMenuField.vue): Props: field, draftValues.
+- [BaseImageItem](./src/components/base/media/BaseImageItem.vue): Props: item, disabled, readonly, selectable, isSelected, canEdit.
+- [BaseImageManagerDialog](./src/components/base/media/BaseImageManagerDialog.vue): Props: items, title, buttonLabel, confirmLabel, columns, itemHeight.
+- [BaseImagePreviewDialog](./src/components/base/media/BaseImagePreviewDialog.vue): Props: modelValue, src, filename, alt.
+- [BaseImagesPanel](./src/components/base/media/BaseImagesPanel.vue): Props: items, layout, columns, itemHeight, itemWidth, mode.
+- [BaseImageUndoOverlay](./src/components/base/media/BaseImageUndoOverlay.vue): Props: modelValue, delaySeconds.
+- [BaseLoadingScreen](./src/components/base/BaseLoadingScreen.vue): Props: logoSrc, logoAlt, spinnerSize.
+- [BaseLogo](./src/components/base/BaseLogo.vue): Props: src, alt, to, component, link, inverted.
+- [BaseOfflineBanner](./src/components/base/BaseOfflineBanner.vue): Props: message.
+- [BaseOptionPickerDialog](./src/components/base/dialog/BaseOptionPickerDialog.vue): Props: items, excludedValues, selectedValue, title, hint, searchPlaceholder.
+- [BasePageHeader](./src/components/base/BasePageHeader.vue): Props: title, subtitle.
+- [BasePagination](./src/components/base/BasePagination.vue): Props: page, pageSize, total, disabled.
+- [BasePillSwitcher](./src/components/base/BasePillSwitcher.vue): Props: modelValue, items, variant, availableItems, publishedItems, modifiedItems.
+- [BaseResourceCard](./src/components/base/BaseResourceCard.vue): Props: title, keyLabel, description, icon, iconBg, iconColor.
+- [BaseSearchField](./src/components/base/filter/BaseSearchField.vue): Props: placeholder, maxWidth, size, inputClass, modelValue.
+- [BaseSectionHeader](./src/components/base/BaseSectionHeader.vue): Props: title, icon, iconBg, iconColor, iconSize, count.
+- [BaseSidebar](./src/components/base/sidebar/BaseSidebar.vue): Props: open, widthClass, topOffsetClass.
+- [BaseSidebarNavGroup](./src/components/base/sidebar/BaseSidebarNavGroup.vue): Props: label, count, loading, filterPlaceholder, hiddenCount, showMoreLabel.
+- [BaseSidebarNavItem](./src/components/base/sidebar/BaseSidebarNavItem.vue): Props: item, defaultExpanded, toggleLabel.
+- [BaseSortingMenu](./src/components/base/filter/BaseSortingMenu.vue): Props: modelValue, options, buttonLabel, disabled, btnClass, size.
+- [BaseStatGroup](./src/components/base/stat/BaseStatGroup.vue): Props: items, activeKey, allKey, columns, static.
+- [BaseStatusPage](./src/components/base/BaseStatusPage.vue): Props: code, statusLabel, title, subtitle, path, icon.
+- [BaseStatWidget](./src/components/base/stat/BaseStatWidget.vue): Props: icon, label, count, loading, active, iconBg.
+- [BaseToastContainer](./src/components/base/toast/BaseToastContainer.vue): Primitive component.
+- [BaseToastItem](./src/components/base/toast/BaseToastItem.vue): Props: toast.
+- [BaseUnsavedChangesDialog](./src/components/base/dialog/BaseUnsavedChangesDialog.vue): Props: saving, title, description, discardLabel, stayLabel, saveLabel.
+- [BaseUploadDropzone](./src/components/base/media/BaseUploadDropzone.vue): Props: isDragging, canAddMore, hasItems, disabled, error, icon.
+
+## Blocks
+- [ActivityFeed](./src/components/blocks/ActivityFeed.vue): Props: items; ui parts: root, item, marker, body.
+- [AuthForm](./src/components/blocks/AuthForm.vue): Props: emailLabel, passwordLabel, submitLabel, loading, error; ui parts: root, fields, submit.
+- [DataToolbar](./src/components/blocks/DataToolbar.vue): Props: placeholder, modelValue; ui parts: root, search, actions.
+- [FormSection](./src/components/blocks/FormSection.vue): Props: title, description; ui parts: root, header, body, footer.
+- [HeroSection](./src/components/blocks/HeroSection.vue): Props: title, description; ui parts: root, title, description, actions, media.
+- [MetricCard](./src/components/blocks/MetricCard.vue): Props: label, value, detail; ui parts: root, label, value, detail.
+- [PricingCard](./src/components/blocks/PricingCard.vue): Props: title, price, features; ui parts: root, price, features, footer.
+- [SettingsRow](./src/components/blocks/SettingsRow.vue): Props: title, description; ui parts: root, title, description, control.
+
+## Layouts
+- [AppShell](./src/components/layouts/AppShell.vue): Props: variant; ui parts: root, header, navigation, main, aside, footer.
+- [SplitLayout](./src/components/layouts/SplitLayout.vue): Props: variant; ui parts: root, panel, main.
+
+## Loading & Skeletons
+- [SkeletonLine](./src/components/skeleton/SkeletonLine.vue): Props: rounded.
+- [UiDataTableSkeleton](./src/components/skeleton/UiDataTableSkeleton.vue): Props: rows, cols, hasAvatar, mobileBreakpoint.

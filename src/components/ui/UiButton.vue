@@ -2,38 +2,43 @@
 import { type Component, computed, h, useAttrs, useSlots } from "vue"
 import { cva } from "class-variance-authority"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { useUiParts } from "../../composables/useUiParts"
+import { colorClasses, toneStyle } from "../../lib/appearance"
 import { cn } from "../../lib/cn"
-import type { ButtonRouteLocation, ButtonSize, ButtonType, ButtonVariant } from "../../types"
+import type {
+  ButtonRouteLocation,
+  ButtonSize,
+  ButtonType,
+  ButtonVariant,
+  UiColor,
+  UiParts
+} from "../../types"
 import UiIcon from "./UiIcon.vue"
 import UiTooltip from "./UiTooltip.vue"
 
 defineOptions({ inheritAttrs: false })
 
 const buttonVariants = cva(
-  "inline-flex items-center cursor-pointer justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-all duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 shrink-0",
+  "inline-flex items-center cursor-pointer justify-center gap-2 whitespace-nowrap rounded-(--ui-button-radius) text-sm font-[number:var(--ui-button-weight,600)] transition-[color,background-color,border-color,box-shadow,filter,translate,scale] duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-white shadow-1 hover:brightness-90 hover:shadow-2",
-        secondary:
-          "bg-primary-50 text-primary-500 font-semibold hover:bg-primary-100 justify-start",
-        outline:
-          "border border-border-300 bg-surface text-fg hover:border-primary-300 hover:bg-primary-50 hover:text-primary-500",
-        ghost: "bg-transparent text-fg-500 hover:bg-surface-100 hover:text-fg",
-        danger: "bg-danger text-white shadow-1 hover:bg-danger-dark hover:shadow-2",
-        "danger-ghost": "bg-transparent text-danger hover:bg-danger-light",
-        "danger-outline": "border border-danger/40 bg-surface text-danger hover:bg-danger-light"
+        solid: "bg-(--tone) text-(--on) shadow-(--ui-button-shadow) hover:brightness-90",
+        soft: "bg-(--soft) text-(--ink) hover:bg-(--tone)/20",
+        outline: "border border-(--tone)/40 bg-transparent text-(--ink) hover:bg-(--soft)",
+        ghost: "bg-transparent text-(--ink) hover:bg-(--soft)",
+        link: "bg-transparent text-(--ink) underline-offset-4 hover:underline"
       },
       size: {
-        xxs: "h-5 px-2 text-xs rounded-xs",
-        xs: "h-7 px-2 text-xs rounded-sm",
-        sm: "h-8 px-3 text-xs",
-        md: "h-10 px-4 text-sm",
-        lg: "h-12 px-6 text-base"
+        xxs: "h-(--ui-control-h-xxs) px-2 text-xs",
+        xs: "h-(--ui-control-h-xs) px-2.5 text-xs",
+        sm: "h-(--ui-button-height-sm) px-3 text-xs",
+        md: "h-(--ui-button-height-md) px-4 text-sm",
+        lg: "h-(--ui-button-height-lg) px-6 text-base"
       }
     },
     defaultVariants: {
-      variant: "primary",
+      variant: "solid",
       size: "md"
     }
   }
@@ -41,7 +46,9 @@ const buttonVariants = cva(
 
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"Button">
     type?: ButtonType
+    color?: UiColor
     variant?: ButtonVariant
     size?: ButtonSize
     disabled?: boolean
@@ -56,9 +63,11 @@ const props = withDefaults(
     ariaLabel?: string
   }>(),
   {
+    ui: undefined,
+    color: undefined,
+    variant: undefined,
+    size: undefined,
     type: "button",
-    variant: "primary",
-    size: "md",
     disabled: false,
     loading: false,
     to: undefined,
@@ -71,6 +80,7 @@ const props = withDefaults(
     ariaLabel: undefined
   }
 )
+const part = useUiParts("Button", props)
 
 const emit = defineEmits<{
   (e: "click", event: MouseEvent): void
@@ -78,7 +88,7 @@ const emit = defineEmits<{
 
 const attrs = useAttrs()
 const slots = useSlots()
-const { linkComponent } = useUiKitConfig()
+const { linkComponent, components } = useUiKitConfig()
 
 const isIconOnly = computed(() => !!props.icon)
 
@@ -96,9 +106,14 @@ const isDisabled = computed(() => props.disabled || props.loading)
 
 const buttonClasses = computed(() => {
   return cn(
-    buttonVariants({ variant: props.variant, size: props.size }),
+    colorClasses[props.color ?? components.value.Button?.color ?? "primary"],
+    buttonVariants({
+      variant: props.variant ?? components.value.Button?.variant,
+      size: props.size ?? components.value.Button?.size
+    }),
     isIconOnly.value && "p-0 aspect-square justify-center",
     isDisabled.value && "pointer-events-none opacity-50",
+    part("root"),
     typeof attrs.class === "string" ? attrs.class : undefined
   )
 })
@@ -115,6 +130,8 @@ const rootAttrs = computed(() => {
   const elementAttrs: Record<string, unknown> = {
     ...rest,
     class: buttonClasses.value,
+    style: [toneStyle(props.color ?? components.value.Button?.color ?? "primary"), attrs.style],
+    "data-ui-button": "",
     "aria-label": props.ariaLabel
   }
 
@@ -151,15 +168,17 @@ const ButtonInner = () => [
   slots["icon-left"]
     ? slots["icon-left"]()
     : props.prependIcon
-      ? h(UiIcon, { icon: props.prependIcon, size: props.iconSize })
+      ? h(UiIcon, { icon: props.prependIcon, size: props.iconSize, class: part("icon") })
       : null,
   iconComponent.value
-    ? h(UiIcon, { icon: iconComponent.value, size: props.iconSize })
-    : slots.default?.(),
+    ? h(UiIcon, { icon: iconComponent.value, size: props.iconSize, class: part("icon") })
+    : part("label")
+      ? h("span", { class: part("label") }, slots.default?.())
+      : slots.default?.(),
   slots["icon-right"]
     ? slots["icon-right"]()
     : props.appendIcon
-      ? h(UiIcon, { icon: props.appendIcon, size: props.iconSize })
+      ? h(UiIcon, { icon: props.appendIcon, size: props.iconSize, class: part("icon") })
       : null
 ]
 </script>

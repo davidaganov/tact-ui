@@ -1,122 +1,110 @@
 <script setup lang="ts">
-import Simplebar from "simplebar-vue"
-import { computed, nextTick, onMounted, onUnmounted, ref } from "vue"
+import { computed, type HTMLAttributes, nextTick, ref } from "vue"
+import {
+  ScrollAreaCorner,
+  ScrollAreaRoot,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport
+} from "reka-ui"
+import { cn } from "../../lib/cn"
 
-const props = defineProps<{
-  offsetX?: number
-  offsetY?: number
-  width?: string
-  height?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    type?: "auto" | "always" | "scroll" | "hover"
+    orientation?: "vertical" | "horizontal" | "both"
+    width?: string
+    height?: string
+    maxHeight?: string
+    offsetX?: number
+    offsetY?: number
+    class?: HTMLAttributes["class"]
+    viewportClass?: HTMLAttributes["class"]
+  }>(),
+  {
+    type: "hover",
+    orientation: "vertical",
+    width: undefined,
+    height: undefined,
+    maxHeight: undefined,
+    offsetX: 0,
+    offsetY: 0,
+    class: undefined,
+    viewportClass: undefined
+  }
+)
 
-const simplebarRef = ref<{ $el?: HTMLElement } | null>(null)
-const isVerticalScrollbarVisible = ref(true)
+const viewportRef = ref<{ $el?: HTMLElement } | null>(null)
 
-// Kept out of a ref because MutationObserver relies on private fields that break when proxied.
-let observer: MutationObserver | null = null
-
-const paddingRight = computed(() => {
-  if (!props.offsetX || !isVerticalScrollbarVisible.value) return "0px"
-  return `${props.offsetX}px`
-})
-
-const paddingBottom = computed(() => (props.offsetY ? `${props.offsetY}px` : "0px"))
-
-const rootElement = () => simplebarRef.value?.$el ?? null
-
-const contentElement = () => {
-  return (rootElement()?.querySelector(".simplebar-content-wrapper") as HTMLElement | null) ?? null
-}
-
-const checkScrollbarVisibility = () => {
-  const verticalTrack = rootElement()?.querySelector<HTMLElement>(
-    ".simplebar-track.simplebar-vertical"
-  )
-  if (!verticalTrack) return
-  isVerticalScrollbarVisible.value = verticalTrack.style.visibility !== "hidden"
-}
+const contentElement = (): HTMLElement | null => viewportRef.value?.$el ?? null
 
 const scrollToBottom = async () => {
   await nextTick()
-  const content = contentElement()
-  if (content) content.scrollTop = content.scrollHeight
+  const el = contentElement()
+  if (el) el.scrollTop = el.scrollHeight
 }
 
-onMounted(async () => {
-  await nextTick()
-  checkScrollbarVisibility()
+const showVertical = computed(
+  () => props.orientation === "vertical" || props.orientation === "both"
+)
+const showHorizontal = computed(
+  () => props.orientation === "horizontal" || props.orientation === "both"
+)
 
-  const element = rootElement()
-  if (!element) return
+const rootStyle = computed(() => ({
+  width: props.width,
+  height: props.height,
+  maxHeight: props.maxHeight
+}))
 
-  observer = new MutationObserver(checkScrollbarVisibility)
-  observer.observe(element, {
-    attributes: true,
-    attributeFilter: ["style"],
-    subtree: true
-  })
-})
-
-onUnmounted(() => {
-  observer?.disconnect()
-  observer = null
-})
+const viewportStyle = computed(() => ({
+  paddingRight: props.offsetX ? `${props.offsetX}px` : undefined,
+  paddingBottom: props.offsetY ? `${props.offsetY}px` : undefined
+}))
 
 defineExpose({ scrollToBottom, contentElement })
 </script>
 
 <template>
-  <simplebar
-    ref="simplebarRef"
-    :style="{
-      width: props.width,
-      height: props.height,
-      '--scroll-padding-right': paddingRight,
-      '--scroll-padding-bottom': paddingBottom
-    }"
+  <scroll-area-root
+    :type="props.type"
+    :class="cn('relative flex flex-col overflow-hidden', props.class)"
+    :style="rootStyle"
   >
-    <slot />
-  </simplebar>
+    <scroll-area-viewport
+      ref="viewportRef"
+      :class="
+        cn(
+          'min-h-0 w-full flex-1 rounded-[inherit] outline-none',
+          !showHorizontal && '[&>div]:!block',
+          props.viewportClass
+        )
+      "
+      :style="viewportStyle"
+    >
+      <slot />
+    </scroll-area-viewport>
+
+    <scroll-area-scrollbar
+      v-if="showVertical"
+      orientation="vertical"
+      class="z-20 flex w-2.5 touch-none p-0.5 py-2 transition-opacity duration-150 select-none data-[state=hidden]:opacity-0 data-[state=visible]:opacity-100"
+    >
+      <scroll-area-thumb
+        class="bg-fg-400/40 hover:bg-fg-500/65 relative flex-1 rounded-full transition-colors"
+      />
+    </scroll-area-scrollbar>
+
+    <scroll-area-scrollbar
+      v-if="showHorizontal"
+      orientation="horizontal"
+      class="z-20 flex h-2.5 flex-col touch-none p-0.5 px-2 transition-opacity duration-150 select-none data-[state=hidden]:opacity-0 data-[state=visible]:opacity-100"
+    >
+      <scroll-area-thumb
+        class="bg-fg-400/40 hover:bg-fg-500/65 relative flex-1 rounded-full transition-colors"
+      />
+    </scroll-area-scrollbar>
+
+    <scroll-area-corner v-if="showVertical && showHorizontal" />
+  </scroll-area-root>
 </template>
-
-<style scoped>
-:deep(.simplebar-content) {
-  padding-right: var(--scroll-padding-right) !important;
-  padding-bottom: var(--scroll-padding-bottom) !important;
-}
-
-:deep(.simplebar-track .simplebar-scrollbar::before) {
-  background-color: var(--ui-primary);
-  border-radius: 10px;
-  opacity: 1;
-  inset: 0;
-}
-
-:deep(.simplebar-vertical .simplebar-scrollbar::before) {
-  width: 100%;
-}
-
-:deep(.simplebar-horizontal .simplebar-scrollbar::before) {
-  height: 100%;
-}
-
-:deep(.simplebar-vertical),
-:deep(.simplebar-horizontal) {
-  border-radius: 10px;
-  background-color: var(--ui-gray-300);
-}
-
-:deep(.simplebar-track.simplebar-vertical) {
-  height: 100%;
-  width: 6px;
-}
-
-:deep(.simplebar-track.simplebar-horizontal) {
-  height: 6px;
-  width: 100%;
-}
-
-:deep(.simplebar-content-wrapper) {
-  outline: none;
-}
-</style>

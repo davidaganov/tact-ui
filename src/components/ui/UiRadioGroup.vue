@@ -14,6 +14,11 @@ const model = defineModel<string | null>({ default: null })
     :aria-label="props.label"
     :disabled="props.disabled"
     :orientation="props.orientation"
+    :class="
+      props.orientation === 'horizontal'
+        ? 'flex flex-wrap items-center gap-4'
+        : 'flex flex-col gap-2.5'
+    "
   >
     <slot />
   </radio-group-root>

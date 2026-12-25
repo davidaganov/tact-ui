@@ -1,0 +1,107 @@
+import { mount } from "@vue/test-utils"
+import { describe, expect, it } from "vitest"
+import { h, nextTick, reactive } from "vue"
+import {
+  AppKitProvider,
+  colorScale,
+  colorSteps,
+  isUiThemeOptions,
+  resolveUiTheme,
+  UiAnimatedNumber,
+  UiButton,
+  UiTextarea,
+  uiThemeCss,
+  uiThemeTokens
+} from "../src"
+
+describe("imported theme configuration", () => {
+  it("accepts an exported theme and rejects malformed nested options", () => {
+    expect(isUiThemeOptions(JSON.parse(JSON.stringify(resolveUiTheme({ preset: "paper" }))))).toBe(
+      true
+    )
+    for (const input of [
+      null,
+      [],
+      { density: "typo" },
+      { radius: 42 },
+      { neutral: "" },
+      { elevation: "high" },
+      { typography: { bodyWeight: "400" } },
+      { motion: { preset: "bounce" } },
+      { colors: null },
+      { darkColors: { brand: "red" } },
+      { shape: { button: "huge" } }
+    ]) {
+      expect(isUiThemeOptions(input)).toBe(false)
+    }
+  })
+})
+
+describe("design controls", () => {
+  it("keeps independent dimensions after export and resolution", () => {
+    const theme = resolveUiTheme({
+      preset: "studio",
+      shape: { input: "sm", button: "pill" },
+      motion: { preset: "instant" },
+      typography: { preset: "editorial" },
+      surface: { style: "glass", blur: 9 }
+    })
+    expect(resolveUiTheme(JSON.parse(JSON.stringify(theme)))).toEqual(theme)
+    expect(uiThemeTokens(theme)).toMatchObject({
+      "--ui-input-radius": "4px",
+      "--ui-button-radius": "9999px",
+      "--ui-dur": "0ms",
+      "--ui-font-display": expect.stringContaining("Playfair"),
+      "--ui-panel-filter": expect.stringContaining("9px")
+    })
+  })
+  it("generates named and semantic scales and separates light from dark", () => {
+    const hex = "#2345fe"
+    const colors = colorScale(hex)
+    expect(colors).toHaveLength(11)
+    const css = uiThemeCss({ colors: { orchid: hex }, darkColors: { orchid: "#abcdef" } })
+    expect(css).toContain("--ui-custom-orchid: light-dark(#2345fe,#abcdef)")
+    for (const [i, step] of colorSteps.entries())
+      expect(css).toContain("--ui-palette-orchid-" + step + ": light-dark(" + colors[i])
+    expect(css).toContain("--ui-palette-neutral-950")
+    expect(css).toContain("--ui-chart-1")
+  })
+  it("rejects CSS fragments in color and font inputs", () => {
+    expect(
+      uiThemeCss({
+        colors: { "x;red": "#ffaa33", bad: ";color:red" },
+        typography: { body: ";color:red" }
+      })
+    ).not.toContain(";color:red")
+  })
+  it("updates CSS in place when changing nested design options", async () => {
+    const theme = reactive(resolveUiTheme({ preset: "soft" }))
+    const wrapper = mount(() =>
+      h(AppKitProvider, { ...theme }, () => h(UiButton, { color: "orchid" }))
+    )
+    theme.typography.preset = "editorial"
+    theme.colors.orchid = "#114422"
+    await nextTick()
+    const scope = wrapper.get("[data-ui-scope]").attributes("style")
+    expect(scope).toContain("Playfair")
+    expect(scope).toContain("--ui-custom-orchid: #114422")
+    expect(wrapper.get("button").attributes("style")).toContain("--ui-custom-orchid")
+    wrapper.unmount()
+  })
+  it("merges field defaults and local ui parts", () => {
+    const wrapper = mount(AppKitProvider, {
+      props: { components: { Textarea: { rows: 6, ui: { label: "text-red-500" } } } },
+      slots: { default: () => h(UiTextarea, { label: "Name", ui: { label: "text-green-500" } }) }
+    })
+    expect(wrapper.get("textarea").attributes("rows")).toBe("6")
+    expect(wrapper.get("label").classes()).toContain("text-green-500")
+    expect(wrapper.get("label").classes()).not.toContain("text-red-500")
+    wrapper.unmount()
+  })
+  it("formats numbers without animation when duration is zero", async () => {
+    const wrapper = mount(UiAnimatedNumber, { props: { value: 0, duration: 0, locale: "en-US" } })
+    await wrapper.setProps({ value: 1300 })
+    expect(wrapper.text()).toBe("1,300")
+    wrapper.unmount()
+  })
+})

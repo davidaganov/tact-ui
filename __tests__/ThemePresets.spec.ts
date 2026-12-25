@@ -1,0 +1,79 @@
+import { mount } from "@vue/test-utils"
+import { describe, expect, it } from "vitest"
+import { h, nextTick } from "vue"
+import { DialogTitle } from "reka-ui"
+import {
+  accentForeground,
+  AppKitProvider,
+  contrastRatio,
+  resolveUiTheme,
+  UiButton,
+  UiDialog,
+  uiPresets,
+  uiThemeCss,
+  uiThemeTokens
+} from "../src"
+
+describe("theme presets", () => {
+  it("resolves each preset with independent overrides", () => {
+    expect(Object.keys(uiPresets)).toHaveLength(8)
+    for (const preset of Object.values(uiPresets)) {
+      expect(contrastRatio(preset.accent, accentForeground(preset.accent))).toBeGreaterThanOrEqual(
+        4.5
+      )
+    }
+    expect(resolveUiTheme({ preset: "sharp", density: "comfortable" })).toMatchObject({
+      ...uiPresets.sharp,
+      preset: "sharp",
+      density: "comfortable"
+    })
+    expect(contrastRatio("#ffffff", "#000000")).toBe(21)
+    expect(accentForeground("#fefefe")).toBe("#000000")
+  })
+  it("exports the runtime values and rejects invalid accent strings", () => {
+    const theme = resolveUiTheme({
+      preset: "glass",
+      accent: "red; color: blue",
+      radius: "full",
+      elevation: "flat"
+    })
+    expect(theme.accent).toBe(uiPresets.glass.accent)
+    const css = uiThemeCss(theme)
+    for (const [name, value] of Object.entries(uiThemeTokens(theme)))
+      expect(css).toContain(name + ": " + value + ";")
+    expect(css).toContain("--ui-radius-control: 9999px;")
+    expect(css).toContain("--ui-shadow-2: 0 0 0 transparent;")
+  })
+  it("keeps nested density local and updates inherited accent in teleports", async () => {
+    const wrapper = mount(AppKitProvider, {
+      attachTo: document.body,
+      props: { preset: "soft", scheme: "dark" },
+      slots: {
+        default: () =>
+          h(AppKitProvider, { density: "compact" }, () => [
+            h(UiButton),
+            h(UiDialog, { modelValue: true, testId: "theme-dialog" }, () =>
+              h(DialogTitle, () => "Theme test")
+            )
+          ])
+      }
+    })
+    try {
+      await nextTick()
+      await nextTick()
+      const scopes = wrapper.findAll<HTMLElement>("[data-ui-scope]")
+      expect(scopes[0]?.element.style.getPropertyValue("--ui-input-height-md")).toBe("48px")
+      expect(scopes[1]?.element.style.getPropertyValue("--ui-input-height-md")).toBe("32px")
+      const portal = document
+        .querySelector('[data-testid="theme-dialog"]')
+        ?.closest<HTMLElement>("[data-ui-scope]")
+      expect(portal?.dataset.theme).toBe("dark")
+      expect(portal?.style.getPropertyValue("--ui-input-height-md")).toBe("32px")
+      await wrapper.setProps({ accent: "#aabbcc" })
+      expect(portal?.style.getPropertyValue("--ui-primary")).toBe("#aabbcc")
+    } finally {
+      wrapper.unmount()
+    }
+    expect(document.querySelector('[data-testid="theme-dialog"]')).toBeNull()
+  })
+})

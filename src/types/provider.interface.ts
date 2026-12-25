@@ -1,11 +1,16 @@
 import type { Component, ComputedRef } from "vue"
+import type { UiComponentDefaults } from "./appearance.type"
 import type { DeepPartial, UiKitLocale, UiKitMessages } from "./locale.interface"
+import type { UiThemeOptions } from "./theme.interface"
 
 export type UiKitLinkComponent = Component | string
 
 export type UiKitMediaUrlResolver = (url: string) => string | Promise<string>
 
-export interface UiKitConfig {
+/** Design options can be overridden within a nested provider. */
+export interface UiKitConfig extends UiThemeOptions {
+  scheme?: "light" | "dark"
+  components?: UiComponentDefaults
   locale?: UiKitLocale
   messages?: DeepPartial<UiKitMessages>
   linkComponent?: UiKitLinkComponent
@@ -14,6 +19,11 @@ export interface UiKitConfig {
 }
 
 export interface UiKitConfigContext {
+  theme: ComputedRef<UiThemeOptions>
+  scheme: ComputedRef<"light" | "dark" | undefined>
+  portalTarget: ComputedRef<HTMLElement | undefined>
+  components: ComputedRef<UiComponentDefaults>
+  tooltipDelayDuration: ComputedRef<number>
   locale: ComputedRef<UiKitLocale>
   messages: ComputedRef<UiKitMessages>
   linkComponent: ComputedRef<UiKitLinkComponent>

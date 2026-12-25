@@ -1,4 +1,4 @@
-import { computed, nextTick, onMounted, ref, watch } from "vue"
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue"
 import type { ThemeMode, UseThemeOptions } from "../types"
 
 const DEFAULT_ACCENT = "#7251b5"
@@ -68,6 +68,7 @@ export const useTheme = (options: UseThemeOptions = {}) => {
     if (!isClient()) return
     const root = document.documentElement
     root.classList.toggle("dark", dark)
+    if (options.applyAccent === false) return
     const primary = dark ? `color-mix(in srgb, ${accentHex} 78%, #ffffff)` : accentHex
     root.style.setProperty("--ui-primary", primary)
   }
@@ -156,6 +157,7 @@ export const useTheme = (options: UseThemeOptions = {}) => {
     applyToDom(isDark.value, nextAccent)
   })
 
+  let cleanup: (() => void) | undefined
   onMounted(() => {
     systemDark.value = getSystemDark()
     applyToDom(isDark.value, accent.value)
@@ -169,7 +171,9 @@ export const useTheme = (options: UseThemeOptions = {}) => {
       }
     }
     mediaQuery.addEventListener("change", handleMediaChange)
+    cleanup = () => mediaQuery.removeEventListener("change", handleMediaChange)
   })
+  onUnmounted(() => cleanup?.())
 
   return {
     mode,

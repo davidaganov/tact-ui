@@ -150,10 +150,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex justify-center gap-2">
+  <div class="flex flex-wrap justify-center gap-2">
     <input
       v-for="(_, index) in props.length"
-      class="border-border-200 bg-surface focus-visible:ring-primary h-12 w-full min-w-0 max-w-12 rounded-lg border text-center text-xl font-semibold focus-visible:ring-2 focus-visible:outline-none"
+      class="border-border-200 bg-surface focus-visible:ring-primary aspect-square w-11 min-w-9 max-w-12 shrink-0 rounded-(--ui-input-radius) border text-center text-lg font-semibold focus-visible:ring-2 focus-visible:outline-none sm:w-12 sm:text-xl"
       :value="digits[index]"
       maxlength="1"
       type="tel"

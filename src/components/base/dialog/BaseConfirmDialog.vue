@@ -3,7 +3,7 @@ import { computed } from "vue"
 import { DialogClose, DialogDescription, DialogTitle } from "reka-ui"
 import { AlertTriangle, Loader2 } from "@lucide/vue"
 import { useUiKitConfig } from "../../../composables/useUiKitConfig"
-import type { ConfirmDialogVariant } from "../../../types"
+import type { ButtonVariant } from "../../../types"
 import UiButton from "../../ui/UiButton.vue"
 import UiDialog from "../../ui/UiDialog.vue"
 import UiIcon from "../../ui/UiIcon.vue"
@@ -19,7 +19,8 @@ const props = withDefaults(
     loading?: boolean
     autoClose?: boolean
     maxWidth?: string
-    confirmVariant?: ConfirmDialogVariant
+    confirmColor?: "primary" | "danger"
+    confirmVariant?: ButtonVariant
   }>(),
   {
     subtitle: undefined,
@@ -28,7 +29,8 @@ const props = withDefaults(
     loading: false,
     autoClose: true,
     maxWidth: "max-w-md",
-    confirmVariant: "danger"
+    confirmColor: "danger",
+    confirmVariant: "solid"
   }
 )
 
@@ -41,9 +43,7 @@ const { messages } = useUiKitConfig()
 const confirmLabel = computed(() => props.confirmText ?? messages.value.common.close)
 const cancelLabel = computed(() => props.cancelText ?? messages.value.common.cancel)
 const iconBadgeClass = computed(() =>
-  props.confirmVariant === "danger"
-    ? "bg-danger-light text-danger"
-    : "bg-primary-50 text-primary-500"
+  props.confirmColor === "danger" ? "bg-danger-light text-danger" : "bg-primary-50 text-primary-500"
 )
 
 const handleConfirm = () => {
@@ -107,6 +107,7 @@ const handleConfirm = () => {
         <ui-button
           size="md"
           class="w-full shrink-0 sm:w-auto sm:min-w-40"
+          :color="props.confirmColor"
           :variant="props.confirmVariant"
           :disabled="props.loading"
           @click="handleConfirm"

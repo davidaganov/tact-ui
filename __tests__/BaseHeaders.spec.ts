@@ -1,7 +1,13 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { Building2, Layers } from "@lucide/vue"
-import { BaseDetailHeader, BaseDetailSection, BasePageHeader, BaseSectionHeader } from "../src"
+import {
+  BaseDetailHeader,
+  BaseDetailSection,
+  BasePageHeader,
+  BaseSectionHeader,
+  UiCard
+} from "../src"
 
 describe("Wave 4A headers and sections", () => {
   it("BasePageHeader renders title, subtitle, leading and actions slots", () => {
@@ -82,7 +88,7 @@ describe("Wave 4A headers and sections", () => {
       }
     })
     expect(withCard.find('[data-testid="body"]').exists()).toBe(true)
-    expect(withCard.find(".rounded-xl").exists()).toBe(true)
+    expect(withCard.findComponent(UiCard).exists()).toBe(true)
 
     const withoutCard = mount(BaseDetailSection, {
       props: {
@@ -95,6 +101,6 @@ describe("Wave 4A headers and sections", () => {
       }
     })
     expect(withoutCard.classes()).toContain("h-full")
-    expect(withoutCard.find(".rounded-xl").exists()).toBe(false)
+    expect(withoutCard.findComponent(UiCard).exists()).toBe(false)
   })
 })

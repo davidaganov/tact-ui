@@ -1,0 +1,576 @@
+<script setup lang="ts">
+import type { Entry } from "virtual:pure-catalog"
+import { computed, ref } from "vue"
+import {
+  Check,
+  Columns2,
+  Copy,
+  Maximize2,
+  Minimize2,
+  Monitor,
+  RotateCcw,
+  Smartphone,
+  Tablet
+} from "@lucide/vue"
+import {
+  resolveUiTheme,
+  UiButton,
+  UiCard,
+  UiInput,
+  type UiPreset,
+  uiPresets,
+  UiScrollBlock,
+  UiSelect,
+  UiStatusBadge,
+  UiSwitch,
+  UiTable,
+  UiTableBody,
+  UiTableCell,
+  UiTableHead,
+  UiTableHeader,
+  UiTableRow,
+  type UiTheme,
+  useToast
+} from "../../../src"
+import CodeBlock, { type CodeBlockTab } from "../components/CodeBlock.vue"
+import ComponentPreview from "../components/ComponentPreview.vue"
+import PreviewFrame from "../components/PreviewFrame.vue"
+import VariantShowcase from "../components/VariantShowcase.vue"
+import { usePlaygroundI18n } from "../i18n"
+import { RELATED_SUBCOMPONENTS } from "../navigation"
+import { optionsFor } from "../options"
+import { choices, examples, initialValues, isViewportIsolated, slotText, snippet } from "../samples"
+
+const props = defineProps<{ entry: Entry; theme: UiTheme; dark: boolean }>()
+const emit = defineEmits<{ navigate: [id: string] }>()
+const { t } = usePlaygroundI18n()
+const toast = useToast()
+
+const relatedSubcomponents = computed(() => RELATED_SUBCOMPONENTS[props.entry.name] ?? [])
+
+const initial = initialValues(props.entry)
+const controls = props.entry.props.filter(
+  (f) =>
+    ![
+      "class",
+      "id",
+      "testId",
+      "ui",
+      "modelValue",
+      "as",
+      "asChild",
+      "to",
+      "href",
+      "open",
+      "src"
+    ].includes(f.name) &&
+    !f.name.endsWith("Class") &&
+    (f.type === "boolean" || choices(f).length > 1 || f.type === "string" || f.type === "number")
+)
+
+const edits = ref<Record<string, string | number | boolean>>({})
+const text = ref(slotText[props.entry.name] ?? "")
+const values = computed(() => ({ ...initial, ...edits.value }))
+const widths = [
+  { label: "Desktop", icon: Monitor, width: "100%" },
+  { label: "Tablet", icon: Tablet, width: "768px" },
+  { label: "Mobile", icon: Smartphone, width: "375px" }
+]
+const width = ref("100%")
+const compare = ref(false)
+const preset = ref<UiPreset>(props.theme.preset === "minimal" ? "soft" : "minimal")
+const expanded = ref(false)
+const importCopied = ref(false)
+
+const bindings = computed(() => ({
+  ...Object.fromEntries(
+    props.entry.props
+      .filter((field) => field.required && field.type === "string")
+      .map((field) => [field.name, String(initial[field.name] ?? "")])
+  ),
+  ...edits.value
+}))
+
+const importLine = computed(() => `import { ${props.entry.name} } from "pure-ui"`)
+
+const templateCode = computed(() =>
+  snippet(props.entry.name, { ...examples[props.entry.name], ...bindings.value }, text.value)
+)
+
+const fullSfcCode = computed(
+  () =>
+    `<script setup lang="ts">\n${importLine.value}\n<` +
+    `/script>\n\n<template>\n${templateCode.value
+      .split("\n")
+      .map((line) => "  " + line)
+      .join("\n")}\n<` +
+    `/template>`
+)
+
+const codeTabs = computed<CodeBlockTab[]>(() => [
+  { value: "template", label: t.value.components.template, code: templateCode.value },
+  { value: "sfc", label: t.value.components.fullSfc, code: fullSfcCode.value }
+])
+
+const uiPartsCode = computed(() => {
+  if (!props.entry.parts.length) return ""
+  const entries = props.entry.parts.map((p) => `    ${p}: ""`).join(",\n")
+  return `<${props.entry.name}\n  :ui="{\n${entries}\n  }"\n/>`
+})
+
+const panels = computed(() =>
+  compare.value ? [props.theme, resolveUiTheme({ preset: preset.value })] : [props.theme]
+)
+
+const useIframe = computed(() => width.value !== "100%" || isViewportIsolated(props.entry.name))
+
+const handleCopyImport = async () => {
+  try {
+    await navigator.clipboard.writeText(importLine.value)
+    importCopied.value = true
+    toast.success(t.value.components.copied)
+    setTimeout(() => {
+      importCopied.value = false
+    }, 1500)
+  } catch {
+    importCopied.value = false
+  }
+}
+
+const handleApplyPatch = (patch: Record<string, string | boolean>) => {
+  edits.value = { ...edits.value, ...patch }
+}
+
+const handleApplyPropValue = (propName: string, value: string) => {
+  edits.value = { ...edits.value, [propName]: value }
+}
+
+const handleReset = () => {
+  edits.value = {}
+  text.value = slotText[props.entry.name] ?? ""
+}
+
+const isVModelProp = (propName: string) =>
+  props.entry.events.some((ev) => ev === `update:${propName}`)
+</script>
+
+<template>
+  <div class="space-y-6">
+    <div class="border-border-100 flex flex-wrap items-end justify-between gap-4 border-b pb-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-fg-500 text-xs font-medium">{{ t.nav.components }}</span>
+          <ui-status-badge
+            size="xxs"
+            color="neutral"
+            variant="soft"
+            :label="props.entry.group"
+          />
+          <ui-status-badge
+            v-if="props.entry.parts.length"
+            size="xxs"
+            color="primary"
+            variant="soft"
+            :label="`${props.entry.parts.length} ui parts`"
+          />
+        </div>
+        <h1 class="text-h2 text-fg-900 mt-1 font-semibold">
+          {{ props.entry.name }}
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <ui-button
+          size="sm"
+          variant="outline"
+          color="neutral"
+          :prepend-icon="importCopied ? Check : Copy"
+          @click="handleCopyImport"
+        >
+          <span class="font-mono text-xs">
+            {{ importCopied ? t.components.copied : importLine }}
+          </span>
+        </ui-button>
+      </div>
+    </div>
+
+    <div
+      v-if="relatedSubcomponents.length"
+      class="flex flex-wrap items-center gap-2"
+    >
+      <span class="text-fg-500 text-xs font-medium">{{ t.components.subcomponents }}:</span>
+      <ui-button
+        v-for="sub in relatedSubcomponents"
+        :key="sub"
+        size="xs"
+        variant="soft"
+        color="neutral"
+        :href="`#/component/${sub}`"
+        @click.prevent="emit('navigate', `component/${sub}`)"
+      >
+        <span class="font-mono">{{ sub }}</span>
+      </ui-button>
+    </div>
+
+    <div
+      :class="expanded ? 'bg-background fixed inset-0 z-50 overflow-auto p-6' : ''"
+      @keydown.esc="expanded = false"
+    >
+      <div
+        class="grid items-start gap-6"
+        :class="{ 'xl:grid-cols-[minmax(0,1fr)_300px]': !expanded }"
+      >
+        <ui-card
+          class="min-w-0 space-y-4"
+          :padding="false"
+        >
+          <div
+            class="border-border-100 flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3"
+          >
+            <div class="flex items-center gap-2">
+              <span class="text-body-sm text-fg-900 font-semibold">
+                {{ t.components.sandbox }}
+              </span>
+              <div
+                v-if="compare"
+                class="flex items-center gap-2 pl-2"
+              >
+                <span class="text-fg-500 text-xs capitalize">{{ props.theme.preset }} vs.</span>
+                <ui-select
+                  v-model="preset"
+                  size="sm"
+                  label="Compare with"
+                  hide-label
+                  width="w-32"
+                  :options="optionsFor(Object.keys(uiPresets))"
+                />
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <ui-button
+                v-for="item in widths"
+                :key="item.width"
+                size="sm"
+                color="neutral"
+                :variant="width === item.width ? 'soft' : 'ghost'"
+                :icon="item.icon"
+                :aria-label="item.label"
+                :title="item.label"
+                @click="width = item.width"
+              />
+              <ui-button
+                color="neutral"
+                :variant="compare ? 'soft' : 'ghost'"
+                size="sm"
+                :icon="Columns2"
+                aria-label="Compare presets"
+                title="Compare presets"
+                :aria-pressed="compare"
+                @click="compare = !compare"
+              />
+              <ui-button
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                :icon="expanded ? Minimize2 : Maximize2"
+                aria-label="Toggle fullscreen"
+                title="Toggle fullscreen"
+                @click="expanded = !expanded"
+              />
+            </div>
+          </div>
+
+          <div class="space-y-4 px-4 pb-4">
+            <div
+              class="border-border-200 bg-surface-100/70 rounded-lg border p-3"
+              :class="useIframe ? 'overflow-auto' : 'overflow-visible'"
+            >
+              <div
+                class="mx-auto grid gap-3"
+                :class="compare ? (expanded ? 'md:grid-cols-2' : '2xl:grid-cols-2') : ''"
+                :style="{ width: width }"
+              >
+                <template v-if="useIframe">
+                  <preview-frame
+                    v-for="(panel, index) in panels"
+                    :key="index"
+                    :theme="panel"
+                    :dark="props.dark"
+                    :name="props.entry.name"
+                    :text="text"
+                    :values="bindings"
+                    class="rounded-md"
+                    :style="{ height: expanded ? '70vh' : '420px' }"
+                  />
+                </template>
+                <template v-else>
+                  <component-preview
+                    v-for="(panel, index) in panels"
+                    :key="index"
+                    :theme="panel"
+                    :dark="props.dark"
+                    :name="props.entry.name"
+                    :text="text"
+                    :values="bindings"
+                  />
+                </template>
+              </div>
+            </div>
+
+            <code-block :tabs="codeTabs" />
+          </div>
+        </ui-card>
+
+        <ui-card
+          v-if="!expanded"
+          :padding="false"
+          class="min-w-0 overflow-hidden xl:sticky xl:top-20"
+        >
+          <div class="border-border-100 flex items-center justify-between border-b px-4 py-3">
+            <h2 class="text-body-sm text-fg-900 font-semibold">{{ t.components.properties }}</h2>
+            <ui-button
+              size="xs"
+              variant="ghost"
+              color="neutral"
+              :icon="RotateCcw"
+              :title="t.themes.actions.reset"
+              :aria-label="t.themes.actions.reset"
+              @click="handleReset"
+            />
+          </div>
+
+          <ui-scroll-block
+            class="xl:max-h-[calc(100vh-11rem)]"
+            viewport-class="p-4"
+          >
+            <div class="space-y-4">
+              <ui-input
+                v-if="props.entry.name in slotText"
+                v-model="text"
+                size="sm"
+                :label="t.components.content"
+              />
+
+              <template
+                v-for="field in controls"
+                :key="field.name"
+              >
+                <ui-switch
+                  v-if="field.type === 'boolean'"
+                  :model-value="!!values[field.name]"
+                  :label="field.name"
+                  :ui="{ root: 'w-full' }"
+                  @update:model-value="(v) => (edits[field.name] = v)"
+                />
+
+                <div
+                  v-else-if="choices(field).length > 1 && choices(field).length <= 5"
+                  class="space-y-1.5"
+                >
+                  <span class="text-body-sm text-fg-700 block font-medium">{{ field.name }}</span>
+                  <div class="flex flex-wrap gap-1.5">
+                    <ui-button
+                      v-for="opt in choices(field)"
+                      :key="opt"
+                      size="xs"
+                      :color="String(values[field.name] ?? '') === opt ? 'primary' : 'neutral'"
+                      :variant="String(values[field.name] ?? '') === opt ? 'soft' : 'outline'"
+                      @click="edits[field.name] = opt"
+                    >
+                      {{ opt }}
+                    </ui-button>
+                  </div>
+                </div>
+
+                <ui-select
+                  v-else-if="choices(field).length > 5"
+                  :label="field.name"
+                  :options="optionsFor(choices(field))"
+                  :model-value="String(values[field.name] ?? '')"
+                  width="w-full"
+                  size="sm"
+                  :placeholder="t.components.default"
+                  @update:model-value="(v) => (edits[field.name] = v)"
+                />
+
+                <ui-input
+                  v-else
+                  :label="field.name"
+                  size="sm"
+                  :type="field.type === 'number' ? 'number' : 'text'"
+                  :model-value="String(values[field.name] ?? '')"
+                  @update:model-value="
+                    (v) => (edits[field.name] = field.type === 'number' ? Number(v) : v)
+                  "
+                />
+              </template>
+
+              <p
+                v-if="!controls.length && !(props.entry.name in slotText)"
+                class="text-fg-500 text-xs"
+              >
+                {{ t.components.seeApiHint }}
+              </p>
+            </div>
+          </ui-scroll-block>
+        </ui-card>
+      </div>
+    </div>
+
+    <variant-showcase
+      :entry="props.entry"
+      :theme="props.theme"
+      :dark="props.dark"
+      :text="text"
+      @apply="handleApplyPatch"
+    />
+
+    <ui-card
+      id="api"
+      class="scroll-mt-20 space-y-6"
+    >
+      <div class="border-border-100 border-b pb-3">
+        <h2 class="text-h4 text-fg-900 font-semibold">{{ t.components.api }}</h2>
+        <p class="text-fg-500 mt-0.5 text-xs">{{ t.components.clickToApply }}</p>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-body-sm text-fg-900 font-semibold">
+          {{ t.components.props }} ({{ props.entry.props.length }})
+        </h3>
+        <ui-table>
+          <ui-table-header>
+            <ui-table-row>
+              <ui-table-head>{{ t.components.name }}</ui-table-head>
+              <ui-table-head>{{ t.components.type }}</ui-table-head>
+              <ui-table-head>{{ t.components.default }}</ui-table-head>
+            </ui-table-row>
+          </ui-table-header>
+          <ui-table-body>
+            <ui-table-row
+              v-for="field in props.entry.props"
+              :key="field.name"
+            >
+              <ui-table-cell class="align-top font-mono text-xs font-semibold">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-fg-900">{{ field.name }}</span>
+                  <ui-status-badge
+                    v-if="field.required"
+                    size="xxs"
+                    color="danger"
+                    variant="soft"
+                    :label="t.components.required"
+                  />
+                  <ui-status-badge
+                    v-if="isVModelProp(field.name)"
+                    size="xxs"
+                    color="info"
+                    variant="soft"
+                    label="v-model"
+                  />
+                </div>
+              </ui-table-cell>
+
+              <ui-table-cell class="align-top font-mono text-xs">
+                <div
+                  v-if="choices(field).length > 1"
+                  class="flex flex-wrap gap-1"
+                >
+                  <button
+                    v-for="opt in choices(field)"
+                    :key="opt"
+                    type="button"
+                    class="rounded-xs border px-1.5 py-0.5 font-mono text-[11px] transition-colors"
+                    :class="
+                      String(values[field.name] ?? '') === opt
+                        ? 'border-primary bg-primary-50 text-primary font-semibold'
+                        : 'border-border-200 bg-surface-50 text-fg-700 hover:border-primary/50 hover:text-primary'
+                    "
+                    @click="handleApplyPropValue(field.name, opt)"
+                  >
+                    "{{ opt }}"
+                  </button>
+                </div>
+                <span
+                  v-else
+                  class="text-fg-700 break-words"
+                >
+                  {{ field.type }}
+                </span>
+              </ui-table-cell>
+
+              <ui-table-cell class="text-fg-500 align-top font-mono text-xs">
+                <code
+                  v-if="field.initial"
+                  class="bg-surface-100 text-fg-700 rounded-xs px-1.5 py-0.5"
+                >
+                  {{ field.initial }}
+                </code>
+                <span v-else>—</span>
+              </ui-table-cell>
+            </ui-table-row>
+          </ui-table-body>
+        </ui-table>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="border-border-200 bg-surface-50 space-y-2 rounded-lg border p-4">
+          <h3 class="text-body-sm text-fg-900 font-semibold">
+            {{ t.components.events }} ({{ props.entry.events.length }})
+          </h3>
+          <div class="flex flex-wrap gap-1.5">
+            <code
+              v-for="item in props.entry.events"
+              :key="item"
+              class="border-border-200 bg-surface text-fg-700 rounded-xs border px-2 py-0.5 font-mono text-xs break-all"
+            >
+              {{ item }}
+            </code>
+            <span
+              v-if="!props.entry.events.length"
+              class="text-fg-400 text-xs"
+            >
+              —
+            </span>
+          </div>
+        </div>
+
+        <div class="border-border-200 bg-surface-50 space-y-2 rounded-lg border p-4">
+          <h3 class="text-body-sm text-fg-900 font-semibold">
+            {{ t.components.slots }} ({{ props.entry.slots.length }})
+          </h3>
+          <div class="flex flex-wrap gap-1.5">
+            <code
+              v-for="item in props.entry.slots"
+              :key="item"
+              class="border-border-200 bg-surface text-fg-700 rounded-xs border px-2 py-0.5 font-mono text-xs break-all"
+            >
+              #{{ item }}
+            </code>
+            <span
+              v-if="!props.entry.slots.length"
+              class="text-fg-400 text-xs"
+            >
+              —
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div
+        v-if="props.entry.parts.length"
+        class="space-y-2.5"
+      >
+        <h3 class="text-body-sm text-fg-900 font-semibold">
+          {{ t.components.uiParts }} ({{ props.entry.parts.length }})
+        </h3>
+        <code-block
+          compact
+          :code="uiPartsCode"
+          :label="`${props.entry.name} · :ui`"
+        />
+      </div>
+    </ui-card>
+  </div>
+</template>

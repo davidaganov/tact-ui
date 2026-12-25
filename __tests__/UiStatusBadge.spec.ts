@@ -6,7 +6,7 @@ describe("UiStatusBadge", () => {
   it("renders label with whitespace-nowrap", () => {
     const wrapper = mount(UiStatusBadge, {
       props: {
-        variant: "warning",
+        color: "warning",
         label: "Pending"
       }
     })
@@ -15,26 +15,35 @@ describe("UiStatusBadge", () => {
     expect(wrapper.find("span.inline-flex").classes()).toContain("whitespace-nowrap")
   })
 
-  it("applies success variant classes", () => {
+  it("applies success color classes", () => {
     const wrapper = mount(UiStatusBadge, {
       props: {
-        variant: "success",
+        color: "success",
         label: "Active"
       }
     })
 
-    expect(wrapper.find("span.inline-flex").classes()).toContain("bg-success-light")
+    expect(wrapper.find("span.inline-flex").classes()).toContain("[--soft:var(--ui-success-light)]")
   })
 
-  it("applies smaller size classes", () => {
-    const wrapper = mount(UiStatusBadge, {
+  it("applies unified control size classes", () => {
+    const xxs = mount(UiStatusBadge, {
       props: {
-        variant: "neutral",
+        color: "neutral",
+        label: "Draft",
+        size: "xxs"
+      }
+    })
+    const sm = mount(UiStatusBadge, {
+      props: {
+        color: "neutral",
         label: "Draft",
         size: "sm"
       }
     })
 
-    expect(wrapper.find("span.inline-flex").classes()).toContain("text-[10px]")
+    expect(xxs.find("span.inline-flex").classes()).toContain("h-(--ui-control-h-xxs)")
+    expect(xxs.find("span.inline-flex").classes()).toContain("text-[10px]")
+    expect(sm.find("span.inline-flex").classes()).toContain("h-(--ui-control-h-sm)")
   })
 })

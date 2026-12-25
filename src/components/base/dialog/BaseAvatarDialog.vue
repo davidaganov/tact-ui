@@ -113,7 +113,8 @@ const handleAvatarUpload = (file: File) => emit("upload", file)
       <div class="flex items-center justify-center gap-2.5 border-t border-border-100 pt-3.5">
         <ui-button
           v-if="props.avatarUrl"
-          variant="danger-ghost"
+          color="danger"
+          variant="ghost"
           size="sm"
           :prepend-icon="Trash2"
           :icon-size="14"
@@ -132,7 +133,7 @@ const handleAvatarUpload = (file: File) => emit("upload", file)
           {{ props.labels.close }}
         </ui-button>
         <ui-button
-          variant="primary"
+          variant="solid"
           size="sm"
           :prepend-icon="props.avatarUrl ? Camera : Upload"
           :icon-size="14"

@@ -89,7 +89,7 @@ describe("useToast & BaseToastContainer", () => {
       position: "top-right",
       showProgress: true,
       timeout: 4000,
-      actions: [{ text: "Retry", variant: "outlined", handler: actionHandler }]
+      actions: [{ text: "Retry", variant: "outline", handler: actionHandler }]
     })
 
     const wrapper = mount(AppKitProvider, {

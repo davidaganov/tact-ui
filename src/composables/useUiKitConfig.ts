@@ -1,12 +1,20 @@
 import { computed, inject, type InjectionKey } from "vue"
 import enMessages from "../locales/en.json"
-import type { DeepPartial, UiKitConfigContext, UiKitLocale, UiKitMessages } from "../types"
+import type {
+  DeepPartial,
+  UiKitConfig,
+  UiKitConfigContext,
+  UiKitLocale,
+  UiKitMessages
+} from "../types"
 
 const DEFAULT_LOCALE: UiKitLocale = {
   code: "en",
   dir: "ltr",
   messages: enMessages
 }
+
+export const defineUiKitConfig = (config: UiKitConfig): UiKitConfig => config
 
 export const UI_KIT_CONFIG_KEY: InjectionKey<UiKitConfigContext> = Symbol.for("vue-ui-kit:config")
 
@@ -66,6 +74,11 @@ export const useUiKitConfig = (): UiKitConfigContext => {
     messages: computed(() => DEFAULT_LOCALE.messages),
     linkComponent: computed(() => "a"),
     resolveMediaUrl: computed(() => undefined),
+    components: computed(() => ({})),
+    tooltipDelayDuration: computed(() => 250),
+    theme: computed(() => ({})),
+    scheme: computed(() => undefined),
+    portalTarget: computed(() => undefined),
     hasTooltipProvider: false
   }
 }

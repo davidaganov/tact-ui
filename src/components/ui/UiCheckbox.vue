@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import { CheckboxIndicator, CheckboxRoot } from "reka-ui"
 import { Check } from "@lucide/vue"
-import { cn } from "../../lib/cn"
+import { useUiParts } from "../../composables/useUiParts"
+import type { UiParts } from "../../types"
 
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"Checkbox">
     id?: string
     disabled?: boolean
     class?: string
   }>(),
   {
+    ui: undefined,
     id: undefined,
     disabled: false,
     class: undefined
   }
 )
+const part = useUiParts("Checkbox", props)
 
 const model = defineModel<boolean>({ default: false })
 </script>
@@ -25,13 +29,21 @@ const model = defineModel<boolean>({ default: false })
     :id="props.id"
     :disabled="props.disabled"
     :class="
-      cn(
+      part(
+        'root',
         'border-border-200 bg-surface focus-visible:ring-primary/40 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=unchecked]:border-border-200 data-[state=unchecked]:bg-surface inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-xs border-[1.5px] transition-[background,border-color] duration-180 focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
         props.class
       )
     "
   >
-    <checkbox-indicator class="checkbox-indicator flex items-center justify-center text-white">
+    <checkbox-indicator
+      :class="
+        part(
+          'indicator',
+          'checkbox-indicator flex items-center justify-center text-(--ui-primary-on)'
+        )
+      "
+    >
       <check
         :size="12"
         :stroke-width="3"

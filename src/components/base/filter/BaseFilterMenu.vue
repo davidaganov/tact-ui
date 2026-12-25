@@ -152,7 +152,7 @@ watch(
         <span>{{ props.buttonLabel || messages.common.filters }}</span>
         <span
           v-if="activeFiltersCount > 0"
-          class="bg-primary inline-flex size-5 items-center justify-center rounded-full text-xs font-semibold text-white tabular-nums"
+          class="bg-primary inline-flex size-5 items-center justify-center rounded-full text-xs font-semibold text-(--ui-primary-on) tabular-nums"
         >
           {{ activeFiltersCount }}
         </span>
@@ -229,7 +229,7 @@ watch(
               {{ messages.common.reset }}
             </ui-button>
             <ui-button
-              variant="primary"
+              variant="solid"
               size="sm"
               @click="handleApply"
             >

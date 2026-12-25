@@ -3,12 +3,13 @@ import { type Component, computed, useSlots } from "vue"
 import { createReusableTemplate } from "@vueuse/core"
 import { ArrowDown, ArrowUp, ArrowUpDown } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
-import { cn } from "../../lib/cn"
+import { useUiParts } from "../../composables/useUiParts"
 import type {
   DataTableMobileBreakpoint,
   DataTableSort,
   SortDirection,
-  TableColumn
+  TableColumn,
+  UiParts
 } from "../../types"
 import BaseEmptyState from "../base/BaseEmptyState.vue"
 import SkeletonLine from "../skeleton/SkeletonLine.vue"
@@ -24,6 +25,7 @@ const [DefineEmptyState, ReuseEmptyState] = createReusableTemplate()
 
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"DataTable">
     columns: TableColumn[]
     rows: T[]
     rowKey?: string
@@ -39,6 +41,7 @@ const props = withDefaults(
     mobileBreakpoint?: DataTableMobileBreakpoint
   }>(),
   {
+    ui: undefined,
     rowKey: "_id",
     loading: false,
     skeletonRows: 5,
@@ -53,6 +56,7 @@ const props = withDefaults(
   }
 )
 
+const part = useUiParts("DataTable", props)
 const emit = defineEmits<{
   (e: "row-click", row: T): void
   (e: "update:sort", sort: DataTableSort): void
@@ -116,9 +120,9 @@ const handleSort = (col: TableColumn) => {
     </base-empty-state>
   </define-empty-state>
 
-  <div class="w-full">
+  <div :class="part('root', 'w-full')">
     <div :class="desktopWrapperClass">
-      <ui-table :class="props.tableClass">
+      <ui-table :class="part('table', props.tableClass)">
         <ui-table-header>
           <ui-table-row class="hover:bg-surface-50">
             <ui-table-head
@@ -126,7 +130,8 @@ const handleSort = (col: TableColumn) => {
               :key="col.key"
               :style="col.width ? { width: col.width } : undefined"
               :class="
-                cn(
+                part(
+                  'head',
                   col.align === 'right' && 'text-right',
                   col.align === 'center' && 'text-center',
                   col.sortable && 'hover:text-fg cursor-pointer select-none'
@@ -198,14 +203,18 @@ const handleSort = (col: TableColumn) => {
           <ui-table-row
             v-for="row in props.rows"
             :key="getRowKey(row)"
-            :class="props.desktopClickable ? 'group cursor-pointer' : 'group'"
+            :class="part('row', props.desktopClickable ? 'group cursor-pointer' : 'group')"
             @click="() => handleDesktopRowClick(row)"
           >
             <ui-table-cell
               v-for="col in props.columns"
               :key="col.key"
               :class="
-                cn(col.align === 'right' && 'text-right', col.align === 'center' && 'text-center')
+                part(
+                  'cell',
+                  col.align === 'right' && 'text-right',
+                  col.align === 'center' && 'text-center'
+                )
               "
             >
               <slot
@@ -261,7 +270,12 @@ const handleSort = (col: TableColumn) => {
         <div
           v-for="row in props.rows"
           :key="getRowKey(row)"
-          class="hover:bg-surface-50 active:bg-surface-100 cursor-pointer p-4 transition-colors"
+          :class="
+            part(
+              'mobileRow',
+              'hover:bg-surface-50 active:bg-surface-100 cursor-pointer p-4 transition-colors'
+            )
+          "
           @click="() => handleRowClick(row)"
         >
           <slot

@@ -66,7 +66,7 @@ const handleApply = () => {
       <ui-button
         v-if="!props.autoApply"
         type="button"
-        variant="primary"
+        variant="solid"
         size="xs"
         class="rounded-full px-3.5 font-medium"
         :disabled="!props.canApply"

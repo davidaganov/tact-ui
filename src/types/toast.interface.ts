@@ -1,15 +1,16 @@
 import type { Component } from "vue"
+import type { UiColor } from "./appearance.type"
+import type { ButtonVariant } from "./button.type"
 
 export type ToastType = "success" | "error" | "warning" | "info"
 
 export type ToastPosition =
   "top" | "bottom" | "left" | "right" | "top-left" | "top-right" | "bottom-left" | "bottom-right"
 
-export type ToastActionVariant = "primary" | "secondary" | "ghost" | "danger"
-
 export interface ToastAction {
   text: string
-  variant?: ToastActionVariant | "text" | "flat" | "elevated" | "tonal" | "outlined"
+  variant?: ButtonVariant
+  color?: UiColor
   handler: (toastId: string) => void
 }
 

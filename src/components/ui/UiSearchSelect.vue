@@ -3,13 +3,16 @@ import { computed, ref, useId } from "vue"
 import { PopoverAnchor, PopoverRoot } from "reka-ui"
 import { ChevronDown, Loader2, X } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
+import type { UiParts } from "../../types"
 import type { SearchSelectOption } from "../../types"
 import UiIcon from "./UiIcon.vue"
 import UiSearchSelectDropdown from "./UiSearchSelectDropdown.vue"
 
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"SearchSelect">
     options: SearchSelectOption[]
     id?: string
     label?: string
@@ -26,6 +29,7 @@ const props = withDefaults(
     clearable?: boolean
   }>(),
   {
+    ui: undefined,
     id: undefined,
     label: undefined,
     placeholder: undefined,
@@ -41,6 +45,7 @@ const props = withDefaults(
     clearable: true
   }
 )
+const part = useUiParts("SearchSelect", props)
 
 const model = defineModel<string>({ default: "" })
 
@@ -96,10 +101,10 @@ const handleClear = (event: MouseEvent) => {
 </script>
 
 <template>
-  <div class="relative flex flex-col gap-1.5">
+  <div :class="part('root', 'relative flex flex-col gap-1.5')">
     <label
       v-if="props.label"
-      class="text-body-sm text-fg-500 leading-none font-semibold"
+      :class="part('label', 'text-body-sm text-fg-500 leading-none font-semibold')"
       :for="resolvedId"
     >
       {{ props.label }}
@@ -109,7 +114,7 @@ const handleClear = (event: MouseEvent) => {
       <popover-anchor as-child>
         <div
           :id="resolvedId"
-          class="group bg-surface duration-fast flex h-11.5 items-center justify-between gap-2 rounded-sm border px-3 transition-[border-color,box-shadow]"
+          class="group bg-surface duration-fast flex h-(--ui-input-height-md) items-center justify-between gap-2 rounded-(--ui-input-radius) border px-3 transition-[border-color,box-shadow]"
           :class="
             cn(
               props.disabled
@@ -196,7 +201,7 @@ const handleClear = (event: MouseEvent) => {
 
     <p
       v-if="props.error"
-      class="text-danger text-xs leading-snug"
+      :class="part('error', 'text-danger text-xs leading-snug')"
     >
       {{ props.error }}
     </p>

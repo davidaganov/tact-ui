@@ -2,13 +2,15 @@ import type { Component } from "vue"
 
 export type UiDropdownAlign = "start" | "center" | "end"
 
-export type UiDropdownItemVariant = "default" | "danger"
+export type UiDropdownSize = "xs" | "sm" | "md" | "lg"
+
+export type UiDropdownItemColor = "neutral" | "danger"
 
 export interface UiDropdownItem {
   value: string
   label: string
   icon?: Component
-  variant?: UiDropdownItemVariant
+  color?: UiDropdownItemColor
   disabled?: boolean
   separatorBefore?: boolean
   type?: "item" | "label"

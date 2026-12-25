@@ -80,6 +80,7 @@ watch(
 <template>
   <popover-portal>
     <popover-content
+      data-ui-panel="dropdown"
       position-strategy="fixed"
       side="bottom"
       align="end"
@@ -105,7 +106,7 @@ watch(
               :disabled="isHourDisabled(hour)"
               :class="
                 props.hoursSelected === hour
-                  ? 'bg-primary text-white'
+                  ? 'bg-primary text-(--ui-primary-on)'
                   : 'text-fg hover:bg-surface-100'
               "
               @click="handleSelectHour(hour)"
@@ -131,7 +132,7 @@ watch(
                 :disabled="isMinuteDisabled(minute)"
                 :class="
                   props.minuteSelected === minute
-                    ? 'bg-primary text-white'
+                    ? 'bg-primary text-(--ui-primary-on)'
                     : 'text-fg hover:bg-surface-100'
                 "
                 @click="handleSelectMinute(minute)"
