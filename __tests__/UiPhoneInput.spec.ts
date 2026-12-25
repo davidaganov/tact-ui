@@ -26,7 +26,7 @@ describe("UiPhoneInput.vue", () => {
     search.value = "Turkey"
     search.dispatchEvent(new Event("input", { bubbles: true }))
     await nextTick()
-    document.body.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!.click()
+    document.body.querySelector<HTMLButtonElement>('button[aria-label="Clear"]')!.click()
     await nextTick()
     vi.advanceTimersByTime(300)
     expect(wrapper.emitted("search")).toEqual([[""]])
@@ -75,6 +75,24 @@ describe("UiPhoneInput.vue", () => {
     await nextTick()
 
     expect(wrapper.emitted("update:code")?.at(-1)).toEqual([options[1]])
+    wrapper.unmount()
+  })
+
+  it("shows server results without filtering them again", async () => {
+    const wrapper = mount(UiPhoneInput, {
+      attachTo: document.body,
+      props: { options, searchPlaceholder: "Find code", serverFilter: true }
+    })
+    await wrapper.get("button").trigger("click")
+    await flushPromises()
+    const search = document.body.querySelector<HTMLInputElement>('input[placeholder="Find code"]')!
+    search.value = "Ankara"
+    search.dispatchEvent(new Event("input", { bubbles: true }))
+    await flushPromises()
+    expect(document.body.textContent).toContain("+90 (Turkey)")
+
+    await wrapper.setProps({ serverFilter: false })
+    expect(document.body.textContent).not.toContain("+90 (Turkey)")
     wrapper.unmount()
   })
 })

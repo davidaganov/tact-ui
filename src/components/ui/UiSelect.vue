@@ -21,6 +21,10 @@ import UiIcon from "./UiIcon.vue"
 
 defineOptions({ inheritAttrs: false })
 
+// Reka UI reserves "" for "nothing selected" and throws on such an item
+const EMPTY_VALUE = "__ui-select-empty__"
+const toItemValue = (value: string) => (value === "" ? EMPTY_VALUE : value)
+
 const { components } = useUiKitConfig()
 const props = withDefaults(
   defineProps<{
@@ -85,6 +89,12 @@ const searchInputRef = ref<HTMLInputElement | null>(null)
 const optionsRef = ref<HTMLElement | null>(null)
 
 const selectedOption = computed(() => props.options.find((o) => o.value === model.value))
+const selectModel = computed({
+  get: () => (selectedOption.value ? toItemValue(selectedOption.value.value) : model.value),
+  set: (value) => {
+    model.value = value === EMPTY_VALUE ? "" : value
+  }
+})
 
 const currentLabel = computed(
   () =>
@@ -154,6 +164,11 @@ const handleOpenChange = (open: boolean) => {
   }
 }
 
+// Reka UI focuses the hovered option, which would take the focus from the search field mid-word
+const handleOptionPointerMove = (event: PointerEvent) => {
+  if (props.searchable) event.preventDefault()
+}
+
 const handleClearSearch = (event: MouseEvent) => {
   event.stopPropagation()
   searchQuery.value = ""
@@ -166,7 +181,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
   } else if (event.key === "ArrowDown") {
     event.preventDefault()
     optionsRef.value?.querySelector<HTMLElement>('[role="option"]')?.focus()
-  } else if (event.key === "Enter") {
+  } else if (event.key === "Enter" && !event.isComposing) {
     event.preventDefault()
     const firstOption = filteredOptions.value[0]
     if (firstOption) {
@@ -189,7 +204,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
       {{ props.label }}
     </label>
     <select-root
-      v-model="model"
+      v-model="selectModel"
       :open="isOpen"
       :disabled="props.disabled"
       @update:open="handleOpenChange"
@@ -202,7 +217,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
       >
         <span
           class="flex min-w-0 items-center gap-2 truncate"
-          :class="{ 'text-fg-400': !model }"
+          :class="{ 'text-fg-400': !model && !selectedOption }"
         >
           <ui-icon
             v-if="props.prependIcon"
@@ -265,6 +280,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                 v-if="searchQuery"
                 type="button"
                 class="text-fg-400 hover:bg-surface-200 hover:text-fg absolute right-1.5 flex h-4 w-4 cursor-pointer items-center justify-center rounded"
+                :aria-label="messages.common.clear"
                 @click="handleClearSearch"
               >
                 <ui-icon
@@ -287,11 +303,12 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                 :class="
                   part(
                     'option',
-                    'text-body-md focus:bg-primary-100 focus:text-fg relative flex w-full cursor-pointer items-center rounded-[max(2px,calc(var(--ui-dropdown-radius)-4px))] py-2 pr-8 pl-2.5 outline-none select-none data-[state=checked]:font-semibold data-[state=checked]:bg-primary-50 data-[state=checked]:text-primary-500 data-[highlighted]:bg-primary-100 data-disabled:pointer-events-none data-disabled:opacity-50'
+                    'text-body-md focus:bg-primary-100 focus:text-fg relative flex w-full cursor-pointer items-center rounded-[max(2px,calc(var(--ui-dropdown-radius)-4px))] py-2 pr-8 pl-2.5 outline-none select-none data-[state=checked]:font-semibold data-[state=checked]:bg-primary-50 data-[state=checked]:text-primary-500 data-[highlighted]:bg-primary-100 hover:bg-primary-100 data-disabled:pointer-events-none data-disabled:opacity-50'
                   )
                 "
-                :value="opt.value"
+                :value="toItemValue(opt.value)"
                 :data-testid="opt.testId"
+                @pointermove="handleOptionPointerMove"
               >
                 <select-item-text>
                   <span class="flex items-center gap-2 truncate">

@@ -59,4 +59,38 @@ describe("UiSelect", () => {
     expect(wrapper.emitted("update:modelValue")).toEqual([["tr"]])
     wrapper.unmount()
   })
+
+  it("supports an option with an empty value", async () => {
+    const wrapper = mount(UiSelect, {
+      attachTo: document.body,
+      props: { options: [{ value: "", label: "All" }, ...options], testId: "with-empty" }
+    })
+    expect(wrapper.get("button").text()).toBe("All")
+
+    await wrapper.get("button").trigger("keydown", { key: "Enter" })
+    await flushPromises()
+    const items = Array.from(document.body.querySelectorAll('[role="option"]'))
+    expect(items.map((item) => item.textContent?.trim())).toEqual(["All", "English", "Turkish"])
+    expect(items[0]!.getAttribute("data-state")).toBe("checked")
+
+    await wrapper.setProps({ modelValue: "tr" })
+    expect(wrapper.get("button").text()).toBe("Turkish")
+    items[0]!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
+    await flushPromises()
+    expect(wrapper.emitted("update:modelValue")).toEqual([[""]])
+    wrapper.unmount()
+  })
+
+  it.each([true, false])("stops Reka UI from focusing a hovered option: %s", async (searchable) => {
+    const wrapper = mount(UiSelect, {
+      attachTo: document.body,
+      props: { options, searchable }
+    })
+    await wrapper.get("button").trigger("keydown", { key: "Enter" })
+    await flushPromises()
+    const hover = new PointerEvent("pointermove", { bubbles: true, cancelable: true })
+    document.body.querySelector('[role="option"]')!.dispatchEvent(hover)
+    expect(hover.defaultPrevented).toBe(searchable)
+    wrapper.unmount()
+  })
 })

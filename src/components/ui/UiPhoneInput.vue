@@ -31,6 +31,8 @@ const props = withDefaults(
     placeholder?: string
     options: T[]
     loading?: boolean
+    /** Shows `options` as they are: the parent filters them in response to `search` */
+    serverFilter?: boolean
     hasMore?: boolean
     disabled?: boolean
     codeError?: string
@@ -46,6 +48,7 @@ const props = withDefaults(
     label: undefined,
     placeholder: undefined,
     loading: false,
+    serverFilter: false,
     hasMore: false,
     disabled: false,
     codeError: undefined,
@@ -83,7 +86,7 @@ const dialCodeText = computed(() => {
 
 const filteredOptions = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
-  if (!q) return props.options
+  if (props.serverFilter || !q) return props.options
   return props.options.filter(
     (opt) => opt.display.toLowerCase().includes(q) || String(opt.value).toLowerCase().includes(q)
   )
@@ -254,7 +257,7 @@ onBeforeUnmount(() => {
               v-if="searchQuery"
               type="button"
               class="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-xs text-fg-400 hover:bg-surface-100 hover:text-fg"
-              :aria-label="messages.common.close"
+              :aria-label="messages.common.clear"
               @click="clearSearch"
             >
               <ui-icon
