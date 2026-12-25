@@ -279,7 +279,7 @@ Use `UiParts<"Select">` for typed overrides. See [UiPartNames](src/types/appeara
 
 ## Local integration
 
-Link the built kit in a consumer app with `file:../ui-kit` and deduplicate Vue:
+Link the built kit in a consumer app with `file:../pure-ui` and deduplicate Vue:
 
 ```ts
 // vite.config.ts

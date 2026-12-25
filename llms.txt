@@ -10,13 +10,17 @@
 - [skills/pure-ui/SKILL.md](./skills/pure-ui/SKILL.md): Portable Agent Skill supporting both direct package consumption and reference-only usage.
 
 ## Quick Setup (Vue / Nuxt)
+Import the theme once, in the Tailwind CSS entry of the app (not from JavaScript: Tailwind would not generate the utilities):
+```css
+@import "tailwindcss";
+@import "pure-ui/theme.css";
+```
 ```ts
-import "pure-ui/theme.css"
 import { AppKitProvider, UiButton, resolveUiTheme } from "pure-ui"
 ```
 
 ## Provider & Setup
-- [AppKitProvider](./src/components/app/AppKitProvider.vue): Primitive component.
+- [AppKitProvider](./src/components/app/AppKitProvider.vue): Props: scheme, components, locale, messages, linkComponent, resolveMediaUrl.
 
 ## Core Primitives
 - [UiAlert](./src/components/ui/UiAlert.vue): Props: color, variant, title, icon, closable; ui parts: root, title, body, icon, close.

@@ -11,7 +11,7 @@ Determine which mode applies before writing code:
 
 1. Read `node_modules/pure-ui/llms.txt` first for the categorized component map.
 2. Read `node_modules/pure-ui/llms-full.txt` for exact prop types, defaults, events, slots, and `ui` part names before writing templates — never guess prop names.
-3. Wrap the app root in `<AppKitProvider>` and import `pure-ui/theme.css` once.
+3. Wrap the app root in `<AppKitProvider>` and add `@import "pure-ui/theme.css";` once, after `@import "tailwindcss";` in the CSS entry.
 4. Compose existing `Ui*`, `Base*`, `AppShell`, `FormSection`, `DataToolbar`, and `MetricCard` components instead of hand-rolling raw HTML controls.
 5. Customize slots/styles via the `:ui="{ ... }"` prop and semantic tokens (`bg-surface`, `text-fg-700`, `border-border-200`, `bg-primary`), never raw hex values or `!important`.
 6. Match `size` props (`xxs | xs | sm | md | lg`) across sibling controls in toolbars and forms so heights align pixel-for-pixel.
