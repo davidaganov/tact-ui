@@ -37,10 +37,10 @@ const llmsLines = [
   "Import the theme once, in the Tailwind CSS entry of the app (not from JavaScript: Tailwind would not generate the utilities):",
   "```css",
   '@import "tailwindcss";',
-  '@import "pure-ui/theme.css";',
+  '@import "@davidaganov/pure-ui/theme.css";',
   "```",
   "```ts",
-  'import { AppKitProvider, UiButton, resolveUiTheme } from "pure-ui"',
+  'import { AppKitProvider, UiButton, resolveUiTheme } from "@davidaganov/pure-ui"',
   "```",
   ""
 ]

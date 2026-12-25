@@ -14,7 +14,7 @@ const format = ref<"config" | "css" | "json">("config")
 
 const configCode = computed(
   () =>
-    'import { defineUiKitConfig } from "pure-ui"\n\nexport default defineUiKitConfig(' +
+    'import { defineUiKitConfig } from "@davidaganov/pure-ui"\n\nexport default defineUiKitConfig(' +
     JSON.stringify(props.theme, null, 2) +
     ")\n"
 )

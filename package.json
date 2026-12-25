@@ -1,5 +1,5 @@
 {
-  "name": "pure-ui",
+  "name": "@davidaganov/pure-ui",
   "version": "1.0.0",
   "description": "Themeable Vue 3 + Reka UI + Tailwind CSS v4 component library for Vue and Nuxt apps",
   "license": "MIT",
