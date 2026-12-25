@@ -137,8 +137,18 @@ describe("BaseImagesPanel, BaseImageItem, BaseUploadDropzone & BaseImageManagerD
     const cards = editWrapper.findAllComponents(BaseImageItem)
     expect(cards).toHaveLength(2)
 
-    await cards[1]!.trigger("click")
+    // The picture covers the whole card, so this is where people click
+    await cards[1]!.get("img").trigger("click")
     expect(onSelect).toHaveBeenCalledWith(items[1], 1)
+    expect(document.body.querySelector("[role='dialog']")).toBeNull()
+    expect(cards.map((card) => card.get("[aria-pressed]").attributes("aria-pressed"))).toEqual([
+      "false",
+      "true"
+    ])
+
+    // The selection belongs to the item, not to its position
+    await editWrapper.setProps({ items: items.slice(1) })
+    expect(editWrapper.get("[aria-pressed]").attributes("aria-pressed")).toBe("true")
 
     const viewWrapper = mount(BaseImagesPanel, {
       props: {
@@ -155,6 +165,43 @@ describe("BaseImagesPanel, BaseImageItem, BaseUploadDropzone & BaseImageManagerD
 
     editWrapper.unmount()
     viewWrapper.unmount()
+  })
+
+  it("confirms a pending removal when the dialog closes before the countdown ends", async () => {
+    const items: MediaManagerItem[] = [{ name: "a.jpg", url: "https://example.com/a.jpg" }]
+    const onRemove = vi.fn()
+    const wrapper = mount(BaseImageManagerDialog, {
+      attachTo: document.body,
+      props: {
+        items,
+        modelValue: true,
+        onRemove,
+        "onUpdate:modelValue": (value: boolean) => wrapper.setProps({ modelValue: value })
+      }
+    })
+    await flushPromises()
+    document.body.querySelector<HTMLButtonElement>('button[aria-label="Remove"]')!.click()
+    await nextTick()
+    document.body.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!.click()
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(5000)
+
+    expect(document.body.querySelector("[role='dialog']")).toBeNull()
+    expect(onRemove).toHaveBeenCalledTimes(1)
+    expect(onRemove).toHaveBeenCalledWith(items[0])
+    wrapper.unmount()
+  })
+
+  it("shows the file name when the media URL cannot be resolved", async () => {
+    const wrapper = mount(AppKitProvider, {
+      props: { resolveMediaUrl: () => Promise.reject(new Error("403")) },
+      slots: { default: () => h(BaseImageItem, { item: { name: "car.jpg", url: "car.jpg" } }) }
+    })
+    expect(wrapper.find(".skeleton-shimmer").exists()).toBe(true)
+    await flushPromises()
+    expect(wrapper.find(".skeleton-shimmer").exists()).toBe(false)
+    expect(wrapper.text()).toContain("car.jpg")
+    wrapper.unmount()
   })
 
   it("renders local File object URLs and revokes them on unmount", async () => {
