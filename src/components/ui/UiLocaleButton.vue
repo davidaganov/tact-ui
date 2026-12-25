@@ -138,7 +138,7 @@ const handleSelect = (locale: T) => {
       v-if="props.showFlags"
       #trailing="{ item }"
     >
-      <span class="text-fg-400 ml-auto shrink-0 text-[10px] font-semibold tracking-tight uppercase">
+      <span class="text-fg-500 ml-auto shrink-0 text-[10px] font-semibold tracking-tight uppercase">
         {{ String(item.badge ?? item.value).toUpperCase() }}
       </span>
     </template>

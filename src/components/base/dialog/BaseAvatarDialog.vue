@@ -104,7 +104,7 @@ const handleAvatarUpload = (file: File) => emit("upload", file)
         </div>
         <div
           v-if="!props.avatarUrl"
-          class="mt-1 text-xs text-fg-400"
+          class="mt-1 text-xs text-fg-500"
         >
           {{ props.labels.emptyHint }}
         </div>

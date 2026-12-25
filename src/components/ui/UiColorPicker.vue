@@ -210,7 +210,7 @@ const handleUpdateColor = (value: unknown) => {
                   <color-field-input
                     class="border-border-200 bg-surface-50 text-fg focus:border-primary h-7 w-full rounded-md border px-1.5 text-center font-mono text-xs tabular-nums outline-none"
                   />
-                  <span class="text-fg-400 text-[10px] font-semibold uppercase">
+                  <span class="text-fg-500 text-[10px] font-semibold uppercase">
                     {{ channel[0] }}
                   </span>
                 </label>

@@ -153,7 +153,7 @@ watch(open, (isOpen) => {
           >
             <h3
               v-if="group.name && group.items.length"
-              class="text-label-sm text-fg-400 px-1 font-semibold tracking-wide uppercase"
+              class="text-label-sm text-fg-500 px-1 font-semibold tracking-wide uppercase"
             >
               {{ group.name }}
             </h3>

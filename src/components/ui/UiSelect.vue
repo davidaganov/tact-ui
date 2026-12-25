@@ -222,7 +222,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
       >
         <span
           class="flex min-w-0 items-center gap-2 truncate"
-          :class="{ 'text-fg-400': !model && !selectedOption }"
+          :class="{ 'text-fg-500': !model && !selectedOption }"
         >
           <ui-icon
             v-if="props.prependIcon"
@@ -282,7 +282,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                   ref="searchInputRef"
                   v-model="searchQuery"
                   type="text"
-                  class="border-border-200 bg-surface-50 text-fg placeholder:text-fg-400 focus:border-primary focus:bg-surface focus:ring-primary/20 h-7.5 w-full rounded border pr-6 pl-7 text-xs focus:ring-1 focus:outline-none"
+                  class="border-border-200 bg-surface-50 text-fg placeholder:text-fg-500 focus:border-primary focus:bg-surface focus:ring-primary/20 h-7.5 w-full rounded border pr-6 pl-7 text-xs focus:ring-1 focus:outline-none"
                   :aria-label="resolvedSearchPlaceholder"
                   :placeholder="resolvedSearchPlaceholder"
                   @pointerdown.stop
@@ -354,7 +354,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
               </div>
               <div
                 v-else
-                class="text-fg-400 py-4 text-center text-xs"
+                class="text-fg-500 py-4 text-center text-xs"
                 role="status"
               >
                 {{ messages.common.noResults }}
@@ -367,7 +367,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
     <p
       v-if="props.error"
       :id="errorId"
-      :class="part('error', 'text-danger text-xs')"
+      :class="part('error', 'text-danger-ink text-xs')"
     >
       {{ props.error }}
     </p>

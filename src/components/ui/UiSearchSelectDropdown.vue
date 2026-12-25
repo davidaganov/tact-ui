@@ -195,7 +195,7 @@ watch(
         <div class="p-1 text-sm">
           <div
             v-if="props.loading && !props.options.length"
-            class="text-fg-400 flex items-center justify-center gap-2 py-4 text-xs"
+            class="text-fg-500 flex items-center justify-center gap-2 py-4 text-xs"
             role="status"
           >
             <ui-icon
@@ -254,7 +254,7 @@ watch(
 
           <p
             v-else
-            class="text-fg-400 px-2 py-3 text-center text-xs"
+            class="text-fg-500 px-2 py-3 text-center text-xs"
             role="status"
           >
             {{ messages.common.noResults }}

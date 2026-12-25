@@ -17,6 +17,7 @@ import {
   type FilterFieldDefinition,
   type FilterValues,
   type SortValue,
+  UiAlert,
   UiButton,
   UiColorPicker,
   UiDatePicker,
@@ -25,13 +26,23 @@ import {
   UiDropdown,
   UiInput,
   UiPhoneInput,
+  UiPillGroup,
+  UiPinInput,
+  type UiPreset,
+  uiPresets,
   UiScrollBlock,
   UiSearchSelect,
   UiSelect,
+  UiStatusBadge,
+  UiTabStrip,
+  UiTextarea,
   UiTimePicker,
+  UiTooltip,
   useToast
 } from "../../../src"
 import PlaygroundCommandPalette from "../components/PlaygroundCommandPalette.vue"
+
+const uiPresetNames = Object.keys(uiPresets) as UiPreset[]
 
 // Scenarios for `e2e/interactions.spec.ts`, opened as `/e2e.html?case=<name>`
 const params = new URLSearchParams(location.search)
@@ -39,6 +50,12 @@ const scenario = params.get("case")
 const popup = params.get("popup")
 const align = params.get("align") ?? "start"
 const scheme = params.get("scheme") === "dark" ? "dark" : "light"
+const preset = uiPresetNames.find((name) => name === params.get("preset")) ?? "soft"
+
+const tones = ["primary", "secondary", "neutral", "success", "warning", "danger", "info"] as const
+const buttonVariants = ["solid", "soft", "outline", "ghost", "link"] as const
+const badgeVariants = ["solid", "soft", "outline", "dot"] as const
+const alertVariants = ["solid", "soft", "outline", "accent"] as const
 
 const options = Array.from({ length: 12 }, (_, i) => ({ value: `v${i}`, label: `Option ${i}` }))
 const codes = [
@@ -90,7 +107,7 @@ onMounted(() => {
 
 <template>
   <app-kit-provider
-    preset="soft"
+    :preset="preset"
     :scheme="scheme"
   >
     <main class="bg-background text-fg min-h-screen p-6">
@@ -229,8 +246,12 @@ onMounted(() => {
         <base-resource-card
           clickable
           title="Settings"
+          description="Members and billing"
           @click="report('card')"
         >
+          <template #meta>
+            <ui-tooltip content="Not finished yet"><span>Beta</span></ui-tooltip>
+          </template>
           <template #footer>
             <ui-button @click="report('button')">Archive</ui-button>
             <ui-input
@@ -239,6 +260,88 @@ onMounted(() => {
             />
           </template>
         </base-resource-card>
+      </div>
+
+      <div
+        v-else-if="scenario === 'gallery'"
+        class="space-y-4"
+      >
+        <div
+          v-for="variant in buttonVariants"
+          :key="variant"
+          class="flex flex-wrap gap-2"
+        >
+          <ui-button
+            v-for="tone in tones"
+            :key="tone"
+            :variant="variant"
+            :color="tone"
+          >
+            {{ tone }}
+          </ui-button>
+        </div>
+        <div
+          v-for="variant in badgeVariants"
+          :key="variant"
+          class="flex flex-wrap gap-2"
+        >
+          <ui-status-badge
+            v-for="tone in tones"
+            :key="tone"
+            :variant="variant"
+            :color="tone"
+            :label="tone"
+          />
+        </div>
+        <div
+          v-for="variant in alertVariants"
+          :key="variant"
+          class="grid grid-cols-4 gap-2"
+        >
+          <ui-alert
+            v-for="tone in tones"
+            :key="tone"
+            :variant="variant"
+            :color="tone"
+            :title="tone"
+          >
+            Message
+          </ui-alert>
+        </div>
+        <ui-tab-strip
+          v-model="selected"
+          :options="options.slice(0, 3)"
+        />
+        <ui-pill-group
+          v-model="selected"
+          :options="options.slice(0, 3)"
+        />
+        <ui-input
+          label="Email"
+          placeholder="name@example.com"
+          error="Required"
+        />
+        <ui-textarea
+          label="Note"
+          placeholder="Optional"
+          error="Too long"
+        />
+        <ui-select
+          label="Team"
+          placeholder="Choose a team"
+          error="Required"
+          :options="options"
+        />
+        <ui-search-select
+          label="Country"
+          placeholder="Choose a country"
+          error="Required"
+          :options="options"
+        />
+        <ui-pin-input
+          error
+          model-value="1234"
+        />
       </div>
 
       <base-images-panel

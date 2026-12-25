@@ -75,7 +75,7 @@ const resizeClasses = computed(() => ({
 
 const standaloneClasses = computed(() => {
   return cn(
-    "w-full rounded-(--ui-radius-field) border border-(--ui-field-border) bg-(--ui-field-bg) px-3 py-2.5 text-sm text-fg outline-none transition-colors duration-fast placeholder:text-fg-300 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
+    "w-full rounded-(--ui-radius-field) border border-(--ui-field-border) bg-(--ui-field-bg) px-3 py-2.5 text-sm text-fg outline-none transition-colors duration-fast placeholder:text-fg-500 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
     resizeClasses.value,
     props.class,
     attrs.class
@@ -84,7 +84,7 @@ const standaloneClasses = computed(() => {
 
 const innerTextareaClasses = computed(() => {
   return cn(
-    "min-h-20 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-sm text-fg outline-none transition-colors duration-fast placeholder:text-fg-300 focus:ring-0 disabled:cursor-not-allowed disabled:opacity-50",
+    "min-h-20 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-sm text-fg outline-none transition-colors duration-fast placeholder:text-fg-500 focus:ring-0 disabled:cursor-not-allowed disabled:opacity-50",
     resizeClasses.value
   )
 })
@@ -155,7 +155,7 @@ const handleInput = (event: Event) => {
     <p
       v-if="hasError"
       :id="errorId"
-      :class="part('error', 'text-danger text-xs leading-snug')"
+      :class="part('error', 'text-danger-ink text-xs leading-snug')"
     >
       {{ props.error }}
     </p>

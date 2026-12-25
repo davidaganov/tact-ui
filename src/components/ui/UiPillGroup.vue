@@ -57,7 +57,7 @@ const optionClass = (value: string) => {
   }
 
   if (mutedSet.value.has(value)) {
-    return "border-dashed border-border-300 bg-surface-50 text-fg-400"
+    return "border-dashed border-border-300 bg-surface-50 text-fg-500"
   }
 
   return isMulti.value

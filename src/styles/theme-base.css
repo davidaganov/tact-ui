@@ -43,6 +43,7 @@
   --color-danger-dark: var(--ui-danger-dark);
   --color-danger-light: var(--ui-danger-light);
   --color-danger-on: var(--ui-danger-on);
+  --color-danger-ink: var(--ui-danger-ink);
 
   --color-warning: var(--ui-warning);
   --color-warning-soft: var(--ui-warning-soft);
@@ -52,6 +53,7 @@
   --color-success: var(--ui-success);
   --color-success-light: var(--ui-success-light);
   --color-success-on: var(--ui-success-on);
+  --color-success-ink: var(--ui-success-ink);
 
   --color-info: var(--ui-info);
   --color-info-50: var(--ui-info-50);

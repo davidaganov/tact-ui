@@ -212,7 +212,7 @@ onBeforeUnmount(() => {
             :class="
               part(
                 'input',
-                'h-full min-w-0 flex-1 rounded-r-[7px] bg-transparent px-3 text-sm text-fg outline-none placeholder:text-fg-300 disabled:cursor-not-allowed'
+                'h-full min-w-0 flex-1 rounded-r-[7px] bg-transparent px-3 text-sm text-fg outline-none placeholder:text-fg-500 disabled:cursor-not-allowed'
               )
             "
             :value="number"
@@ -246,7 +246,7 @@ onBeforeUnmount(() => {
             />
             <input
               type="text"
-              class="min-w-0 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-fg-300"
+              class="min-w-0 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-fg-500"
               :value="searchQuery"
               :placeholder="props.searchPlaceholder ?? messages.common.search"
               ref="searchInputRef"
@@ -277,7 +277,9 @@ onBeforeUnmount(() => {
                 type="button"
                 class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xs px-2.5 py-2 text-left text-sm transition-colors hover:bg-primary-50"
                 :class="
-                  opt.value === code?.value ? 'bg-primary-50 font-semibold text-primary' : 'text-fg'
+                  opt.value === code?.value
+                    ? 'bg-primary-50 font-semibold text-primary-500'
+                    : 'text-fg'
                 "
                 :key="opt.value"
                 @click="handleSelectCode(opt)"
@@ -294,7 +296,7 @@ onBeforeUnmount(() => {
 
             <div
               v-if="props.loading"
-              class="flex items-center justify-center gap-2 py-3 text-xs text-fg-400"
+              class="flex items-center justify-center gap-2 py-3 text-xs text-fg-500"
             >
               <ui-icon
                 class="animate-spin text-primary"
@@ -306,7 +308,7 @@ onBeforeUnmount(() => {
 
             <p
               v-else-if="filteredOptions.length === 0"
-              class="py-4 text-center text-xs text-fg-400"
+              class="py-4 text-center text-xs text-fg-500"
             >
               {{ messages.common.noResults }}
             </p>
@@ -318,7 +320,7 @@ onBeforeUnmount(() => {
     <p
       v-if="resolvedError"
       :id="errorId"
-      :class="part('error', 'text-xs leading-snug text-danger')"
+      :class="part('error', 'text-xs leading-snug text-danger-ink')"
     >
       {{ resolvedError }}
     </p>

@@ -266,7 +266,7 @@ const handleDrop = (event: DragEvent) => {
 
       <p
         v-if="props.error"
-        class="text-danger text-xs"
+        class="text-danger-ink text-xs"
       >
         {{ props.error }}
       </p>

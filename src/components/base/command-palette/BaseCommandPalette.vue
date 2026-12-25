@@ -178,7 +178,7 @@ if (typeof window !== "undefined") {
             <input
               v-model="query"
               type="text"
-              class="h-7 w-full bg-transparent text-sm text-fg placeholder:text-fg-400 focus:outline-none"
+              class="h-7 w-full bg-transparent text-sm text-fg placeholder:text-fg-500 focus:outline-none"
               role="combobox"
               aria-autocomplete="list"
               :aria-activedescendant="props.items.length ? optionId(selectedIndex) : undefined"
@@ -224,7 +224,7 @@ if (typeof window !== "undefined") {
           >
             <div
               v-if="props.items.length === 0"
-              class="flex flex-col items-center justify-center gap-1.5 px-4 py-10 text-center text-fg-400"
+              class="flex flex-col items-center justify-center gap-1.5 px-4 py-10 text-center text-fg-500"
             >
               <ui-icon
                 class="text-fg-300"
@@ -234,7 +234,7 @@ if (typeof window !== "undefined") {
               <p class="text-sm font-medium text-fg-700">
                 {{ props.labels.noResultsTitle }}
               </p>
-              <p class="text-xs text-fg-400">
+              <p class="text-xs text-fg-500">
                 {{ props.labels.noResultsDescription }}
               </p>
             </div>

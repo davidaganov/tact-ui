@@ -91,7 +91,7 @@ const itemClass = (color: UiDropdownItemColor | undefined) =>
     "item",
     "flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-body-sm outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
     color === "danger"
-      ? "text-danger data-highlighted:bg-danger-light"
+      ? "text-danger-ink data-highlighted:bg-danger-light"
       : "text-fg data-highlighted:bg-surface-200"
   )
 
@@ -154,7 +154,7 @@ const handleOpenChange = (open: boolean) => {
             :class="
               part(
                 'label',
-                'text-label-sm text-fg-400 px-2.5 py-1.5 font-semibold tracking-wide uppercase'
+                'text-label-sm text-fg-500 px-2.5 py-1.5 font-semibold tracking-wide uppercase'
               )
             "
           >

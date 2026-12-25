@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { cn } from "../../lib/cn"
 import { formatMessage } from "../../lib/formatMessage"
 
 const DEFAULT_LENGTH = 6
@@ -162,7 +163,6 @@ onMounted(() => {
   <div class="flex flex-wrap justify-center gap-2">
     <input
       v-for="(_, index) in props.length"
-      class="border-border-200 bg-surface focus-visible:ring-primary aspect-square w-11 min-w-9 max-w-12 shrink-0 rounded-(--ui-input-radius) border text-center text-lg font-semibold focus-visible:ring-2 focus-visible:outline-none sm:w-12 sm:text-xl"
       :value="digits[index]"
       :autocomplete="index === 0 ? 'one-time-code' : 'off'"
       :maxlength="index === 0 ? props.length : 1"
@@ -171,10 +171,13 @@ onMounted(() => {
       inputmode="numeric"
       :aria-invalid="props.error"
       :aria-label="formatMessage(messages.common.digit, { index: index + 1, count: props.length })"
-      :class="{
-        'border-danger bg-danger-light text-danger': props.error,
-        'border-success bg-success-light text-success': props.success
-      }"
+      :class="
+        cn(
+          'border-border-200 bg-surface focus-visible:ring-primary aspect-square w-11 min-w-9 max-w-12 shrink-0 rounded-(--ui-input-radius) border text-center text-lg font-semibold focus-visible:ring-2 focus-visible:outline-none sm:w-12 sm:text-xl',
+          props.error && 'border-danger bg-danger-light text-danger-ink',
+          props.success && 'border-success bg-success-light text-success-ink'
+        )
+      "
       :disabled="props.disabled"
       :key="index"
       :ref="(el) => setInputRef(el, index)"

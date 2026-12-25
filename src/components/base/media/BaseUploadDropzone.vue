@@ -129,7 +129,7 @@ const handleDrop = (event: DragEvent) => {
 
     <p
       v-if="props.error"
-      class="text-danger text-xs"
+      class="text-danger-ink text-xs"
       :class="props.hideErrorWhileDragging && props.isDragging ? 'opacity-0' : ''"
     >
       {{ props.error }}

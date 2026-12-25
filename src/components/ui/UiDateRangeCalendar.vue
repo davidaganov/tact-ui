@@ -276,7 +276,7 @@ defineExpose({ syncFromProps })
                   <range-calendar-head-cell
                     v-for="day in weekDays"
                     :key="day"
-                    class="text-fg-400 flex h-6 items-center justify-center text-[11px] font-medium uppercase"
+                    class="text-fg-500 flex h-6 items-center justify-center text-[11px] font-medium uppercase"
                   >
                     {{ day }}
                   </range-calendar-head-cell>

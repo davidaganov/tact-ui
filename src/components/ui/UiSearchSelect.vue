@@ -118,9 +118,10 @@ const handleClear = () => {
     <popover-root v-model:open="isOpen">
       <popover-anchor as-child>
         <div
-          class="group bg-surface duration-fast relative flex h-(--ui-input-height-md) items-center rounded-(--ui-input-radius) border transition-[border-color,box-shadow]"
+          class="group duration-fast relative flex h-(--ui-input-height-md) items-center rounded-(--ui-input-radius) border transition-[border-color,box-shadow]"
           :class="
             cn(
+              'bg-surface',
               props.disabled
                 ? 'border-border-200 cursor-not-allowed opacity-50'
                 : props.error
@@ -155,7 +156,7 @@ const handleClear = () => {
                 />
                 <span
                   class="truncate text-sm"
-                  :class="displayValue ? 'text-fg' : 'text-fg-300'"
+                  :class="displayValue ? 'text-fg' : 'text-fg-500'"
                 >
                   {{ displayValue || resolvedPlaceholder }}
                 </span>
@@ -216,7 +217,7 @@ const handleClear = () => {
     <p
       v-if="props.error"
       :id="errorId"
-      :class="part('error', 'text-danger text-xs leading-snug')"
+      :class="part('error', 'text-danger-ink text-xs leading-snug')"
     >
       {{ props.error }}
     </p>

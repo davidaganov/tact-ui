@@ -81,10 +81,10 @@ describe("PinInput", () => {
   it("applies error and success class modifiers", () => {
     const errWrapper = mountPinInput({ error: true })
     expect(errWrapper.get("input").attributes("aria-invalid")).toBe("true")
-    expect(errWrapper.find(".text-danger").exists()).toBe(true)
+    expect(errWrapper.find(".text-danger-ink").exists()).toBe(true)
 
     const successWrapper = mountPinInput({ success: true })
-    expect(successWrapper.find(".text-success").exists()).toBe(true)
+    expect(successWrapper.find(".text-success-ink").exists()).toBe(true)
   })
 
   it("disables all inputs when disabled prop is true", () => {

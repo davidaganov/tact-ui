@@ -173,7 +173,7 @@ watch(
                 class="text-body-sm flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-1.5 font-medium transition-colors"
                 :class="
                   draftOrder === 'asc'
-                    ? 'border-primary bg-primary-50 text-primary'
+                    ? 'border-primary bg-primary-50 text-primary-500'
                     : 'border-border-200 text-fg-700 hover:bg-surface-100'
                 "
                 :aria-pressed="draftOrder === 'asc'"
@@ -191,7 +191,7 @@ watch(
                 class="text-body-sm flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-1.5 font-medium transition-colors"
                 :class="
                   draftOrder === 'desc'
-                    ? 'border-primary bg-primary-50 text-primary'
+                    ? 'border-primary bg-primary-50 text-primary-500'
                     : 'border-border-200 text-fg-700 hover:bg-surface-100'
                 "
                 :aria-pressed="draftOrder === 'desc'"

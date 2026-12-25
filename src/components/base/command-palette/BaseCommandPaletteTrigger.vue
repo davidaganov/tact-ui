@@ -45,7 +45,7 @@ onMounted(() => {
           :icon="Search"
           :size="14"
         />
-        <span class="truncate text-fg-400 transition-colors group-hover:text-fg">
+        <span class="truncate text-fg-500 transition-colors group-hover:text-fg">
           {{ props.placeholder }}
         </span>
       </div>

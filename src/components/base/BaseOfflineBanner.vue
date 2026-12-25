@@ -20,7 +20,7 @@ const resolvedMessage = computed(() => props.message ?? messages.value.offlineBa
 <template>
   <div class="fixed top-2 left-0 z-50 h-full w-full px-2">
     <div
-      class="border-danger/30 bg-danger-light text-danger relative z-10 flex items-center justify-between gap-4 rounded-lg border p-4"
+      class="border-danger/30 bg-danger-light text-danger-ink relative z-10 flex items-center justify-between gap-4 rounded-lg border p-4"
       role="alert"
     >
       <div class="flex min-w-0 items-center gap-3">

@@ -167,7 +167,7 @@ watch(open, (isOpen) => {
               <date-picker-input
                 v-else
                 v-bind="errorAttrs"
-                class="focus:bg-primary-50 focus:text-primary rounded-xs px-0.5 tabular-nums outline-none"
+                class="focus:bg-primary-50 focus:text-primary-500 rounded-xs px-0.5 tabular-nums outline-none"
                 :part="segment.part"
               >
                 {{ segment.value }}
@@ -228,7 +228,7 @@ watch(open, (isOpen) => {
     <p
       v-if="hasError"
       :id="errorId"
-      :class="part('error', 'text-danger text-xs leading-snug')"
+      :class="part('error', 'text-danger-ink text-xs leading-snug')"
     >
       {{ props.error }}
     </p>

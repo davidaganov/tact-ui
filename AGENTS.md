@@ -15,7 +15,7 @@ Instructions for AI coding agents working inside the `pure-ui` repository.
 ## Mandatory Design & Code Rules
 
 1. Follow [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) strictly — every invariant there is enforced by tests.
-2. Never hardcode colors (`#...`, `bg-white`, `bg-gray-*`) or arbitrary control heights (`h-9`, `size-9`) in components; use CSS tokens (`--ui-control-h-*`, `--ui-control-inset-*`, `--ui-control-px-*`, `--ui-surface`, `--ui-fg-*`, `--ui-border-*`).
+2. Never hardcode colors (`#...`, `bg-white`, `bg-gray-*`) or arbitrary control heights (`h-9`, `size-9`) in components; use CSS tokens (`--ui-control-h-*`, `--ui-control-inset-*`, `--ui-control-px-*`, `--ui-surface`, `--ui-fg-*`, `--ui-border-*`). For text use `text-fg-500` or darker and the ink tokens (`text-danger-ink`, `text-success-ink`): `fg-300`, `fg-400` and `text-danger` are too light for it and are meant for icons and borders.
 3. Every icon-only button or trigger must have an accessible name (`aria-label` or `title`).
 4. Every Reka UI popup (`Select`, `Popover`, `DropdownMenu`, `DatePicker`) must wire `@close-auto-focus="preventPointerCloseAutoFocus"` and use `focus-visible:` on its trigger.
 5. Keep `src/` components framework-clean and domain-agnostic (zero product branding).

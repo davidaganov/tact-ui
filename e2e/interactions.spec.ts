@@ -1,12 +1,32 @@
 import { expect, type Locator, type Page, test } from "@playwright/test"
 import axe from "axe-core"
 
+const PRESETS = ["minimal", "soft", "sharp", "glass", "paper", "studio", "terminal", "bold"]
+const POPUPS = [
+  "UiSelect",
+  "UiSearchSelect",
+  "UiPhoneInput",
+  "UiDropdown",
+  "UiColorPicker",
+  "UiDatePicker",
+  "UiTimePicker",
+  "UiDateRangePicker",
+  "BaseFilterMenu",
+  "BaseSortingMenu"
+]
+
 const openCase = async (page: Page, name: string, params: Record<string, string> = {}) => {
   await page.goto(`/e2e.html?${new URLSearchParams({ case: name, ...params })}`)
   await expect(page.locator("main")).toBeVisible()
 }
 const events = (page: Page) => page.getByTestId("events")
 const popper = (page: Page) => page.locator("[data-reka-popper-content-wrapper]")
+
+const openPopup = async (page: Page, popup: string) => {
+  const buttons = page.getByTestId("dialog").locator('button:not([aria-label="Clear"])')
+  await (popup === "UiSelect" ? buttons.first() : buttons.last()).click()
+  await expect(popper(page)).toBeVisible()
+}
 
 const isOnTop = (element: Locator) =>
   element.evaluate((node) => {
@@ -17,26 +37,12 @@ const styleOf = (element: Locator, property: "boxShadow" | "opacity" | "zIndex")
   element.evaluate((node, name) => getComputedStyle(node)[name], property)
 
 test.describe("overlays", () => {
-  for (const popup of [
-    "UiSelect",
-    "UiSearchSelect",
-    "UiPhoneInput",
-    "UiDropdown",
-    "UiColorPicker",
-    "UiDatePicker",
-    "UiTimePicker",
-    "UiDateRangePicker",
-    "BaseFilterMenu",
-    "BaseSortingMenu"
-  ]) {
+  for (const popup of POPUPS) {
     test(`${popup} opens above the dialog it belongs to`, async ({ page }) => {
       await openCase(page, "dialog", { popup })
-      const dialog = page.getByTestId("dialog")
-      const buttons = dialog.locator('button:not([aria-label="Clear"])')
-      await (popup === "UiSelect" ? buttons.first() : buttons.last()).click()
-
-      await expect(popper(page)).toBeVisible()
+      await openPopup(page, popup)
       await expect.poll(() => isOnTop(popper(page))).toBe(true)
+      const dialog = page.getByTestId("dialog")
       expect(await dialog.evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0)
     })
   }
@@ -159,12 +165,27 @@ test.describe("cards, images and scrolling", () => {
 
   test("controls inside a clickable card keep their keys", async ({ page }) => {
     await openCase(page, "cards")
-    await page.getByRole("button", { name: "Archive" }).last().focus()
+    await page.getByRole("button", { name: "Archive" }).focus()
     await page.keyboard.press("Enter")
     await page.getByLabel("Note").click()
     await page.keyboard.type("a b c")
     await expect(page.getByLabel("Note")).toHaveValue("a b c")
     await expect(events(page)).toHaveText("button")
+  })
+
+  test("a clickable card reacts to a click anywhere but on its controls", async ({ page }) => {
+    await openCase(page, "cards")
+    // `force`: the text is covered by the action of the card, which is what should get the click
+    await page.getByText("Members and billing").click({ force: true })
+    await expect(events(page)).toHaveText("card")
+    await page.getByRole("button", { name: "Archive" }).click()
+    await expect(events(page)).toHaveText("card,button")
+    await page.getByRole("button", { name: "Settings" }).focus()
+    await page.keyboard.press("Space")
+    await expect(events(page)).toHaveText("card,button,card")
+
+    await page.getByText("Beta").hover()
+    await expect(page.getByRole("tooltip")).toHaveText("Not finished yet")
   })
 
   test("a click on a picture selects it", async ({ page }) => {
@@ -191,26 +212,59 @@ test.describe("cards, images and scrolling", () => {
   })
 })
 
-test.describe("accessibility of open overlays", () => {
+const findViolations = async (page: Page, options: axe.RunOptions) => {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter(({ effect }) => effect?.getComputedTiming().iterations !== Infinity)
+        .map(({ finished }) => finished)
+    )
+  )
+  await page.addScriptTag({ content: axe.source })
+  return page.evaluate(async (runOptions) => {
+    const engine = (window as Window & { axe?: typeof axe }).axe!
+    const { violations } = await engine.run(document, runOptions)
+    return violations.flatMap(({ id, nodes }) =>
+      nodes.map(({ html, any }) => `${id}: ${any[0]?.data?.contrastRatio ?? ""} ${html}`)
+    )
+  }, options)
+}
+
+test.describe("accessibility", () => {
+  const rules: axe.RunOptions["rules"] = {
+    // Page-level rules do not apply to a fixture with a single component
+    region: { enabled: false },
+    "page-has-heading-one": { enabled: false },
+    "heading-order": { enabled: false },
+    // Reka UI hides the page behind a modal menu but leaves its controls focusable
+    "aria-hidden-focus": { enabled: false }
+  }
+
   for (const scheme of ["light", "dark"]) {
-    test(`has no axe violations in the ${scheme} theme`, async ({ page }) => {
-      for (const name of ["dialog", "confirm", "drawer", "palette", "toasts"]) {
+    test(`overlays and cards pass axe in the ${scheme} theme`, async ({ page }) => {
+      for (const name of ["dialog", "confirm", "drawer", "palette", "toasts", "cards"]) {
         await openCase(page, name, { scheme })
-        const overlay = page.getByRole("dialog").first()
-        await expect(overlay).toBeVisible()
-        await overlay.evaluate((node) =>
-          Promise.all(node.getAnimations({ subtree: true }).map(({ finished }) => finished))
-        )
-        await page.addScriptTag({ content: axe.source })
-        const violations = await page.evaluate(async () => {
-          const engine = (window as Window & { axe?: typeof axe }).axe!
-          const result = await engine.run(document, {
-            // Page-level rules do not apply to a fixture with a single overlay
-            rules: { region: { enabled: false }, "page-has-heading-one": { enabled: false } }
-          })
-          return result.violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)
-        })
-        expect(violations, name).toEqual([])
+        if (name !== "cards") await expect(page.getByRole("dialog").first()).toBeVisible()
+        expect(await findViolations(page, { rules }), name).toEqual([])
+      }
+    })
+
+    test(`open popups pass axe in the ${scheme} theme`, async ({ page }) => {
+      test.setTimeout(60_000)
+      for (const popup of POPUPS) {
+        await openCase(page, "dialog", { popup, scheme })
+        await openPopup(page, popup)
+        expect(await findViolations(page, { rules }), popup).toEqual([])
+      }
+    })
+
+    test(`text is readable in every preset in the ${scheme} theme`, async ({ page }) => {
+      test.setTimeout(60_000)
+      for (const preset of PRESETS) {
+        await openCase(page, "gallery", { preset, scheme })
+        const violations = await findViolations(page, { runOnly: ["color-contrast"] })
+        expect(violations, preset).toEqual([])
       }
     })
   }
