@@ -129,7 +129,7 @@ const handleUpdateColor = (value: unknown) => {
           :class="
             part(
               'content',
-              'border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-50 w-64 rounded-xl border p-3.5 outline-none'
+              'border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-(--ui-z-popover) w-64 rounded-xl border p-3.5 outline-none'
             )
           "
           :side="props.side"

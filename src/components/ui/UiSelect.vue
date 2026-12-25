@@ -73,10 +73,6 @@ const isOpen = defineModel<boolean>("open", { default: false })
 const attrs = useAttrs()
 const generatedId = useId()
 const resolvedId = computed(() => props.id ?? generatedId)
-const field = ref<HTMLElement | null>(null)
-const resolvedPortalTarget = computed(
-  () => props.portalTarget ?? field.value?.closest<HTMLElement>("[role=dialog]") ?? undefined
-)
 const { messages } = useUiKitConfig()
 const searchQuery = ref("")
 const searchInputRef = ref<HTMLInputElement | null>(null)
@@ -176,10 +172,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
 </script>
 
 <template>
-  <div
-    ref="field"
-    :class="part('root', 'grid min-w-0 gap-1.5')"
-  >
+  <div :class="part('root', 'grid min-w-0 gap-1.5')">
     <label
       v-if="props.label"
       :for="resolvedId"
@@ -229,14 +222,14 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
         />
       </select-trigger>
 
-      <select-portal :to="resolvedPortalTarget">
+      <select-portal :to="props.portalTarget">
         <select-content
           data-ui-panel="dropdown"
           position="popper"
           :class="
             part(
               'content',
-              'border-border-200 bg-surface text-fg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-70 max-h-[min(18rem,var(--reka-select-content-available-height))] min-w-[max(var(--reka-select-trigger-width),10rem)] overflow-hidden rounded-(--ui-dropdown-radius) border shadow-3'
+              'border-border-200 bg-surface text-fg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-(--ui-z-popover) max-h-[min(18rem,var(--reka-select-content-available-height))] min-w-[max(var(--reka-select-trigger-width),10rem)] overflow-hidden rounded-(--ui-dropdown-radius) border shadow-3'
             )
           "
           :data-testid="props.testId"

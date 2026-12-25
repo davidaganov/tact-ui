@@ -204,13 +204,12 @@ watch(open, (isOpen) => {
         :class="
           part(
             'content',
-            'border-border-200 bg-surface shadow-2 z-[60] w-80 overflow-hidden rounded-(--ui-dropdown-radius) border p-3'
+            'border-border-200 bg-surface shadow-2 z-(--ui-z-popover) w-80 overflow-hidden rounded-(--ui-dropdown-radius) border p-3'
           )
         "
         :side-offset="6"
         :collision-padding="16"
         :avoid-collisions="true"
-        :body-lock="false"
         @close-auto-focus="preventPointerCloseAutoFocus"
       >
         <ui-date-picker-grid

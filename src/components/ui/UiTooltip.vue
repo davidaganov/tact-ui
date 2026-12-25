@@ -51,7 +51,7 @@ const { hasTooltipProvider } = useUiKitConfig()
       </tooltip-trigger>
       <tooltip-portal>
         <tooltip-content
-          class="bg-fg-900 text-surface z-50 max-w-xs rounded-md px-3 py-1.5 text-xs leading-snug wrap-break-words whitespace-normal shadow-md sm:max-w-sm"
+          class="bg-fg-900 text-surface z-(--ui-z-tooltip) max-w-xs rounded-md px-3 py-1.5 text-xs leading-snug wrap-break-word whitespace-normal shadow-md sm:max-w-sm"
           :data-testid="props.testId"
           :side="props.side"
           :side-offset="6"

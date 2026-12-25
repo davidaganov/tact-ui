@@ -95,6 +95,9 @@ Radius tokens follow an explicit monotonic scale with a **container cap** (`<= 2
 - **Focus Modality:**
   - Use `focus-visible:` (not `focus:`) on buttons and popup triggers.
   - Suppress programmatic `closeAutoFocus` when a popover/select/dropdown is dismissed via pointer (`pointerdown`), while preserving focus return on keyboard dismissal (`Escape`, `Enter`, `Tab`, arrows).
+- **Overlay Layers:**
+  - Every popup and modal takes its `z-index` from the `--ui-z-*` tokens, in this order: `drawer` < `modal` < `preview` < `dropdown` = `popover` < `toast` < `tooltip`.
+  - Popups open from inside modals, so they always sit above every modal layer. Clicking a toast never dismisses the modal below it.
 - **Overlay Scrollbars:**
   - Scrollable cards/panels use overlay scrollbars (`position: absolute`, `6px` thumb, `hover`/`scroll` visibility, corner padding) inside `overflow-hidden` shells so content never shifts horizontally and rounded corners are never clipped.
 - **Reduced Motion:** Honor `prefers-reduced-motion: reduce` by collapsing durations to `0.01ms` and disabling hover/press transforms.

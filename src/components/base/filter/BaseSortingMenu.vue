@@ -4,6 +4,7 @@ import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown } from "@lucide/vue"
 import { useUiKitConfig } from "../../../composables/useUiKitConfig"
 import { cn } from "../../../lib/cn"
+import { initFocusModality, preventPointerCloseAutoFocus } from "../../../lib/focusModality"
 import type { ButtonSize, SortDirection, SortOption, SortValue } from "../../../types"
 import UiButton from "../../ui/UiButton.vue"
 import UiIcon from "../../ui/UiIcon.vue"
@@ -57,6 +58,7 @@ const isSortActive = computed(() => {
 const handleOpenChange = (open: boolean) => {
   isOpen.value = open
   if (open) {
+    initFocusModality()
     draftField.value = props.modelValue.field
     draftOrder.value = props.modelValue.order
   }
@@ -135,7 +137,9 @@ watch(
         side="bottom"
         align="start"
         :side-offset="8"
-        class="border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-50 w-72 rounded-xl border p-4 outline-none"
+        :collision-padding="16"
+        @close-auto-focus="preventPointerCloseAutoFocus"
+        class="border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-(--ui-z-popover) w-72 rounded-xl border p-4 outline-none"
       >
         <div class="mb-3 flex items-center justify-between">
           <span class="text-body-sm text-fg font-semibold">

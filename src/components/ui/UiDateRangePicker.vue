@@ -124,7 +124,7 @@ watch(open, (isOpen) => {
         :class="
           part(
             'content',
-            'border-border-200 bg-surface shadow-4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 max-h-[min(calc(100vh-2rem),var(--reka-popover-content-available-height,100vh))] overflow-y-auto rounded-2xl border duration-150',
+            'border-border-200 bg-surface shadow-4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-(--ui-z-popover) max-h-[min(calc(100vh-2rem),var(--reka-popover-content-available-height,100vh))] overflow-y-auto rounded-2xl border duration-150',
             visibleMonths > 1
               ? 'w-[min(37rem,calc(100vw-2rem))]'
               : 'w-[min(21rem,calc(100vw-2rem))]',
@@ -136,7 +136,6 @@ watch(open, (isOpen) => {
         :side-offset="8"
         :collision-padding="16"
         :avoid-collisions="true"
-        :body-lock="false"
         :data-testid="props.testId ? props.testId + '-calendar' : undefined"
         @close-auto-focus="preventPointerCloseAutoFocus"
       >

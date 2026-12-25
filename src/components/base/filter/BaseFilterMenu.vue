@@ -5,6 +5,7 @@ import { ChevronDown, Filter, RotateCcw } from "@lucide/vue"
 import { useUiKitConfig } from "../../../composables/useUiKitConfig"
 import { cn } from "../../../lib/cn"
 import { splitFilterCommaValues, toFilterDraftMap } from "../../../lib/filterMenu"
+import { initFocusModality, preventPointerCloseAutoFocus } from "../../../lib/focusModality"
 import type { ButtonSize, FilterFieldDefinition, FilterValues } from "../../../types"
 import UiButton from "../../ui/UiButton.vue"
 import UiIcon from "../../ui/UiIcon.vue"
@@ -70,6 +71,7 @@ const activeFiltersCount = computed(() => {
 const handleOpenChange = (open: boolean) => {
   isOpen.value = open
   if (open) {
+    initFocusModality()
     draftValues.value = toFilterDraftMap(props.modelValue)
   }
 }
@@ -170,9 +172,10 @@ watch(
       <popover-content
         side="bottom"
         align="start"
-        class="border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-50 max-h-[75vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border p-4 outline-none"
+        class="border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-(--ui-z-popover) max-h-[min(75vh,var(--reka-popover-content-available-height))] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border p-4 outline-none"
         :side-offset="8"
-        :avoid-collisions="false"
+        :collision-padding="16"
+        @close-auto-focus="preventPointerCloseAutoFocus"
       >
         <div class="mb-3 flex items-center justify-between">
           <span class="text-body-sm text-fg font-semibold">

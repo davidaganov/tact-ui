@@ -5,6 +5,7 @@ import { useMediaQuery } from "@vueuse/core"
 import { useDocumentScrollLock } from "../../../composables/useDocumentScrollLock"
 import { useDrawerSwipeClose } from "../../../composables/useDrawerSwipeClose"
 import { useUiKitConfig } from "../../../composables/useUiKitConfig"
+import { isToastInteraction } from "../../../lib/toastRegion"
 import BaseConfirmDialog from "../dialog/BaseConfirmDialog.vue"
 import BaseDrawerHeader from "./BaseDrawerHeader.vue"
 
@@ -119,7 +120,7 @@ const handleInteractOutside = (event: Event) => {
     (el) => el !== dialogContentRef.value && !dialogContentRef.value?.contains(el)
   )
 
-  if (hasNestedDialog) {
+  if (hasNestedDialog || isToastInteraction(event)) {
     event.preventDefault()
   }
 }
@@ -151,19 +152,17 @@ watch(open, (isOpenVal, wasOpen) => {
   <dialog-root v-model:open="open">
     <dialog-portal>
       <dialog-overlay
-        class="data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fill-mode-both fixed inset-0 z-40 bg-black/40 data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out"
+        class="data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fill-mode-both fixed inset-0 z-(--ui-z-drawer) bg-black/40 data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out"
       />
 
       <dialog-content
         as-child
-        :body-lock="false"
-        :disable-prevent-scroll="true"
         @interact-outside="handleInteractOutside"
       >
         <div
           ref="dialogContentRef"
           v-bind="$attrs"
-          class="bg-surface shadow-4 sm:border-border-200 data-[state=open]:animate-in data-[state=closed]:animate-out fill-mode-both fixed z-50 flex max-w-full flex-col overflow-x-hidden outline-none data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out sm:inset-y-0 sm:right-0 sm:h-full sm:w-10/12 sm:border-l md:w-1/2 md:min-w-145 lg:max-w-3xl"
+          class="bg-surface shadow-4 sm:border-border-200 data-[state=open]:animate-in data-[state=closed]:animate-out fill-mode-both fixed z-(--ui-z-drawer) flex max-w-full flex-col overflow-x-hidden outline-none data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out sm:inset-y-0 sm:right-0 sm:h-full sm:w-10/12 sm:border-l md:w-1/2 md:min-w-145 lg:max-w-3xl"
           :class="[
             props.fullScreen
               ? 'max-sm:inset-0 max-sm:h-full max-sm:max-h-none max-sm:w-full max-sm:rounded-none'

@@ -2,6 +2,7 @@
 import type { Time } from "@internationalized/date"
 import { nextTick, ref, watch } from "vue"
 import { PopoverContent, PopoverPortal } from "reka-ui"
+import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
 import {
   findAvailableHour,
   findAvailableMinute,
@@ -70,6 +71,7 @@ watch(
   () => props.open,
   async (isOpen) => {
     if (!isOpen) return
+    initFocusModality()
     await nextTick()
     scrollSelectedItem(hourScrollRef.value)
     scrollSelectedItem(minuteScrollRef.value)
@@ -84,11 +86,11 @@ watch(
       position-strategy="fixed"
       side="bottom"
       align="end"
-      class="border-border-200 bg-surface shadow-2 z-[60] w-44 overflow-hidden rounded-lg border p-2"
+      class="border-border-200 bg-surface shadow-2 z-(--ui-z-popover) w-44 overflow-hidden rounded-lg border p-2"
       :side-offset="6"
       :collision-padding="16"
       :avoid-collisions="true"
-      :body-lock="false"
+      @close-auto-focus="preventPointerCloseAutoFocus"
     >
       <div class="grid grid-cols-2 gap-1.5">
         <ui-scroll-block

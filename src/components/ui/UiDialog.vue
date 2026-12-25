@@ -4,6 +4,7 @@ import { DialogContent, DialogOverlay, DialogPortal, DialogRoot } from "reka-ui"
 import { useDocumentScrollLock } from "../../composables/useDocumentScrollLock"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
+import { isToastInteraction } from "../../lib/toastRegion"
 import type { UiParts } from "../../types"
 
 defineOptions({ inheritAttrs: false })
@@ -23,7 +24,7 @@ const props = withDefaults(
     ui: undefined,
     maxWidth: undefined,
     backdrop: undefined,
-    zIndex: "z-[60]",
+    zIndex: "z-(--ui-z-modal)",
     customClass: "",
     preventOpenAutoFocus: false,
     persistent: false,
@@ -62,6 +63,10 @@ const handleDismiss = (event: Event) => {
   if (props.persistent) event.preventDefault()
 }
 
+const handleInteractOutside = (event: Event) => {
+  if (props.persistent || isToastInteraction(event)) event.preventDefault()
+}
+
 const handleOpenAutoFocus = (event: Event) => {
   if (!props.preventOpenAutoFocus) return
   event.preventDefault()
@@ -87,7 +92,7 @@ const handleOpenAutoFocus = (event: Event) => {
         as-child
         @open-auto-focus="handleOpenAutoFocus"
         @escape-key-down="handleDismiss"
-        @interact-outside="handleDismiss"
+        @interact-outside="handleInteractOutside"
       >
         <div
           ref="contentElRef"

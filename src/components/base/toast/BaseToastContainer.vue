@@ -53,8 +53,9 @@ const handleCloseToast = (id: string): void => {
 
 <template>
   <div
-    class="pointer-events-none fixed inset-0 z-9999 h-full w-full"
+    class="pointer-events-none fixed inset-0 z-(--ui-z-toast) h-full w-full"
     data-testid="toast-container"
+    data-ui-toasts
   >
     <div
       v-for="position in POSITIONS"

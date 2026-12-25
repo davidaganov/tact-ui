@@ -103,12 +103,11 @@ watch(
       position-strategy="fixed"
       side="bottom"
       align="start"
-      class="border-border-200 bg-surface data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 z-70 flex max-h-[min(260px,var(--reka-popper-available-height))] w-(--reka-popper-anchor-width) min-w-44 flex-col overflow-hidden rounded-md border shadow-lg"
+      class="border-border-200 bg-surface data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 z-(--ui-z-popover) flex max-h-[min(260px,var(--reka-popper-available-height))] w-(--reka-popper-anchor-width) min-w-44 flex-col overflow-hidden rounded-md border shadow-lg"
       :data-testid="props.testId"
       :side-offset="4"
       :collision-padding="16"
       :avoid-collisions="true"
-      :body-lock="false"
       @open-auto-focus.prevent="focusSearchInput"
     >
       <div class="border-border-100 shrink-0 border-b p-1.5">

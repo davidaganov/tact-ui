@@ -11,6 +11,7 @@ import {
 } from "reka-ui"
 import { useEventListener } from "@vueuse/core"
 import { Search, SearchX, X } from "@lucide/vue"
+import { isToastInteraction } from "../../../lib/toastRegion"
 import type {
   CommandPaletteDisplayGroup,
   CommandPaletteDisplayItem,
@@ -101,6 +102,10 @@ const handleGlobalKeydown = (e: KeyboardEvent) => {
   }
 }
 
+const handleInteractOutside = (event: Event) => {
+  if (isToastInteraction(event)) event.preventDefault()
+}
+
 const handleItemHover = (index: number) => {
   if (isKeyboardNavigating.value) return
   if (selectedIndex.value !== index) {
@@ -137,12 +142,15 @@ if (typeof window !== "undefined") {
   <dialog-root v-model:open="isOpen">
     <dialog-portal>
       <dialog-overlay
-        class="fixed inset-0 z-70 bg-black/35 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:duration-150 data-[state=closed]:duration-150"
+        class="fixed inset-0 z-(--ui-z-preview) bg-black/35 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:duration-150 data-[state=closed]:duration-150"
       />
 
-      <dialog-content as-child>
+      <dialog-content
+        as-child
+        @interact-outside="handleInteractOutside"
+      >
         <div
-          class="fixed left-1/2 top-4 sm:top-[14%] md:top-[16%] z-70 flex max-h-[calc(100dvh-2rem)] sm:max-h-[calc(86dvh-1rem)] md:max-h-[calc(84dvh-1rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-border-200 bg-surface shadow-4 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[state=open]:duration-150 data-[state=closed]:duration-150"
+          class="fixed left-1/2 top-4 sm:top-[14%] md:top-[16%] z-(--ui-z-preview) flex max-h-[calc(100dvh-2rem)] sm:max-h-[calc(86dvh-1rem)] md:max-h-[calc(84dvh-1rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-border-200 bg-surface shadow-4 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[state=open]:duration-150 data-[state=closed]:duration-150"
           role="dialog"
           aria-modal="true"
           :data-testid="props.testId"

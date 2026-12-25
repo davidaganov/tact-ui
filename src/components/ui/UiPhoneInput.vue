@@ -5,6 +5,7 @@ import { Check, ChevronDown, Loader2, Search, X } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
+import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
 import type { UiParts } from "../../types"
 import UiIcon from "./UiIcon.vue"
 
@@ -12,11 +13,7 @@ const SEARCH_DEBOUNCE_MS = 300
 const LOAD_MORE_THRESHOLD_PX = 24
 
 const generatedId = useId()
-const container = ref<HTMLElement | null>(null)
 const { messages } = useUiKitConfig()
-const portalTarget = computed(
-  () => container.value?.closest<HTMLElement>("[role=dialog]") ?? undefined
-)
 
 const code = defineModel<T | null>("code", { default: null })
 const number = defineModel<string>("number", { default: "" })
@@ -116,6 +113,7 @@ const handleOpenChange = (open: boolean) => {
   searchTimer = null
   isOpen.value = open
   if (open) {
+    initFocusModality()
     if (searchQuery.value) {
       searchQuery.value = ""
       emit("search", "")
@@ -151,10 +149,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div
-    ref="container"
-    :class="part('root', 'flex min-w-0 flex-col gap-1.5')"
-  >
+  <div :class="part('root', 'flex min-w-0 flex-col gap-1.5')">
     <label
       v-if="props.label"
       :class="part('label', 'text-body-sm font-semibold leading-none text-fg-500')"
@@ -224,7 +219,7 @@ onBeforeUnmount(() => {
         </div>
       </popover-anchor>
 
-      <popover-portal :to="portalTarget">
+      <popover-portal>
         <popover-content
           side="bottom"
           align="start"
@@ -232,10 +227,11 @@ onBeforeUnmount(() => {
           :class="
             part(
               'content',
-              'z-70 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-(--ui-input-radius) border border-border-200 bg-surface shadow-3 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95'
+              'z-(--ui-z-popover) w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-(--ui-input-radius) border border-border-200 bg-surface shadow-3 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95'
             )
           "
           :side-offset="4"
+          @close-auto-focus="preventPointerCloseAutoFocus"
         >
           <div class="flex items-center gap-2 border-b border-border-100 px-3 py-2">
             <ui-icon
