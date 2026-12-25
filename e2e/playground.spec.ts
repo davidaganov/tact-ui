@@ -43,7 +43,7 @@ test("the pages of the playground are readable and free of errors", async ({ pag
   ]) {
     await page.goto(`/#/${route}`)
     await expect(page.locator("main h1").first()).toHaveText(heading!)
-    // Repeated, because the highlight of the active tab and the examples slide into place first
+    // Repeated, because some of the examples fade in first
     await expect
       .poll(() => findUnreadableText(page), { message: route, timeout: 15_000 })
       .toEqual([])

@@ -52,10 +52,9 @@ const emit = defineEmits<{
 
 const containerRef = ref<HTMLElement | null>(null)
 const tabRefs = ref<HTMLElement[]>([])
-const pillStyle = ref<{ transform: string; width: string }>({
-  transform: "translateX(0px)",
-  width: "0px"
-})
+// `null` until the tabs can be measured, so never in server-rendered HTML. Without the pill the
+// selected tab has the same background itself, otherwise its light text would be unreadable.
+const pillStyle = ref<{ transform: string; width: string } | null>(null)
 
 const roundedConfig = computed(() => ROUNDED_MAP[props.rounded])
 const sizeConfig = computed(() => SIZE_MAP[props.size])
@@ -81,11 +80,10 @@ const setTabRef = (el: unknown, idx: number) => {
 
 const updatePill = () => {
   const el = tabRefs.value[activeIndex.value]
-  if (!el) return
-  pillStyle.value = {
-    transform: `translateX(${el.offsetLeft}px)`,
-    width: `${el.offsetWidth}px`
-  }
+  // The width is 0 while the strip is hidden
+  pillStyle.value = el?.offsetWidth
+    ? { transform: `translateX(${el.offsetLeft}px)`, width: `${el.offsetWidth}px` }
+    : null
 }
 
 const handleSelect = (value: string) => {
@@ -141,6 +139,7 @@ useResizeObserver(containerRef, () => updatePill())
     :style="{ borderRadius: outerRadius }"
   >
     <span
+      v-if="pillStyle"
       aria-hidden="true"
       :class="
         cn(
@@ -165,10 +164,11 @@ useResizeObserver(containerRef, () => updatePill())
           sizeConfig.tab,
           props.fullWidth && 'min-w-0 flex-auto justify-center px-2.5',
           props.modelValue === option.value
-            ? 'font-semibold text-(--ui-primary-on)'
+            ? ['font-semibold text-(--ui-primary-on)', !pillStyle && 'bg-primary shadow-1']
             : 'text-fg-700 hover:text-fg font-medium'
         )
       "
+      :style="{ borderRadius: innerRadius }"
       @click="() => handleSelect(option.value)"
       @keydown="(event) => handleKeydown(event, idx)"
     >
