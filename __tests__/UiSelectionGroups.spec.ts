@@ -1,6 +1,10 @@
-import { mount } from "@vue/test-utils"
-import { describe, expect, it } from "vitest"
+import { flushPromises, mount } from "@vue/test-utils"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { TactPillGroup, TactTabStrip } from "../src"
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 describe("TactTabStrip", () => {
   const options = [
@@ -20,6 +24,17 @@ describe("TactTabStrip", () => {
 
     await tabs[1]?.trigger("click")
     expect(wrapper.emitted("update:modelValue")?.[0]).toEqual(["second"])
+  })
+
+  it("moves the highlight from the tab to the pill once the tabs are measured", async () => {
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(80)
+    const wrapper = mount(TactTabStrip, { props: { modelValue: "first", options } })
+    const highlighted = () => wrapper.findAll(".bg-primary").map(({ element }) => element.tagName)
+    expect(highlighted()).toEqual(["BUTTON"])
+
+    await flushPromises()
+    expect(highlighted()).toEqual(["SPAN"])
+    expect(wrapper.get("span.bg-primary").attributes("style")).toContain("width: 80px")
   })
 })
 

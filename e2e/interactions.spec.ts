@@ -64,6 +64,25 @@ test.describe("overlays", () => {
     }
   })
 
+  test("a closing drawer leaves the screen completely", async ({ page }) => {
+    await openCase(page, "drawer")
+    const drawer = page.getByRole("dialog")
+    await expect(drawer).toBeVisible()
+    await finishAnimations(page)
+    // Slow enough to look at the end of the animation before the drawer is removed
+    await page.addStyleTag({
+      content: '[role="dialog"][data-state="closed"] { animation-duration: 10s !important }'
+    })
+    await page.keyboard.press("Escape")
+    await expect(drawer).toHaveAttribute("data-state", "closed")
+    const stillVisible = await drawer.evaluate((panel) => {
+      for (const animation of panel.getAnimations()) animation.finish()
+      const { right, transform, width } = getComputedStyle(panel)
+      return parseFloat(width) + parseFloat(right) - new DOMMatrix(transform).m41
+    })
+    expect(stillVisible).toBeCloseTo(0)
+  })
+
   test("the page behind a dialog stays in place", async ({ page }) => {
     await openCase(page, "page")
     await page.addStyleTag({ content: "body { padding-right: 24px }" })
@@ -341,6 +360,26 @@ test.describe("cards, images and scrolling", () => {
     await expect(page.getByText("Line 60", { exact: true })).not.toBeInViewport()
     await page.getByRole("button", { name: "Scroll down" }).click()
     await expect(page.getByText("Line 60", { exact: true })).toBeInViewport()
+  })
+
+  test("a scroll block fits into flex and grid layouts and scrolls there", async ({ page }) => {
+    await openCase(page, "scroll-layouts")
+    for (const layout of ["column", "row", "grid"]) {
+      const sizes = await page.getByTestId(layout).evaluate((frame) => {
+        const viewport = frame.querySelector("[data-reka-scroll-area-viewport]")!
+        return {
+          sticksOut: [
+            frame.scrollWidth - frame.clientWidth,
+            frame.scrollHeight - frame.clientHeight
+          ],
+          scrolls: [
+            viewport.scrollWidth > viewport.clientWidth,
+            viewport.scrollHeight > viewport.clientHeight
+          ]
+        }
+      })
+      expect(sizes, layout).toEqual({ sticksOut: [0, 0], scrolls: [true, true] })
+    }
   })
 })
 

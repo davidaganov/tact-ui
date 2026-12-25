@@ -153,6 +153,7 @@ export const examples: Record<string, Record<string, unknown>> = {
     subtitle: "Track active projects, recent releases, and team metrics."
   },
   TactSectionHeader: { title: "Team activity", subtitle: "Updated 5 minutes ago" },
+  TactDetailHeader: { title: "Website redesign", subtitle: "Project started on 12 August" },
   TactCollapse: { summary: "Details" },
   TactOptionPickerDialog: { items: options },
   TactDrawerHeader: { title: "Project details", isMobile: false },

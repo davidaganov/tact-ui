@@ -52,6 +52,8 @@ const showHorizontal = computed(
   () => props.orientation === "horizontal" || props.orientation === "both"
 )
 
+// The root is `overflow-hidden`, not `overflow-clip`: in flex and grid layouts only a scroll container
+// may become smaller than its content, and a block that keeps its full size has nothing to scroll
 const rootStyle = computed(() => ({
   width: props.width,
   height: props.height,
@@ -69,7 +71,7 @@ defineExpose({ scrollToBottom, contentElement })
 <template>
   <scroll-area-root
     :type="props.type"
-    :class="cn('relative flex flex-col overflow-clip', props.class)"
+    :class="cn('relative flex flex-col overflow-hidden', props.class)"
     :style="rootStyle"
   >
     <scroll-area-viewport

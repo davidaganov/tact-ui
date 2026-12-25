@@ -13,8 +13,9 @@ const externalPackages = [
   ...Object.keys(pkg.peerDependencies ?? {})
 ]
 
+// `#app` is the alias Nuxt resolves for the toast plugin inside the app
 const isExternal = (id: string) =>
-  externalPackages.some((name) => id === name || id.startsWith(`${name}/`))
+  id === "#app" || externalPackages.some((name) => id === name || id.startsWith(`${name}/`))
 
 export default defineConfig({
   plugins: [vue()],

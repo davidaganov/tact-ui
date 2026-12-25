@@ -1,16 +1,21 @@
 import { execFileSync } from "node:child_process"
+import { readFileSync } from "node:fs"
 
-const pnpmCmd = process.platform === "win32" ? "pnpm.cmd" : "pnpm"
+// Git passes a line for every ref: <local ref> <local commit> <remote ref> <remote commit>.
+// The current branch does not matter: `git push origin fix/a:main` also changes `main`, and a release
+// tag can be pushed while on `main`.
+const pushes = readFileSync(0, "utf8")
+  .split("\n")
+  .filter(Boolean)
+  .map((line) => {
+    const [, commit, remoteRef] = line.split(" ")
+    return { remoteRef, isDeletion: /^0+$/.test(commit) }
+  })
 
-const run = (cmd, args) => {
-  execFileSync(cmd, args, { stdio: "inherit", shell: process.platform === "win32" })
-}
-
-const branch = execFileSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], {
-  encoding: "utf8"
-}).trim()
-
-if (branch === "main" && process.env.ALLOW_MAIN_PUSH !== "1") {
+if (
+  pushes.some(({ remoteRef }) => remoteRef === "refs/heads/main") &&
+  process.env.ALLOW_MAIN_PUSH !== "1"
+) {
   console.error(
     "\nDirect push to 'main' is blocked.\n" +
       "Create a branch (e.g. feature/<name> or fix/<name>) and open a Pull Request.\n" +
@@ -19,5 +24,8 @@ if (branch === "main" && process.env.ALLOW_MAIN_PUSH !== "1") {
   process.exit(1)
 }
 
-run(pnpmCmd, ["type-check"])
-run(pnpmCmd, ["test"])
+if (pushes.some(({ isDeletion }) => !isDeletion)) {
+  for (const script of ["type-check", "test"]) {
+    execFileSync(process.execPath, ["--run", script], { stdio: "inherit" })
+  }
+}

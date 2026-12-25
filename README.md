@@ -35,9 +35,13 @@ Add the built-in module in `nuxt.config.ts` to auto-import all components, compo
 
 ```ts
 export default defineNuxtConfig({
-  modules: ["tact-ui/nuxt"]
+  modules: ["tact-ui/nuxt"],
+  // Optional, these are the defaults
+  tactUi: { components: true, composables: true, toast: true, prefix: "" }
 })
 ```
+
+A component of your app wins over a Tact UI component with the same name. Leave out the `Lazy` prefix: the package has a single entry, so a lazy component loads the whole library.
 
 ### Vue 3 (Vite)
 
