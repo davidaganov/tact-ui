@@ -40,7 +40,8 @@
     "closePreview": "Aizvērt priekšskatījumu",
     "clickToUndo": "Noklikšķiniet, lai atsauktu",
     "imageManager": "Attēlu pārvaldība",
-    "selectedImages": "Atlasītie attēli"
+    "selectedImages": "Atlasītie attēli",
+    "maxFiles": "Maksimālais failu skaits: {max}"
   },
   "dateRange": {
     "selectDate": "Atlasīt datumu",

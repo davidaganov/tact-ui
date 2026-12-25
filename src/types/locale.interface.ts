@@ -47,6 +47,7 @@ export interface UiKitMessages {
     clickToUndo: string
     imageManager: string
     selectedImages: string
+    maxFiles: string
   }
   dateRange: {
     selectDate: string

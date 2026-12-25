@@ -40,7 +40,8 @@
     "closePreview": "Lukk forhåndsvisning",
     "clickToUndo": "Klikk for å angre",
     "imageManager": "Bildebehandling",
-    "selectedImages": "Valgte bilder"
+    "selectedImages": "Valgte bilder",
+    "maxFiles": "Maksimalt antall filer: {max}"
   },
   "dateRange": {
     "selectDate": "Velg dato",

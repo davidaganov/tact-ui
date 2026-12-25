@@ -1,5 +1,15 @@
-import { computed, getCurrentInstance, onBeforeUnmount, type Ref, ref, toValue, watch } from "vue"
+import {
+  computed,
+  getCurrentInstance,
+  onBeforeUnmount,
+  type Ref,
+  ref,
+  toRaw,
+  toValue,
+  watch
+} from "vue"
 import { useFileDialog } from "@vueuse/core"
+import { formatMessage } from "../lib/formatMessage"
 import type {
   MediaManagerFile,
   MediaManagerItem,
@@ -7,13 +17,23 @@ import type {
   UseMediaUploadOptions
 } from "../types"
 import { useDragDrop } from "./useDragDrop"
+import { useUiKitConfig } from "./useUiKitConfig"
 
 export const isPendingMediaItem = <T extends MediaManagerFile>(
   item: MediaManagerItem<T>
 ): item is PendingMediaItem => "pendingId" in item
 
+let pendingCount = 0
+
+const isSameFile = (a: MediaManagerFile, b: MediaManagerFile) =>
+  toRaw(a) === toRaw(b) ||
+  (Boolean(a.url) && a.url === b.url) ||
+  (Boolean(a.fileName) && a.fileName === b.fileName) ||
+  (Boolean(a.file) && toRaw(a.file) === toRaw(b.file))
+
 export const useMediaUpload = <T extends MediaManagerFile>(options: UseMediaUploadOptions<T>) => {
   let isMounted = true
+  const messages = getCurrentInstance() ? useUiKitConfig().messages : undefined
   const items = ref([]) as Ref<MediaManagerItem<T>[]>
   const errorMessage = ref<string | null>(null)
   const editingItem = ref(null) as Ref<MediaManagerItem<T> | null>
@@ -41,20 +61,29 @@ export const useMediaUpload = <T extends MediaManagerFile>(options: UseMediaUplo
       ...options.parseModelValue(options.modelValue.value, multiple.value)
     ]
     items.value.forEach((item, index) => {
-      if (isPendingMediaItem(item)) synced.splice(index, 0, item)
+      if (!isPendingMediaItem(item)) return
+
+      const { original } = item
+      const isOriginal = (entry: MediaManagerItem<T> | undefined) =>
+        entry !== undefined &&
+        original !== undefined &&
+        !isPendingMediaItem(entry) &&
+        isSameFile(entry, original)
+      // The same picture may be used twice, so its own place comes first
+      const originalIndex = isOriginal(synced[index]) ? index : synced.findIndex(isOriginal)
+      if (originalIndex !== -1) synced[originalIndex] = item
+      // The parent has removed the replaced file, so there is nothing left to keep for it
+      else synced.splice(index, 0, original ? { ...item, original: undefined } : item)
     })
     items.value = synced
   }
 
   const emitValue = () => {
-    const uploaded = items.value.filter((item): item is T => !isPendingMediaItem(item))
-    options.onUpdate(multiple.value ? uploaded : (uploaded[0] ?? null))
-  }
-
-  const validateFile = (file: File): boolean => {
-    const error = options.validateFile(file)
-    errorMessage.value = error
-    return !error
+    const saved = items.value.flatMap((item) => {
+      if (!isPendingMediaItem(item)) return [item]
+      return item.original ? [item.original as T] : []
+    })
+    options.onUpdate(multiple.value ? saved : (saved[0] ?? null))
   }
 
   const resolveUploadError = (error: unknown): string => {
@@ -62,6 +91,11 @@ export const useMediaUpload = <T extends MediaManagerFile>(options: UseMediaUplo
     if (error instanceof Error && error.message.trim()) return error.message
     return options.uploadErrorFallback ?? "Upload failed"
   }
+
+  const describeLimit = () =>
+    formatMessage(messages?.value.media.maxFiles ?? "Maximum number of files: {max}", {
+      max: maxCount.value
+    })
 
   const buildLocalItem = (file: File): T => {
     if (options.createLocalItem) return options.createLocalItem(file)
@@ -112,7 +146,7 @@ export const useMediaUpload = <T extends MediaManagerFile>(options: UseMediaUplo
   }
 
   const createPendingEntry = (file: File): PendingMediaItem => ({
-    pendingId: crypto.randomUUID(),
+    pendingId: `pending-${++pendingCount}`,
     name: file.name,
     previewUrl: URL.createObjectURL(file),
     file,
@@ -122,13 +156,22 @@ export const useMediaUpload = <T extends MediaManagerFile>(options: UseMediaUplo
   const addFiles = (files: File[]) => {
     if (isDisabled() || !files.length) return
 
+    // One error for the whole batch: a valid file must not hide the problem with the previous one
+    const errors: string[] = []
+    const validFiles = files.filter((file) => {
+      const error = options.validateFile(file)
+      if (error) errors.push(error)
+      return !error
+    })
     const remainingSlots = Math.max(0, maxCount.value - items.value.length)
-    const toProcess = Number.isFinite(remainingSlots) ? files.slice(0, remainingSlots) : files
+    const toProcess = Number.isFinite(remainingSlots)
+      ? validFiles.slice(0, remainingSlots)
+      : validFiles
+    if (toProcess.length < validFiles.length) errors.push(describeLimit())
+    errorMessage.value = errors[0] ?? null
 
     let addedLocal = false
     for (const file of toProcess) {
-      if (!validateFile(file)) continue
-
       if (!isAutoUpload() || !options.upload) {
         items.value.push(buildLocalItem(file))
         addedLocal = true
@@ -144,7 +187,8 @@ export const useMediaUpload = <T extends MediaManagerFile>(options: UseMediaUplo
   }
 
   const replaceFile = (target: MediaManagerItem<T>, file: File) => {
-    if (!validateFile(file)) return
+    errorMessage.value = options.validateFile(file)
+    if (errorMessage.value) return
 
     const index = items.value.findIndex((item) => item === target)
     if (index === -1) return
@@ -159,7 +203,10 @@ export const useMediaUpload = <T extends MediaManagerFile>(options: UseMediaUplo
       return
     }
 
-    const pending = createPendingEntry(file)
+    const pending: PendingMediaItem = {
+      ...createPendingEntry(file),
+      original: isPendingMediaItem(target) ? target.original : target
+    }
     items.value[index] = pending
     void uploadPending(pending.pendingId, file)
   }
@@ -169,7 +216,14 @@ export const useMediaUpload = <T extends MediaManagerFile>(options: UseMediaUplo
     if (index === -1) return
 
     const item = items.value[index]
-    if (item && isPendingMediaItem(item)) URL.revokeObjectURL(item.previewUrl)
+    if (item && isPendingMediaItem(item)) {
+      URL.revokeObjectURL(item.previewUrl)
+      if (item.original) {
+        // Dismisses the replacement only: the original has never left the model
+        items.value[index] = item.original as T
+        return
+      }
+    }
 
     items.value.splice(index, 1)
     emitValue()

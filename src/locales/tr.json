@@ -40,7 +40,8 @@
     "closePreview": "Önizlemeyi kapat",
     "clickToUndo": "Geri almak için tıklayın",
     "imageManager": "Görsel yöneticisi",
-    "selectedImages": "Seçilen görseller"
+    "selectedImages": "Seçilen görseller",
+    "maxFiles": "En fazla dosya sayısı: {max}"
   },
   "dateRange": {
     "selectDate": "Tarih seçin",

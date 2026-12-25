@@ -1,7 +1,17 @@
-import { mount } from "@vue/test-utils"
+import { flushPromises, mount } from "@vue/test-utils"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { defineComponent, nextTick, ref } from "vue"
 import { isPendingMediaItem, type MediaManagerFile, useMediaUpload } from "../src"
+
+const dialogHandlers = vi.hoisted(() => [] as ((files: File[]) => void)[])
+
+vi.mock("@vueuse/core", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useFileDialog: () => ({
+    open: vi.fn(),
+    onChange: (handler: (files: File[]) => void) => dialogHandlers.push(handler)
+  })
+}))
 
 describe("useMediaUpload", () => {
   let blobCounter = 0
@@ -175,5 +185,134 @@ describe("useMediaUpload", () => {
 
     expect(onUpdate).not.toHaveBeenCalled()
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:mock-1")
+  })
+
+  const image = (name: string) => new File([name], name, { type: "image/png" })
+  const setup = (
+    initial: MediaManagerFile[],
+    upload: (file: File) => Promise<MediaManagerFile>,
+    maxFiles?: number
+  ) => {
+    const model = ref(initial)
+    let api!: ReturnType<typeof useMediaUpload<MediaManagerFile>>
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          api = useMediaUpload<MediaManagerFile>({
+            modelValue: model,
+            multiple: true,
+            maxFiles,
+            accept: "image/*",
+            dragAcceptTypes: ["image/*"],
+            disabled: false,
+            // New objects on purpose: an app usually maps its own records here
+            parseModelValue: (value) => (value as MediaManagerFile[]).map((item) => ({ ...item })),
+            validateFile: (file) => (file.name.startsWith("bad") ? "Invalid file" : null),
+            upload,
+            onUpdate: (next) => {
+              model.value = next as MediaManagerFile[]
+            }
+          })
+          return () => null
+        }
+      })
+    )
+    const names = () => model.value.map((item) => item.name)
+    const replace = async (index: number, file: File) => {
+      api.handleEdit(api.items.value[index]!)
+      dialogHandlers.at(-1)!([file])
+      await flushPromises()
+    }
+    const drop = async (files: File[]) => {
+      api.handleDrag.drop({
+        preventDefault: vi.fn(),
+        dataTransfer: { files }
+      } as unknown as DragEvent)
+      await flushPromises()
+    }
+    return { api, model, names, replace, drop, wrapper }
+  }
+  const saved = () => [
+    { name: "a.png", url: "/a.png" },
+    { name: "b.png", url: "/b.png" }
+  ]
+
+  it("keeps the original file when its replacement fails", async () => {
+    const { api, names, replace, wrapper } = setup(saved(), () => Promise.reject(new Error("500")))
+    await replace(0, image("new.png"))
+    expect(api.items.value.map((item) => item.name)).toEqual(["new.png", "b.png"])
+
+    api.removeItem(api.items.value[1]!)
+    await nextTick()
+    expect(names()).toEqual(["a.png"])
+    expect(api.items.value.map((item) => item.name)).toEqual(["new.png"])
+
+    api.removeItem(api.items.value[0]!)
+    await nextTick()
+    expect(api.items.value.map((item) => item.name)).toEqual(["a.png"])
+    expect(names()).toEqual(["a.png"])
+    wrapper.unmount()
+  })
+
+  it("swaps the original once a retried replacement is uploaded", async () => {
+    const upload = vi
+      .fn<(file: File) => Promise<MediaManagerFile>>()
+      .mockRejectedValueOnce(new Error("500"))
+      .mockImplementation(async (file) => ({ name: file.name, url: `/${file.name}` }))
+    const { api, names, replace, wrapper } = setup(saved(), upload)
+
+    await replace(0, image("first.png"))
+    expect(names()).toEqual(["a.png", "b.png"])
+    await replace(0, image("second.png"))
+    expect(names()).toEqual(["second.png", "b.png"])
+    expect(api.items.value.some(isPendingMediaItem)).toBe(false)
+    wrapper.unmount()
+  })
+
+  it("replaces the right one of two equal pictures", async () => {
+    const twice = [
+      { name: "a.png", url: "/a.png" },
+      { name: "copy.png", url: "/a.png" }
+    ]
+    const { api, model, replace, wrapper } = setup(twice, () => Promise.reject(new Error("500")))
+    await replace(1, image("new.png"))
+    model.value = [...model.value]
+    await nextTick()
+    expect(api.items.value.map((item) => item.name)).toEqual(["a.png", "new.png"])
+    wrapper.unmount()
+  })
+
+  it("does not bring back an original that the parent has removed", async () => {
+    const { api, model, names, replace, wrapper } = setup(saved(), () =>
+      Promise.reject(new Error("500"))
+    )
+    await replace(0, image("new.png"))
+    model.value = [{ name: "b.png", url: "/b.png" }]
+    await nextTick()
+    expect(api.items.value.map((item) => item.name)).toEqual(["new.png", "b.png"])
+
+    api.removeItem(api.items.value[1]!)
+    await nextTick()
+    expect(names()).toEqual([])
+    wrapper.unmount()
+  })
+
+  it("reports the first problem of a batch and still adds the valid files", async () => {
+    const upload = async (file: File) => ({ name: file.name })
+    const { api, names, drop, wrapper } = setup([], upload, 2)
+
+    await drop([image("bad.png"), image("one.png")])
+    expect(api.errorMessage.value).toBe("Invalid file")
+    expect(names()).toEqual(["one.png"])
+
+    await drop([image("two.png"), image("three.png")])
+    expect(api.errorMessage.value).toBe("Maximum number of files: 2")
+    expect(names()).toEqual(["one.png", "two.png"])
+
+    api.removeItem(api.items.value[0]!)
+    await nextTick()
+    await drop([image("four.png")])
+    expect(api.errorMessage.value).toBeNull()
+    wrapper.unmount()
   })
 })

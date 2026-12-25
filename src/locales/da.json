@@ -40,7 +40,8 @@
     "closePreview": "Luk forhåndsvisning",
     "clickToUndo": "Klik for at fortryde",
     "imageManager": "Billedhåndtering",
-    "selectedImages": "Valgte billeder"
+    "selectedImages": "Valgte billeder",
+    "maxFiles": "Maksimalt antal filer: {max}"
   },
   "dateRange": {
     "selectDate": "Vælg dato",

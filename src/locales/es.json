@@ -40,7 +40,8 @@
     "closePreview": "Cerrar vista previa",
     "clickToUndo": "Haz clic para deshacer",
     "imageManager": "Gestor de imágenes",
-    "selectedImages": "Imágenes seleccionadas"
+    "selectedImages": "Imágenes seleccionadas",
+    "maxFiles": "Número máximo de archivos: {max}"
   },
   "dateRange": {
     "selectDate": "Seleccionar fecha",

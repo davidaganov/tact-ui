@@ -40,7 +40,8 @@
     "closePreview": "Sulje esikatselu",
     "clickToUndo": "Peruuta napsauttamalla",
     "imageManager": "Kuvien hallinta",
-    "selectedImages": "Valitut kuvat"
+    "selectedImages": "Valitut kuvat",
+    "maxFiles": "Tiedostojen enimmäismäärä: {max}"
   },
   "dateRange": {
     "selectDate": "Valitse päivämäärä",

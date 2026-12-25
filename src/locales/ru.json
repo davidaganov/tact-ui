@@ -40,7 +40,8 @@
     "closePreview": "Закрыть просмотр",
     "clickToUndo": "Нажмите для отмены",
     "imageManager": "Менеджер изображений",
-    "selectedImages": "Выбранные изображения"
+    "selectedImages": "Выбранные изображения",
+    "maxFiles": "Максимальное количество файлов: {max}"
   },
   "dateRange": {
     "selectDate": "Выберите дату",

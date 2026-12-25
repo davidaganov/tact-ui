@@ -40,7 +40,8 @@
     "closePreview": "Vorschau schließen",
     "clickToUndo": "Zum Rückgängigmachen klicken",
     "imageManager": "Bildverwaltung",
-    "selectedImages": "Ausgewählte Bilder"
+    "selectedImages": "Ausgewählte Bilder",
+    "maxFiles": "Maximale Anzahl an Dateien: {max}"
   },
   "dateRange": {
     "selectDate": "Datum auswählen",

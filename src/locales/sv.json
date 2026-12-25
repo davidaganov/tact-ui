@@ -40,7 +40,8 @@
     "closePreview": "Stäng förhandsgranskning",
     "clickToUndo": "Klicka för att ångra",
     "imageManager": "Bildhantering",
-    "selectedImages": "Valda bilder"
+    "selectedImages": "Valda bilder",
+    "maxFiles": "Maximalt antal filer: {max}"
   },
   "dateRange": {
     "selectDate": "Välj datum",

@@ -40,7 +40,8 @@
     "closePreview": "Close preview",
     "clickToUndo": "Click to undo",
     "imageManager": "Image manager",
-    "selectedImages": "Selected images"
+    "selectedImages": "Selected images",
+    "maxFiles": "Maximum number of files: {max}"
   },
   "dateRange": {
     "selectDate": "Select date",
