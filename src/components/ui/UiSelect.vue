@@ -109,6 +109,10 @@ const resolvedSearchPlaceholder = computed(
   () => props.searchPlaceholder ?? messages.value.common.search
 )
 
+// With a search field inside, the popup is a dialog that contains a listbox. Reka UI always sets
+// `role="listbox"` on its content, so the template passes its own element through `as-child`.
+const listLabel = computed(() => props.label ?? props.placeholder ?? messages.value.common.select)
+
 const filteredOptions = computed(() => {
   if (!props.searchable || !searchQuery.value.trim()) return props.options
   const q = searchQuery.value.trim().toLowerCase()
@@ -212,6 +216,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
       <select-trigger
         v-bind="{ ...triggerAttrs, ...errorAttrs }"
         :id="resolvedId"
+        :aria-haspopup="props.searchable ? 'dialog' : undefined"
         :class="triggerClasses"
         :disabled="props.disabled"
       >
@@ -243,108 +248,119 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
 
       <select-portal :to="props.portalTarget">
         <select-content
-          data-ui-panel="dropdown"
+          as-child
           position="popper"
-          :class="
-            part(
-              'content',
-              'border-border-200 bg-surface text-fg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-(--ui-z-popover) max-h-[min(18rem,var(--reka-select-content-available-height))] min-w-[max(var(--reka-select-trigger-width),10rem)] overflow-hidden rounded-(--ui-dropdown-radius) border shadow-3'
-            )
-          "
-          :data-testid="props.testId"
           :side-offset="6"
           :collision-padding="10"
           :body-lock="false"
           @close-auto-focus="handleCloseAutoFocus"
         >
           <div
-            v-if="props.searchable"
-            class="border-border-100 bg-surface sticky top-0 z-10 border-b p-1.5"
+            data-ui-panel="dropdown"
+            :role="props.searchable ? 'dialog' : 'listbox'"
+            :aria-label="props.searchable ? listLabel : undefined"
+            :class="
+              part(
+                'content',
+                'border-border-200 bg-surface text-fg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-(--ui-z-popover) max-h-[min(18rem,var(--reka-select-content-available-height))] overflow-hidden rounded-(--ui-dropdown-radius) border shadow-3'
+              )
+            "
+            :style="{ minWidth: `max(var(--reka-select-trigger-width), ${props.minWidth})` }"
+            :data-testid="props.testId"
           >
-            <div class="relative flex items-center">
-              <ui-icon
-                class="text-fg-400 pointer-events-none absolute left-2"
-                :icon="Search"
-                :size="13"
-              />
-              <input
-                ref="searchInputRef"
-                v-model="searchQuery"
-                type="text"
-                class="border-border-200 bg-surface-50 text-fg placeholder:text-fg-400 focus:border-primary focus:bg-surface focus:ring-primary/20 h-7.5 w-full rounded border pr-6 pl-7 text-xs focus:ring-1 focus:outline-none"
-                :placeholder="resolvedSearchPlaceholder"
-                @pointerdown.stop
-                @keydown.stop="handleSearchKeydown"
-              />
-              <button
-                v-if="searchQuery"
-                type="button"
-                class="text-fg-400 hover:bg-surface-200 hover:text-fg absolute right-1.5 flex h-4 w-4 cursor-pointer items-center justify-center rounded"
-                :aria-label="messages.common.clear"
-                @click="handleClearSearch"
-              >
-                <ui-icon
-                  :icon="X"
-                  :size="12"
-                />
-              </button>
-            </div>
-          </div>
-
-          <select-viewport class="p-1">
             <div
-              v-if="filteredOptions.length > 0"
-              ref="optionsRef"
-              class="flex flex-col gap-0.5"
+              v-if="props.searchable"
+              class="border-border-100 bg-surface sticky top-0 z-10 border-b p-1.5"
             >
-              <select-item
-                v-for="opt in filteredOptions"
-                :key="opt.value"
-                :class="
-                  part(
-                    'option',
-                    'text-body-md focus:bg-primary-100 focus:text-fg relative flex w-full cursor-pointer items-center rounded-[max(2px,calc(var(--ui-dropdown-radius)-4px))] py-2 pr-8 pl-2.5 outline-none select-none data-[state=checked]:font-semibold data-[state=checked]:bg-primary-50 data-[state=checked]:text-primary-500 data-[highlighted]:bg-primary-100 hover:bg-primary-100 data-disabled:pointer-events-none data-disabled:opacity-50'
-                  )
-                "
-                :value="toItemValue(opt.value)"
-                :data-testid="opt.testId"
-                @pointermove="handleOptionPointerMove"
+              <div class="relative flex items-center">
+                <ui-icon
+                  class="text-fg-400 pointer-events-none absolute left-2"
+                  :icon="Search"
+                  :size="13"
+                />
+                <input
+                  ref="searchInputRef"
+                  v-model="searchQuery"
+                  type="text"
+                  class="border-border-200 bg-surface-50 text-fg placeholder:text-fg-400 focus:border-primary focus:bg-surface focus:ring-primary/20 h-7.5 w-full rounded border pr-6 pl-7 text-xs focus:ring-1 focus:outline-none"
+                  :aria-label="resolvedSearchPlaceholder"
+                  :placeholder="resolvedSearchPlaceholder"
+                  @pointerdown.stop
+                  @keydown.stop="handleSearchKeydown"
+                />
+                <button
+                  v-if="searchQuery"
+                  type="button"
+                  class="text-fg-400 hover:bg-surface-200 hover:text-fg absolute right-1.5 flex h-4 w-4 cursor-pointer items-center justify-center rounded"
+                  :aria-label="messages.common.clear"
+                  @click="handleClearSearch"
+                >
+                  <ui-icon
+                    :icon="X"
+                    :size="12"
+                  />
+                </button>
+              </div>
+            </div>
+
+            <select-viewport class="p-1">
+              <div
+                v-if="filteredOptions.length > 0"
+                ref="optionsRef"
+                class="flex flex-col gap-0.5"
+                :role="props.searchable ? 'listbox' : undefined"
+                :aria-label="props.searchable ? listLabel : undefined"
               >
-                <select-item-text>
-                  <span class="flex items-center gap-2 truncate">
-                    <img
-                      v-if="opt.avatarUrl"
-                      alt=""
-                      class="size-4 shrink-0 rounded-full object-cover"
-                      :src="opt.avatarUrl"
-                    />
-                    <span class="truncate">{{ opt.label }}</span>
-                  </span>
-                </select-item-text>
-                <span
+                <select-item
+                  v-for="opt in filteredOptions"
+                  :key="opt.value"
                   :class="
                     part(
-                      'indicator',
-                      'absolute top-1/2 right-2.5 flex h-3.5 w-3.5 -translate-y-1/2 items-center justify-center'
+                      'option',
+                      'text-body-md focus:bg-primary-100 focus:text-fg relative flex w-full cursor-pointer items-center rounded-[max(2px,calc(var(--ui-dropdown-radius)-4px))] py-2 pr-8 pl-2.5 outline-none select-none data-[state=checked]:font-semibold data-[state=checked]:bg-primary-50 data-[state=checked]:text-primary-500 data-[highlighted]:bg-primary-100 hover:bg-primary-100 data-disabled:pointer-events-none data-disabled:opacity-50'
                     )
                   "
+                  :value="toItemValue(opt.value)"
+                  :data-testid="opt.testId"
+                  @pointermove="handleOptionPointerMove"
                 >
-                  <select-item-indicator>
-                    <ui-icon
-                      :icon="Check"
-                      :size="14"
-                    />
-                  </select-item-indicator>
-                </span>
-              </select-item>
-            </div>
-            <div
-              v-else
-              class="text-fg-400 py-4 text-center text-xs"
-            >
-              {{ messages.common.noResults }}
-            </div>
-          </select-viewport>
+                  <select-item-text>
+                    <span class="flex items-center gap-2 truncate">
+                      <img
+                        v-if="opt.avatarUrl"
+                        alt=""
+                        class="size-4 shrink-0 rounded-full object-cover"
+                        :src="opt.avatarUrl"
+                      />
+                      <span class="truncate">{{ opt.label }}</span>
+                    </span>
+                  </select-item-text>
+                  <span
+                    :class="
+                      part(
+                        'indicator',
+                        'absolute top-1/2 right-2.5 flex h-3.5 w-3.5 -translate-y-1/2 items-center justify-center'
+                      )
+                    "
+                  >
+                    <select-item-indicator>
+                      <ui-icon
+                        :icon="Check"
+                        :size="14"
+                      />
+                    </select-item-indicator>
+                  </span>
+                </select-item>
+              </div>
+              <div
+                v-else
+                class="text-fg-400 py-4 text-center text-xs"
+                role="status"
+              >
+                {{ messages.common.noResults }}
+              </div>
+            </select-viewport>
+          </div>
         </select-content>
       </select-portal>
     </select-root>

@@ -93,4 +93,26 @@ describe("UiSelect", () => {
     expect(hover.defaultPrevented).toBe(searchable)
     wrapper.unmount()
   })
+
+  it.each([
+    [false, "listbox"],
+    [true, "dialog"]
+  ])("with searchable=%s the popup is a %s", async (searchable, role) => {
+    const wrapper = mount(UiSelect, {
+      attachTo: document.body,
+      props: { options, searchable, label: "Language", testId: "popup", minWidth: "240px" }
+    })
+    await wrapper.get("button").trigger("keydown", { key: "Enter" })
+    await flushPromises()
+    const popup = document.body.querySelector<HTMLElement>('[data-testid="popup"]')!
+    expect(popup.getAttribute("role")).toBe(role)
+    expect(popup.style.minWidth).toContain("240px")
+
+    // A listbox may own nothing but options
+    const list = popup.closest('[role="listbox"]') ?? popup.querySelector('[role="listbox"]')!
+    expect(list.querySelector("input")).toBeNull()
+    expect(list.querySelectorAll('[role="option"]')).toHaveLength(2)
+    if (searchable) expect(popup.getAttribute("aria-label")).toBe("Language")
+    wrapper.unmount()
+  })
 })
