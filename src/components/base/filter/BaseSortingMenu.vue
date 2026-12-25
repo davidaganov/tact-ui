@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="TOrder extends SortDirection = SortDirection">
-import { computed, ref, watch } from "vue"
+import { computed, ref, useId, watch } from "vue"
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui"
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown } from "@lucide/vue"
 import { useUiKitConfig } from "../../../composables/useUiKitConfig"
@@ -34,6 +34,7 @@ const emit = defineEmits<{
 const { messages } = useUiKitConfig()
 
 const isOpen = ref(false)
+const orderLabelId = useId()
 const draftField = ref(props.modelValue.field)
 const draftOrder = ref<SortDirection>(props.modelValue.order)
 
@@ -148,21 +149,24 @@ watch(
         </div>
 
         <div class="flex flex-col gap-3">
-          <div>
-            <label class="text-body-sm text-fg-500 mb-1 block">
-              {{ messages.common.field }}
-            </label>
-            <ui-select
-              v-model="draftField"
-              width="w-full"
-              :options="selectOptions"
-            />
-          </div>
+          <ui-select
+            v-model="draftField"
+            width="w-full"
+            :label="messages.common.field"
+            :options="selectOptions"
+            :ui="{ root: 'gap-1', label: 'text-fg-500 font-normal' }"
+          />
 
-          <div>
-            <label class="text-body-sm text-fg-500 mb-1 block">
+          <div
+            role="group"
+            :aria-labelledby="orderLabelId"
+          >
+            <span
+              :id="orderLabelId"
+              class="text-body-sm text-fg-500 mb-1 block"
+            >
               {{ messages.common.order }}
-            </label>
+            </span>
             <div class="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -172,6 +176,7 @@ watch(
                     ? 'border-primary bg-primary-50 text-primary'
                     : 'border-border-200 text-fg-700 hover:bg-surface-100'
                 "
+                :aria-pressed="draftOrder === 'asc'"
                 @click="handleSetAscending"
               >
                 <ui-icon
@@ -189,6 +194,7 @@ watch(
                     ? 'border-primary bg-primary-50 text-primary'
                     : 'border-border-200 text-fg-700 hover:bg-surface-100'
                 "
+                :aria-pressed="draftOrder === 'desc'"
                 @click="handleSetDescending"
               >
                 <ui-icon

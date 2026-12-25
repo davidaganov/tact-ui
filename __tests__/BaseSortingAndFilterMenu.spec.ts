@@ -227,4 +227,110 @@ describe("BaseFilterMenu", () => {
 
     expect(filters.value.createdAfter).toBe("")
   })
+
+  const price: FilterFieldDefinition = {
+    key: "price",
+    label: "Price",
+    type: "number-range",
+    minKey: "min",
+    maxKey: "max"
+  }
+  const city: FilterFieldDefinition = {
+    key: "city",
+    label: "City",
+    type: "search-select",
+    options: [
+      { value: "riga", label: "Riga" },
+      { value: "oslo", label: "Oslo" }
+    ]
+  }
+  const mountMenu = async (
+    modelValue: FilterValues,
+    fields: FilterFieldDefinition[],
+    props: Record<string, unknown> = {}
+  ) => {
+    const wrapper = mount(BaseFilterMenu, {
+      attachTo: document.body,
+      props: {
+        modelValue,
+        fields,
+        "onUpdate:modelValue": (next: FilterValues) => wrapper.setProps({ modelValue: next }),
+        ...props
+      }
+    })
+    wrappers.push(wrapper)
+    await wrapper.get("button").trigger("click")
+    await flushPromises()
+    return wrapper
+  }
+  const clickButton = async (text: string) => {
+    Array.from(document.body.querySelectorAll("button"))
+      .findLast((button) => button.textContent?.trim() === text)!
+      .click()
+    await flushPromises()
+  }
+
+  it("has no active filters after a reset without defaults and keeps foreign keys", async () => {
+    const wrapper = await mountMenu({ min: "5", max: "9", page: "2" }, [price])
+    expect(wrapper.get("button").text()).toBe("Filters1")
+
+    await clickButton("Reset")
+    expect(wrapper.emitted("update:modelValue")).toEqual([[{ min: "", max: "", page: "2" }]])
+    expect(wrapper.get("button").text()).toBe("Filters")
+  })
+
+  it("does not count fields missing from partial defaults", async () => {
+    const wrapper = await mountMenu(
+      { q: "", status: "all" },
+      [
+        { key: "q", label: "Query", type: "text" },
+        { key: "status", label: "Status", type: "select", options: [] }
+      ],
+      { defaultValues: { other: "x" } }
+    )
+    expect(wrapper.get("button").text()).toBe("Filters")
+  })
+
+  it("keeps the draft when the parent passes an equal object", async () => {
+    const wrapper = await mountMenu({ q: "a" }, [{ key: "q", label: "Query", type: "text" }])
+    const input = document.body.querySelector<HTMLInputElement>('[role="dialog"] input')!
+    input.value = "draft"
+    input.dispatchEvent(new Event("input", { bubbles: true }))
+    await wrapper.setProps({ modelValue: { q: "a" } })
+
+    await clickButton("Apply")
+    expect(wrapper.emitted("update:modelValue")).toEqual([[{ q: "draft" }]])
+  })
+
+  it.each([
+    ["filters static options locally", city, ["Oslo"]],
+    ["shows server results as they are", { ...city, optionsLoading: false }, ["Riga", "Oslo"]],
+    ["lets a field opt out", { ...city, optionsLoading: false, serverFilter: false }, ["Oslo"]]
+  ])("search-select %s", async (_name, field, expected) => {
+    await mountMenu({}, [field])
+    document.body.querySelector<HTMLElement>('[role="dialog"] [role="combobox"]')!.click()
+    await flushPromises()
+
+    const search = document.body.querySelector<HTMLInputElement>('input[role="combobox"]')!
+    search.value = "os"
+    search.dispatchEvent(new Event("input", { bubbles: true }))
+    await flushPromises()
+    const labels = Array.from(document.body.querySelectorAll('[role="option"]'), (option) =>
+      option.textContent?.trim()
+    )
+    expect(labels).toEqual(expected)
+  })
+
+  it("names every built-in control", async () => {
+    await mountMenu({}, [price, { key: "status", label: "Status", type: "select", options: [] }])
+    const popup = document.body.querySelector('[role="dialog"]')!
+    const group = popup.querySelector('[role="group"]')!
+    expect(document.getElementById(group.getAttribute("aria-labelledby")!)?.textContent).toContain(
+      "Price"
+    )
+    expect(popup.querySelector('input[aria-label="Min"]')).not.toBeNull()
+    const select = popup.querySelector('[role="combobox"]')!
+    expect(popup.querySelector(`label[for="${select.id}"]`)?.textContent).toContain("Status")
+    expect(select.textContent?.trim()).toBe("Select")
+  })
 })

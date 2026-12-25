@@ -41,32 +41,37 @@ const { messages } = useUiKitConfig()
 const isOpen = ref(false)
 const draftValues = ref<Record<string, string>>(toFilterDraftMap(props.modelValue))
 
-const activeFiltersCount = computed(() => {
-  return props.fields.reduce((count, field) => {
-    if (field.type === "number-range" && field.minKey && field.maxKey) {
-      const minVal = props.modelValue[field.minKey]
-      const maxVal = props.modelValue[field.maxKey]
-      const defaultMin = props.defaultValues?.[field.minKey]
-      const defaultMax = props.defaultValues?.[field.maxKey]
-      return minVal !== defaultMin || maxVal !== defaultMax ? count + 1 : count
-    }
+const resolveFieldResetValue = (field: FilterFieldDefinition): string => {
+  const defaultValue = props.defaultValues?.[field.key] ?? field.defaultValue
+  if (defaultValue !== undefined) return defaultValue
+  if (
+    field.type === "text" ||
+    field.type === "search-select" ||
+    field.type === "checkbox-group" ||
+    field.type === "date"
+  ) {
+    return ""
+  }
+  return "all"
+}
 
-    const val = props.modelValue[field.key]
-    if (field.type === "checkbox-group") {
-      return splitFilterCommaValues(val).length > 0 ? count + 1 : count
-    }
-    if (props.defaultValues) {
-      return val !== undefined && val !== props.defaultValues[field.key] ? count + 1 : count
-    }
-    if (field.defaultValue !== undefined) {
-      return val !== undefined && val !== field.defaultValue ? count + 1 : count
-    }
-    if (val !== undefined && val !== null && val !== "" && val !== "all") {
-      return count + 1
-    }
-    return count
-  }, 0)
-})
+const isRangeKeyActive = (key: string) =>
+  (props.modelValue[key] ?? "") !== (props.defaultValues?.[key] ?? "")
+
+const isFieldActive = (field: FilterFieldDefinition): boolean => {
+  if (field.type === "number-range" && field.minKey && field.maxKey) {
+    return isRangeKeyActive(field.minKey) || isRangeKeyActive(field.maxKey)
+  }
+
+  const value = props.modelValue[field.key]
+  if (field.type === "checkbox-group") return splitFilterCommaValues(value).length > 0
+  if (value === undefined || value === null || value === resolveFieldResetValue(field)) return false
+
+  const hasDefault = (props.defaultValues?.[field.key] ?? field.defaultValue) !== undefined
+  return hasDefault || (value !== "" && value !== "all")
+}
+
+const activeFiltersCount = computed(() => props.fields.filter(isFieldActive).length)
 
 const handleOpenChange = (open: boolean) => {
   isOpen.value = open
@@ -84,24 +89,6 @@ const handleFieldSearch = (key: string, query: string) => {
   emit("field-search", key, query)
 }
 
-const resolveFieldResetValue = (field: FilterFieldDefinition): string => {
-  if (props.defaultValues?.[field.key] !== undefined) {
-    return props.defaultValues[field.key] ?? ""
-  }
-  if (field.defaultValue !== undefined) {
-    return field.defaultValue
-  }
-  if (
-    field.type === "text" ||
-    field.type === "search-select" ||
-    field.type === "checkbox-group" ||
-    field.type === "date"
-  ) {
-    return ""
-  }
-  return "all"
-}
-
 const handleReset = () => {
   const resetObj: Record<string, string> = {}
   for (const field of props.fields) {
@@ -112,8 +99,10 @@ const handleReset = () => {
     }
     resetObj[field.key] = resolveFieldResetValue(field)
   }
-  draftValues.value = resetObj
-  emit("update:modelValue", resetObj)
+  // Keep the keys that do not belong to `fields`, exactly as `handleApply` does
+  const next = { ...props.modelValue, ...resetObj }
+  draftValues.value = toFilterDraftMap(next)
+  emit("update:modelValue", next)
   emit("reset")
   isOpen.value = false
 }
@@ -123,12 +112,13 @@ const handleApply = () => {
   isOpen.value = false
 }
 
+// Compared by content: a parent that builds the object inline passes a new one on every render,
+// and that must not wipe the draft while the menu is open
 watch(
-  () => props.modelValue,
-  (val) => {
-    draftValues.value = toFilterDraftMap(val)
-  },
-  { deep: true }
+  () => JSON.stringify(props.modelValue),
+  () => {
+    draftValues.value = toFilterDraftMap(props.modelValue)
+  }
 )
 </script>
 
@@ -208,12 +198,6 @@ watch(
               :update="(val: string) => handleDraftUpdate(field.key, val)"
               :update-key="handleDraftUpdate"
             >
-              <label
-                v-if="field.type === 'custom'"
-                class="text-body-sm text-fg-500 mb-1.5 block leading-none font-semibold"
-              >
-                {{ field.label }}
-              </label>
               <base-filter-menu-field
                 :field="field"
                 :draft-values="draftValues"
