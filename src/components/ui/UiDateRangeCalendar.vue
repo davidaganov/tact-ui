@@ -3,9 +3,12 @@ import {
   type CalendarDate,
   today as calendarToday,
   type DateValue,
-  getLocalTimeZone
+  minDate as earliestOf,
+  getLocalTimeZone,
+  maxDate as latestOf,
+  startOfMonth
 } from "@internationalized/date"
-import { computed, ref, type Ref, watch } from "vue"
+import { computed, getCurrentInstance, onMounted, ref, type Ref, shallowRef, watch } from "vue"
 import {
   type DateRange,
   RangeCalendarCell,
@@ -79,7 +82,13 @@ const { locale: kitLocale, messages } = useUiKitConfig()
 const isDesktop = useMediaQuery("(min-width: 768px)", { ssrWidth: isHydrating() ? 0 : undefined })
 
 const timeZone = getLocalTimeZone()
-const todayDate = computed(() => calendarToday(timeZone))
+// The server may be in another time zone. Hydration takes its date from the markup, because Vue does
+// not correct wrong attributes in production, and then the local date applies.
+const serverToday = isHydrating()
+  ? parseSafeDate((getCurrentInstance()?.vnode.el as HTMLElement | null)?.dataset?.currentDate)
+  : undefined
+const todayDate = shallowRef<CalendarDate>(serverToday ?? calendarToday(timeZone))
+const isToday = (day: DateValue) => day.compare(todayDate.value) === 0
 const resolvedLocale = computed(() => props.locale ?? kitLocale.value.code)
 const visibleMonths = computed(() => props.numberOfMonths ?? (isDesktop.value ? 2 : 1))
 
@@ -93,8 +102,17 @@ const rangeFromProps = (): DateRange => ({
   end: parseSafeDate(props.to)
 })
 
+/** The month to open without a value: the current one or the nearest that can be chosen */
+const defaultMonth = (): DateValue => {
+  const nearest = latestOf(earliestOf(todayDate.value, maxValue.value)!, minValue.value)!
+  const nextMonth = startOfMonth(nearest).add({ months: 1 })
+  if (nextMonth.compare(maxValue.value) <= 0) return nearest
+  // Nothing to choose later, so this month goes last
+  return latestOf(nearest.subtract({ months: visibleMonths.value - 1 }), minValue.value)!
+}
+
 const draft = ref(rangeFromProps()) as Ref<DateRange>
-const placeholder = ref((parseSafeDate(props.from) ?? minValue.value).copy()) as Ref<DateValue>
+const placeholder = ref((parseSafeDate(props.from) ?? defaultMonth()).copy()) as Ref<DateValue>
 let suppressPlaceholderSync = false
 
 const resolvedPresets = computed<readonly DateRangePreset[]>(() => {
@@ -187,7 +205,7 @@ const isPresetSelected = (days: number) =>
 const syncFromProps = () => {
   const nextRange = rangeFromProps()
   draft.value = nextRange
-  const anchor = nextRange.start ?? minValue.value
+  const anchor = nextRange.start ?? defaultMonth()
   if (!isMonthInView(anchor, placeholder.value, visibleMonths.value)) {
     placeholder.value = anchor.copy()
   }
@@ -210,11 +228,21 @@ watch(
   }
 )
 
+if (serverToday) {
+  onMounted(() => {
+    todayDate.value = calendarToday(timeZone)
+    if (!draft.value.start) syncFromProps()
+  })
+}
+
 defineExpose({ syncFromProps })
 </script>
 
 <template>
-  <div class="w-full">
+  <div
+    class="w-full"
+    :data-current-date="todayDate.toString()"
+  >
     <range-calendar-root
       v-slot="{ weekDays, grid }"
       class="px-4 pt-3.5 pb-3"
@@ -306,12 +334,15 @@ defineExpose({ syncFromProps })
                       class="relative flex h-8.5 w-full items-center justify-center p-0 outline-none focus-visible:z-20"
                       :day="day"
                       :month="month.value"
+                      :data-today="isToday(day) ? '' : undefined"
                     >
                       <span
                         aria-hidden="true"
                         :class="dateRangeConnectorClass({ ...cell, dayIndex })"
                       />
-                      <span :class="dateRangeDayButtonClass({ ...cell, dayIndex })">
+                      <span
+                        :class="dateRangeDayButtonClass({ ...cell, today: isToday(day), dayIndex })"
+                      >
                         {{ cell.dayValue }}
                       </span>
                     </range-calendar-cell-trigger>
