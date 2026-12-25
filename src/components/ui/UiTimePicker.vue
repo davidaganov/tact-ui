@@ -9,6 +9,7 @@ import {
   type TimeValue
 } from "reka-ui"
 import { Clock } from "@lucide/vue"
+import { useFieldError } from "../../composables/useFieldError"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -88,6 +89,7 @@ const minuteOptions = computed(() => {
 })
 
 const resolvedId = computed(() => props.id ?? generatedId)
+const { errorId, errorAttrs } = useFieldError(resolvedId, () => props.error)
 const hasError = computed(() => Boolean(props.error) || props.invalid)
 const isInteractive = computed(() => !props.disabled && !props.readonly)
 
@@ -180,6 +182,7 @@ const handleSelectMinute = (minute: number) => {
               </time-field-input>
               <time-field-input
                 v-else
+                v-bind="{ ...(props.invalid && { 'aria-invalid': true }), ...errorAttrs }"
                 class="focus:bg-primary-50 focus:text-primary rounded-xs px-0.5 tabular-nums outline-none"
                 :part="item.part"
               >
@@ -226,6 +229,7 @@ const handleSelectMinute = (minute: number) => {
 
     <p
       v-if="props.error"
+      :id="errorId"
       :class="part('error', 'text-danger text-xs leading-snug')"
     >
       {{ props.error }}

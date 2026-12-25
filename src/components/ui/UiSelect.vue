@@ -11,6 +11,7 @@ import {
   SelectViewport
 } from "reka-ui"
 import { Check, ChevronDown, Search, X } from "@lucide/vue"
+import { useFieldError } from "../../composables/useFieldError"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -73,6 +74,11 @@ const isOpen = defineModel<boolean>("open", { default: false })
 const attrs = useAttrs()
 const generatedId = useId()
 const resolvedId = computed(() => props.id ?? generatedId)
+const { errorId, errorAttrs } = useFieldError(
+  resolvedId,
+  () => props.error,
+  () => attrs["aria-describedby"]
+)
 const { messages } = useUiKitConfig()
 const searchQuery = ref("")
 const searchInputRef = ref<HTMLInputElement | null>(null)
@@ -189,10 +195,8 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
       @update:open="handleOpenChange"
     >
       <select-trigger
-        v-bind="triggerAttrs"
+        v-bind="{ ...triggerAttrs, ...errorAttrs }"
         :id="resolvedId"
-        :aria-invalid="Boolean(props.error) || undefined"
-        :aria-describedby="props.error ? `${resolvedId}-error` : undefined"
         :class="triggerClasses"
         :disabled="props.disabled"
       >
@@ -329,7 +333,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
     </select-root>
     <p
       v-if="props.error"
-      :id="`${resolvedId}-error`"
+      :id="errorId"
       :class="part('error', 'text-danger text-xs')"
     >
       {{ props.error }}

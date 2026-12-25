@@ -55,7 +55,7 @@ const dayButtonClasses = (state: {
   disabled: boolean
 }) =>
   cn(
-    "flex size-8 items-center justify-center rounded-sm text-xs font-medium tabular-nums transition-colors outline-none",
+    "flex size-8 items-center justify-center rounded-sm text-xs font-medium tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-surface",
     state.disabled
       ? "cursor-not-allowed text-fg-300 opacity-40"
       : state.selected

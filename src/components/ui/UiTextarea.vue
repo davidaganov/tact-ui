@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { type Component, computed, type HTMLAttributes, useAttrs, useId, useSlots } from "vue"
 import { Primitive } from "reka-ui"
+import { useAssignedProp } from "../../composables/useAssignedProp"
+import { useFieldError } from "../../composables/useFieldError"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -49,9 +51,17 @@ const slots = useSlots()
 const generatedId = useId()
 
 const resolvedId = computed(() => props.id ?? generatedId)
-const isWrapped = computed(() =>
-  Boolean(props.label || props.error || props.leadingIcon || slots.trailing)
+const { errorId, errorAttrs } = useFieldError(
+  resolvedId,
+  () => props.error,
+  () => attrs["aria-describedby"]
 )
+const isAssigned = useAssignedProp()
+
+// A bound `error` counts even while it is empty. Otherwise the first validation message would swap
+// the template branch, recreate the field and drop the focus while the user is typing.
+const isWrapped = () =>
+  Boolean(props.label || props.error || props.leadingIcon || slots.trailing) || isAssigned("error")
 const hasError = computed(() => Boolean(props.error))
 
 const wrappedRootClasses = computed(() => cn("flex flex-col gap-1.5", props.class, attrs.class))
@@ -91,7 +101,7 @@ const handleInput = (event: Event) => {
 
 <template>
   <div
-    v-if="isWrapped"
+    v-if="isWrapped()"
     :class="part('root', wrappedRootClasses)"
   >
     <label
@@ -125,7 +135,7 @@ const handleInput = (event: Event) => {
       />
 
       <primitive
-        v-bind="passthroughAttrs"
+        v-bind="{ ...passthroughAttrs, ...errorAttrs }"
         :id="resolvedId"
         :as="props.as"
         :as-child="props.asChild"
@@ -144,6 +154,7 @@ const handleInput = (event: Event) => {
 
     <p
       v-if="hasError"
+      :id="errorId"
       :class="part('error', 'text-danger text-xs leading-snug')"
     >
       {{ props.error }}

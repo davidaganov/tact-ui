@@ -10,6 +10,7 @@ import {
   DatePickerTrigger
 } from "reka-ui"
 import { Calendar } from "@lucide/vue"
+import { useFieldError } from "../../composables/useFieldError"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -82,6 +83,7 @@ const openDate = computed(() => {
 const placeholderDate = shallowRef<DateValue>(parseSafeDate(model.value) ?? openDate.value)
 
 const resolvedId = computed(() => props.id ?? generatedId)
+const { errorId, errorAttrs } = useFieldError(resolvedId, () => props.error)
 const hasError = computed(() => Boolean(props.error))
 const isInteractive = computed(() => !props.disabled && !props.readonly)
 
@@ -164,6 +166,7 @@ watch(open, (isOpen) => {
               </date-picker-input>
               <date-picker-input
                 v-else
+                v-bind="errorAttrs"
                 class="focus:bg-primary-50 focus:text-primary rounded-xs px-0.5 tabular-nums outline-none"
                 :part="segment.part"
               >
@@ -224,6 +227,7 @@ watch(open, (isOpen) => {
 
     <p
       v-if="hasError"
+      :id="errorId"
       :class="part('error', 'text-danger text-xs leading-snug')"
     >
       {{ props.error }}

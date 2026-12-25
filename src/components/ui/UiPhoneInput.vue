@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, useId } from "vue"
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui"
 import { Check, ChevronDown, Loader2, Search, X } from "@lucide/vue"
+import { useFieldError } from "../../composables/useFieldError"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -66,6 +67,7 @@ let searchTimer: ReturnType<typeof setTimeout> | null = null
 
 const resolvedId = computed(() => props.id ?? generatedId)
 const resolvedError = computed(() => props.numberError || props.codeError || "")
+const { errorId, errorAttrs } = useFieldError(resolvedId, resolvedError)
 
 const dialCodeText = computed(() => {
   const rawDisplay = code.value?.display?.trim()
@@ -198,12 +200,12 @@ onBeforeUnmount(() => {
           </popover-trigger>
 
           <input
+            v-bind="errorAttrs"
             type="tel"
             inputmode="tel"
             autocomplete="tel-national"
             :name="props.numberName"
             :data-testid="props.numberTestId"
-            :aria-invalid="Boolean(resolvedError)"
             :class="
               part(
                 'input',
@@ -312,6 +314,7 @@ onBeforeUnmount(() => {
 
     <p
       v-if="resolvedError"
+      :id="errorId"
       :class="part('error', 'text-xs leading-snug text-danger')"
     >
       {{ resolvedError }}
