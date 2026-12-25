@@ -1,6 +1,7 @@
 {
   "common": {
     "close": "Cerrar",
+    "clear": "Borrar",
     "cancel": "Cancelar",
     "confirm": "Confirmar",
     "apply": "Aplicar",

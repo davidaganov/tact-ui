@@ -1,6 +1,7 @@
 {
   "common": {
     "close": "Sulje",
+    "clear": "Tyhjennä",
     "cancel": "Peruuta",
     "confirm": "Vahvista",
     "apply": "Käytä",

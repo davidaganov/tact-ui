@@ -1,6 +1,7 @@
 {
   "common": {
     "close": "Kapat",
+    "clear": "Temizle",
     "cancel": "İptal",
     "confirm": "Onayla",
     "apply": "Uygula",

@@ -1,6 +1,7 @@
 {
   "common": {
     "close": "Stäng",
+    "clear": "Rensa",
     "cancel": "Avbryt",
     "confirm": "Bekräfta",
     "apply": "Tillämpa",

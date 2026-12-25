@@ -1,6 +1,7 @@
 {
   "common": {
     "close": "Luk",
+    "clear": "Ryd",
     "cancel": "Annuller",
     "confirm": "Bekræft",
     "apply": "Anvend",

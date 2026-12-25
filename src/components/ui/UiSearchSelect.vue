@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, useId } from "vue"
-import { PopoverAnchor, PopoverRoot } from "reka-ui"
+import { PopoverAnchor, PopoverRoot, PopoverTrigger } from "reka-ui"
 import { ChevronDown, Loader2, X } from "@lucide/vue"
+import { useFieldError } from "../../composables/useFieldError"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -58,8 +59,10 @@ const emit = defineEmits<{
 const { messages } = useUiKitConfig()
 const generatedId = useId()
 const isOpen = ref(false)
+const triggerRef = ref<HTMLButtonElement | null>(null)
 
 const resolvedId = computed(() => props.id ?? generatedId)
+const { errorId, errorAttrs } = useFieldError(resolvedId, () => props.error)
 const selectedOption = computed(() => props.options.find((opt) => opt.value === model.value))
 
 const displayValue = computed(() => {
@@ -70,9 +73,10 @@ const displayValue = computed(() => {
 
 const resolvedPlaceholder = computed(() => props.placeholder ?? messages.value.common.select)
 
-const toggleOpen = () => {
-  if (props.disabled) return
-  isOpen.value = !isOpen.value
+const isClearable = computed(() => Boolean(model.value) && !props.disabled && props.clearable)
+
+const handleArrowOpen = () => {
+  isOpen.value = true
 }
 
 const handleSelect = (opt: SearchSelectOption) => {
@@ -93,10 +97,11 @@ const handleSearch = (query: string) => {
   emit("search", query)
 }
 
-const handleClear = (event: MouseEvent) => {
-  event.stopPropagation()
+const handleClear = () => {
   model.value = ""
   emit("clear")
+  // The clear button disappears, so its focus has to go somewhere useful
+  triggerRef.value?.focus()
 }
 </script>
 
@@ -113,79 +118,88 @@ const handleClear = (event: MouseEvent) => {
     <popover-root v-model:open="isOpen">
       <popover-anchor as-child>
         <div
-          :id="resolvedId"
-          class="group bg-surface duration-fast flex h-(--ui-input-height-md) items-center justify-between gap-2 rounded-(--ui-input-radius) border px-3 transition-[border-color,box-shadow]"
+          class="group bg-surface duration-fast relative flex h-(--ui-input-height-md) items-center rounded-(--ui-input-radius) border transition-[border-color,box-shadow]"
           :class="
             cn(
               props.disabled
                 ? 'border-border-200 cursor-not-allowed opacity-50'
                 : props.error
-                  ? 'border-danger bg-danger-light focus-within:border-danger cursor-pointer'
+                  ? 'border-danger bg-danger-light focus-within:border-danger focus-within:ring-danger/20 focus-within:ring-2'
                   : isOpen
-                    ? 'border-primary ring-primary/20 cursor-pointer ring-2'
-                    : 'border-border-200 hover:border-fg-400 focus-within:border-primary focus-within:ring-primary/20 cursor-pointer focus-within:ring-2'
+                    ? 'border-primary ring-primary/20 ring-2'
+                    : 'border-border-200 hover:border-fg-400 focus-within:border-primary focus-within:ring-primary/20 focus-within:ring-2'
             )
           "
-          :tabindex="props.disabled ? undefined : 0"
-          @click="toggleOpen"
-          @keydown.enter.prevent="toggleOpen"
-          @keydown.space.prevent="toggleOpen"
         >
-          <div class="flex min-w-0 flex-1 items-center gap-2">
-            <span
-              v-if="selectedOption?.swatchHex"
-              class="border-border-200 size-3.5 shrink-0 rounded-full border"
-              :style="{ backgroundColor: selectedOption.swatchHex }"
-            />
-            <span
-              v-if="displayValue"
-              class="text-fg truncate text-sm"
-            >
-              {{ displayValue }}
-            </span>
-            <span
-              v-else
-              class="text-fg-300 truncate text-sm"
-            >
-              {{ resolvedPlaceholder }}
-            </span>
-          </div>
-
-          <div class="text-fg-400 flex shrink-0 items-center gap-1.5">
-            <ui-icon
-              v-if="props.loading && !displayValue"
-              class="text-primary animate-spin"
-              :icon="Loader2"
-              :size="16"
-            />
+          <popover-trigger as-child>
             <button
-              v-else-if="model && !props.disabled && props.clearable"
+              v-bind="errorAttrs"
+              :id="resolvedId"
+              ref="triggerRef"
               type="button"
-              class="text-fg-400 hover:bg-surface-200 hover:text-fg inline-flex size-5 cursor-pointer items-center justify-center rounded-full transition-colors"
-              @pointerdown.stop
-              @click="handleClear"
+              role="combobox"
+              class="flex h-full w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[inherit] px-3 text-left outline-none disabled:cursor-not-allowed"
+              :aria-label="props.label ? undefined : resolvedPlaceholder"
+              :disabled="props.disabled"
+              @keydown.down.prevent="handleArrowOpen"
+              @keydown.up.prevent="handleArrowOpen"
             >
-              <ui-icon
-                :icon="X"
-                :size="14"
-              />
+              <span
+                class="flex min-w-0 flex-1 items-center gap-2"
+                :class="isClearable && 'pr-6'"
+              >
+                <span
+                  v-if="selectedOption?.swatchHex"
+                  class="border-border-200 size-3.5 shrink-0 rounded-full border"
+                  :style="{ backgroundColor: selectedOption.swatchHex }"
+                />
+                <span
+                  class="truncate text-sm"
+                  :class="displayValue ? 'text-fg' : 'text-fg-300'"
+                >
+                  {{ displayValue || resolvedPlaceholder }}
+                </span>
+              </span>
+
+              <span class="text-fg-400 flex shrink-0 items-center gap-1.5">
+                <ui-icon
+                  v-if="props.loading && !displayValue"
+                  class="text-primary animate-spin"
+                  :icon="Loader2"
+                  :size="16"
+                />
+                <ui-icon
+                  :icon="ChevronDown"
+                  :size="16"
+                  :class="
+                    isOpen
+                      ? 'rotate-180 transition-transform duration-200'
+                      : 'transition-transform duration-200'
+                  "
+                />
+              </span>
             </button>
+          </popover-trigger>
+
+          <button
+            v-if="isClearable"
+            type="button"
+            class="text-fg-400 hover:bg-surface-200 hover:text-fg absolute right-8.5 inline-flex size-5 cursor-pointer items-center justify-center rounded-full transition-colors"
+            :aria-label="messages.common.clear"
+            @click="handleClear"
+          >
             <ui-icon
-              :icon="ChevronDown"
-              :size="16"
-              :class="
-                isOpen
-                  ? 'rotate-180 transition-transform duration-200'
-                  : 'transition-transform duration-200'
-              "
+              :icon="X"
+              :size="14"
             />
-          </div>
+          </button>
         </div>
       </popover-anchor>
 
       <ui-search-select-dropdown
         :model-value="model"
         :is-open="isOpen"
+        :label="props.label ?? resolvedPlaceholder"
         :options="props.options"
         :search-placeholder="props.searchPlaceholder"
         :loading="props.loading"
@@ -201,6 +215,7 @@ const handleClear = (event: MouseEvent) => {
 
     <p
       v-if="props.error"
+      :id="errorId"
       :class="part('error', 'text-danger text-xs leading-snug')"
     >
       {{ props.error }}

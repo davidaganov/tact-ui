@@ -1,6 +1,7 @@
 {
   "common": {
     "close": "Schließen",
+    "clear": "Leeren",
     "cancel": "Abbrechen",
     "confirm": "Bestätigen",
     "apply": "Anwenden",
