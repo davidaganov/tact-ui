@@ -27,23 +27,31 @@ afterEach(() => {
 })
 
 describe("BaseResourceCard", () => {
-  it("leaves Enter on a link card to the browser", () => {
-    const wrapper = mount(BaseResourceCard, { props: { title: "Cars", to: "/cars" } })
-    expect(press(wrapper.element, "Enter").defaultPrevented).toBe(false)
+  const footer = "<button>Delete</button><input />"
+
+  it.each([
+    ["link", { to: "/cars" }, "a[href='/cars']"],
+    ["button", { clickable: true }, "button.resource-card__action"]
+  ])("is a native %s next to the controls of its slots", async (_name, props, selector) => {
+    const wrapper = mount(BaseResourceCard, {
+      props: { title: "Cars", description: "All cars", ...props },
+      slots: { footer }
+    })
+    const action = wrapper.get(selector)
+    expect(action.text()).toBe("Cars")
+    expect(action.element.closest("h3")).not.toBeNull()
+    expect(action.find("button, input").exists()).toBe(false)
+
+    await wrapper.get("input").trigger("click")
+    expect(wrapper.emitted("click")).toBeUndefined()
+    await action.trigger("click")
+    expect(wrapper.emitted("click")).toHaveLength(1)
   })
 
-  it("does not take keys away from controls inside a clickable card", () => {
-    const wrapper = mount(BaseResourceCard, {
-      props: { title: "Cars", clickable: true },
-      slots: { footer: "<button>Delete</button><input />" }
-    })
-    expect(press(wrapper.get("button").element, "Enter").defaultPrevented).toBe(false)
-    expect(press(wrapper.get("input").element, " ").defaultPrevented).toBe(false)
-    expect(wrapper.emitted("click")).toBeUndefined()
-
-    expect(press(wrapper.element, "Enter").defaultPrevented).toBe(true)
-    expect(press(wrapper.element, " ").defaultPrevented).toBe(true)
-    expect(wrapper.emitted("click")).toHaveLength(2)
+  it("has no action when it is not interactive", () => {
+    const wrapper = mount(BaseResourceCard, { props: { title: "Cars" } })
+    expect(wrapper.find("a, button").exists()).toBe(false)
+    expect(wrapper.get("h3").text()).toBe("Cars")
   })
 })
 

@@ -43,55 +43,28 @@ const hasRoute = computed(() => {
   return typeof props.to === "string" ? props.to.length > 0 : true
 })
 
-const rootTag = computed(() => {
-  if (hasRoute.value) return linkComponent.value
-  return "div"
-})
-
+// The action is on the title and stretches over the card. Controls from the slots stay next to it
+// instead of inside, because a link or a button must not contain other controls. The styles below
+// put them, as well as elements with a tooltip, above the action.
 const isInteractive = computed(() => props.clickable || hasRoute.value)
 
-const rootLinkAttrs = computed(() => {
-  if (!hasRoute.value) {
-    return props.clickable ? { role: "button", tabindex: 0 } : {}
-  }
+const actionTag = computed(() => (hasRoute.value ? linkComponent.value : "button"))
 
-  if (rootTag.value === "a") {
-    return {
-      href: typeof props.to === "string" ? props.to : undefined
-    }
-  }
-
+const actionAttrs = computed(() => {
+  if (!hasRoute.value) return { type: "button" }
+  if (actionTag.value === "a") return { href: typeof props.to === "string" ? props.to : undefined }
   return { to: props.to }
 })
 
 const handleClick = (event: MouseEvent) => {
-  if (isInteractive.value) {
-    emit("click", event)
-  }
-}
-
-// Links work on their own, only the `role="button"` card needs help from the keyboard
-const handleKeyActivate = (event: KeyboardEvent) => {
-  if (props.clickable && !hasRoute.value && event.currentTarget instanceof HTMLElement) {
-    event.preventDefault()
-    event.currentTarget.click()
-  }
+  emit("click", event)
 }
 </script>
 
 <template>
-  <component
-    v-bind="rootLinkAttrs"
-    :is="rootTag"
-    class="group border-border-200 bg-surface shadow-1 hover:border-border-300 hover:shadow-2 flex h-full flex-col gap-2.5 rounded-xl border p-4 transition-all duration-150"
-    :class="{
-      'focus-visible:ring-primary cursor-pointer focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none':
-        isInteractive
-    }"
+  <div
+    class="resource-card group border-border-200 bg-surface shadow-1 hover:border-border-300 hover:shadow-2 relative flex h-full flex-col gap-2.5 rounded-xl border p-4 transition-all duration-150"
     :data-testid="props.dataTestid"
-    @click="handleClick"
-    @keydown.enter.self="handleKeyActivate"
-    @keydown.space.self="handleKeyActivate"
   >
     <div class="flex items-center gap-2.5">
       <div
@@ -109,16 +82,27 @@ const handleKeyActivate = (event: KeyboardEvent) => {
         </slot>
       </div>
 
-      <div class="min-w-0 flex-1">
-        <slot name="title">
-          <h3
-            class="text-body-md text-fg truncate font-semibold"
-            :class="{ 'group-hover:text-primary-500': isInteractive }"
-          >
-            {{ props.title }}
-          </h3>
+      <component
+        :is="$slots.title ? 'div' : 'h3'"
+        class="min-w-0 flex-1"
+        :class="!$slots.title && 'text-body-md text-fg font-semibold'"
+      >
+        <component
+          v-bind="actionAttrs"
+          :is="actionTag"
+          v-if="isInteractive"
+          class="resource-card__action group-hover:text-primary-500 focus-visible:after:ring-primary block w-full cursor-pointer truncate text-left outline-none after:absolute after:-inset-px after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-offset-2"
+          @click="handleClick"
+        >
+          <slot name="title">{{ props.title }}</slot>
+        </component>
+        <slot
+          v-else
+          name="title"
+        >
+          <span class="block truncate">{{ props.title }}</span>
         </slot>
-      </div>
+      </component>
 
       <div
         v-if="$slots.headerRight || hasRoute"
@@ -167,5 +151,27 @@ const handleKeyActivate = (event: KeyboardEvent) => {
     >
       <slot name="footer" />
     </div>
-  </component>
+  </div>
 </template>
+
+<style scoped>
+@layer components {
+  .resource-card
+    :deep(
+      :is(
+        a,
+        button,
+        input,
+        select,
+        textarea,
+        label,
+        summary,
+        [tabindex],
+        [data-grace-area-trigger]
+      ):not(.resource-card__action)
+    ) {
+    position: relative;
+    z-index: 1;
+  }
+}
+</style>
