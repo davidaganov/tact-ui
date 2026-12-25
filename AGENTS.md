@@ -27,8 +27,10 @@ Run the relevant checks after changes (and all of them before a release):
 - `pnpm test` — unit & component tests (Vitest + happy-dom)
 - `pnpm test:ui` — 217-case design-system contract matrix (all 8 presets × radii × densities × neutrals × elevations must score 100/100)
 - `pnpm test:a11y` — WAI-ARIA / WCAG 2.2 accessibility suite (`axe-core`)
-- `pnpm test:geometry` — real Chromium Playwright checks: layout across all 8 presets (light, dark, mobile), plus overlay, focus, keyboard and touch scenarios on the `playground/e2e.html` fixture
+- `pnpm test:geometry` — real Chromium Playwright checks: layout across all 8 presets (light, dark, mobile), plus overlay, focus, keyboard, touch, axe and contrast scenarios on the `playground/e2e.html` fixture
 - `pnpm check:pkg` — `publint` package exports verification
 - `pnpm check:size` — `size-limit` bundle budget verification
 - `pnpm build:ai` — regenerate `llms.txt`, `llms-full.txt`, and `tokens.json` after changing components or tokens
 - `pnpm type-check` and `pnpm lint` — TypeScript and ESLint validation
+
+CI (`.github/workflows/ci.yml`) runs them on every pull request and also fails when the generated docs are not committed.
