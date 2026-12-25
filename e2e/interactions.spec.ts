@@ -258,13 +258,15 @@ test.describe("cards, images and scrolling", () => {
 })
 
 const findViolations = async (page: Page, options: axe.RunOptions) => {
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter(({ effect }) => effect?.getComputedTiming().iterations !== Infinity)
-        .map(({ finished }) => finished)
-    )
+  // Colours are measured after the opening animation. `Animation.finished` is not enough: it rejects
+  // when the animation is cancelled, for example by a transition that starts over.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        ({ playState, effect }) =>
+          playState !== "running" || effect?.getComputedTiming().iterations === Infinity
+      )
   )
   await page.addScriptTag({ content: axe.source })
   return page.evaluate(async (runOptions) => {
