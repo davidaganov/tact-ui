@@ -2,22 +2,45 @@ name: Release
 
 on:
   push:
+    branches:
+      - main
     tags:
       - "v*"
   workflow_dispatch:
 
 permissions:
   contents: write
+  pull-requests: write
   id-token: write
 
 jobs:
+  release-please:
+    name: Manage release PR & tag
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+
   publish:
     name: Verify, publish to npm, and create GitHub Release
+    needs: [release-please]
+    if: >-
+      always() &&
+      (
+        needs.release-please.outputs.release_created == 'true' ||
+        startsWith(github.ref, 'refs/tags/v') ||
+        github.event_name == 'workflow_dispatch'
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.release-please.outputs.tag_name || github.ref }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -41,13 +64,15 @@ jobs:
       - run: pnpm test:geometry
 
       - name: Verify tag matches package.json version
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: needs.release-please.outputs.tag_name != '' || startsWith(github.ref, 'refs/tags/v')
+        env:
+          RELEASE_TAG: ${{ needs.release-please.outputs.tag_name || github.ref_name }}
         shell: bash
         run: |
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          TAG_VERSION="${RELEASE_TAG#v}"
           PKG_VERSION="$(node -p "require('./package.json').version")"
           if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match package.json version $PKG_VERSION"
+            echo "Tag $RELEASE_TAG does not match package.json version $PKG_VERSION"
             exit 1
           fi
 
@@ -55,7 +80,7 @@ jobs:
         run: npm publish --access public --provenance --ignore-scripts
 
       - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: needs.release-please.outputs.release_created != 'true' && startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         # Publishing a release on the website creates the tag, so the release may be there already
