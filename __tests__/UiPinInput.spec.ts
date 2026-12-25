@@ -103,4 +103,31 @@ describe("PinInput", () => {
     expect(inputs[3]?.attributes("aria-label")).toBe("Digit 4 of 4")
     expect(inputs[0]?.attributes("aria-invalid")).toBe("true")
   })
+
+  it("accepts the whole code that a phone fills in from an SMS", async () => {
+    const wrapper = mountPinInput({ length: 6 })
+    const inputs = wrapper.findAll("input")
+    expect(inputs.map((input) => input.attributes("autocomplete"))).toEqual([
+      "one-time-code",
+      ...Array(5).fill("off")
+    ])
+    // `maxlength="1"` would cut the code down to its first digit
+    expect(Number(inputs[0]!.attributes("maxlength"))).toBe(6)
+
+    await inputs[0]!.setValue("482913")
+    await nextTick()
+    expect(inputs.map((input) => input.element.value).join("")).toBe("482913")
+    expect(wrapper.emitted("update:modelValue")).toEqual([["482913"]])
+    expect(wrapper.emitted("complete")).toEqual([["482913"]])
+    expect(document.activeElement).toBe(inputs[5]!.element)
+  })
+
+  it("replaces a digit when another one is typed next to it", async () => {
+    const wrapper = mountPinInput({ modelValue: "1234", length: 4 })
+    const inputs = wrapper.findAll("input")
+    await inputs[0]!.setValue("17")
+    await nextTick()
+    expect(inputs.map((input) => input.element.value).join("")).toBe("7234")
+    expect(document.activeElement).toBe(inputs[1]!.element)
+  })
 })

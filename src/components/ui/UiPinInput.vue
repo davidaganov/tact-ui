@@ -68,17 +68,22 @@ const handleFocus = (index: number) => {
 
 const handleInput = (event: Event, index: number) => {
   if (!(event.target instanceof HTMLInputElement)) return
-  const rawValue = event.target.value
-  const sanitized = rawValue.replace(/\D/g, "").slice(0, 1)
+  // One digit when typing, the whole code when the browser fills it in from an SMS
+  let entered = event.target.value.replace(/\D/g, "").slice(0, props.length - index)
+  // A digit typed next to the old one replaces it
+  if (entered.length === 2) entered = entered.replace(digits.value[index] ?? "", "")
 
-  digits.value[index] = sanitized
-  event.target.value = sanitized
+  digits.value[index] = entered[0] ?? ""
+  for (let offset = 1; offset < entered.length; offset++) {
+    digits.value[index + offset] = entered[offset]!
+  }
+  event.target.value = digits.value[index]!
 
   emitUpdate()
 
-  if (sanitized !== "" && index < props.length - 1) {
+  if (entered && index < props.length - 1) {
     nextTick(() => {
-      focusInput(index + 1)
+      focusInput(Math.min(index + entered.length, props.length - 1))
     })
   }
 }
@@ -159,7 +164,8 @@ onMounted(() => {
       v-for="(_, index) in props.length"
       class="border-border-200 bg-surface focus-visible:ring-primary aspect-square w-11 min-w-9 max-w-12 shrink-0 rounded-(--ui-input-radius) border text-center text-lg font-semibold focus-visible:ring-2 focus-visible:outline-none sm:w-12 sm:text-xl"
       :value="digits[index]"
-      maxlength="1"
+      :autocomplete="index === 0 ? 'one-time-code' : 'off'"
+      :maxlength="index === 0 ? props.length : 1"
       type="tel"
       pattern="[0-9]*"
       inputmode="numeric"
