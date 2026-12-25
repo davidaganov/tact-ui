@@ -21,6 +21,7 @@ import {
 } from "reka-ui"
 import { useMediaQuery } from "@vueuse/core"
 import { ChevronLeft, ChevronRight } from "@lucide/vue"
+import { isHydrating } from "../../composables/isHydrating"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import {
   formatCompactDateRange,
@@ -74,7 +75,8 @@ const emit = defineEmits<{
 }>()
 
 const { locale: kitLocale, messages } = useUiKitConfig()
-const isDesktop = useMediaQuery("(min-width: 768px)")
+// The server renders one month. Hydration has to start from the same markup, then the query applies.
+const isDesktop = useMediaQuery("(min-width: 768px)", { ssrWidth: isHydrating() ? 0 : undefined })
 
 const timeZone = getLocalTimeZone()
 const todayDate = computed(() => calendarToday(timeZone))

@@ -61,6 +61,8 @@ const { mode, isDark, accent, setTheme, toggleTheme, setAccent, resetAccent } = 
 })
 ```
 
+Call it wherever you need it: all calls share one theme. The first active call sets the options, and later calls may omit them. With SSR the server renders the default theme, and the saved one is applied right after hydration.
+
 ### Toasts
 
 Install one toast instance per Vue application before mounting:

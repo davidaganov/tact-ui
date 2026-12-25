@@ -1,7 +1,8 @@
 import { flushPromises, mount } from "@vue/test-utils"
-import { afterEach, describe, expect, it } from "vitest"
-import { h, nextTick, ref } from "vue"
-import { AppKitProvider, UiDateRangePicker } from "../src"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { createSSRApp, h, nextTick, ref } from "vue"
+import { renderToString } from "vue/server-renderer"
+import { AppKitProvider, UiDateRangeCalendar, UiDateRangePicker } from "../src"
 import { en } from "../src/locales"
 
 describe("UiDateRangePicker", () => {
@@ -217,5 +218,34 @@ describe("UiDateRangePicker", () => {
 
     expect(calendar?.textContent).toContain("September 2026")
     expect(calendar?.textContent).toContain("October 2026")
+  })
+
+  it("hydrates one month from the server and then shows two on a wide screen", async () => {
+    let isWide = false
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (media) =>
+        ({
+          media,
+          matches: isWide,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn()
+        }) as unknown as MediaQueryList
+    )
+    const report = [vi.spyOn(console, "warn"), vi.spyOn(console, "error")]
+    report.forEach((spy) => spy.mockImplementation(() => {}))
+    const root = { render: () => h(UiDateRangeCalendar, { from: "2026-01-01", to: "2026-01-05" }) }
+    const container = document.createElement("div")
+    container.innerHTML = await renderToString(createSSRApp(root))
+    const months = () => container.querySelectorAll("table").length
+    expect(months()).toBe(1)
+
+    isWide = true
+    const app = createSSRApp(root)
+    app.mount(container)
+    await flushPromises()
+    report.forEach((spy) => expect(spy).not.toHaveBeenCalled())
+    expect(months()).toBe(2)
+    app.unmount()
+    vi.restoreAllMocks()
   })
 })
