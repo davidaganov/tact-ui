@@ -16,6 +16,8 @@ interface NuxtComponentEntry {
   filePath: string
   shortPath: string
   chunkName: string
+  /** Nuxt leaves a component without a mode out of `#components` */
+  mode: "all"
   prefetch: boolean
   preload: boolean
 }
@@ -29,6 +31,8 @@ interface NuxtLike {
   options: {
     build: { transpile: (string | RegExp)[] }
     plugins: (string | { src: string })[]
+    /** The `tactUi` key of `nuxt.config.ts` */
+    tactUi?: TactUiNuxtOptions | false
   }
   hook: (name: string, fn: (...args: unknown[]) => void) => void
 }
@@ -154,27 +158,33 @@ const toKebabCase = (name: string) =>
     .replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
     .toLowerCase()
 
-const tactUiModule = (inlineOptions: TactUiNuxtOptions = {}, nuxt: NuxtLike) => {
-  const options: Required<TactUiNuxtOptions> = {
-    components: inlineOptions.components ?? true,
-    composables: inlineOptions.composables ?? true,
-    toast: inlineOptions.toast ?? true,
-    prefix: inlineOptions.prefix ?? ""
-  }
+const tactUiModule = (inlineOptions: TactUiNuxtOptions | undefined, nuxt: NuxtLike) => {
+  if (nuxt.options.tactUi === false) return
+
+  // Nuxt passes only the inline options to a module that is not made with `defineNuxtModule`
+  const {
+    components: withComponents = true,
+    composables: withComposables = true,
+    toast: withToast = true,
+    prefix = ""
+  } = { ...nuxt.options.tactUi, ...inlineOptions }
 
   if (!nuxt.options.build.transpile.includes("tact-ui")) {
     nuxt.options.build.transpile.push("tact-ui")
   }
 
-  if (options.toast) {
+  if (withToast) {
     nuxt.options.plugins.push("tact-ui/nuxt/toast-plugin")
   }
 
-  if (options.components) {
+  if (withComponents) {
     nuxt.hook("components:extend", (rawComponents: unknown) => {
       const components = rawComponents as NuxtComponentEntry[]
+      const appNames = new Set(components.map(({ pascalName }) => pascalName))
       for (const name of NUXT_COMPONENT_NAMES) {
-        const pascalName = `${options.prefix}${name}`
+        const pascalName = `${prefix}${name}`
+        // A component of the app with the same name wins
+        if (appNames.has(pascalName)) continue
         components.push({
           pascalName,
           kebabName: toKebabCase(pascalName),
@@ -182,6 +192,7 @@ const tactUiModule = (inlineOptions: TactUiNuxtOptions = {}, nuxt: NuxtLike) => 
           filePath: "tact-ui",
           shortPath: "tact-ui",
           chunkName: `tact-ui/${name}`,
+          mode: "all",
           prefetch: false,
           preload: false
         })
@@ -189,7 +200,7 @@ const tactUiModule = (inlineOptions: TactUiNuxtOptions = {}, nuxt: NuxtLike) => 
     })
   }
 
-  if (options.composables) {
+  if (withComposables) {
     nuxt.hook("imports:sources", (rawPresets: unknown) => {
       const presets = rawPresets as NuxtImportPreset[]
       presets.push({
@@ -204,5 +215,8 @@ tactUiModule.meta = {
   name: "tact-ui",
   configKey: "tactUi"
 }
+
+// Nuxt asks for the metadata this way, among other things to allow `tactUi` in `nuxt.config.ts`
+tactUiModule.getMeta = () => Promise.resolve(tactUiModule.meta)
 
 export default tactUiModule

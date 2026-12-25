@@ -1,14 +1,19 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import * as kit from "../src"
-import tactUiModule, { NUXT_COMPONENT_NAMES, NUXT_COMPOSABLE_NAMES } from "../src/nuxt"
+import tactUiModule, {
+  NUXT_COMPONENT_NAMES,
+  NUXT_COMPOSABLE_NAMES,
+  type TactUiNuxtOptions
+} from "../src/nuxt"
 import tactUiToastPlugin from "../src/nuxt/toast.plugin"
 
-const createMockNuxt = () => {
+const createMockNuxt = (tactUi?: TactUiNuxtOptions | false) => {
   const hooks = new Map<string, ((...args: unknown[]) => void)[]>()
   return {
     options: {
       build: { transpile: [] as (string | RegExp)[] },
-      plugins: [] as (string | { src: string })[]
+      plugins: [] as (string | { src: string })[],
+      tactUi
     },
     hook(name: string, fn: (...args: unknown[]) => void) {
       const list = hooks.get(name) ?? []
@@ -72,16 +77,55 @@ describe("tact-ui/nuxt module", () => {
     expect(presets).toEqual([])
   })
 
+  // Nuxt builds `#components` from the components whose mode is "all" or that of the current build
+  it("makes every component available in #components", () => {
+    const nuxt = createMockNuxt()
+    tactUiModule({}, nuxt)
+
+    const components: Array<{ mode: string }> = []
+    nuxt.callHook("components:extend", components)
+    expect(new Set(components.map(({ mode }) => mode))).toEqual(new Set(["all"]))
+  })
+
+  it("leaves a component of the app with the same name alone", () => {
+    const nuxt = createMockNuxt()
+    tactUiModule({}, nuxt)
+
+    const own = { pascalName: "UiButton", filePath: "/app/components/UiButton.vue" }
+    const components = [own]
+    nuxt.callHook("components:extend", components)
+    expect(components.filter(({ pascalName }) => pascalName === "UiButton")).toEqual([own])
+    expect(components).toHaveLength(NUXT_COMPONENT_NAMES.length)
+  })
+
+  it("reads the tactUi key of nuxt.config, inline options win", () => {
+    const nuxt = createMockNuxt({ prefix: "Config", toast: false })
+    tactUiModule({ prefix: "Inline" }, nuxt)
+
+    expect(nuxt.options.plugins).toEqual([])
+    const components: Array<{ pascalName: string }> = []
+    nuxt.callHook("components:extend", components)
+    expect(components[0]?.pascalName).toBe(`Inline${NUXT_COMPONENT_NAMES[0]}`)
+  })
+
+  it("does nothing when tactUi is false", () => {
+    const nuxt = createMockNuxt(false)
+    tactUiModule(undefined, nuxt)
+
+    expect(nuxt.options.build.transpile).toEqual([])
+    expect(nuxt.options.plugins).toEqual([])
+    const components: unknown[] = []
+    nuxt.callHook("components:extend", components)
+    expect(components).toEqual([])
+  })
+
+  it("tells Nuxt its name and config key", async () => {
+    expect(await tactUiModule.getMeta()).toEqual({ name: "tact-ui", configKey: "tactUi" })
+  })
+
   it("installs createToast on nuxtApp.vueApp", () => {
-    let installed = false
-    tactUiToastPlugin({
-      vueApp: {
-        use() {
-          installed = true
-          return this
-        }
-      } as never
-    })
-    expect(installed).toBe(true)
+    const use = vi.fn()
+    tactUiToastPlugin.setup({ vueApp: { use } as never })
+    expect(use).toHaveBeenCalledOnce()
   })
 })
