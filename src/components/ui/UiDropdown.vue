@@ -14,6 +14,7 @@ import { Check, MoreVertical } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
+import { ScrollUnderMenu } from "../../lib/scrollUnderMenu"
 import type {
   UiDropdownAlign,
   UiDropdownItem,
@@ -140,6 +141,7 @@ const handleOpenChange = (open: boolean) => {
         @close-auto-focus="preventPointerCloseAutoFocus"
         @click.stop
       >
+        <scroll-under-menu />
         <template
           v-for="item in props.items"
           :key="item.value"

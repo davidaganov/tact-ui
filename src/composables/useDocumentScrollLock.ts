@@ -1,7 +1,7 @@
 import { onScopeDispose, type Ref, watch } from "vue"
 
 const POST_ANIMATION_CHECK_MS = 350
-/** `theme-base.css` drops the second lock from `<body>` while this attribute is on `<html>` */
+/** `theme-base.css` drops the lock of Reka UI from `<body>` while this attribute is on `<html>` */
 const SCROLL_LOCK_ATTRIBUTE = "data-ui-scroll-lock"
 
 let activeLockCount = 0

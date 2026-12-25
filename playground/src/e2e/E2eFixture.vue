@@ -274,8 +274,9 @@ onMounted(() => {
         v-else-if="scenario === 'page'"
         class="min-h-[200vh]"
       >
-        <header class="sticky top-0">
+        <header class="sticky top-0 flex gap-2">
           <ui-button @click="open = true">Open</ui-button>
+          <ui-dropdown :items="options" />
         </header>
         <ui-dialog v-model="open"><dialog-title>Page dialog</dialog-title></ui-dialog>
       </div>

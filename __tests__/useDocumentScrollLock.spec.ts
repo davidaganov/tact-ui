@@ -1,6 +1,8 @@
+import { mount } from "@vue/test-utils"
 import { afterEach, describe, expect, it } from "vitest"
 import { effectScope, nextTick, ref } from "vue"
 import { useDocumentScrollLock } from "../src"
+import { ScrollUnderMenu } from "../src/lib/scrollUnderMenu"
 
 describe("useDocumentScrollLock", () => {
   const { documentElement: root, head } = document
@@ -41,5 +43,19 @@ describe("useDocumentScrollLock", () => {
     expect(root.hasAttribute("data-ui-scroll-lock")).toBe(false)
     scope.stop()
     expect(root.style.overflow).toBe("")
+  })
+
+  it("lets the page scroll under a menu, unless the app itself hides the overflow", () => {
+    const menus = [mount(ScrollUnderMenu), mount(ScrollUnderMenu)]
+    expect(root.hasAttribute("data-ui-menu-open")).toBe(true)
+    menus[0]!.unmount()
+    expect(root.hasAttribute("data-ui-menu-open")).toBe(true)
+    menus[1]!.unmount()
+    expect(root.hasAttribute("data-ui-menu-open")).toBe(false)
+
+    addStyles("body { overflow-y: hidden }")
+    const menu = mount(ScrollUnderMenu)
+    expect(root.hasAttribute("data-ui-menu-open")).toBe(false)
+    menu.unmount()
   })
 })

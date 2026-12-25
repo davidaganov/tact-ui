@@ -88,6 +88,26 @@ test.describe("overlays", () => {
     expect(await readPage()).toEqual(before)
   })
 
+  test("the page scrolls under an open menu, but does not get the click that closes it", async ({
+    page
+  }) => {
+    await openCase(page, "page")
+    await page.getByRole("button", { name: "Actions" }).click()
+    await expect(page.getByRole("menu")).toBeVisible()
+    await page.mouse.wheel(0, 300)
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
+    const header = page.locator("header")
+    expect(await header.evaluate((node) => node.getBoundingClientRect().y)).toBe(0)
+
+    const button = (await page
+      .getByRole("button", { name: "Open", includeHidden: true })
+      .boundingBox())!
+    await page.mouse.click(button.x + 5, button.y + 5)
+    await expect(page.getByRole("menu")).toBeHidden()
+    await expect(page.getByRole("dialog")).toBeHidden()
+    await expect(page.locator("html")).not.toHaveAttribute("data-ui-menu-open")
+  })
+
   test("the scrollbar gutter is dimmed together with the page", async ({ page }) => {
     await openCase(page, "page")
     const root = page.locator("html")

@@ -176,8 +176,9 @@
     scrollbar-gutter: stable;
   }
 
-  /* Set by useDocumentScrollLock: <html> is locked already, see the comment there */
-  html[data-ui-scroll-lock] > body {
+  /* Reka UI locks <body> for every modal. Under a dialog <html> is locked already, and under a menu
+     the page may scroll, see useDocumentScrollLock and scrollUnderMenu. */
+  html:is([data-ui-scroll-lock], [data-ui-menu-open]) > body {
     overflow: visible !important;
   }
 
