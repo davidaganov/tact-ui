@@ -41,7 +41,7 @@ export default defineNuxtConfig({
 })
 ```
 
-A component of your app wins over a Tact UI component with the same name. Leave out the `Lazy` prefix: the package has a single entry, so a lazy component loads the whole library.
+A component of your app wins over a Tact UI component with the same name. Every component has a file of its own, so `<LazyUiDatePicker>` loads nothing but the date picker.
 
 ### Vue 3 (Vite)
 
@@ -117,7 +117,7 @@ pnpm dev            # playground at http://localhost:5176
 pnpm test           # unit, design-system, and a11y tests
 pnpm test:geometry  # Playwright browser tests
 pnpm build          # library + styles + types + AI docs
-pnpm check:pkg      # publint package export check
+pnpm check:pkg      # publint package export check, component files for Nuxt
 pnpm check:size     # Brotli bundle size budgets
 ```
 

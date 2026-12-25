@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs"
 import { describe, expect, it, vi } from "vitest"
 import * as kit from "../src"
 import tactUiModule, {
@@ -46,13 +47,10 @@ describe("tact-ui/nuxt module", () => {
     expect(nuxt.options.build.transpile).toContain("tact-ui")
     expect(nuxt.options.plugins).toContain("tact-ui/nuxt/toast-plugin")
 
-    const components: Array<{ pascalName: string; kebabName: string; export: string }> = []
+    const components: Array<{ pascalName: string; kebabName: string }> = []
     nuxt.callHook("components:extend", components)
     expect(components.length).toBe(NUXT_COMPONENT_NAMES.length)
-    expect(components.find((c) => c.export === "UiButton")).toMatchObject({
-      pascalName: "UiButton",
-      kebabName: "ui-button"
-    })
+    expect(components.find((c) => c.pascalName === "UiButton")?.kebabName).toBe("ui-button")
 
     const presets: Array<{ from: string; imports: string[] }> = []
     nuxt.callHook("imports:sources", presets)
@@ -65,16 +63,30 @@ describe("tact-ui/nuxt module", () => {
 
     expect(nuxt.options.plugins).toEqual([])
 
-    const components: Array<{ pascalName: string; kebabName: string; export: string }> = []
+    const components: Array<{ pascalName: string; kebabName: string }> = []
     nuxt.callHook("components:extend", components)
-    expect(components.find((c) => c.export === "UiButton")).toMatchObject({
-      pascalName: "TactUiButton",
-      kebabName: "tact-ui-button"
-    })
+    expect(components.find((c) => c.pascalName === "TactUiButton")?.kebabName).toBe(
+      "tact-ui-button"
+    )
 
     const presets: unknown[] = []
     nuxt.callHook("imports:sources", presets)
     expect(presets).toEqual([])
+  })
+
+  // With the common entry of the package, a single `Lazy` component would load the whole library.
+  // `pnpm check:pkg` looks at the same files in the built package.
+  it("registers every component from its own file", () => {
+    const nuxt = createMockNuxt()
+    tactUiModule({}, nuxt)
+
+    const components: Array<{ pascalName: string; filePath: string; export: string }> = []
+    nuxt.callHook("components:extend", components)
+    for (const { pascalName, filePath, export: exportName } of components) {
+      expect(filePath).toMatch(new RegExp(`/components/.*/?${pascalName}\\.vue\\.js$`))
+      expect(existsSync(filePath.replace(/\.js$/, "")), filePath).toBe(true)
+      expect(exportName).toBe("default")
+    }
   })
 
   // Nuxt builds `#components` from the components whose mode is "all" or that of the current build
