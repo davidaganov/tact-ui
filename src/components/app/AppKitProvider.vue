@@ -102,6 +102,7 @@ onMounted(() => {
     :teleport-to="portalTarget"
     :locale="resolvedLocale.code"
     :dir="resolvedLocale.dir"
+    :scroll-body="false"
   >
     <tooltip-provider
       :delay-duration="delay"

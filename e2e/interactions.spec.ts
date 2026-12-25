@@ -47,6 +47,51 @@ test.describe("overlays", () => {
     })
   }
 
+  test("the page behind a dialog stays in place", async ({ page }) => {
+    await openCase(page, "page")
+    await page.addStyleTag({ content: "body { padding-right: 24px }" })
+    await page.evaluate(() => window.scrollTo(0, 300))
+    const readPage = () =>
+      page.evaluate(() => {
+        const { x, y } = document.querySelector("header")!.getBoundingClientRect()
+        return { x, y, scrollY, padding: getComputedStyle(document.body).paddingRight }
+      })
+    const before = await readPage()
+    expect(before).toMatchObject({ y: 0, scrollY: 300, padding: "24px" })
+
+    await page.getByRole("button", { name: "Open" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    await expect(page.locator("body")).toHaveCSS("pointer-events", "none")
+    expect(await readPage()).toEqual(before)
+
+    await page.mouse.wheel(0, 200)
+    await page.keyboard.press("Escape")
+    await expect(page.getByRole("dialog")).toBeHidden()
+    await expect(page.locator("body")).not.toHaveCSS("pointer-events", "none")
+    expect(await readPage()).toEqual(before)
+  })
+
+  test("the scrollbar gutter is dimmed together with the page", async ({ page }) => {
+    await openCase(page, "page")
+    const root = page.locator("html")
+    const hasGutter = await root.evaluate(
+      (node) => window.innerWidth > node.getBoundingClientRect().width
+    )
+    test.skip(!hasGutter, "The browser draws scrollbars over the page")
+    const readColor = () => root.evaluate((node) => getComputedStyle(node).backgroundColor)
+    const before = await readColor()
+
+    await page.getByRole("button", { name: "Open" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    const dimmed = await readColor()
+    expect(dimmed).not.toBe(before)
+    await root.evaluate((node) => node.classList.add("dark"))
+    expect(await readColor()).not.toBe(dimmed)
+
+    await page.keyboard.press("Escape")
+    await expect.poll(readColor).toBe(before)
+  })
+
   test("a tooltip is above the dialog", async ({ page }) => {
     await openCase(page, "dialog", { popup: "UiTooltip" })
     await page.getByRole("button", { name: "Delete the project" }).hover()

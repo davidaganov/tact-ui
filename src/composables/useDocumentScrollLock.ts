@@ -1,9 +1,12 @@
 import { onScopeDispose, type Ref, watch } from "vue"
 
 const POST_ANIMATION_CHECK_MS = 350
+/** `theme-base.css` drops the second lock from `<body>` while this attribute is on `<html>` */
+const SCROLL_LOCK_ATTRIBUTE = "data-ui-scroll-lock"
 
 let activeLockCount = 0
 let previousHtmlOverflow = ""
+let previousHtmlBackground: string | undefined
 let postReleaseTimer: ReturnType<typeof setTimeout> | null = null
 
 const hasOpenDialogInDom = (): boolean => {
@@ -11,8 +14,50 @@ const hasOpenDialogInDom = (): boolean => {
   return Boolean(document.querySelector('[role="dialog"][data-state="open"]'))
 }
 
+/** The page scrolls inside `<body>` only when `<html>` has an overflow of its own as well */
+const isBodyScrollContainer = (): boolean =>
+  [document.documentElement, document.body].every((element) =>
+    /auto|scroll|hidden/.test(getComputedStyle(element).overflowY)
+  )
+
+const isOpaque = (color: string): boolean => !/^(?:rgba|transparent)|\//.test(color)
+
+/**
+ * `scrollbar-gutter: stable` keeps the page still, but overlays cannot paint over the gutter, and it
+ * stays as a bright strip next to the dimmed page. The gutter shows the background colour of
+ * `<html>`, which is visible nowhere else as long as `<body>` covers the viewport.
+ */
+const dimScrollbarGutter = () => {
+  const { documentElement: root, body } = document
+  // Not `clientWidth`: it ignores a gutter without a scrollbar
+  const page = root.getBoundingClientRect()
+  if (window.innerWidth <= page.width) return
+
+  const { left, top, right, bottom } = body.getBoundingClientRect()
+  const coversViewport =
+    left <= page.left && top <= 0 && right >= page.right && bottom >= window.innerHeight
+  const { backgroundColor: bodyColor, backgroundImage } = getComputedStyle(body)
+  if (!coversViewport || !isOpaque(bodyColor) || backgroundImage !== "none") return
+
+  const rootColor = getComputedStyle(root).backgroundColor
+  const gutterColor = isOpaque(rootColor) ? rootColor : bodyColor
+  previousHtmlBackground = root.style.backgroundColor
+  // Unlike a computed colour, the token follows a theme change while the overlay is open
+  root.style.backgroundColor = "var(--ui-bg)"
+  const isToken = getComputedStyle(root).backgroundColor === gutterColor
+  root.style.backgroundColor = `color-mix(in srgb, ${isToken ? "var(--ui-bg)" : gutterColor}, #000 40%)`
+}
+
+const restoreScrollbarGutter = () => {
+  if (previousHtmlBackground === undefined) return
+  document.documentElement.style.backgroundColor = previousHtmlBackground
+  previousHtmlBackground = undefined
+}
+
 const clearDocumentScrollLockStyles = () => {
   if (typeof document === "undefined") return
+  restoreScrollbarGutter()
+  document.documentElement.removeAttribute(SCROLL_LOCK_ATTRIBUTE)
   document.documentElement.style.overflow =
     previousHtmlOverflow === "hidden" ? "" : previousHtmlOverflow
   if (!hasOpenDialogInDom()) {
@@ -52,9 +97,14 @@ const applyScrollLock = () => {
   if (typeof document === "undefined") return
   cancelPostReleaseCheck()
   if (activeLockCount === 0) {
-    const htmlOverflow = document.documentElement.style.overflow
+    const { documentElement: root } = document
+    // Reka UI hides the overflow of `<body>` too. Two locks would make `<body>` a scroll container
+    // and `position: sticky` elements of the page would jump out of view.
+    root.toggleAttribute(SCROLL_LOCK_ATTRIBUTE, !isBodyScrollContainer())
+    const htmlOverflow = root.style.overflow
     previousHtmlOverflow = htmlOverflow === "hidden" ? "" : htmlOverflow
-    document.documentElement.style.overflow = "hidden"
+    root.style.overflow = "hidden"
+    dimScrollbarGutter()
   }
   activeLockCount += 1
 }

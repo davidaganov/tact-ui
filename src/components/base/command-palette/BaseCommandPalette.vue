@@ -11,6 +11,7 @@ import {
 } from "reka-ui"
 import { useEventListener } from "@vueuse/core"
 import { Search, SearchX, X } from "@lucide/vue"
+import { useDocumentScrollLock } from "../../../composables/useDocumentScrollLock"
 import { isToastInteraction } from "../../../lib/toastRegion"
 import type {
   CommandPaletteDisplayGroup,
@@ -45,6 +46,8 @@ const emit = defineEmits<{
   select: [item: T]
   selectCurrent: []
 }>()
+
+useDocumentScrollLock(isOpen)
 
 const listboxId = useId()
 const optionId = (index: number) => `${listboxId}-${index}`

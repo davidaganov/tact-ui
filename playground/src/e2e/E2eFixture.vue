@@ -73,7 +73,7 @@ const picture =
   )
 const pictures = ["a", "b"].map((name) => ({ name: `${name}.svg`, url: picture }))
 
-const open = ref(true)
+const open = ref(scenario !== "page")
 const selected = ref("v1")
 const text = ref("")
 const color = ref("#7251b5")
@@ -260,6 +260,16 @@ onMounted(() => {
             />
           </template>
         </base-resource-card>
+      </div>
+
+      <div
+        v-else-if="scenario === 'page'"
+        class="min-h-[200vh]"
+      >
+        <header class="sticky top-0">
+          <ui-button @click="open = true">Open</ui-button>
+        </header>
+        <ui-dialog v-model="open"><dialog-title>Page dialog</dialog-title></ui-dialog>
       </div>
 
       <div

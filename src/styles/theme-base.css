@@ -176,7 +176,14 @@
     scrollbar-gutter: stable;
   }
 
-  body {
+  /* Set by useDocumentScrollLock: <html> is locked already, see the comment there */
+  html[data-ui-scroll-lock] > body {
+    overflow: visible !important;
+  }
+
+  /* Without AppKitProvider Reka UI pads the body while a modal is open, although the gutter above
+     already keeps the page in place */
+  body[style*="padding-right"] {
     padding-right: 0 !important;
   }
 
