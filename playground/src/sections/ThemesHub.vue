@@ -50,7 +50,7 @@ interface SavedThemeEntry {
 
 const Foundations = defineAsyncComponent(() => import("./Foundations.vue"))
 
-const STORAGE_KEY = "pure-ui:builder:v1"
+const STORAGE_KEY = "tact-ui:builder:v1"
 const AXES = {
   neutral: ["gray", "zinc", "slate", "stone", "sand"],
   density: ["compact", "normal", "comfortable"],

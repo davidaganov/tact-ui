@@ -1,6 +1,6 @@
-# AGENTS.md — Pure UI Repository Guide
+# AGENTS.md — Tact UI Repository Guide
 
-Instructions for AI coding agents working inside the `pure-ui` repository.
+Instructions for AI coding agents working inside the `tact-ui` repository.
 
 ## Architecture
 

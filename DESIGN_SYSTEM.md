@@ -1,6 +1,6 @@
-# Pure UI — Design System Specification
+# Tact UI — Design System Specification
 
-> Framework-agnostic design contract, mathematical laws, and interaction rules for Pure UI. Use this document to port Pure UI's visual quality to any stack (React, Vue, Svelte, Angular, native CSS) or as a standing reference contract for AI coding agents.
+> Framework-agnostic design contract, mathematical laws, and interaction rules for Tact UI. Use this document to port Tact UI's visual quality to any stack (React, Vue, Svelte, Angular, native CSS) or as a standing reference contract for AI coding agents.
 
 ---
 

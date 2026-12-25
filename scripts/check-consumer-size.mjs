@@ -17,14 +17,14 @@ const scenarios = [
   }
 ]
 const entry = resolve("dist/index.js").replaceAll("\\", "/")
-const id = "virtual:pure-ui-size"
+const id = "virtual:tact-ui-size"
 for (const { name, imports, budget } of scenarios) {
   const { output } = await build({
     configFile: false,
     logLevel: "silent",
     plugins: [
       {
-        name: "pure-ui-consumer-size",
+        name: "tact-ui-consumer-size",
         resolveId(source) {
           if (source === id) return "\0" + id
         },

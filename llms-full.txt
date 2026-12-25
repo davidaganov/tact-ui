@@ -1,4 +1,4 @@
-# Pure UI — Full Component API Reference
+# Tact UI — Full Component API Reference
 
 > Auto-generated from `src/index.ts` and component SFCs via `pnpm build:ai`.
 

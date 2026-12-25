@@ -1,6 +1,6 @@
-# Pure UI
+# Tact UI
 
-Package: `@davidaganov/pure-ui` · Repository: [github.com/davidaganov/pure-ui](https://github.com/davidaganov/pure-ui)
+Package: `tact-ui` · Repository: [github.com/davidaganov/pure-ui](https://github.com/davidaganov/pure-ui)
 
 Themeable Vue 3 component library built with Reka UI and Tailwind CSS v4. ESM-only and SSR-ready for both Vue 3 (Vite) and Nuxt 3/4 applications.
 
@@ -28,7 +28,7 @@ pnpm build:playground
 
 ## Application setup
 
-Install `@davidaganov/pure-ui` along with its peer dependencies listed in `package.json`. The unscoped `pure-ui` on npm is an unrelated package.
+Install `tact-ui` along with its peer dependencies listed in `package.json`.
 
 ### Theme & customization
 
@@ -36,7 +36,7 @@ Import the theme in your application's Tailwind CSS v4 entry:
 
 ```css
 @import "tailwindcss";
-@import "@davidaganov/pure-ui/theme.css";
+@import "tact-ui/theme.css";
 ```
 
 All primary palette shades (`--ui-primary-50` through `--ui-primary-900`), borders, focus rings, and dark-mode surfaces are derived automatically from `--ui-primary` via `color-mix()`. Override a single token (and any radii/z-index/font tokens) after the import to re-theme the entire kit:
@@ -53,7 +53,7 @@ All primary palette shades (`--ui-primary-50` through `--ui-primary-900`), borde
 Use the built-in `useTheme` composable for Light / Dark / System theme switching, live accent changes, optional `localStorage` persistence, and View Transitions circular reveal animation:
 
 ```ts
-import { useTheme } from "@davidaganov/pure-ui"
+import { useTheme } from "tact-ui"
 
 const { mode, isDark, accent, setTheme, toggleTheme, setAccent, resetAccent } = useTheme({
   defaultMode: "system",
@@ -68,7 +68,7 @@ Call it wherever you need it: all calls share one theme. The first active call s
 Install one toast instance per Vue application before mounting:
 
 ```ts
-import { createToast } from "@davidaganov/pure-ui"
+import { createToast } from "tact-ui"
 
 app.use(createToast())
 ```
@@ -77,7 +77,7 @@ In Nuxt, install it from a plugin so SSR requests never share state:
 
 ```ts
 // plugins/ui-kit.ts
-import { createToast } from "@davidaganov/pure-ui"
+import { createToast } from "tact-ui"
 
 export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.vueApp.use(createToast())
@@ -90,8 +90,8 @@ Wrap your application content with `AppKitProvider` and mount `BaseToastContaine
 
 ```vue
 <script setup lang="ts">
-import { AppKitProvider, BaseToastContainer } from "@davidaganov/pure-ui"
-import { resolveUiKitLocale } from "@davidaganov/pure-ui/locales"
+import { AppKitProvider, BaseToastContainer } from "tact-ui"
+import { resolveUiKitLocale } from "tact-ui/locales"
 import { computed } from "vue"
 import { RouterLink } from "vue-router"
 
@@ -121,7 +121,7 @@ Run `pnpm dev` and open **Theme Builder** in the Playground. Choose a preset, th
 Use the downloaded `ui.config.ts` with `<AppKitProvider v-bind="uiConfig">`, or import the exported CSS after the kit styles for a root theme. Both exports use the same token generator. The CSS uses modern `light-dark()` and `color-mix()` support.
 
 ```ts
-import { defineUiKitConfig } from "@davidaganov/pure-ui"
+import { defineUiKitConfig } from "tact-ui"
 
 export default defineUiKitConfig({
   preset: "sharp",
@@ -154,7 +154,7 @@ Use Ctrl+K or Cmd+K to open a component by name. Each component has a URL such a
 The four studio pages share the active theme with the builder. Import a saved JSON theme or a generated `ui.config.ts`. The importer reads JSON without executing code. Export the configuration to reuse the theme in another project.
 
 ```ts
-import { defineUiKitConfig } from "@davidaganov/pure-ui"
+import { defineUiKitConfig } from "tact-ui"
 
 export default defineUiKitConfig({
   preset: "paper",
@@ -185,7 +185,7 @@ The theme audit evaluates the emitted solid and soft color pairs. It estimates g
 Create an app-specific `ui.config.ts` and pass it to `<AppKitProvider v-bind="uiConfig">`. The helper type-checks the configuration without changing global state.
 
 ```ts
-import { defineUiKitConfig } from "@davidaganov/pure-ui"
+import { defineUiKitConfig } from "tact-ui"
 
 export default defineUiKitConfig({
   components: {
@@ -279,7 +279,7 @@ Use `UiParts<"Select">` for typed overrides. See [UiPartNames](src/types/appeara
 
 ## Local integration
 
-Link the built kit in a consumer app with `file:../pure-ui` and deduplicate Vue:
+Link the built kit in a consumer app with `file:../tact-ui` and deduplicate Vue:
 
 ```ts
 // vite.config.ts

@@ -4,7 +4,7 @@ import { createSSRApp, defineComponent, h, nextTick } from "vue"
 import { useTheme, type UseThemeOptions } from "../src"
 
 describe("useTheme", () => {
-  const STORAGE_KEY = "pure-ui:theme"
+  const STORAGE_KEY = "tact-ui:theme"
   const use = (options?: UseThemeOptions) => {
     let api!: ReturnType<typeof useTheme>
     const wrapper = mount(

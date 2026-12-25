@@ -31,7 +31,7 @@ const LOCALE_OPTIONS: OptionPickerItem[] = [
   { value: "en", label: "English", badge: "EN", group: "Languages" }
 ]
 
-const SITE_THEME_KEY = "pure-ui:site-theme:v1"
+const SITE_THEME_KEY = "tact-ui:site-theme:v1"
 const DEFAULT_SITE_THEME = resolveUiTheme({
   preset: "minimal",
   radius: "md",
@@ -127,7 +127,7 @@ const readRoute = () => {
         route.value = "components"
       } else {
         const entry = items.find((c) => "component/" + c.name === hash)
-        if (entry) document.title = `${entry.name} · Pure UI`
+        if (entry) document.title = `${entry.name} · Tact UI`
       }
     })
   } else if (hash.startsWith("themes/")) {
@@ -143,7 +143,7 @@ const readRoute = () => {
   const titleLabel =
     activeComponentEntry.value?.name ??
     (topSection.value === "components" ? t.value.nav.components : t.value.nav.themes)
-  document.title = `${titleLabel} · Pure UI`
+  document.title = `${titleLabel} · Tact UI`
   window.scrollTo({ top: 0, behavior: "instant" })
 }
 
@@ -215,9 +215,9 @@ onUnmounted(() => {
               <span
                 class="bg-primary flex size-7 items-center justify-center rounded-md text-xs font-semibold text-(--ui-primary-on)"
               >
-                P
+                T
               </span>
-              <span class="text-body-md text-fg-900 hidden font-semibold sm:inline">Pure UI</span>
+              <span class="text-body-md text-fg-900 hidden font-semibold sm:inline">Tact UI</span>
             </a>
           </div>
 

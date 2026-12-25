@@ -12,7 +12,7 @@ import type { ThemeMode, UseThemeOptions } from "../types"
 import { isHydrating } from "./isHydrating"
 
 const DEFAULT_ACCENT = "#7251b5"
-const DEFAULT_STORAGE_KEY = "pure-ui:theme"
+const DEFAULT_STORAGE_KEY = "tact-ui:theme"
 const DEFAULT_TRANSITION_DURATION = 420
 
 const MODES: readonly unknown[] = ["light", "dark", "system"] satisfies ThemeMode[]

@@ -91,7 +91,7 @@ const bindings = computed(() => ({
   ...edits.value
 }))
 
-const importLine = computed(() => `import { ${props.entry.name} } from "@davidaganov/pure-ui"`)
+const importLine = computed(() => `import { ${props.entry.name} } from "tact-ui"`)
 
 const templateCode = computed(() =>
   snippet(props.entry.name, { ...examples[props.entry.name], ...bindings.value }, text.value)
