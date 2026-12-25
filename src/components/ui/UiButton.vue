@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type Component, computed, h, useAttrs, useSlots } from "vue"
+import { type Component, computed, type FunctionalComponent, h, useAttrs } from "vue"
 import { cva } from "class-variance-authority"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
@@ -87,7 +87,6 @@ const emit = defineEmits<{
 }>()
 
 const attrs = useAttrs()
-const slots = useSlots()
 const { linkComponent, components } = useUiKitConfig()
 
 const isIconOnly = computed(() => !!props.icon)
@@ -132,7 +131,7 @@ const rootAttrs = computed(() => {
     class: buttonClasses.value,
     style: [toneStyle(props.color ?? components.value.Button?.color ?? "primary"), attrs.style],
     "data-ui-button": "",
-    "aria-label": props.ariaLabel
+    "aria-label": props.ariaLabel ?? (isIconOnly.value ? props.title : undefined)
   }
 
   if (props.to) {
@@ -164,7 +163,9 @@ const handleClick = (event: MouseEvent) => {
   emit("click", event)
 }
 
-const ButtonInner = () => [
+// The slots are passed in from the template instead of being read from `useSlots()`. A child without
+// props or slots never re-renders, so it would keep the old content when the parent sends new slots.
+const ButtonInner: FunctionalComponent = (_, { slots }) => [
   slots["icon-left"]
     ? slots["icon-left"]()
     : props.prependIcon
@@ -194,7 +195,14 @@ const ButtonInner = () => [
       :is="rootTag"
       @click="handleClick"
     >
-      <button-inner />
+      <button-inner>
+        <template
+          v-for="(_, name) in $slots"
+          #[name]
+        >
+          <slot :name="name" />
+        </template>
+      </button-inner>
     </component>
   </ui-tooltip>
   <component
@@ -203,6 +211,13 @@ const ButtonInner = () => [
     :is="rootTag"
     @click="handleClick"
   >
-    <button-inner />
+    <button-inner>
+      <template
+        v-for="(_, name) in $slots"
+        #[name]
+      >
+        <slot :name="name" />
+      </template>
+    </button-inner>
   </component>
 </template>

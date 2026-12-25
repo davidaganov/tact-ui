@@ -29,8 +29,8 @@ const props = defineProps<{
 
 const { t, kitLocale } = usePlaygroundI18n()
 
-const profile = ref("Pure Studio")
-const email = ref("team@pure-ui.dev")
+const profile = ref("Tact Studio")
+const email = ref("team@tact-ui.dev")
 const role = ref("design")
 const reports = ref(true)
 const saved = ref(false)
@@ -83,7 +83,7 @@ const remove = (name: string) => {
                   compact
                   size-class="size-8"
                 >
-                  <template #fallback>PS</template>
+                  <template #fallback>TS</template>
                 </ui-avatar>
                 <div>
                   <h2 class="text-h5 text-fg-900">{{ t.themes.sample.visitors }}</h2>

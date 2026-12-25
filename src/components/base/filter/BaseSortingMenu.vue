@@ -1,9 +1,10 @@
 <script setup lang="ts" generic="TOrder extends SortDirection = SortDirection">
-import { computed, ref, watch } from "vue"
+import { computed, ref, useId, watch } from "vue"
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui"
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown } from "@lucide/vue"
 import { useUiKitConfig } from "../../../composables/useUiKitConfig"
 import { cn } from "../../../lib/cn"
+import { initFocusModality, preventPointerCloseAutoFocus } from "../../../lib/focusModality"
 import type { ButtonSize, SortDirection, SortOption, SortValue } from "../../../types"
 import UiButton from "../../ui/UiButton.vue"
 import UiIcon from "../../ui/UiIcon.vue"
@@ -33,6 +34,7 @@ const emit = defineEmits<{
 const { messages } = useUiKitConfig()
 
 const isOpen = ref(false)
+const orderLabelId = useId()
 const draftField = ref(props.modelValue.field)
 const draftOrder = ref<SortDirection>(props.modelValue.order)
 
@@ -57,6 +59,7 @@ const isSortActive = computed(() => {
 const handleOpenChange = (open: boolean) => {
   isOpen.value = open
   if (open) {
+    initFocusModality()
     draftField.value = props.modelValue.field
     draftOrder.value = props.modelValue.order
   }
@@ -135,7 +138,9 @@ watch(
         side="bottom"
         align="start"
         :side-offset="8"
-        class="border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-50 w-72 rounded-xl border p-4 outline-none"
+        :collision-padding="16"
+        @close-auto-focus="preventPointerCloseAutoFocus"
+        class="border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-(--ui-z-popover) w-72 rounded-xl border p-4 outline-none"
       >
         <div class="mb-3 flex items-center justify-between">
           <span class="text-body-sm text-fg font-semibold">
@@ -144,30 +149,34 @@ watch(
         </div>
 
         <div class="flex flex-col gap-3">
-          <div>
-            <label class="text-body-sm text-fg-500 mb-1 block">
-              {{ messages.common.field }}
-            </label>
-            <ui-select
-              v-model="draftField"
-              width="w-full"
-              :options="selectOptions"
-            />
-          </div>
+          <ui-select
+            v-model="draftField"
+            width="w-full"
+            :label="messages.common.field"
+            :options="selectOptions"
+            :ui="{ root: 'gap-1', label: 'text-fg-500 font-normal' }"
+          />
 
-          <div>
-            <label class="text-body-sm text-fg-500 mb-1 block">
+          <div
+            role="group"
+            :aria-labelledby="orderLabelId"
+          >
+            <span
+              :id="orderLabelId"
+              class="text-body-sm text-fg-500 mb-1 block"
+            >
               {{ messages.common.order }}
-            </label>
+            </span>
             <div class="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 class="text-body-sm flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-1.5 font-medium transition-colors"
                 :class="
                   draftOrder === 'asc'
-                    ? 'border-primary bg-primary-50 text-primary'
+                    ? 'border-primary bg-primary-50 text-primary-500'
                     : 'border-border-200 text-fg-700 hover:bg-surface-100'
                 "
+                :aria-pressed="draftOrder === 'asc'"
                 @click="handleSetAscending"
               >
                 <ui-icon
@@ -182,9 +191,10 @@ watch(
                 class="text-body-sm flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-1.5 font-medium transition-colors"
                 :class="
                   draftOrder === 'desc'
-                    ? 'border-primary bg-primary-50 text-primary'
+                    ? 'border-primary bg-primary-50 text-primary-500'
                     : 'border-border-200 text-fg-700 hover:bg-surface-100'
                 "
+                :aria-pressed="draftOrder === 'desc'"
                 @click="handleSetDescending"
               >
                 <ui-icon

@@ -19,6 +19,8 @@ export interface PendingMediaItem {
   file?: File
   uploading: boolean
   error?: string
+  /** The file this upload replaces. It stays in the model until the upload succeeds. */
+  original?: MediaManagerFile
 }
 
 export type MediaManagerItem<T extends MediaManagerFile = MediaManagerFile> = T | PendingMediaItem

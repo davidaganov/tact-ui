@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue"
+import { computed, ref, watch } from "vue"
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot } from "reka-ui"
 import { useMediaQuery } from "@vueuse/core"
 import { useDocumentScrollLock } from "../../../composables/useDocumentScrollLock"
 import { useDrawerSwipeClose } from "../../../composables/useDrawerSwipeClose"
 import { useUiKitConfig } from "../../../composables/useUiKitConfig"
+import { hasOpenPopup } from "../../../lib/openPopup"
+import { isToastInteraction } from "../../../lib/toastRegion"
 import BaseConfirmDialog from "../dialog/BaseConfirmDialog.vue"
 import BaseDrawerHeader from "./BaseDrawerHeader.vue"
 
@@ -44,7 +46,6 @@ const isMobile = useMediaQuery("(max-width: 639px)")
 useDocumentScrollLock(open)
 
 const showConfirmDialog = ref(false)
-const isClosingConfirmed = ref(false)
 const dialogContentRef = ref<HTMLElement | null>(null)
 
 const releaseDrawerFocus = () => {
@@ -58,7 +59,6 @@ const releaseDrawerFocus = () => {
 
 const closeDrawer = () => {
   releaseDrawerFocus()
-  isClosingConfirmed.value = true
   open.value = false
 }
 
@@ -95,6 +95,13 @@ const requestClose = () => {
   closeDrawer()
 }
 
+// Escape and outside clicks arrive here. The parent changes the model directly, so it can always
+// close the drawer, for example after saving, without the "unsaved changes" question.
+const handleOpenUpdate = (value: boolean) => {
+  if (value) open.value = true
+  else requestClose()
+}
+
 const onConfirmClose = () => {
   showConfirmDialog.value = false
   closeDrawer()
@@ -112,58 +119,43 @@ const handleBack = () => {
   emit("back")
 }
 
-const handleInteractOutside = (event: Event) => {
-  if (typeof document === "undefined") return
-  const openDialogs = document.querySelectorAll('[role="dialog"][data-state="open"]')
-  const hasNestedDialog = Array.from(openDialogs).some(
-    (el) => el !== dialogContentRef.value && !dialogContentRef.value?.contains(el)
-  )
+// Without a description Reka UI would refer to an element that does not exist
+const contentAttrs = (attrs: Record<string, unknown>) =>
+  props.description ? attrs : { "aria-describedby": undefined, ...attrs }
 
-  if (hasNestedDialog) {
-    event.preventDefault()
-  }
+const handleInteractOutside = (event: Event) => {
+  if (hasOpenPopup() || isToastInteraction(event)) event.preventDefault()
 }
 
-watch(open, (isOpenVal, wasOpen) => {
-  if (!wasOpen || isOpenVal) {
-    if (isOpenVal) {
-      resetSwipeState()
-    }
+watch(open, (isOpen) => {
+  if (isOpen) {
+    resetSwipeState()
     return
   }
 
-  if (props.closeConfirm && !isClosingConfirmed.value) {
-    open.value = true
-    releaseDrawerFocus()
-    showConfirmDialog.value = true
-    return
-  }
-
+  showConfirmDialog.value = false
   emit("close")
-
-  nextTick(() => {
-    isClosingConfirmed.value = false
-  })
 })
 </script>
 
 <template>
-  <dialog-root v-model:open="open">
+  <dialog-root
+    :open="open"
+    @update:open="handleOpenUpdate"
+  >
     <dialog-portal>
       <dialog-overlay
-        class="data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fill-mode-both fixed inset-0 z-40 bg-black/40 data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out"
+        class="data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fill-mode-both fixed inset-0 z-(--ui-z-drawer) bg-black/40 data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out"
       />
 
       <dialog-content
         as-child
-        :body-lock="false"
-        :disable-prevent-scroll="true"
         @interact-outside="handleInteractOutside"
       >
         <div
           ref="dialogContentRef"
-          v-bind="$attrs"
-          class="bg-surface shadow-4 sm:border-border-200 data-[state=open]:animate-in data-[state=closed]:animate-out fill-mode-both fixed z-50 flex max-w-full flex-col overflow-x-hidden outline-none data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out sm:inset-y-0 sm:right-0 sm:h-full sm:w-10/12 sm:border-l md:w-1/2 md:min-w-145 lg:max-w-3xl"
+          v-bind="contentAttrs($attrs)"
+          class="bg-surface shadow-4 sm:border-border-200 data-[state=open]:animate-in data-[state=closed]:animate-out fill-mode-both fixed z-(--ui-z-drawer) flex max-w-full flex-col overflow-x-hidden outline-none data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out sm:inset-y-0 sm:right-0 sm:h-full sm:w-10/12 sm:border-l md:w-1/2 md:min-w-145 lg:max-w-3xl"
           :class="[
             props.fullScreen
               ? 'max-sm:inset-0 max-sm:h-full max-sm:max-h-none max-sm:w-full max-sm:rounded-none'

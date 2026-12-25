@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { cn } from "../../lib/cn"
+import { formatMessage } from "../../lib/formatMessage"
 
 const DEFAULT_LENGTH = 6
 
@@ -27,6 +30,8 @@ const emit = defineEmits<{
   complete: [code: string]
   focus: [index: number]
 }>()
+
+const { messages } = useUiKitConfig()
 
 const digits = ref<string[]>(Array(props.length).fill(""))
 const inputRefs = ref<(HTMLInputElement | null)[]>([])
@@ -64,17 +69,22 @@ const handleFocus = (index: number) => {
 
 const handleInput = (event: Event, index: number) => {
   if (!(event.target instanceof HTMLInputElement)) return
-  const rawValue = event.target.value
-  const sanitized = rawValue.replace(/\D/g, "").slice(0, 1)
+  // One digit when typing, the whole code when the browser fills it in from an SMS
+  let entered = event.target.value.replace(/\D/g, "").slice(0, props.length - index)
+  // A digit typed next to the old one replaces it
+  if (entered.length === 2) entered = entered.replace(digits.value[index] ?? "", "")
 
-  digits.value[index] = sanitized
-  event.target.value = sanitized
+  digits.value[index] = entered[0] ?? ""
+  for (let offset = 1; offset < entered.length; offset++) {
+    digits.value[index + offset] = entered[offset]!
+  }
+  event.target.value = digits.value[index]!
 
   emitUpdate()
 
-  if (sanitized !== "" && index < props.length - 1) {
+  if (entered && index < props.length - 1) {
     nextTick(() => {
-      focusInput(index + 1)
+      focusInput(Math.min(index + entered.length, props.length - 1))
     })
   }
 }
@@ -153,18 +163,21 @@ onMounted(() => {
   <div class="flex flex-wrap justify-center gap-2">
     <input
       v-for="(_, index) in props.length"
-      class="border-border-200 bg-surface focus-visible:ring-primary aspect-square w-11 min-w-9 max-w-12 shrink-0 rounded-(--ui-input-radius) border text-center text-lg font-semibold focus-visible:ring-2 focus-visible:outline-none sm:w-12 sm:text-xl"
       :value="digits[index]"
-      maxlength="1"
+      :autocomplete="index === 0 ? 'one-time-code' : 'off'"
+      :maxlength="index === 0 ? props.length : 1"
       type="tel"
       pattern="[0-9]*"
       inputmode="numeric"
       :aria-invalid="props.error"
-      :aria-label="`Digit ${index + 1} of ${props.length}`"
-      :class="{
-        'border-danger bg-danger-light text-danger': props.error,
-        'border-success bg-success-light text-success': props.success
-      }"
+      :aria-label="formatMessage(messages.common.digit, { index: index + 1, count: props.length })"
+      :class="
+        cn(
+          'border-border-200 bg-surface focus-visible:ring-primary aspect-square w-11 min-w-9 max-w-12 shrink-0 rounded-(--ui-input-radius) border text-center text-lg font-semibold focus-visible:ring-2 focus-visible:outline-none sm:w-12 sm:text-xl',
+          props.error && 'border-danger bg-danger-light text-danger-ink',
+          props.success && 'border-success bg-success-light text-success-ink'
+        )
+      "
       :disabled="props.disabled"
       :key="index"
       :ref="(el) => setInputRef(el, index)"

@@ -1,6 +1,6 @@
-# AGENTS.md — Pure UI Repository Guide
+# AGENTS.md — Tact UI Repository Guide
 
-Instructions for AI coding agents working inside the `pure-ui` repository.
+Instructions for AI coding agents working inside the `tact-ui` repository.
 
 ## Architecture
 
@@ -15,10 +15,11 @@ Instructions for AI coding agents working inside the `pure-ui` repository.
 ## Mandatory Design & Code Rules
 
 1. Follow [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) strictly — every invariant there is enforced by tests.
-2. Never hardcode colors (`#...`, `bg-white`, `bg-gray-*`) or arbitrary control heights (`h-9`, `size-9`) in components; use CSS tokens (`--ui-control-h-*`, `--ui-control-inset-*`, `--ui-control-px-*`, `--ui-surface`, `--ui-fg-*`, `--ui-border-*`).
+2. Never hardcode colors (`#...`, `bg-white`, `bg-gray-*`) or arbitrary control heights (`h-9`, `size-9`) in components; use CSS tokens (`--ui-control-h-*`, `--ui-control-inset-*`, `--ui-control-px-*`, `--ui-surface`, `--ui-fg-*`, `--ui-border-*`). For text use `text-fg-500` or darker and the ink tokens (`text-danger-ink`, `text-success-ink`): `fg-300`, `fg-400` and `text-danger` are too light for it and are meant for icons and borders.
 3. Every icon-only button or trigger must have an accessible name (`aria-label` or `title`).
 4. Every Reka UI popup (`Select`, `Popover`, `DropdownMenu`, `DatePicker`) must wire `@close-auto-focus="preventPointerCloseAutoFocus"` and use `focus-visible:` on its trigger.
-5. Keep `src/` components framework-clean and domain-agnostic (zero product branding).
+5. Everything one can type in needs `ios-field-text` next to its text size. Without it Safari on iPhone zooms the page whenever the field gets focus.
+6. Keep `src/` components framework-clean and domain-agnostic (zero product branding).
 
 ## Verification Suite
 
@@ -27,8 +28,11 @@ Run the relevant checks after changes (and all of them before a release):
 - `pnpm test` — unit & component tests (Vitest + happy-dom)
 - `pnpm test:ui` — 217-case design-system contract matrix (all 8 presets × radii × densities × neutrals × elevations must score 100/100)
 - `pnpm test:a11y` — WAI-ARIA / WCAG 2.2 accessibility suite (`axe-core`)
-- `pnpm test:geometry` — real Chromium Playwright layout & geometry audit across all 8 presets (light, dark, mobile)
+- `pnpm test:geometry` — real Chromium Playwright checks: layout across all 8 presets (light, dark, mobile), plus overlay, focus, keyboard, touch, axe and contrast scenarios on the `playground/e2e.html` fixture and every component page of the playground
 - `pnpm check:pkg` — `publint` package exports verification
 - `pnpm check:size` — `size-limit` bundle budget verification
+- `pnpm build:playground` — production build of the playground
 - `pnpm build:ai` — regenerate `llms.txt`, `llms-full.txt`, and `tokens.json` after changing components or tokens
 - `pnpm type-check` and `pnpm lint` — TypeScript and ESLint validation
+
+CI (`.github/workflows/ci.yml`) runs them on every pull request and also fails when the generated docs are not committed.

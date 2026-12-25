@@ -59,4 +59,60 @@ describe("UiSelect", () => {
     expect(wrapper.emitted("update:modelValue")).toEqual([["tr"]])
     wrapper.unmount()
   })
+
+  it("supports an option with an empty value", async () => {
+    const wrapper = mount(UiSelect, {
+      attachTo: document.body,
+      props: { options: [{ value: "", label: "All" }, ...options], testId: "with-empty" }
+    })
+    expect(wrapper.get("button").text()).toBe("All")
+
+    await wrapper.get("button").trigger("keydown", { key: "Enter" })
+    await flushPromises()
+    const items = Array.from(document.body.querySelectorAll('[role="option"]'))
+    expect(items.map((item) => item.textContent?.trim())).toEqual(["All", "English", "Turkish"])
+    expect(items[0]!.getAttribute("data-state")).toBe("checked")
+
+    await wrapper.setProps({ modelValue: "tr" })
+    expect(wrapper.get("button").text()).toBe("Turkish")
+    items[0]!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
+    await flushPromises()
+    expect(wrapper.emitted("update:modelValue")).toEqual([[""]])
+    wrapper.unmount()
+  })
+
+  it.each([true, false])("stops Reka UI from focusing a hovered option: %s", async (searchable) => {
+    const wrapper = mount(UiSelect, {
+      attachTo: document.body,
+      props: { options, searchable }
+    })
+    await wrapper.get("button").trigger("keydown", { key: "Enter" })
+    await flushPromises()
+    const hover = new PointerEvent("pointermove", { bubbles: true, cancelable: true })
+    document.body.querySelector('[role="option"]')!.dispatchEvent(hover)
+    expect(hover.defaultPrevented).toBe(searchable)
+    wrapper.unmount()
+  })
+
+  it.each([
+    [false, "listbox"],
+    [true, "dialog"]
+  ])("with searchable=%s the popup is a %s", async (searchable, role) => {
+    const wrapper = mount(UiSelect, {
+      attachTo: document.body,
+      props: { options, searchable, label: "Language", testId: "popup", minWidth: "240px" }
+    })
+    await wrapper.get("button").trigger("keydown", { key: "Enter" })
+    await flushPromises()
+    const popup = document.body.querySelector<HTMLElement>('[data-testid="popup"]')!
+    expect(popup.getAttribute("role")).toBe(role)
+    expect(popup.style.minWidth).toContain("240px")
+
+    // A listbox may own nothing but options
+    const list = popup.closest('[role="listbox"]') ?? popup.querySelector('[role="listbox"]')!
+    expect(list.querySelector("input")).toBeNull()
+    expect(list.querySelectorAll('[role="option"]')).toHaveLength(2)
+    if (searchable) expect(popup.getAttribute("aria-label")).toBe("Language")
+    wrapper.unmount()
+  })
 })

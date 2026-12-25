@@ -104,7 +104,13 @@ watch(
 
     if (url) {
       isImageLoading.value = true
-      const nextUrl = resolver ? await resolver(url) : url
+      let nextUrl = url
+      try {
+        if (resolver) nextUrl = await resolver(url)
+      } catch {
+        // Without a URL the card shows the file name instead of an endless skeleton
+        nextUrl = ""
+      }
       if (token !== resolveToken) {
         if (nextUrl.startsWith("blob:") && nextUrl !== url) {
           URL.revokeObjectURL(nextUrl)
@@ -153,14 +159,11 @@ const handlePreview = () => {
   emit("preview", resolvedUrl.value, label.value)
 }
 
+const isSelectable = computed(() => props.selectable && !props.readonly)
+
 const handleCardClick = () => {
-  if (props.readonly) {
-    handlePreview()
-    return
-  }
-  if (props.selectable) {
-    emit("select")
-  }
+  if (isSelectable.value) emit("select")
+  else handlePreview()
 }
 
 const handleEdit = () => {
@@ -193,16 +196,28 @@ const handleConfirmRemove = () => {
     :style="rootStyle"
     @click="handleCardClick"
   >
-    <img
+    <component
+      :is="isSelectable ? 'button' : 'div'"
       v-if="resolvedUrl"
-      ref="imageElement"
-      class="size-full cursor-pointer object-cover"
-      :src="resolvedUrl"
-      :alt="label"
-      @load="handleImageLoaded"
-      @error="handleImageLoaded"
-      @click.stop="handlePreview"
-    />
+      class="focus-visible:ring-primary block size-full cursor-[inherit] rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-inset"
+      :type="isSelectable ? 'button' : undefined"
+      :aria-pressed="isSelectable ? props.isSelected : undefined"
+    >
+      <img
+        ref="imageElement"
+        class="size-full object-cover"
+        :src="resolvedUrl"
+        :alt="label"
+        @load="handleImageLoaded"
+        @error="handleImageLoaded"
+      />
+    </component>
+    <span
+      v-else-if="!isImageLoading"
+      class="text-fg-500 flex size-full items-center justify-center p-3 text-center text-xs break-all"
+    >
+      {{ label }}
+    </span>
 
     <skeleton-line
       v-if="isUploading || isImageLoading"
@@ -220,7 +235,7 @@ const handleConfirmRemove = () => {
       v-if="
         !isUploading && !pendingRemoval && (resolvedUrl || (!props.readonly && !props.disabled))
       "
-      class="bg-surface/90 absolute top-1 right-1 z-10 flex items-center gap-0.5 rounded-xs p-0.5 opacity-0 shadow-sm transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
+      class="bg-surface/90 absolute top-1 right-1 z-10 flex items-center gap-0.5 rounded-xs p-0.5 shadow-sm transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100"
     >
       <ui-button
         v-if="resolvedUrl"

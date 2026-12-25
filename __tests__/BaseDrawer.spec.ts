@@ -1,4 +1,4 @@
-import { mount } from "@vue/test-utils"
+import { flushPromises, mount } from "@vue/test-utils"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { defineComponent, nextTick, ref } from "vue"
 import {
@@ -89,6 +89,67 @@ describe("BaseDrawer, BaseDrawerBody, BaseDrawerActions & composables", () => {
 
     expect(open.value).toBe(false)
     expect(onClose).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+
+  it("asks before Escape closes the drawer but lets the parent close it", async () => {
+    const open = ref(true)
+    const onClose = vi.fn()
+    const wrapper = mount(
+      defineComponent({
+        components: { BaseDrawer },
+        setup: () => ({ open, onClose }),
+        template: `<base-drawer v-model="open" title="Edit" close-confirm
+          close-confirm-text="Unsaved work will be lost" @close="onClose" />`
+      }),
+      { attachTo: document.body }
+    )
+    await flushPromises()
+    const isAsking = () => document.body.textContent?.includes("Unsaved work will be lost")
+
+    document.body
+      .querySelector('[role="dialog"]')!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+    await flushPromises()
+    expect(open.value).toBe(true)
+    expect(isAsking()).toBe(true)
+
+    open.value = false
+    await flushPromises()
+    expect(open.value).toBe(false)
+    expect(isAsking()).toBe(false)
+    expect(onClose).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+
+  it("is described only when it has a description", async () => {
+    const wrapper = mount(BaseDrawer, {
+      attachTo: document.body,
+      props: { modelValue: true, description: "All fields are optional" }
+    })
+    await flushPromises()
+    const dialog = document.body.querySelector('[role="dialog"]')!
+    const id = dialog.getAttribute("aria-describedby")!
+    expect(document.getElementById(id)?.textContent).toContain("All fields are optional")
+
+    await wrapper.setProps({ description: undefined })
+    expect(dialog.hasAttribute("aria-describedby")).toBe(false)
+    wrapper.unmount()
+  })
+
+  it.each([
+    [{ showBack: true }, "Back"],
+    [{ showBack: false }, undefined]
+  ])("names the back button with %o", async (props, name) => {
+    const wrapper = mount(BaseDrawer, {
+      attachTo: document.body,
+      props: { modelValue: true, title: "Edit", ...props }
+    })
+    await flushPromises()
+    const names = Array.from(document.body.querySelectorAll('[role="dialog"] button'), (button) =>
+      button.getAttribute("aria-label")
+    )
+    expect(names).toEqual(name ? [name, "Close"] : ["Close"])
     wrapper.unmount()
   })
 

@@ -91,6 +91,7 @@ const handleSwipeStart = (event: TouchEvent) => {
         v-if="props.showBack || (props.fullScreen && props.isMobile)"
         type="button"
         class="text-fg-500 hover:bg-primary-100 hover:text-fg -mt-0.5 -ml-2 flex size-9 shrink-0 items-center justify-center rounded-sm transition-colors"
+        :aria-label="props.showBack ? messages.common.back : messages.common.close"
         @click="handleHeaderBack"
       >
         <ui-icon
@@ -109,7 +110,7 @@ const handleSwipeStart = (event: TouchEvent) => {
           v-else
           class="sr-only"
         >
-          {{ toolbar.title || "Drawer" }}
+          {{ messages.common.panel }}
         </dialog-title>
         <p
           v-if="toolbar.subtitle"
@@ -122,12 +123,6 @@ const handleSwipeStart = (event: TouchEvent) => {
           class="text-body-md text-fg-500"
         >
           {{ props.description }}
-        </dialog-description>
-        <dialog-description
-          v-else
-          class="sr-only"
-        >
-          Drawer content
         </dialog-description>
       </div>
     </div>

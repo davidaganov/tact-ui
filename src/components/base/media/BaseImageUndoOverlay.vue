@@ -39,6 +39,12 @@ const clearTimers = () => {
   }
 }
 
+const confirmRemoval = () => {
+  clearTimers()
+  active.value = false
+  emit("confirm")
+}
+
 const startCountdown = () => {
   clearTimers()
 
@@ -61,11 +67,7 @@ const startCountdown = () => {
   secondsLeft.value = props.delaySeconds
   rafId = requestAnimationFrame(tick)
 
-  removeTimer = setTimeout(() => {
-    clearTimers()
-    active.value = false
-    emit("confirm")
-  }, durationMs)
+  removeTimer = setTimeout(confirmRemoval, durationMs)
 }
 
 const handleUndo = () => {
@@ -83,7 +85,11 @@ watch(active, (isActive) => {
   }
 })
 
-onBeforeUnmount(clearTimers)
+// Closing the dialog or leaving the page is not an undo: the user has already asked for the removal.
+// The timer tells whether it is still pending; `active` may lag behind when the parent drops the tile.
+onBeforeUnmount(() => {
+  if (removeTimer) confirmRemoval()
+})
 </script>
 
 <template>

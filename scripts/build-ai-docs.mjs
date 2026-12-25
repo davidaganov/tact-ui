@@ -1,12 +1,8 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
-import ts from "typescript"
-import { parse } from "vue/compiler-sfc"
+import { buildCatalog } from "./component-catalog.mjs"
 
 const rootDir = resolve(import.meta.dirname, "..")
-const srcDir = resolve(rootDir, "src")
-const readSrc = (file) => readFileSync(resolve(srcDir, file), "utf8")
-const parseTs = (text) => ts.createSourceFile("component.ts", text, ts.ScriptTarget.Latest, true)
 
 const GROUP_LABELS = {
   app: "Provider & Setup",
@@ -15,110 +11,6 @@ const GROUP_LABELS = {
   blocks: "Blocks",
   layouts: "Layouts",
   skeleton: "Loading & Skeletons"
-}
-
-const buildCatalog = () => {
-  const aliases = new Map()
-  const parts = new Map()
-
-  for (const file of readdirSync(resolve(srcDir, "types")).filter((n) => n.endsWith(".ts"))) {
-    const ast = parseTs(readSrc("types/" + file))
-    for (const node of ast.statements) {
-      if (ts.isTypeAliasDeclaration(node)) aliases.set(node.name.text, node.type.getText())
-      if (ts.isInterfaceDeclaration(node) && node.name.text === "UiPartNames") {
-        for (const field of node.members) {
-          if (ts.isPropertySignature(field)) {
-            parts.set(field.name.getText(), field.type?.getText() ?? "")
-          }
-        }
-      }
-    }
-  }
-
-  const entries = [...readSrc("index.ts").matchAll(/default as (\w+)\s*\} from "(.+?\.vue)"/g)]
-  return entries
-    .map(([, name, relPath]) => {
-      const file = readSrc(relPath)
-      const { descriptor } = parse(file)
-      const ast = parseTs(descriptor.scriptSetup?.content ?? "")
-      const props = []
-      const events = []
-      const defaults = new Map()
-
-      const visit = (node) => {
-        if (ts.isCallExpression(node)) {
-          const macro = node.expression.getText()
-          const type = node.typeArguments?.[0]
-          if (macro === "withDefaults") {
-            const obj = node.arguments[1]
-            if (obj && ts.isObjectLiteralExpression(obj)) {
-              for (const prop of obj.properties) {
-                if (ts.isPropertyAssignment(prop)) {
-                  defaults.set(prop.name.getText(), prop.initializer.getText())
-                }
-              }
-            }
-          }
-          if (macro === "defineProps" && type && ts.isTypeLiteralNode(type)) {
-            for (const prop of type.members) {
-              if (!ts.isPropertySignature(prop)) continue
-              const key = prop.name.getText()
-              const raw = prop.type?.getText() ?? "unknown"
-              const expanded = aliases.get(raw)
-              const value = defaults.get(key)
-              props.push({
-                name: key,
-                type: expanded?.includes('"') ? expanded : raw,
-                required: !prop.questionToken,
-                initial: value === "undefined" ? undefined : value
-              })
-            }
-          }
-          if (macro === "defineEmits" && type && ts.isTypeLiteralNode(type)) {
-            events.push(...type.members.map((m) => m.getText().replace(/\s+/g, " ").trim()))
-          }
-          if (macro === "defineModel") {
-            const arg = node.arguments[0]
-            const key = arg && ts.isStringLiteral(arg) ? arg.text : "modelValue"
-            props.push({
-              name: key,
-              type: type?.getText() ?? "unknown",
-              required: node.getText().includes("required: true")
-            })
-            events.push("update:" + key)
-          }
-        }
-        ts.forEachChild(node, visit)
-      }
-      visit(ast)
-
-      const slots = [
-        ...new Set(
-          [...file.matchAll(/<slot(?=\s|\/|>)([^>]*)>/g)].map(
-            (m) => m[1].match(/name="([^"]+)"/)?.[1] ?? "default"
-          )
-        )
-      ]
-      if (name === "UiButton") slots.push("default", "icon-left", "icon-right")
-      const key = name.replace(/^Ui/, "")
-      const group = relPath.split("/")[2] ?? "ui"
-
-      return {
-        name,
-        group,
-        source: "src/" + relPath.replace(/^\.\//, ""),
-        props,
-        slots: [...new Set(slots)],
-        events,
-        parts:
-          parts
-            .get(key)
-            ?.replaceAll('"', "")
-            .split(/\s*\|\s*/)
-            .filter(Boolean) ?? []
-      }
-    })
-    .sort((a, b) => a.name.localeCompare(b.name))
 }
 
 const catalog = buildCatalog()
@@ -130,21 +22,25 @@ for (const entry of catalog) {
 }
 
 const llmsLines = [
-  "# Pure UI",
+  "# Tact UI",
   "",
   "> Themeable Vue 3 + Reka UI + Tailwind CSS v4 component library and framework-agnostic design system (OKLCH palettes, WCAG 2.2 + APCA contrast, concentric radii, unified 4px control sizing, overlay scrollbars, pointer-aware focus).",
   "",
   "## Documentation & Reference",
-  "- [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md): Stack-agnostic design contract (control height scale, concentric radius math, Safe Area, OKLCH + APCA rules, cursor/focus/scrollbar rules). Use when porting Pure UI principles to another stack or keeping it as a non-dependency reference.",
+  "- [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md): Stack-agnostic design contract (control height scale, concentric radius math, Safe Area, OKLCH + APCA rules, cursor/focus/scrollbar rules). Use when porting Tact UI principles to another stack or keeping it as a non-dependency reference.",
   "- [llms-full.txt](./llms-full.txt): Complete compact API reference for all exported Vue components (props, types, defaults, events, slots, ui parts).",
   "- [tokens.json](./tokens.json): Machine-readable JSON export of all 8 presets, semantic colors, and resolved CSS tokens.",
   "- [AGENTS.md](./AGENTS.md): Repository rules and QA commands (`test:ui`, `test:a11y`, `test:geometry`, `check:pkg`, `check:size`).",
-  "- [skills/pure-ui/SKILL.md](./skills/pure-ui/SKILL.md): Portable Agent Skill supporting both direct package consumption and reference-only usage.",
+  "- [skills/tact-ui/SKILL.md](./skills/tact-ui/SKILL.md): Portable Agent Skill supporting both direct package consumption and reference-only usage.",
   "",
   "## Quick Setup (Vue / Nuxt)",
+  "Import the theme once, in the Tailwind CSS entry of the app (not from JavaScript: Tailwind would not generate the utilities):",
+  "```css",
+  '@import "tailwindcss";',
+  '@import "tact-ui/theme.css";',
+  "```",
   "```ts",
-  'import "pure-ui/theme.css"',
-  'import { AppKitProvider, UiButton, resolveUiTheme } from "pure-ui"',
+  'import { AppKitProvider, UiButton, resolveUiTheme } from "tact-ui"',
   "```",
   ""
 ]
@@ -170,7 +66,7 @@ for (const groupKey of ["app", "ui", "base", "blocks", "layouts", "skeleton"]) {
 writeFileSync(resolve(rootDir, "llms.txt"), llmsLines.join("\n"), "utf8")
 
 const fullLines = [
-  "# Pure UI — Full Component API Reference",
+  "# Tact UI — Full Component API Reference",
   "",
   "> Auto-generated from `src/index.ts` and component SFCs via `pnpm build:ai`.",
   ""
@@ -226,7 +122,7 @@ if (existsSync(distThemePath) && existsSync(distDesignPath)) {
 
   const tokensJson = {
     $schema: "https://design-tokens.github.io/community-group/format/",
-    name: "pure-ui",
+    name: "tact-ui",
     neutrals: hues,
     semanticColors: {
       light: semanticColors,

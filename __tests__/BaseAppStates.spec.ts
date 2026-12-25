@@ -1,4 +1,4 @@
-import { mount } from "@vue/test-utils"
+import { flushPromises, mount } from "@vue/test-utils"
 import { describe, expect, it, vi } from "vitest"
 import { nextTick } from "vue"
 import {
@@ -90,6 +90,35 @@ describe("BaseUnsavedChangesDialog", () => {
     await nextTick()
     expect(onStay).toHaveBeenCalledTimes(1)
 
+    wrapper.unmount()
+  })
+
+  it("treats Escape as staying and cannot be dismissed while saving", async () => {
+    const wrapper = mount(BaseUnsavedChangesDialog, {
+      attachTo: document.body,
+      props: {
+        modelValue: true,
+        saving: true,
+        "onUpdate:modelValue": (value: boolean) => wrapper.setProps({ modelValue: value })
+      }
+    })
+    await flushPromises()
+    const pressEscape = async () => {
+      document.body
+        .querySelector('[role="dialog"]')!
+        .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+      await flushPromises()
+    }
+
+    await pressEscape()
+    expect(wrapper.emitted("stay")).toBeUndefined()
+    expect(document.body.querySelector('[role="dialog"][data-state="open"]')).not.toBeNull()
+
+    await wrapper.setProps({ saving: false })
+    await pressEscape()
+    expect(wrapper.emitted("stay")).toHaveLength(1)
+    expect(wrapper.emitted("discard")).toBeUndefined()
+    expect(document.body.querySelector('[role="dialog"][data-state="open"]')).toBeNull()
     wrapper.unmount()
   })
 })

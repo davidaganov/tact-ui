@@ -97,9 +97,9 @@ describe("BaseResourceCard", () => {
       }
     })
 
-    const card = clickable.find('[data-testid="res-card"]')
-    expect(card.attributes("role")).toBe("button")
-    await card.trigger("keydown.enter")
+    const card = clickable.get('[data-testid="res-card"]')
+    await card.get("button").trigger("click")
+    expect(card.get("button").text()).toBe("Feature Flag")
     expect(clickable.emitted("click")).toHaveLength(1)
 
     const RouterLinkStub = defineComponent({
@@ -141,7 +141,7 @@ describe("BaseFilterBar & BaseSearchField", () => {
     expect(bar.classes()).not.toContain("border-b")
     expect(bar.text()).toContain("Trailing")
 
-    await bar.find('button[aria-label="Close"]').trigger("click")
+    await bar.find('button[aria-label="Clear"]').trigger("click")
     expect(query.value).toBe("")
   })
 })

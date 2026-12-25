@@ -6,7 +6,9 @@ export type DeepPartial<T> = {
 
 export interface UiKitMessages {
   common: {
+    back: string
     close: string
+    clear: string
     cancel: string
     confirm: string
     save: string
@@ -31,10 +33,21 @@ export interface UiKitMessages {
     today: string
     closeConfirmTitle: string
     closeConfirmText: string
+    actions: string
+    enable: string
+    disable: string
+    filter: string
+    showMore: string
+    toggleSubmenu: string
+    breadcrumb: string
+    panel: string
+    hexColor: string
+    digit: string
   }
   avatar: {
     change: string
     view: string
+    alt: string
   }
   media: {
     add: string
@@ -46,6 +59,7 @@ export interface UiKitMessages {
     clickToUndo: string
     imageManager: string
     selectedImages: string
+    maxFiles: string
   }
   dateRange: {
     selectDate: string

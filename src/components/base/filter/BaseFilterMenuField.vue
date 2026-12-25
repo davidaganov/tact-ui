@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, useId } from "vue"
 import { useUiKitConfig } from "../../../composables/useUiKitConfig"
 import { splitFilterCommaValues } from "../../../lib/filterMenu"
 import type { FilterFieldDefinition } from "../../../types"
@@ -19,6 +20,11 @@ const emit = defineEmits<{
 }>()
 
 const { messages } = useUiKitConfig()
+const labelId = useId()
+
+const isServerFiltered = computed(
+  () => props.field.serverFilter ?? props.field.optionsLoading !== undefined
+)
 
 const isCheckboxSelected = (optionValue: string): boolean =>
   splitFilterCommaValues(props.draftValues[props.field.key]).includes(optionValue)
@@ -62,7 +68,7 @@ const handleSearch = (query: string) => {
 
   <ui-search-select
     v-else-if="props.field.type === 'search-select'"
-    server-filter
+    :server-filter="isServerFiltered"
     :model-value="props.draftValues[props.field.key]"
     :label="props.field.label"
     :options="props.field.options || []"
@@ -76,10 +82,15 @@ const handleSearch = (query: string) => {
   <div
     v-else-if="props.field.type === 'number-range' && props.field.minKey && props.field.maxKey"
     class="flex flex-col gap-1.5"
+    role="group"
+    :aria-labelledby="labelId"
   >
-    <label class="text-body-sm text-fg-500 leading-none font-semibold">
+    <span
+      :id="labelId"
+      class="text-body-sm text-fg-500 leading-none font-semibold"
+    >
       {{ props.field.label }}
-    </label>
+    </span>
     <div class="grid grid-cols-2 gap-2">
       <ui-input
         type="number"
@@ -88,6 +99,7 @@ const handleSearch = (query: string) => {
         :min="props.field.minValue"
         :max="props.field.maxValue"
         :step="props.field.step ?? 1"
+        :aria-label="props.field.minPlaceholder || messages.common.min"
         :placeholder="props.field.minPlaceholder || messages.common.min"
         @update:model-value="handleDraftChange(props.field.minKey!, $event)"
       />
@@ -98,6 +110,7 @@ const handleSearch = (query: string) => {
         :min="props.field.minValue"
         :max="props.field.maxValue"
         :step="props.field.step ?? 1"
+        :aria-label="props.field.maxPlaceholder || messages.common.max"
         :placeholder="props.field.maxPlaceholder || messages.common.max"
         @update:model-value="handleDraftChange(props.field.maxKey!, $event)"
       />
@@ -107,10 +120,15 @@ const handleSearch = (query: string) => {
   <div
     v-else-if="props.field.type === 'checkbox-group'"
     class="flex flex-col gap-1.5"
+    role="group"
+    :aria-labelledby="labelId"
   >
-    <label class="text-body-sm text-fg-500 leading-none font-semibold">
+    <span
+      :id="labelId"
+      class="text-body-sm text-fg-500 leading-none font-semibold"
+    >
       {{ props.field.label }}
-    </label>
+    </span>
     <div class="flex max-h-60 flex-col gap-0.5 overflow-y-auto">
       <label
         v-for="option in props.field.options || []"
@@ -126,15 +144,14 @@ const handleSearch = (query: string) => {
     </div>
   </div>
 
-  <div v-else>
-    <label class="text-body-sm text-fg-500 mb-1.5 block leading-none font-semibold">
-      {{ props.field.label }}
-    </label>
-    <ui-select
-      width="w-full"
-      :model-value="props.draftValues[props.field.key]"
-      :options="props.field.options || []"
-      @update:model-value="handleDraftChange(props.field.key, $event)"
-    />
-  </div>
+  <ui-select
+    v-else
+    width="w-full"
+    :model-value="props.draftValues[props.field.key]"
+    :label="props.field.label"
+    :placeholder="props.field.placeholder ?? messages.common.select"
+    :options="props.field.options || []"
+    :ui="{ label: 'text-fg-500 leading-none font-semibold' }"
+    @update:model-value="handleDraftChange(props.field.key, $event)"
+  />
 </template>

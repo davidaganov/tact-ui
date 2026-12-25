@@ -37,7 +37,7 @@ const INSET_VAR: Record<InputSize, string> = {
   lg: "--ui-control-inset-lg"
 }
 
-const { components } = useUiKitConfig()
+const { components, messages } = useUiKitConfig()
 const props = withDefaults(
   defineProps<{
     ui?: UiParts<"ColorPicker">
@@ -129,7 +129,7 @@ const handleUpdateColor = (value: unknown) => {
           :class="
             part(
               'content',
-              'border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-50 w-64 rounded-xl border p-3.5 outline-none'
+              'border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-(--ui-z-popover) w-64 rounded-xl border p-3.5 outline-none'
             )
           "
           :side="props.side"
@@ -187,8 +187,8 @@ const handleUpdateColor = (value: unknown) => {
                 @update:model-value="handleUpdateColor"
               >
                 <color-field-input
-                  class="border-border-200 bg-surface-50 text-fg focus:border-primary h-8 w-full rounded-md border px-2.5 font-mono text-xs uppercase outline-none"
-                  aria-label="Hex color"
+                  class="border-border-200 bg-surface-50 text-fg ios-field-text focus:border-primary h-8 w-full rounded-md border px-2.5 font-mono text-xs uppercase outline-none"
+                  :aria-label="messages.common.hexColor"
                 />
               </color-field-root>
             </div>
@@ -208,9 +208,9 @@ const handleUpdateColor = (value: unknown) => {
               >
                 <label class="flex flex-col items-center gap-1">
                   <color-field-input
-                    class="border-border-200 bg-surface-50 text-fg focus:border-primary h-7 w-full rounded-md border px-1.5 text-center font-mono text-xs tabular-nums outline-none"
+                    class="border-border-200 bg-surface-50 text-fg ios-field-text focus:border-primary h-7 w-full rounded-md border px-1.5 text-center font-mono text-xs tabular-nums outline-none"
                   />
-                  <span class="text-fg-400 text-[10px] font-semibold uppercase">
+                  <span class="text-fg-500 text-[10px] font-semibold uppercase">
                     {{ channel[0] }}
                   </span>
                 </label>

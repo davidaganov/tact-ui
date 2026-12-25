@@ -1,6 +1,8 @@
 {
   "common": {
+    "back": "Back",
     "close": "Close",
+    "clear": "Clear",
     "cancel": "Cancel",
     "confirm": "Confirm",
     "apply": "Apply",
@@ -24,11 +26,22 @@
     "today": "Today",
     "closeConfirmTitle": "Close confirmation",
     "closeConfirmText": "Are you sure you want to close? Unsaved changes will be lost.",
-    "save": "Save"
+    "save": "Save",
+    "actions": "Actions",
+    "enable": "Enable",
+    "disable": "Disable",
+    "filter": "Filter…",
+    "showMore": "Show more",
+    "toggleSubmenu": "Toggle submenu",
+    "breadcrumb": "Breadcrumb",
+    "panel": "Panel",
+    "hexColor": "Hex color",
+    "digit": "Digit {index} of {count}"
   },
   "avatar": {
     "change": "Change avatar",
-    "view": "Avatar"
+    "view": "Avatar",
+    "alt": "User avatar"
   },
   "media": {
     "add": "Add",
@@ -39,7 +52,8 @@
     "closePreview": "Close preview",
     "clickToUndo": "Click to undo",
     "imageManager": "Image manager",
-    "selectedImages": "Selected images"
+    "selectedImages": "Selected images",
+    "maxFiles": "Maximum number of files: {max}"
   },
   "dateRange": {
     "selectDate": "Select date",

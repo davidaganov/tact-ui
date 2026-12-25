@@ -9,7 +9,9 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:4179",
     ...devices["Desktop Chrome"],
-    viewport: { width: 1440, height: 900 }
+    viewport: { width: 1440, height: 900 },
+    // CI uploads the traces, see `.github/workflows/ci.yml`
+    trace: process.env.CI ? "retain-on-failure" : "off"
   },
   webServer: {
     command:

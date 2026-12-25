@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Time } from "@internationalized/date"
-import { nextTick, ref, watch } from "vue"
+import { ref, watch } from "vue"
 import { PopoverContent, PopoverPortal } from "reka-ui"
+import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
 import {
   findAvailableHour,
   findAvailableMinute,
@@ -51,11 +52,12 @@ const isMinuteDisabled = (minute: number) =>
     ? findAvailableHour(minute, props.minTime, props.maxTime) === undefined
     : isOptionDisabled(props.hoursSelected, minute)
 
-const scrollSelectedItem = (scrollBlock: ScrollBlockInstance | null) => {
-  scrollBlock
-    ?.contentElement()
-    ?.querySelector<HTMLElement>('[data-selected="true"]')
-    ?.scrollIntoView?.({ block: "nearest" })
+const scrollToSelected = (scrollBlock: ScrollBlockInstance | null) => {
+  const list = scrollBlock?.contentElement()
+  const selected = list?.querySelector<HTMLElement>('[data-selected="true"]')
+  if (!list || !selected) return
+  // `scrollIntoView()` would scroll the page too, because the popup is not in its place yet
+  list.scrollTop = selected.offsetTop - (list.clientHeight - selected.offsetHeight) / 2
 }
 
 const handleSelectHour = (hour: number) => {
@@ -68,13 +70,15 @@ const handleSelectMinute = (minute: number) => {
 
 watch(
   () => props.open,
-  async (isOpen) => {
-    if (!isOpen) return
-    await nextTick()
-    scrollSelectedItem(hourScrollRef.value)
-    scrollSelectedItem(minuteScrollRef.value)
+  (isOpen) => {
+    if (isOpen) initFocusModality()
   }
 )
+
+// The lists appear later than `open` changes
+watch([hourScrollRef, minuteScrollRef], (lists) => lists.forEach(scrollToSelected), {
+  flush: "post"
+})
 </script>
 
 <template>
@@ -84,11 +88,11 @@ watch(
       position-strategy="fixed"
       side="bottom"
       align="end"
-      class="border-border-200 bg-surface shadow-2 z-[60] w-44 overflow-hidden rounded-lg border p-2"
+      class="border-border-200 bg-surface shadow-2 z-(--ui-z-popover) w-44 overflow-hidden rounded-lg border p-2"
       :side-offset="6"
       :collision-padding="16"
       :avoid-collisions="true"
-      :body-lock="false"
+      @close-auto-focus="preventPointerCloseAutoFocus"
     >
       <div class="grid grid-cols-2 gap-1.5">
         <ui-scroll-block

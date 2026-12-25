@@ -1,6 +1,8 @@
 {
   "common": {
+    "back": "Geri",
     "close": "Kapat",
+    "clear": "Temizle",
     "cancel": "İptal",
     "confirm": "Onayla",
     "apply": "Uygula",
@@ -24,11 +26,22 @@
     "today": "Bugün",
     "closeConfirmTitle": "Kapatma onayı",
     "closeConfirmText": "Kapatmak istediğinizden emin misiniz? Kaydedilmemiş değişiklikler kaybolacak.",
-    "save": "Kaydet"
+    "save": "Kaydet",
+    "actions": "İşlemler",
+    "enable": "Etkinleştir",
+    "disable": "Devre dışı bırak",
+    "filter": "Filtrele…",
+    "showMore": "Daha fazla göster",
+    "toggleSubmenu": "Alt menüyü göster veya gizle",
+    "breadcrumb": "Gezinti yolu",
+    "panel": "Panel",
+    "hexColor": "Hex renk",
+    "digit": "{count} haneden {index}. hane"
   },
   "avatar": {
     "change": "Avatarı değiştir",
-    "view": "Avatar"
+    "view": "Avatar",
+    "alt": "Kullanıcı avatarı"
   },
   "media": {
     "add": "Ekle",
@@ -39,7 +52,8 @@
     "closePreview": "Önizlemeyi kapat",
     "clickToUndo": "Geri almak için tıklayın",
     "imageManager": "Görsel yöneticisi",
-    "selectedImages": "Seçilen görseller"
+    "selectedImages": "Seçilen görseller",
+    "maxFiles": "En fazla dosya sayısı: {max}"
   },
   "dateRange": {
     "selectDate": "Tarih seçin",
@@ -75,7 +89,7 @@
   "unsavedChangesDialog": {
     "title": "Kaydedilmemiş değişiklikler",
     "description": "Kaydedilmemiş değişiklikleriniz var. Ne yapmak istersiniz?",
-    "discard": "Vazgeç",
+    "discard": "Değişiklikleri sil",
     "stay": "Kal"
   }
 }

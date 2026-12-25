@@ -1,7 +1,8 @@
 import { flushPromises, mount } from "@vue/test-utils"
-import { afterEach, describe, expect, it } from "vitest"
-import { h, nextTick, ref } from "vue"
-import { AppKitProvider, UiDateRangePicker } from "../src"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { createSSRApp, h, nextTick, ref } from "vue"
+import { renderToString } from "vue/server-renderer"
+import { AppKitProvider, UiDateRangeCalendar, UiDateRangePicker } from "../src"
 import { en } from "../src/locales"
 
 describe("UiDateRangePicker", () => {
@@ -217,5 +218,84 @@ describe("UiDateRangePicker", () => {
 
     expect(calendar?.textContent).toContain("September 2026")
     expect(calendar?.textContent).toContain("October 2026")
+  })
+
+  it("hydrates one month from the server and then shows two on a wide screen", async () => {
+    let isWide = false
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (media) =>
+        ({
+          media,
+          matches: isWide,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn()
+        }) as unknown as MediaQueryList
+    )
+    const report = [vi.spyOn(console, "warn"), vi.spyOn(console, "error")]
+    report.forEach((spy) => spy.mockImplementation(() => {}))
+    const root = { render: () => h(UiDateRangeCalendar, { from: "2026-01-01", to: "2026-01-05" }) }
+    const container = document.createElement("div")
+    container.innerHTML = await renderToString(createSSRApp(root))
+    const months = () => container.querySelectorAll("table").length
+    expect(months()).toBe(1)
+
+    isWide = true
+    const app = createSSRApp(root)
+    app.mount(container)
+    await flushPromises()
+    report.forEach((spy) => expect(spy).not.toHaveBeenCalled())
+    expect(months()).toBe(2)
+    app.unmount()
+    vi.restoreAllMocks()
+  })
+
+  it("hydrates with the date of the server and then shows the local one", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date(2026, 11, 31, 20))
+    const root = { render: () => h(UiDateRangeCalendar, { from: "", to: "", numberOfMonths: 1 }) }
+    const container = document.createElement("div")
+    container.innerHTML = await renderToString(createSSRApp(root))
+    expect(container.textContent).toContain("December 2026")
+
+    vi.setSystemTime(new Date(2027, 0, 1, 9))
+    const report = [vi.spyOn(console, "warn"), vi.spyOn(console, "error")]
+    report.forEach((spy) => spy.mockImplementation(() => {}))
+    const app = createSSRApp(root)
+    app.mount(container)
+    await flushPromises()
+    report.forEach((spy) => expect(spy).not.toHaveBeenCalled())
+    expect(container.textContent).toContain("January 2027")
+    const today = container.querySelectorAll("[data-reka-calendar-cell-trigger][data-today]")
+    expect([...today].map((cell) => cell.textContent?.trim())).toEqual(["1"])
+
+    app.unmount()
+    vi.restoreAllMocks()
+    vi.useRealTimers()
+  })
+
+  it.each([
+    ["past dates only", {}, "November 2026", "December 2026"],
+    [
+      "dates from today on",
+      { minDate: "2026-12-25", maxDate: "2027-06-30" },
+      "December 2026",
+      "January 2027"
+    ],
+    [
+      "future dates only",
+      { minDate: "2027-03-10", maxDate: "2027-06-30" },
+      "March 2027",
+      "April 2027"
+    ],
+    ["dates up to a past one", { maxDate: "2026-08-31" }, "July 2026", "August 2026"]
+  ])("opens an empty calendar near today: %s", (_, limits, ...months) => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date(2026, 11, 25, 12))
+    const calendar = mount(UiDateRangeCalendar, {
+      props: { from: "", to: "", numberOfMonths: 2, ...limits }
+    })
+    wrappers.push(calendar)
+    months.forEach((month) => expect(calendar.text()).toContain(month))
+    vi.useRealTimers()
   })
 })

@@ -99,12 +99,12 @@ const handleAvatarUpload = (file: File) => emit("upload", file)
         <div class="mt-2.5 max-w-full truncate text-body-md font-semibold text-fg">
           {{ props.userName }}
         </div>
-        <div class="max-w-full truncate text-body-xs text-fg-500">
+        <div class="max-w-full truncate text-xs text-fg-500">
           {{ props.userRole }}
         </div>
         <div
           v-if="!props.avatarUrl"
-          class="mt-1 text-label-xs text-fg-400"
+          class="mt-1 text-xs text-fg-500"
         >
           {{ props.labels.emptyHint }}
         </div>

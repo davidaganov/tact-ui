@@ -89,7 +89,12 @@ const handleAction = () => {
             :class="toneStyles.dot"
           />
           <span>{{ props.code }}</span>
-          <span class="text-fg-300">·</span>
+          <span
+            class="text-fg-300"
+            aria-hidden="true"
+          >
+            ·
+          </span>
           <span class="text-fg-500">{{ props.statusLabel }}</span>
         </div>
 

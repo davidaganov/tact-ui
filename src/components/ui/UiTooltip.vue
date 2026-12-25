@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineComponent } from "vue"
+import { computed, defineComponent } from "vue"
 import {
   TooltipArrow,
   TooltipContent,
@@ -28,22 +28,23 @@ const props = withDefaults(
   {
     content: undefined,
     side: "top",
-    delayDuration: 250,
+    delayDuration: undefined,
     testId: undefined
   }
 )
 
-const { hasTooltipProvider } = useUiKitConfig()
+const { hasTooltipProvider, tooltipDelayDuration } = useUiKitConfig()
+const delay = computed(() => props.delayDuration ?? tooltipDelayDuration.value)
 </script>
 
 <template>
   <component
     :is="hasTooltipProvider ? PassThrough : TooltipProvider"
     v-if="props.content"
-    :delay-duration="props.delayDuration"
+    :delay-duration="delay"
   >
     <tooltip-root
-      :delay-duration="props.delayDuration"
+      :delay-duration="delay"
       :ignore-non-keyboard-focus="true"
     >
       <tooltip-trigger as-child>
@@ -51,7 +52,7 @@ const { hasTooltipProvider } = useUiKitConfig()
       </tooltip-trigger>
       <tooltip-portal>
         <tooltip-content
-          class="bg-fg-900 text-surface z-50 max-w-xs rounded-md px-3 py-1.5 text-xs leading-snug wrap-break-words whitespace-normal shadow-md sm:max-w-sm"
+          class="bg-fg-900 text-surface z-(--ui-z-tooltip) max-w-xs rounded-md px-3 py-1.5 text-xs leading-snug wrap-break-word whitespace-normal shadow-md sm:max-w-sm"
           :data-testid="props.testId"
           :side="props.side"
           :side-offset="6"

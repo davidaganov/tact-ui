@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { type Component, computed, ref, watch } from "vue"
-import { DialogTitle } from "reka-ui"
+import { DialogRoot, DialogTitle } from "reka-ui"
 import * as kit from "../../../src"
 import {
   AppKitProvider,
@@ -125,13 +125,27 @@ const handleNotify = () => {
           >
             Search components
           </ui-button>
-          <playground-command-palette v-model:open="open" />
+          <playground-command-palette
+            v-model:open="open"
+            :enabled="false"
+          />
         </template>
 
         <template v-else-if="props.name === 'BaseToastContainer'">
           <ui-button @click="handleNotify">Show toast</ui-button>
           <base-toast-container v-bind="bindings" />
         </template>
+
+        <dialog-root
+          v-else-if="props.name === 'BaseDrawerHeader'"
+          open
+          :modal="false"
+        >
+          <component
+            v-bind="bindings"
+            :is="component"
+          />
+        </dialog-root>
 
         <ui-radio-group
           v-else-if="props.name === 'UiRadioGroup' || props.name === 'UiRadioOption'"

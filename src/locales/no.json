@@ -1,6 +1,8 @@
 {
   "common": {
+    "back": "Tilbake",
     "close": "Lukk",
+    "clear": "Tøm",
     "cancel": "Avbryt",
     "confirm": "Bekreft",
     "apply": "Bruk",
@@ -24,11 +26,22 @@
     "today": "I dag",
     "closeConfirmTitle": "Bekreft lukking",
     "closeConfirmText": "Er du sikker på at du vil lukke? Ulagrede endringer går tapt.",
-    "save": "Lagre"
+    "save": "Lagre",
+    "actions": "Handlinger",
+    "enable": "Aktiver",
+    "disable": "Deaktiver",
+    "filter": "Filtrer…",
+    "showMore": "Vis flere",
+    "toggleSubmenu": "Vis eller skjul undermeny",
+    "breadcrumb": "Brødsmulesti",
+    "panel": "Panel",
+    "hexColor": "Hex-farge",
+    "digit": "Siffer {index} av {count}"
   },
   "avatar": {
     "change": "Endre profilbilde",
-    "view": "Profilbilde"
+    "view": "Profilbilde",
+    "alt": "Brukerens avatar"
   },
   "media": {
     "add": "Legg til",
@@ -39,7 +52,8 @@
     "closePreview": "Lukk forhåndsvisning",
     "clickToUndo": "Klikk for å angre",
     "imageManager": "Bildebehandling",
-    "selectedImages": "Valgte bilder"
+    "selectedImages": "Valgte bilder",
+    "maxFiles": "Maksimalt antall filer: {max}"
   },
   "dateRange": {
     "selectDate": "Velg dato",

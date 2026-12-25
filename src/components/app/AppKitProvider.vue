@@ -6,6 +6,7 @@ import {
   UI_KIT_CONFIG_KEY,
   useUiKitConfig
 } from "../../composables/useUiKitConfig"
+import { definedValues } from "../../lib/design"
 import { resolveUiTheme, uiThemeTokens } from "../../lib/theme"
 import type { UiComponentDefaults, UiThemeOptions } from "../../types"
 import type { UiKitConfig } from "../../types/provider.interface"
@@ -41,12 +42,12 @@ const theme = computed<UiThemeOptions>(() => {
   return resolveUiTheme({
     preset: base.preset,
     saturation: props.saturation ?? base.saturation,
-    typography: { ...base.typography, ...props.typography },
-    icons: { ...base.icons, ...props.icons },
-    motion: { ...base.motion, ...props.motion },
-    shape: { ...base.shape, ...props.shape },
-    surface: { ...base.surface, ...props.surface },
-    background: { ...base.background, ...props.background },
+    typography: { ...base.typography, ...definedValues(props.typography) },
+    icons: { ...base.icons, ...definedValues(props.icons) },
+    motion: { ...base.motion, ...definedValues(props.motion) },
+    shape: { ...base.shape, ...definedValues(props.shape) },
+    surface: { ...base.surface, ...definedValues(props.surface) },
+    background: { ...base.background, ...definedValues(props.background) },
     colors: { ...base.colors, ...props.colors },
     darkColors: { ...base.darkColors, ...props.darkColors },
 
@@ -58,6 +59,9 @@ const theme = computed<UiThemeOptions>(() => {
   })
 })
 const tokens = computed(() => (scoped.value ? uiThemeTokens(theme.value) : undefined))
+// The wrapper is always there, because switching it on later would remount the whole app.
+// Without a theme it takes no part in the layout.
+const wrapperStyle = computed(() => tokens.value ?? { display: "contents" })
 const portalTarget = computed(() => portal.value ?? parent.portalTarget.value)
 const resolvedLocale = computed(() => props.locale ?? parent.locale.value)
 const delay = computed(() => props.tooltipDelayDuration ?? parent.tooltipDelayDuration.value)
@@ -98,20 +102,19 @@ onMounted(() => {
     :teleport-to="portalTarget"
     :locale="resolvedLocale.code"
     :dir="resolvedLocale.dir"
+    :scroll-body="false"
   >
     <tooltip-provider
       :delay-duration="delay"
       :ignore-non-keyboard-focus="true"
     >
       <div
-        v-if="scoped"
-        data-ui-scope
-        :data-theme="scheme"
-        :style="tokens"
+        :data-ui-scope="scoped ? '' : undefined"
+        :data-theme="scoped ? scheme : undefined"
+        :style="wrapperStyle"
       >
         <slot />
       </div>
-      <slot v-else />
       <teleport
         v-if="scoped && mounted"
         to="body"

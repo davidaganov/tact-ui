@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends CommandPaletteDisplayItem">
-import { type ComponentPublicInstance, nextTick, onBeforeUpdate, ref, watch } from "vue"
+import { type ComponentPublicInstance, nextTick, onBeforeUpdate, ref, useId, watch } from "vue"
 import {
   DialogContent,
   DialogDescription,
@@ -11,6 +11,8 @@ import {
 } from "reka-ui"
 import { useEventListener } from "@vueuse/core"
 import { Search, SearchX, X } from "@lucide/vue"
+import { useDocumentScrollLock } from "../../../composables/useDocumentScrollLock"
+import { isToastInteraction } from "../../../lib/toastRegion"
 import type {
   CommandPaletteDisplayGroup,
   CommandPaletteDisplayItem,
@@ -45,6 +47,11 @@ const emit = defineEmits<{
   selectCurrent: []
 }>()
 
+useDocumentScrollLock(isOpen)
+
+const listboxId = useId()
+const optionId = (index: number) => `${listboxId}-${index}`
+
 const inputRef = ref<HTMLInputElement | null>(null)
 const itemRefs = ref<Array<HTMLElement | null>>([])
 const isKeyboardNavigating = ref(false)
@@ -77,6 +84,8 @@ const scrollActiveIntoView = () => {
 }
 
 const onKeydown = (e: KeyboardEvent) => {
+  // An input method editor uses the same keys to pick a candidate
+  if (e.isComposing) return
   if (e.key === "ArrowDown") {
     e.preventDefault()
     isKeyboardNavigating.value = true
@@ -87,7 +96,7 @@ const onKeydown = (e: KeyboardEvent) => {
     isKeyboardNavigating.value = true
     emit("navigateUp")
     scrollActiveIntoView()
-  } else if (e.key === "Enter") {
+  } else if (e.key === "Enter" && e.target === inputRef.value) {
     e.preventDefault()
     emit("selectCurrent")
   }
@@ -99,6 +108,10 @@ const handleGlobalKeydown = (e: KeyboardEvent) => {
     e.preventDefault()
     emit("toggle")
   }
+}
+
+const handleInteractOutside = (event: Event) => {
+  if (isToastInteraction(event)) event.preventDefault()
 }
 
 const handleItemHover = (index: number) => {
@@ -137,12 +150,15 @@ if (typeof window !== "undefined") {
   <dialog-root v-model:open="isOpen">
     <dialog-portal>
       <dialog-overlay
-        class="fixed inset-0 z-70 bg-black/35 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:duration-150 data-[state=closed]:duration-150"
+        class="fixed inset-0 z-(--ui-z-preview) bg-black/35 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:duration-150 data-[state=closed]:duration-150"
       />
 
-      <dialog-content as-child>
+      <dialog-content
+        as-child
+        @interact-outside="handleInteractOutside"
+      >
         <div
-          class="fixed left-1/2 top-4 sm:top-[14%] md:top-[16%] z-70 flex max-h-[calc(100dvh-2rem)] sm:max-h-[calc(86dvh-1rem)] md:max-h-[calc(84dvh-1rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-border-200 bg-surface shadow-4 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[state=open]:duration-150 data-[state=closed]:duration-150"
+          class="fixed left-1/2 top-4 sm:top-[14%] md:top-[16%] z-(--ui-z-preview) flex max-h-[calc(100dvh-2rem)] sm:max-h-[calc(86dvh-1rem)] md:max-h-[calc(84dvh-1rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-border-200 bg-surface shadow-4 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[state=open]:duration-150 data-[state=closed]:duration-150"
           role="dialog"
           aria-modal="true"
           :data-testid="props.testId"
@@ -165,9 +181,12 @@ if (typeof window !== "undefined") {
             <input
               v-model="query"
               type="text"
-              class="h-7 w-full bg-transparent text-sm text-fg placeholder:text-fg-400 focus:outline-none"
+              class="h-7 w-full bg-transparent text-sm ios-field-text text-fg placeholder:text-fg-500 focus:outline-none"
               role="combobox"
               aria-autocomplete="list"
+              :aria-activedescendant="props.items.length ? optionId(selectedIndex) : undefined"
+              :aria-controls="props.items.length ? listboxId : undefined"
+              :aria-label="props.labels.title"
               :placeholder="props.labels.placeholder"
               :aria-expanded="isOpen"
               :data-testid="props.inputTestId"
@@ -182,7 +201,8 @@ if (typeof window !== "undefined") {
             <button
               v-if="query"
               type="button"
-              class="flex size-5 cursor-pointer items-center justify-center rounded text-fg-400 transition-colors hover:bg-gray-100 hover:text-fg"
+              class="flex size-5 cursor-pointer items-center justify-center rounded text-fg-400 transition-colors hover:bg-surface-100 hover:text-fg"
+              :aria-label="props.labels.clear"
               :title="props.labels.clear"
               @click="clearQuery"
             >
@@ -200,12 +220,14 @@ if (typeof window !== "undefined") {
           </div>
 
           <div
+            :id="listboxId"
             class="flex min-h-0 flex-1 max-h-92 flex-col overflow-y-auto px-2 py-2"
-            role="listbox"
+            :role="props.items.length ? 'listbox' : undefined"
+            :aria-label="props.items.length ? props.labels.title : undefined"
           >
             <div
               v-if="props.items.length === 0"
-              class="flex flex-col items-center justify-center gap-1.5 px-4 py-10 text-center text-fg-400"
+              class="flex flex-col items-center justify-center gap-1.5 px-4 py-10 text-center text-fg-500"
             >
               <ui-icon
                 class="text-fg-300"
@@ -215,7 +237,7 @@ if (typeof window !== "undefined") {
               <p class="text-sm font-medium text-fg-700">
                 {{ props.labels.noResultsTitle }}
               </p>
-              <p class="text-xs text-fg-400">
+              <p class="text-xs text-fg-500">
                 {{ props.labels.noResultsDescription }}
               </p>
             </div>
@@ -223,15 +245,21 @@ if (typeof window !== "undefined") {
             <div
               v-for="(group, groupIndex) in props.groupedItems"
               class="flex flex-col gap-0.5"
+              role="group"
+              :aria-label="group.category"
               :class="groupIndex > 0 ? 'mt-2 border-t border-border-100 pt-2' : ''"
               :key="group.category"
             >
-              <div class="px-2.5 pb-1 text-[11px] font-medium text-fg-500">
+              <div
+                aria-hidden="true"
+                class="px-2.5 pb-1 text-[11px] font-medium text-fg-500"
+              >
                 {{ group.category }}
               </div>
 
               <base-command-palette-item
                 v-for="entry in group.items"
+                :id="optionId(entry.index)"
                 :item="entry.item"
                 :query="query"
                 :active="entry.index === selectedIndex"

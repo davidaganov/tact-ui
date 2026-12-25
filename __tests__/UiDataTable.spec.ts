@@ -88,7 +88,7 @@ describe("UiDataTable", () => {
       }
     })
     expect(custom.text()).toContain("Nothing here")
-    expect(custom.find("button").text()).toBe("Reload")
+    expect(custom.get("tbody button").text()).toBe("Reload")
   })
 
   it("applies mobileBreakpoint classes", () => {

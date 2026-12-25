@@ -4,7 +4,7 @@ import { resolveUiKitLocale } from "../../src/locales"
 
 export type PlaygroundLang = "en" | "ru"
 
-const STORAGE_KEY = "pure-ui:playground-lang"
+const STORAGE_KEY = "tact-ui:playground-lang"
 
 const detectInitialLang = (): PlaygroundLang => {
   if (typeof window === "undefined") return "en"

@@ -91,7 +91,7 @@ const bindings = computed(() => ({
   ...edits.value
 }))
 
-const importLine = computed(() => `import { ${props.entry.name} } from "pure-ui"`)
+const importLine = computed(() => `import { ${props.entry.name} } from "tact-ui"`)
 
 const templateCode = computed(() =>
   snippet(props.entry.name, { ...examples[props.entry.name], ...bindings.value }, text.value)
@@ -179,15 +179,16 @@ const isVModelProp = (propName: string) =>
         </h1>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex max-w-full min-w-0 flex-wrap items-center gap-2">
         <ui-button
           size="sm"
           variant="outline"
           color="neutral"
+          class="max-w-full min-w-0 shrink"
           :prepend-icon="importCopied ? Check : Copy"
           @click="handleCopyImport"
         >
-          <span class="font-mono text-xs">
+          <span class="truncate font-mono text-xs">
             {{ importCopied ? t.components.copied : importLine }}
           </span>
         </ui-button>

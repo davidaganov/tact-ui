@@ -40,7 +40,7 @@ const emit = defineEmits<{
 
 const { messages } = useUiKitConfig()
 
-const confirmLabel = computed(() => props.confirmText ?? messages.value.common.close)
+const confirmLabel = computed(() => props.confirmText ?? messages.value.common.confirm)
 const cancelLabel = computed(() => props.cancelText ?? messages.value.common.cancel)
 const iconBadgeClass = computed(() =>
   props.confirmColor === "danger" ? "bg-danger-light text-danger" : "bg-primary-50 text-primary-500"

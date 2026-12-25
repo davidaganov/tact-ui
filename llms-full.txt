@@ -1,4 +1,4 @@
-# Pure UI — Full Component API Reference
+# Tact UI — Full Component API Reference
 
 > Auto-generated from `src/index.ts` and component SFCs via `pnpm build:ai`.
 
@@ -12,6 +12,29 @@ UI parts: `root`, `item`, `marker`, `body`
 
 ## AppKitProvider
 Source: `src/components/app/AppKitProvider.vue` | Group: `app`
+Props:
+- `scheme`: `"light" | "dark"`
+- `components`: `UiComponentDefaults`
+- `locale`: `UiKitLocale`
+- `messages`: `DeepPartial<UiKitMessages>`
+- `linkComponent`: `UiKitLinkComponent`
+- `resolveMediaUrl`: `UiKitMediaUrlResolver`
+- `tooltipDelayDuration`: `number`
+- `typography`: `Partial<UiDesign["typography"]>`
+- `motion`: `Partial<UiDesign["motion"]>`
+- `surface`: `Partial<UiDesign["surface"]>`
+- `background`: `Partial<UiDesign["background"]>`
+- `shape`: `Partial< Record< "button" | "input" | "card" | "dialog" | "badge" | "avatar" | "dropdown", UiRadius | "pill" | "circle" > >`
+- `icons`: `Partial<UiDesign["icons"]>`
+- `colors`: `Record<string, string>`
+- `darkColors`: `Record<string, string>`
+- `saturation`: `number`
+- `preset`: `"minimal" | "soft" | "sharp" | "glass" | "bold" | "paper" | "studio" | "terminal"`
+- `density`: `"compact" | "normal" | "comfortable"`
+- `radius`: `"none" | "sm" | "md" | "lg" | "xl" | "full"`
+- `neutral`: `"gray" | "zinc" | "slate" | "stone" | "sand"`
+- `elevation`: `"flat" | "subtle" | "raised"`
+- `accent`: `string`
 Slots: `default`
 
 ## AppShell
@@ -419,9 +442,9 @@ Props:
 - `label` (required): `string`
 - `count` (required): `number`
 - `loading`: `boolean` = false
-- `filterPlaceholder`: `string` = "Filter..."
+- `filterPlaceholder`: `string`
 - `hiddenCount`: `number` = 0
-- `showMoreLabel`: `string` = "Show more"
+- `showMoreLabel`: `string`
 - `showFilter`: `boolean` = true
 - `open`: `boolean`
 - `filter`: `string`
@@ -434,7 +457,7 @@ Source: `src/components/base/sidebar/BaseSidebarNavItem.vue` | Group: `base`
 Props:
 - `item` (required): `SidebarNavItem`
 - `defaultExpanded`: `boolean` = false
-- `toggleLabel`: `string` = "Toggle submenu"
+- `toggleLabel`: `string`
 Events: `(e: "select", key: string): void`
 
 ## BaseSortingMenu
@@ -627,7 +650,7 @@ Source: `src/components/ui/UiAvatar.vue` | Group: `ui`
 Props:
 - `ui`: `UiParts<"Avatar">`
 - `src`: `string | null` = null
-- `alt`: `string` = "User avatar"
+- `alt`: `string`
 - `compact`: `boolean` = false
 - `isUploading`: `boolean` = false
 - `actionMode`: `"upload" | "click"` = "upload"
@@ -792,7 +815,7 @@ Props:
 - `ui`: `UiParts<"Dialog">`
 - `maxWidth`: `string`
 - `backdrop`: `"dim" | "blur"`
-- `zIndex`: `string` = "z-[60]"
+- `zIndex`: `string` = "z-(--ui-z-modal)"
 - `customClass`: `string` = ""
 - `preventOpenAutoFocus`: `boolean` = false
 - `persistent`: `boolean` = false
@@ -814,7 +837,7 @@ Props:
 - `minWidthClass`: `string` = "min-w-40"
 - `triggerClass`: `string`
 - `contentClass`: `string` = ""
-- `ariaLabel`: `string` = "Actions"
+- `ariaLabel`: `string`
 - `testId`: `string`
 Events: `select: [value: string]`
 Slots: `trigger`
@@ -889,6 +912,7 @@ Props:
 - `placeholder`: `string`
 - `options` (required): `T[]`
 - `loading`: `boolean` = false
+- `serverFilter`: `boolean` = false
 - `hasMore`: `boolean` = false
 - `disabled`: `boolean` = false
 - `codeError`: `string`
@@ -1159,7 +1183,7 @@ Source: `src/components/ui/UiTooltip.vue` | Group: `ui`
 Props:
 - `content`: `string`
 - `side`: `"top" | "bottom" | "left" | "right"` = "top"
-- `delayDuration`: `number` = 250
+- `delayDuration`: `number`
 - `testId`: `string`
 Slots: `default`
 

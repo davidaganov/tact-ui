@@ -1,6 +1,8 @@
 {
   "common": {
+    "back": "Atpakaļ",
     "close": "Aizvērt",
+    "clear": "Notīrīt",
     "cancel": "Atcelt",
     "confirm": "Apstiprināt",
     "apply": "Lietot",
@@ -24,11 +26,22 @@
     "today": "Šodien",
     "closeConfirmTitle": "Apstiprināt aizvēršanu",
     "closeConfirmText": "Vai tiešām vēlaties aizvērt? Nesaglabātās izmaiņas tiks zaudētas.",
-    "save": "Saglabāt"
+    "save": "Saglabāt",
+    "actions": "Darbības",
+    "enable": "Iespējot",
+    "disable": "Atspējot",
+    "filter": "Filtrēt…",
+    "showMore": "Rādīt vairāk",
+    "toggleSubmenu": "Rādīt vai paslēpt apakšizvēlni",
+    "breadcrumb": "Navigācijas ceļš",
+    "panel": "Panelis",
+    "hexColor": "Hex krāsa",
+    "digit": "Cipars {index} no {count}"
   },
   "avatar": {
     "change": "Mainīt avatāru",
-    "view": "Avatārs"
+    "view": "Avatārs",
+    "alt": "Lietotāja avatars"
   },
   "media": {
     "add": "Pievienot",
@@ -39,7 +52,8 @@
     "closePreview": "Aizvērt priekšskatījumu",
     "clickToUndo": "Noklikšķiniet, lai atsauktu",
     "imageManager": "Attēlu pārvaldība",
-    "selectedImages": "Atlasītie attēli"
+    "selectedImages": "Atlasītie attēli",
+    "maxFiles": "Maksimālais failu skaits: {max}"
   },
   "dateRange": {
     "selectDate": "Atlasīt datumu",

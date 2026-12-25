@@ -10,6 +10,8 @@ import {
   useSlots
 } from "vue"
 import { Primitive } from "reka-ui"
+import { useAssignedProp } from "../../composables/useAssignedProp"
+import { useFieldError } from "../../composables/useFieldError"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -67,9 +69,17 @@ const generatedId = useId()
 const inputRef = ref<HTMLInputElement | ComponentPublicInstance | null>(null)
 
 const resolvedId = computed(() => props.id ?? generatedId)
-const isWrapped = computed(() =>
-  Boolean(props.label || props.error || props.leadingIcon || slots.trailing)
+const { errorId, errorAttrs } = useFieldError(
+  resolvedId,
+  () => props.error,
+  () => attrs["aria-describedby"]
 )
+const isAssigned = useAssignedProp()
+
+// A bound `error` counts even while it is empty. Otherwise the first validation message would swap
+// the template branch, recreate the field and drop the focus while the user is typing.
+const isWrapped = () =>
+  Boolean(props.label || props.error || props.leadingIcon || slots.trailing) || isAssigned("error")
 const hasError = computed(() => Boolean(props.error))
 const fieldClasses = computed(() =>
   cn(
@@ -89,7 +99,7 @@ const wrappedRootClasses = computed(() =>
 const standaloneClasses = computed(() => {
   return cn(
     fieldClasses.value,
-    "w-full px-3 text-sm text-fg outline-none transition-colors duration-fast placeholder:text-fg-300 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
+    "w-full px-3 text-sm ios-field-text text-fg outline-none transition-colors duration-fast placeholder:text-fg-500 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
     part("root"),
     part("field"),
     part("input"),
@@ -101,7 +111,7 @@ const standaloneClasses = computed(() => {
 const innerInputClasses = computed(() => {
   return part(
     "input",
-    "h-auto min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 text-sm text-fg outline-none transition-colors duration-fast placeholder:text-fg-300 focus:ring-0 disabled:cursor-not-allowed"
+    "h-auto min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 text-sm ios-field-text text-fg outline-none transition-colors duration-fast placeholder:text-fg-500 focus:ring-0 disabled:cursor-not-allowed"
   )
 })
 
@@ -130,7 +140,7 @@ defineExpose({
 
 <template>
   <div
-    v-if="isWrapped"
+    v-if="isWrapped()"
     :class="wrappedRootClasses"
   >
     <label
@@ -150,7 +160,7 @@ defineExpose({
           props.disabled
             ? 'border-border-200 cursor-not-allowed opacity-50'
             : hasError
-              ? 'border-danger bg-danger-light focus-within:border-danger focus-within:ring-danger/20'
+              ? 'border-danger bg-danger-light focus-within:border-danger focus-within:ring-danger/20 focus-within:ring-2'
               : 'focus-within:border-primary focus-within:ring-primary/20 focus-within:ring-2'
         )
       "
@@ -169,7 +179,7 @@ defineExpose({
 
       <primitive
         ref="inputRef"
-        v-bind="passthroughAttrs"
+        v-bind="{ ...passthroughAttrs, ...errorAttrs }"
         :id="resolvedId"
         :as="props.as"
         :as-child="props.asChild"
@@ -188,7 +198,8 @@ defineExpose({
 
     <p
       v-if="hasError"
-      :class="part('error', 'text-danger text-xs leading-snug')"
+      :id="errorId"
+      :class="part('error', 'text-danger-ink text-xs leading-snug')"
     >
       {{ props.error }}
     </p>

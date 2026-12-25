@@ -1,9 +1,21 @@
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue"
+import {
+  computed,
+  effectScope,
+  getCurrentScope,
+  nextTick,
+  onMounted,
+  onScopeDispose,
+  ref,
+  watch
+} from "vue"
 import type { ThemeMode, UseThemeOptions } from "../types"
+import { isHydrating } from "./isHydrating"
 
 const DEFAULT_ACCENT = "#7251b5"
-const DEFAULT_STORAGE_KEY = "pure-ui:theme"
+const DEFAULT_STORAGE_KEY = "tact-ui:theme"
 const DEFAULT_TRANSITION_DURATION = 420
+
+const MODES: readonly unknown[] = ["light", "dark", "system"] satisfies ThemeMode[]
 
 interface StoredThemeState {
   mode?: ThemeMode
@@ -12,25 +24,28 @@ interface StoredThemeState {
 
 const isClient = () => typeof window !== "undefined" && typeof document !== "undefined"
 
-const getSystemDark = () => {
-  if (!isClient()) return false
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-}
+const isThemeMode = (value: unknown): value is ThemeMode => MODES.includes(value)
+
+const isColor = (value: unknown): value is string =>
+  typeof value === "string" &&
+  (/^#[0-9a-f]{3,8}$/i.test(value) ||
+    (typeof CSS !== "undefined" && Boolean(CSS.supports?.("color", value))))
 
 const readStoredTheme = (storageKey: string | false): StoredThemeState => {
-  if (!isClient() || !storageKey) return {}
+  if (!storageKey) return {}
   try {
-    const raw = window.localStorage.getItem(storageKey)
-    if (!raw) return {}
-    const parsed = JSON.parse(raw) as StoredThemeState
-    return parsed && typeof parsed === "object" ? parsed : {}
+    const { mode, accent } = JSON.parse(window.localStorage.getItem(storageKey) ?? "{}")
+    return {
+      mode: isThemeMode(mode) ? mode : undefined,
+      accent: isColor(accent) ? accent : undefined
+    }
   } catch {
     return {}
   }
 }
 
 const writeStoredTheme = (storageKey: string | false, state: StoredThemeState) => {
-  if (!isClient() || !storageKey) return
+  if (!storageKey) return
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(state))
   } catch {
@@ -48,30 +63,98 @@ const disableTransitionsBriefly = () => {
   })
 }
 
-export const useTheme = (options: UseThemeOptions = {}) => {
-  const defaultMode = options.defaultMode ?? "light"
-  const defaultAccent = options.defaultAccent ?? DEFAULT_ACCENT
-  const storageKey = options.storageKey === undefined ? DEFAULT_STORAGE_KEY : options.storageKey
-  const animate = options.animate ?? true
-  const transitionDuration = options.transitionDuration ?? DEFAULT_TRANSITION_DURATION
+const createThemeState = (options: UseThemeOptions) => {
+  const { defaultMode = "light", defaultAccent = DEFAULT_ACCENT } = options
+  const { storageKey = DEFAULT_STORAGE_KEY, applyAccent = true } = options
 
-  const stored = readStoredTheme(storageKey)
-  const mode = ref<ThemeMode>(stored.mode ?? defaultMode)
-  const accent = ref<string>(stored.accent ?? defaultAccent)
-  const systemDark = ref<boolean>(getSystemDark())
-
+  const mode = ref<ThemeMode>(defaultMode)
+  const accent = ref(defaultAccent)
+  const systemDark = ref(false)
   const isDark = computed(() =>
     mode.value === "system" ? systemDark.value : mode.value === "dark"
   )
 
-  const applyToDom = (dark: boolean, accentHex: string) => {
-    if (!isClient()) return
+  const applyToDom = () => {
     const root = document.documentElement
-    root.classList.toggle("dark", dark)
-    if (options.applyAccent === false) return
-    const primary = dark ? `color-mix(in srgb, ${accentHex} 78%, #ffffff)` : accentHex
-    root.style.setProperty("--ui-primary", primary)
+    root.classList.toggle("dark", isDark.value)
+    if (!applyAccent) return
+    root.style.setProperty(
+      "--ui-primary",
+      isDark.value ? `color-mix(in srgb, ${accent.value} 78%, #ffffff)` : accent.value
+    )
   }
+
+  let stop: (() => void) | undefined
+
+  /** Restores the saved theme and keeps `<html>`, the storage and the system preference in sync. */
+  const start = () => {
+    if (stop || !isClient()) return
+
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
+    const stored = readStoredTheme(storageKey)
+    systemDark.value = mediaQuery.matches
+    mode.value = stored.mode ?? mode.value
+    accent.value = stored.accent ?? accent.value
+    applyToDom()
+
+    const handleMediaChange = (event: MediaQueryListEvent) => {
+      systemDark.value = event.matches
+    }
+    mediaQuery.addEventListener("change", handleMediaChange)
+
+    // Detached: the state outlives the component that happened to create it
+    const scope = effectScope(true)
+    scope.run(() => {
+      watch([isDark, accent], applyToDom, { flush: "sync" })
+      watch([mode, accent], () => {
+        writeStoredTheme(storageKey, { mode: mode.value, accent: accent.value })
+      })
+    })
+
+    stop = () => {
+      mediaQuery.removeEventListener("change", handleMediaChange)
+      scope.stop()
+    }
+  }
+
+  return { options, mode, accent, isDark, defaultAccent, start, stop: () => stop?.() }
+}
+
+// The theme lives on `<html>`, so all calls in a document share one state. Never set on the server,
+// where it would leak between requests.
+let shared: ReturnType<typeof createThemeState> | undefined
+let sharedUsers = 0
+
+const acquireThemeState = (options: UseThemeOptions) => {
+  if (!isClient()) return createThemeState(options)
+
+  const state = (shared ??= createThemeState(options))
+  sharedUsers += 1
+  if (getCurrentScope()) {
+    onScopeDispose(() => {
+      sharedUsers -= 1
+      if (sharedUsers > 0) return
+      state.stop()
+      shared = undefined
+    })
+  }
+
+  // The server does not know the saved theme, so hydration starts with the defaults it rendered
+  if (isHydrating()) onMounted(state.start)
+  else state.start()
+  return state
+}
+
+/**
+ * Light, dark and system theme with a custom accent. All calls share one theme:
+ * the first active call sets the options and later calls may omit them.
+ */
+export const useTheme = (options: UseThemeOptions = {}) => {
+  const state = acquireThemeState(options)
+  const { mode, accent, isDark, defaultAccent } = state
+  const animate = options.animate ?? state.options.animate ?? true
+  const transitionDuration =
+    options.transitionDuration ?? state.options.transitionDuration ?? DEFAULT_TRANSITION_DURATION
 
   const runTransition = async (update: () => void, event?: MouseEvent) => {
     if (!isClient()) {
@@ -115,65 +198,39 @@ export const useTheme = (options: UseThemeOptions = {}) => {
         }
       )
       await transition.finished
+    } catch {
+      // The browser skips a transition when a newer one starts; the theme itself is already applied
     } finally {
       document.documentElement.classList.remove("ui-theme-transitioning")
     }
   }
 
   const setTheme = (nextMode: ThemeMode, event?: MouseEvent) => {
+    state.start()
     if (mode.value === nextMode) return
     void runTransition(() => {
       mode.value = nextMode
-      applyToDom(isDark.value, accent.value)
     }, event)
   }
 
   const toggleTheme = (event?: MouseEvent) => {
+    state.start()
     setTheme(isDark.value ? "light" : "dark", event)
   }
 
   const setAccent = (hex: string, event?: MouseEvent) => {
+    state.start()
     if (accent.value.toLowerCase() === hex.toLowerCase()) return
-    if (event) {
-      void runTransition(() => {
-        accent.value = hex
-        applyToDom(isDark.value, hex)
-      }, event)
-      return
+    const update = () => {
+      accent.value = hex
     }
-    accent.value = hex
-    applyToDom(isDark.value, hex)
+    if (event) void runTransition(update, event)
+    else update()
   }
 
   const resetAccent = (event?: MouseEvent) => {
     setAccent(defaultAccent, event)
   }
-
-  watch([mode, accent], ([nextMode, nextAccent]) => {
-    writeStoredTheme(storageKey, { mode: nextMode, accent: nextAccent })
-  })
-
-  watch(accent, (nextAccent) => {
-    applyToDom(isDark.value, nextAccent)
-  })
-
-  let cleanup: (() => void) | undefined
-  onMounted(() => {
-    systemDark.value = getSystemDark()
-    applyToDom(isDark.value, accent.value)
-
-    if (!isClient()) return
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
-    const handleMediaChange = (e: MediaQueryListEvent) => {
-      systemDark.value = e.matches
-      if (mode.value === "system") {
-        applyToDom(e.matches, accent.value)
-      }
-    }
-    mediaQuery.addEventListener("change", handleMediaChange)
-    cleanup = () => mediaQuery.removeEventListener("change", handleMediaChange)
-  })
-  onUnmounted(() => cleanup?.())
 
   return {
     mode,

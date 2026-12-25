@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ChevronRight } from "@lucide/vue"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import type { BreadcrumbItem } from "../../types"
 import UiButton from "../ui/UiButton.vue"
 import UiIcon from "../ui/UiIcon.vue"
@@ -8,11 +9,13 @@ const props = defineProps<{
   items: BreadcrumbItem[]
   testId?: string
 }>()
+
+const { messages } = useUiKitConfig()
 </script>
 
 <template>
   <nav
-    aria-label="Breadcrumb"
+    :aria-label="messages.common.breadcrumb"
     class="border-border-200 bg-surface text-body-sm shadow-1 inline-flex max-w-full flex-wrap items-center gap-1 rounded-lg border px-3 py-1.5"
     :data-testid="props.testId"
   >

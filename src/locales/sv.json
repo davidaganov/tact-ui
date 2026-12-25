@@ -1,6 +1,8 @@
 {
   "common": {
+    "back": "Tillbaka",
     "close": "Stäng",
+    "clear": "Rensa",
     "cancel": "Avbryt",
     "confirm": "Bekräfta",
     "apply": "Tillämpa",
@@ -24,11 +26,22 @@
     "today": "I dag",
     "closeConfirmTitle": "Bekräfta stängning",
     "closeConfirmText": "Är du säker på att du vill stänga? Osparade ändringar går förlorade.",
-    "save": "Spara"
+    "save": "Spara",
+    "actions": "Åtgärder",
+    "enable": "Aktivera",
+    "disable": "Inaktivera",
+    "filter": "Filtrera…",
+    "showMore": "Visa fler",
+    "toggleSubmenu": "Visa eller dölj undermeny",
+    "breadcrumb": "Brödsmulor",
+    "panel": "Panel",
+    "hexColor": "Hexfärg",
+    "digit": "Siffra {index} av {count}"
   },
   "avatar": {
     "change": "Byt avatar",
-    "view": "Avatar"
+    "view": "Avatar",
+    "alt": "Användarens avatar"
   },
   "media": {
     "add": "Lägg till",
@@ -39,7 +52,8 @@
     "closePreview": "Stäng förhandsgranskning",
     "clickToUndo": "Klicka för att ångra",
     "imageManager": "Bildhantering",
-    "selectedImages": "Valda bilder"
+    "selectedImages": "Valda bilder",
+    "maxFiles": "Maximalt antal filer: {max}"
   },
   "dateRange": {
     "selectDate": "Välj datum",

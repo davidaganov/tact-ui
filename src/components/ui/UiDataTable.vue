@@ -2,6 +2,7 @@
 import { type Component, computed, useSlots } from "vue"
 import { createReusableTemplate } from "@vueuse/core"
 import { ArrowDown, ArrowUp, ArrowUpDown } from "@lucide/vue"
+import { useAssignedProp } from "../../composables/useAssignedProp"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import type {
@@ -85,6 +86,17 @@ const mobileWrapperClass = computed(() => {
 const readField = (row: T, key: string) => (row as Record<string, unknown>)[key]
 const getRowKey = (row: T) => String(readField(row, props.rowKey))
 
+const isAssigned = useAssignedProp()
+// Rows join the tab order only when the parent reacts to `row-click`
+const rowTabindex = (isClickable = true) =>
+  isClickable && isAssigned("onRowClick") ? 0 : undefined
+
+const ariaSort = (col: TableColumn) => {
+  if (!col.sortable) return undefined
+  if (props.sortBy !== col.key) return "none"
+  return props.sortDirection === "desc" ? "descending" : "ascending"
+}
+
 const handleRowClick = (row: T) => {
   emit("row-click", row)
 }
@@ -129,6 +141,7 @@ const handleSort = (col: TableColumn) => {
               v-for="col in props.columns"
               :key="col.key"
               :style="col.width ? { width: col.width } : undefined"
+              :aria-sort="ariaSort(col)"
               :class="
                 part(
                   'head',
@@ -139,8 +152,10 @@ const handleSort = (col: TableColumn) => {
               "
               @click="() => handleSort(col)"
             >
-              <div
-                class="flex items-center gap-1.5 leading-[1.1] capitalize"
+              <component
+                :is="col.sortable ? 'button' : 'div'"
+                :type="col.sortable ? 'button' : undefined"
+                class="focus-visible:ring-primary flex w-full cursor-[inherit] items-center gap-1.5 rounded-xs leading-[1.1] capitalize outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                 :class="{
                   'justify-end': col.align === 'right',
                   'justify-center': col.align === 'center'
@@ -163,7 +178,7 @@ const handleSort = (col: TableColumn) => {
                     :size="14"
                   />
                 </span>
-              </div>
+              </component>
             </ui-table-head>
           </ui-table-row>
         </ui-table-header>
@@ -203,8 +218,16 @@ const handleSort = (col: TableColumn) => {
           <ui-table-row
             v-for="row in props.rows"
             :key="getRowKey(row)"
-            :class="part('row', props.desktopClickable ? 'group cursor-pointer' : 'group')"
+            :class="
+              part(
+                'row',
+                'group focus-visible:outline-primary focus-visible:outline-2 focus-visible:-outline-offset-2',
+                props.desktopClickable && 'cursor-pointer'
+              )
+            "
+            :tabindex="rowTabindex(props.desktopClickable)"
             @click="() => handleDesktopRowClick(row)"
+            @keydown.enter.self="() => handleDesktopRowClick(row)"
           >
             <ui-table-cell
               v-for="col in props.columns"
@@ -273,10 +296,12 @@ const handleSort = (col: TableColumn) => {
           :class="
             part(
               'mobileRow',
-              'hover:bg-surface-50 active:bg-surface-100 cursor-pointer p-4 transition-colors'
+              'hover:bg-surface-50 active:bg-surface-100 focus-visible:outline-primary cursor-pointer p-4 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2'
             )
           "
+          :tabindex="rowTabindex()"
           @click="() => handleRowClick(row)"
+          @keydown.enter.self="() => handleRowClick(row)"
         >
           <slot
             name="mobile-row"

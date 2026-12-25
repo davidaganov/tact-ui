@@ -97,6 +97,10 @@ export const examples: Record<string, Record<string, unknown>> = {
     modelValue: {},
     fields: [{ key: "team", type: "select", label: "Team", options }]
   },
+  BaseFilterMenuField: {
+    field: { key: "team", type: "select", label: "Team", options },
+    draftValues: { team: "design" }
+  },
   BaseSidebarNavItem: { item: { key: "team", label: "Team" } },
   BaseSidebarNavGroup: { label: "Team", count: 2 },
   BasePagination: { page: 2, pageSize: 10, total: 80 },
@@ -111,7 +115,7 @@ export const examples: Record<string, Record<string, unknown>> = {
   BaseSectionHeader: { title: "Overview" },
   BaseCollapse: { summary: "Details" },
   BaseOptionPickerDialog: { items: options },
-  BaseDrawerHeader: { isMobile: false },
+  BaseDrawerHeader: { title: "Project details", isMobile: false },
   BaseCommandPaletteTrigger: { placeholder: "Search", mobileLabel: "Search", title: "Search" },
   BaseConfirmDialog: { title: "Remove project?", confirmText: "Remove" },
   BaseEmptyState: { title: "No projects yet" },
@@ -222,6 +226,7 @@ export const snippet = (name: string, values: Record<string, unknown>, text: str
   const imports = []
   if (props.some((p) => p.includes("Star"))) imports.push('import { Star } from "@lucide/vue"')
   if (name === "UiDialog") imports.push('import { DialogTitle } from "reka-ui"')
+  if (name === "BaseDrawerHeader") imports.push('import { DialogRoot } from "reka-ui"')
   if (overlay || name === "BaseCommandPaletteTrigger")
     imports.push('import { ref } from "vue"', "const open = ref(false)")
   const script = imports.length
@@ -230,6 +235,7 @@ export const snippet = (name: string, values: Record<string, unknown>, text: str
   let template = body ? tag + ">" + body + "</" + name + ">" : tag + " />"
   if (overlay) template = '<UiButton @click="open = true">Open preview</UiButton>\n' + template
   if (name === "UiRadioOption") template = "<UiRadioGroup>" + template + "</UiRadioGroup>"
+  if (name === "BaseDrawerHeader") template = "<DialogRoot>" + template + "</DialogRoot>"
   if (name.startsWith("UiTable")) {
     const table =
       "<UiTable><UiTableHeader><UiTableRow><UiTableHead>Project</UiTableHead><UiTableHead>Status</UiTableHead></UiTableRow></UiTableHeader><UiTableBody><UiTableRow><UiTableCell>Orbit</UiTableCell><UiTableCell>Active</UiTableCell></UiTableRow></UiTableBody></UiTable>"

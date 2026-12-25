@@ -79,7 +79,7 @@ const { messages } = useUiKitConfig()
 const previewOpen = ref(false)
 const previewUrl = ref("")
 const previewFilename = ref("")
-const internalSelectedIndex = ref<number | null>(null)
+const internalSelectedKey = ref<string | null>(null)
 
 const resolvedIcon = computed(() => props.icon ?? Camera)
 const isEditMode = computed(() => props.mode === "edit")
@@ -89,9 +89,6 @@ const effectiveCanRemove = computed(() => isEditMode.value && props.canRemove)
 const isReadonly = computed(() => props.mode === "view")
 const resolvedItemWidth = computed(() =>
   props.itemWidth !== undefined ? props.itemWidth : props.layout === "grid" ? undefined : 140
-)
-const activeSelectedIndex = computed(() =>
-  props.selectedIndex !== undefined ? props.selectedIndex : internalSelectedIndex.value
 )
 const containerLayoutClass = computed(() => {
   if (props.layout === "wrap") return "flex flex-wrap gap-3"
@@ -121,6 +118,11 @@ const itemKeys = computed<string[]>(() => {
   })
 })
 
+const activeSelectedIndex = computed(() => {
+  if (props.selectedIndex !== undefined) return props.selectedIndex
+  return internalSelectedKey.value === null ? -1 : itemKeys.value.indexOf(internalSelectedKey.value)
+})
+
 const openPreview = (url: string, filename = "") => {
   previewUrl.value = url
   previewFilename.value = filename
@@ -142,7 +144,8 @@ const handleRemove = (item: MediaManagerItem<T>) => {
 const handleSelect = (item: MediaManagerItem<T>, index: number) => {
   if (!props.selectable || isReadonly.value) return
   if (props.selectedIndex === undefined) {
-    internalSelectedIndex.value = internalSelectedIndex.value === index ? null : index
+    const key = itemKeys.value[index] ?? null
+    internalSelectedKey.value = internalSelectedKey.value === key ? null : key
   }
   emit("select", item, index)
 }
@@ -263,7 +266,7 @@ const handleDrop = (event: DragEvent) => {
 
       <p
         v-if="props.error"
-        class="text-danger text-xs"
+        class="text-danger-ink text-xs"
       >
         {{ props.error }}
       </p>

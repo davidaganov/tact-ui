@@ -57,7 +57,7 @@ const props = withDefaults(
 
     <span
       v-if="props.count !== undefined || $slots.count"
-      class="text-label-sm text-fg-400 ml-auto"
+      class="text-label-sm text-fg-500 ml-auto"
     >
       <slot name="count">
         {{ props.count }}

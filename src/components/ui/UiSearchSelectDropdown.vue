@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue"
+import { computed, nextTick, ref, useId, watch } from "vue"
 import { PopoverContent, PopoverPortal } from "reka-ui"
 import { Check, Loader2, Search } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
 import type { SearchSelectOption } from "../../types"
 import UiIcon from "./UiIcon.vue"
 import UiInput from "./UiInput.vue"
@@ -12,6 +13,7 @@ const props = withDefaults(
   defineProps<{
     modelValue: string
     isOpen: boolean
+    label: string
     options: SearchSelectOption[]
     searchPlaceholder?: string
     loading?: boolean
@@ -63,35 +65,78 @@ const focusSearchInput = () => {
   })
 }
 
+const listboxId = useId()
+const listRef = ref<HTMLElement | null>(null)
+const highlightedIndex = ref(0)
+
+const optionId = (index: number) => `${listboxId}-${index}`
+const activeOptionId = computed(() =>
+  filteredOptions.value[highlightedIndex.value] ? optionId(highlightedIndex.value) : undefined
+)
+
+const highlight = (index: number) => {
+  highlightedIndex.value = index
+}
+
+const scrollToHighlighted = () => {
+  nextTick(() => {
+    listRef.value
+      ?.querySelector<HTMLElement>("[data-highlighted]")
+      ?.scrollIntoView?.({ block: "nearest" })
+  })
+}
+
+const moveHighlight = (step: number) => {
+  const count = filteredOptions.value.length
+  if (!count) return
+  highlight((highlightedIndex.value + step + count) % count)
+  scrollToHighlighted()
+}
+
 const handleSelect = (opt: SearchSelectOption) => {
   emit("select", opt)
 }
 
-const handleEnterKey = () => {
-  if (filteredOptions.value.length > 0) {
-    handleSelect(filteredOptions.value[0]!)
-    return
-  }
+const handleEnterKey = (event: KeyboardEvent) => {
+  // Enter confirms the candidate of an input method editor, not the option
+  if (event.isComposing) return
+  event.preventDefault()
 
-  if (props.allowCustom && search.value.trim()) {
-    emit("custom-input", search.value)
-  }
+  const option = filteredOptions.value[highlightedIndex.value]
+  if (option) handleSelect(option)
+  else if (props.allowCustom && search.value.trim()) emit("custom-input", search.value)
 }
 
 watch(search, (query) => {
-  if (props.isOpen) {
-    emit("search", query)
-  }
+  highlight(0)
+  if (props.isOpen) emit("search", query)
 })
+
+// Server results replace the list without a new query, so the old index may point past its end
+watch(
+  () => filteredOptions.value.length,
+  (count) => {
+    if (highlightedIndex.value >= count) highlight(0)
+  }
+)
 
 watch(
   () => props.isOpen,
   (open) => {
-    if (open) {
-      search.value = ""
-      emit("search", "")
-      focusSearchInput()
-    }
+    if (!open) return
+    initFocusModality()
+    // Clearing a previous query already emits an empty search
+    if (search.value) search.value = ""
+    else emit("search", "")
+
+    highlight(
+      Math.max(
+        0,
+        props.options.findIndex((opt) => opt.value === props.modelValue)
+      )
+    )
+    focusSearchInput()
+    scrollToHighlighted()
   }
 )
 </script>
@@ -103,22 +148,32 @@ watch(
       position-strategy="fixed"
       side="bottom"
       align="start"
-      class="border-border-200 bg-surface data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 z-70 flex max-h-[min(260px,var(--reka-popper-available-height))] w-(--reka-popper-anchor-width) min-w-44 flex-col overflow-hidden rounded-md border shadow-lg"
+      class="border-border-200 bg-surface data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 z-(--ui-z-popover) flex max-h-[min(260px,var(--reka-popper-available-height))] w-(--reka-popper-anchor-width) min-w-44 flex-col overflow-hidden rounded-md border shadow-lg"
       :data-testid="props.testId"
       :side-offset="4"
       :collision-padding="16"
       :avoid-collisions="true"
-      :body-lock="false"
+      :aria-label="props.label"
       @open-auto-focus.prevent="focusSearchInput"
+      @close-auto-focus="preventPointerCloseAutoFocus"
     >
       <div class="border-border-100 shrink-0 border-b p-1.5">
         <ui-input
           ref="searchInputRef"
           v-model="search"
           size="sm"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="true"
+          autocomplete="off"
+          :aria-activedescendant="activeOptionId"
+          :aria-controls="filteredOptions.length ? listboxId : undefined"
+          :aria-label="resolvedSearchPlaceholder"
           :placeholder="resolvedSearchPlaceholder"
           :leading-icon="Search"
-          @keydown.enter.prevent="handleEnterKey"
+          @keydown.down.prevent="moveHighlight(1)"
+          @keydown.up.prevent="moveHighlight(-1)"
+          @keydown.enter="handleEnterKey"
         >
           <template
             v-if="props.loading"
@@ -137,10 +192,11 @@ watch(
         class="search-select-scroll min-h-0 flex-1"
         :offset-x="6"
       >
-        <div class="grid gap-0.5 p-1 text-sm">
+        <div class="p-1 text-sm">
           <div
             v-if="props.loading && !props.options.length"
-            class="text-fg-400 flex items-center justify-center gap-2 py-4 text-xs"
+            class="text-fg-500 flex items-center justify-center gap-2 py-4 text-xs"
+            role="status"
           >
             <ui-icon
               class="animate-spin"
@@ -150,13 +206,25 @@ watch(
             {{ messages.common.loading }}
           </div>
 
-          <template v-else-if="filteredOptions.length > 0">
+          <div
+            v-else-if="filteredOptions.length > 0"
+            :id="listboxId"
+            ref="listRef"
+            class="grid gap-0.5"
+            role="listbox"
+            :aria-label="props.label"
+          >
             <div
-              v-for="opt in filteredOptions"
+              v-for="(opt, index) in filteredOptions"
+              :id="optionId(index)"
               :key="opt.value"
-              class="hover:bg-primary-50 flex cursor-pointer items-center justify-between rounded-sm px-2.5 py-2 transition-colors"
-              :class="opt.value === props.modelValue && 'bg-primary-50 text-primary font-medium'"
+              class="data-highlighted:bg-primary-50 flex cursor-pointer items-center justify-between rounded-sm px-2.5 py-2 transition-colors"
+              :class="opt.value === props.modelValue && 'text-primary-500 font-medium'"
+              role="option"
+              :aria-selected="opt.value === props.modelValue"
+              :data-highlighted="index === highlightedIndex ? '' : undefined"
               @click="() => handleSelect(opt)"
+              @pointermove="() => highlight(index)"
             >
               <div class="flex min-w-0 flex-col gap-0.5">
                 <div class="flex items-center gap-2">
@@ -182,14 +250,15 @@ watch(
                 :size="14"
               />
             </div>
-          </template>
-
-          <div
-            v-else
-            class="text-fg-400 px-2 py-3 text-center text-xs"
-          >
-            <p>{{ messages.common.noResults }}</p>
           </div>
+
+          <p
+            v-else
+            class="text-fg-500 px-2 py-3 text-center text-xs"
+            role="status"
+          >
+            {{ messages.common.noResults }}
+          </p>
         </div>
       </ui-scroll-block>
     </popover-content>

@@ -55,15 +55,15 @@ const dayButtonClasses = (state: {
   disabled: boolean
 }) =>
   cn(
-    "flex size-8 items-center justify-center rounded-sm text-xs font-medium tabular-nums transition-colors outline-none",
+    "flex size-8 items-center justify-center rounded-sm text-xs font-medium tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-surface",
     state.disabled
       ? "cursor-not-allowed text-fg-300 opacity-40"
       : state.selected
         ? "cursor-pointer bg-primary text-(--ui-primary-on) hover:bg-primary/90"
         : state.today
-          ? "cursor-pointer border border-primary bg-primary-50/70 text-primary hover:bg-primary-50"
+          ? "cursor-pointer border border-primary bg-primary-50/70 text-primary-500 hover:bg-primary-50"
           : state.outsideView
-            ? "cursor-pointer text-fg-300 hover:bg-surface-100"
+            ? "cursor-pointer text-fg-500 hover:bg-surface-100"
             : "cursor-pointer text-fg hover:bg-surface-100"
   )
 
@@ -122,7 +122,7 @@ watch(
           :class="
             props.isTodayDisabled
               ? 'text-fg-300 cursor-not-allowed'
-              : 'bg-surface-100 text-fg-700 hover:bg-primary-50 hover:text-primary cursor-pointer'
+              : 'bg-surface-100 text-fg-700 hover:bg-primary-50 hover:text-primary-500 cursor-pointer'
           "
           @click="handleTodayClick"
         >
@@ -205,7 +205,7 @@ watch(
             <date-picker-head-cell
               v-for="day in weekDays"
               :key="day"
-              class="text-fg-400 flex h-7 items-center justify-center text-[11px] font-semibold uppercase"
+              class="text-fg-500 flex h-7 items-center justify-center text-[11px] font-semibold uppercase"
             >
               {{ day }}
             </date-picker-head-cell>

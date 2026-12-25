@@ -80,15 +80,15 @@
   --ui-radius-xl: 16px;
   --ui-radius-2xl: 24px;
 
-  /* Z-index layers */
-  --ui-z-dropdown: 40;
+  /* Z-index layers. Popups open from inside modals, so they sit above every modal layer */
   --ui-z-sticky: 40;
-  --ui-z-popover: 50;
   --ui-z-drawer: 50;
   --ui-z-modal: 60;
   --ui-z-preview: 70;
-  --ui-z-toast: 80;
-  --ui-z-tooltip: 90;
+  --ui-z-dropdown: 80;
+  --ui-z-popover: 80;
+  --ui-z-toast: 9999;
+  --ui-z-tooltip: 10000;
 
   /* Shadows */
   --ui-shadow-1: 0 1px 2px rgba(21, 28, 39, 0.04);

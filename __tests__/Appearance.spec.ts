@@ -7,6 +7,7 @@ import {
   UiAlert,
   UiButton,
   UiCard,
+  type UiColor,
   UiInput,
   UiStatusBadge
 } from "../src"
@@ -48,7 +49,7 @@ describe("Appearance defaults", () => {
     )
     expect(explicit!.classes()).not.toContain("border")
     expect(sibling!.classes()).toContain("bg-(--tone)")
-    expect(wrapper.get("[role=alert] button").attributes("aria-label")).toBe(
+    expect(wrapper.get("[role=status] button").attributes("aria-label")).toBe(
       ru.messages.common.close
     )
     expect(wrapper.getComponent(UiCard).classes()).not.toContain("p-(--ui-card-padding)")
@@ -83,5 +84,12 @@ describe("Appearance defaults", () => {
     expect(wrapper.getComponent(UiAlert).classes()).toEqual(
       expect.arrayContaining(["bg-(--tone)", "[--tone:var(--ui-warning)]"])
     )
+  })
+
+  it("announces only danger alerts as urgent", () => {
+    const roleOf = (color?: UiColor) => mount(UiAlert, { props: { color } }).attributes("role")
+    expect(roleOf("danger")).toBe("alert")
+    const calm: (UiColor | undefined)[] = [undefined, "info", "success", "warning"]
+    expect(calm.map(roleOf)).toEqual(Array(4).fill("status"))
   })
 })

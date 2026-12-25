@@ -1,5 +1,5 @@
 {
-  "name": "pure-ui",
+  "name": "tact-ui",
   "version": "1.0.0",
   "description": "Themeable Vue 3 + Reka UI + Tailwind CSS v4 component library for Vue and Nuxt apps",
   "license": "MIT",
@@ -121,7 +121,7 @@
     "eslint-plugin-prettier": "^5.5.6",
     "eslint-plugin-vue": "^10.10.0",
     "globals": "^17.11.0",
-    "happy-dom": "^20.11.6",
+    "happy-dom": "^21.0.4",
     "prettier": "^3.9.6",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "publint": "^0.3.25",

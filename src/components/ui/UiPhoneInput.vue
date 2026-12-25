@@ -2,9 +2,11 @@
 import { computed, nextTick, onBeforeUnmount, ref, useId } from "vue"
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui"
 import { Check, ChevronDown, Loader2, Search, X } from "@lucide/vue"
+import { useFieldError } from "../../composables/useFieldError"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
+import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
 import type { UiParts } from "../../types"
 import UiIcon from "./UiIcon.vue"
 
@@ -12,11 +14,7 @@ const SEARCH_DEBOUNCE_MS = 300
 const LOAD_MORE_THRESHOLD_PX = 24
 
 const generatedId = useId()
-const container = ref<HTMLElement | null>(null)
 const { messages } = useUiKitConfig()
-const portalTarget = computed(
-  () => container.value?.closest<HTMLElement>("[role=dialog]") ?? undefined
-)
 
 const code = defineModel<T | null>("code", { default: null })
 const number = defineModel<string>("number", { default: "" })
@@ -33,6 +31,8 @@ const props = withDefaults(
     placeholder?: string
     options: T[]
     loading?: boolean
+    /** Shows `options` as they are: the parent filters them in response to `search` */
+    serverFilter?: boolean
     hasMore?: boolean
     disabled?: boolean
     codeError?: string
@@ -48,6 +48,7 @@ const props = withDefaults(
     label: undefined,
     placeholder: undefined,
     loading: false,
+    serverFilter: false,
     hasMore: false,
     disabled: false,
     codeError: undefined,
@@ -69,6 +70,7 @@ let searchTimer: ReturnType<typeof setTimeout> | null = null
 
 const resolvedId = computed(() => props.id ?? generatedId)
 const resolvedError = computed(() => props.numberError || props.codeError || "")
+const { errorId, errorAttrs } = useFieldError(resolvedId, resolvedError)
 
 const dialCodeText = computed(() => {
   const rawDisplay = code.value?.display?.trim()
@@ -84,7 +86,7 @@ const dialCodeText = computed(() => {
 
 const filteredOptions = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
-  if (!q) return props.options
+  if (props.serverFilter || !q) return props.options
   return props.options.filter(
     (opt) => opt.display.toLowerCase().includes(q) || String(opt.value).toLowerCase().includes(q)
   )
@@ -116,6 +118,7 @@ const handleOpenChange = (open: boolean) => {
   searchTimer = null
   isOpen.value = open
   if (open) {
+    initFocusModality()
     if (searchQuery.value) {
       searchQuery.value = ""
       emit("search", "")
@@ -151,10 +154,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div
-    ref="container"
-    :class="part('root', 'flex min-w-0 flex-col gap-1.5')"
-  >
+  <div :class="part('root', 'flex min-w-0 flex-col gap-1.5')">
     <label
       v-if="props.label"
       :class="part('label', 'text-body-sm font-semibold leading-none text-fg-500')"
@@ -203,16 +203,16 @@ onBeforeUnmount(() => {
           </popover-trigger>
 
           <input
+            v-bind="errorAttrs"
             type="tel"
             inputmode="tel"
             autocomplete="tel-national"
             :name="props.numberName"
             :data-testid="props.numberTestId"
-            :aria-invalid="Boolean(resolvedError)"
             :class="
               part(
                 'input',
-                'h-full min-w-0 flex-1 rounded-r-[7px] bg-transparent px-3 text-sm text-fg outline-none placeholder:text-fg-300 disabled:cursor-not-allowed'
+                'h-full min-w-0 flex-1 rounded-r-[7px] bg-transparent px-3 text-sm ios-field-text text-fg outline-none placeholder:text-fg-500 disabled:cursor-not-allowed'
               )
             "
             :value="number"
@@ -224,7 +224,7 @@ onBeforeUnmount(() => {
         </div>
       </popover-anchor>
 
-      <popover-portal :to="portalTarget">
+      <popover-portal>
         <popover-content
           side="bottom"
           align="start"
@@ -232,10 +232,11 @@ onBeforeUnmount(() => {
           :class="
             part(
               'content',
-              'z-70 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-(--ui-input-radius) border border-border-200 bg-surface shadow-3 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95'
+              'z-(--ui-z-popover) w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-(--ui-input-radius) border border-border-200 bg-surface shadow-3 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95'
             )
           "
           :side-offset="4"
+          @close-auto-focus="preventPointerCloseAutoFocus"
         >
           <div class="flex items-center gap-2 border-b border-border-100 px-3 py-2">
             <ui-icon
@@ -245,7 +246,7 @@ onBeforeUnmount(() => {
             />
             <input
               type="text"
-              class="min-w-0 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-fg-300"
+              class="min-w-0 flex-1 bg-transparent text-sm ios-field-text text-fg outline-none placeholder:text-fg-500"
               :value="searchQuery"
               :placeholder="props.searchPlaceholder ?? messages.common.search"
               ref="searchInputRef"
@@ -256,7 +257,7 @@ onBeforeUnmount(() => {
               v-if="searchQuery"
               type="button"
               class="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-xs text-fg-400 hover:bg-surface-100 hover:text-fg"
-              :aria-label="messages.common.close"
+              :aria-label="messages.common.clear"
               @click="clearSearch"
             >
               <ui-icon
@@ -276,7 +277,9 @@ onBeforeUnmount(() => {
                 type="button"
                 class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xs px-2.5 py-2 text-left text-sm transition-colors hover:bg-primary-50"
                 :class="
-                  opt.value === code?.value ? 'bg-primary-50 font-semibold text-primary' : 'text-fg'
+                  opt.value === code?.value
+                    ? 'bg-primary-50 font-semibold text-primary-500'
+                    : 'text-fg'
                 "
                 :key="opt.value"
                 @click="handleSelectCode(opt)"
@@ -293,7 +296,7 @@ onBeforeUnmount(() => {
 
             <div
               v-if="props.loading"
-              class="flex items-center justify-center gap-2 py-3 text-xs text-fg-400"
+              class="flex items-center justify-center gap-2 py-3 text-xs text-fg-500"
             >
               <ui-icon
                 class="animate-spin text-primary"
@@ -305,7 +308,7 @@ onBeforeUnmount(() => {
 
             <p
               v-else-if="filteredOptions.length === 0"
-              class="py-4 text-center text-xs text-fg-400"
+              class="py-4 text-center text-xs text-fg-500"
             >
               {{ messages.common.noResults }}
             </p>
@@ -316,7 +319,8 @@ onBeforeUnmount(() => {
 
     <p
       v-if="resolvedError"
-      :class="part('error', 'text-xs leading-snug text-danger')"
+      :id="errorId"
+      :class="part('error', 'text-xs leading-snug text-danger-ink')"
     >
       {{ resolvedError }}
     </p>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { type ComponentPublicInstance, computed, onMounted, onUpdated, ref } from "vue"
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -9,10 +9,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "reka-ui"
+import { unrefElement } from "@vueuse/core"
 import { Check, MoreVertical } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
+import { ScrollUnderMenu } from "../../lib/scrollUnderMenu"
 import type {
   UiDropdownAlign,
   UiDropdownItem,
@@ -29,7 +31,7 @@ const TRIGGER_SIZE_MAP: Record<UiDropdownSize, string> = {
   lg: "h-(--ui-control-h-lg) aspect-square"
 }
 
-const { components } = useUiKitConfig()
+const { components, messages } = useUiKitConfig()
 const props = withDefaults(
   defineProps<{
     ui?: UiParts<"Dropdown">
@@ -53,7 +55,7 @@ const props = withDefaults(
     minWidthClass: "min-w-40",
     triggerClass: undefined,
     contentClass: "",
-    ariaLabel: "Actions",
+    ariaLabel: undefined,
     testId: undefined
   }
 )
@@ -69,6 +71,20 @@ const emit = defineEmits<{
   select: [value: string]
 }>()
 
+const triggerRef = ref<ComponentPublicInstance | null>(null)
+const slots = defineSlots<{ trigger?: () => unknown }>()
+const isTriggerNamed = ref(Boolean(slots.trigger))
+
+// A label would replace the visible text of the trigger, so the generic one is only for icons
+const detectTriggerName = () => {
+  const trigger = unrefElement(triggerRef)
+  isTriggerNamed.value = Boolean(
+    trigger?.textContent?.trim() || trigger?.querySelector('[aria-label], img[alt]:not([alt=""])')
+  )
+}
+onMounted(detectTriggerName)
+onUpdated(detectTriggerName)
+
 const showCheckColumn = computed(() => props.items.some((item) => item.checked !== undefined))
 
 const itemClass = (color: UiDropdownItemColor | undefined) =>
@@ -76,7 +92,7 @@ const itemClass = (color: UiDropdownItemColor | undefined) =>
     "item",
     "flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-body-sm outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
     color === "danger"
-      ? "text-danger data-highlighted:bg-danger-light"
+      ? "text-danger-ink data-highlighted:bg-danger-light"
       : "text-fg data-highlighted:bg-surface-200"
   )
 
@@ -92,9 +108,10 @@ const handleOpenChange = (open: boolean) => {
 <template>
   <dropdown-menu-root @update:open="handleOpenChange">
     <dropdown-menu-trigger
+      ref="triggerRef"
       :class="part('trigger', resolvedTriggerClass)"
       :disabled="props.disabled"
-      :aria-label="props.ariaLabel"
+      :aria-label="props.ariaLabel ?? (isTriggerNamed ? undefined : messages.common.actions)"
       @click.stop
     >
       <slot name="trigger">
@@ -112,7 +129,7 @@ const handleOpenChange = (open: boolean) => {
         :class="
           part(
             'content',
-            'border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 overflow-hidden rounded-(--ui-dropdown-radius) border p-1 data-[state=closed]:duration-150 data-[state=open]:duration-150',
+            'border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-(--ui-z-dropdown) overflow-hidden rounded-(--ui-dropdown-radius) border p-1 data-[state=closed]:duration-150 data-[state=open]:duration-150',
             props.minWidthClass,
             props.contentClass
           )
@@ -121,10 +138,10 @@ const handleOpenChange = (open: boolean) => {
         :side-offset="props.sideOffset"
         :avoid-collisions="true"
         :collision-padding="12"
-        :body-lock="false"
         @close-auto-focus="preventPointerCloseAutoFocus"
         @click.stop
       >
+        <scroll-under-menu />
         <template
           v-for="item in props.items"
           :key="item.value"
@@ -139,7 +156,7 @@ const handleOpenChange = (open: boolean) => {
             :class="
               part(
                 'label',
-                'text-label-sm text-fg-400 px-2.5 py-1.5 font-semibold tracking-wide uppercase'
+                'text-label-sm text-fg-500 px-2.5 py-1.5 font-semibold tracking-wide uppercase'
               )
             "
           >

@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { defineComponent, h, ref } from "vue"
 import { AppKitProvider, UiButton, useUiKitConfig } from "../src"
 import { en, resolveUiKitLocale, ru, tr, uiKitLocales } from "../src/locales"
@@ -135,5 +135,40 @@ describe("AppKitProvider", () => {
     expect(link.exists()).toBe(true)
     expect(link.attributes("data-to")).toBe("/companies")
     expect(link.text()).toBe("Companies")
+  })
+
+  it("keeps the app mounted when a theme appears or disappears", async () => {
+    const onMounted = vi.fn()
+    const Child = defineComponent({ mounted: onMounted, template: "<input />" })
+    const wrapper = mount(AppKitProvider, { slots: { default: () => h(Child) } })
+    const input = wrapper.get("input").element
+    expect(wrapper.find("[data-ui-scope]").exists()).toBe(false)
+
+    await wrapper.setProps({ accent: "#123456" })
+    expect(wrapper.get("[data-ui-scope]").attributes("style")).toContain("--ui-primary")
+    await wrapper.setProps({ accent: undefined })
+    expect(wrapper.find("[data-ui-scope]").exists()).toBe(false)
+
+    expect(wrapper.get("input").element).toBe(input)
+    expect(onMounted).toHaveBeenCalledTimes(1)
+  })
+
+  it("inherits parent values for options passed as undefined", () => {
+    const Probe = defineComponent({
+      setup: () => ({ theme: useUiKitConfig().theme }),
+      template: "<i>{{ theme.typography.scale }}|{{ theme.typography.headingWeight }}</i>"
+    })
+    const wrapper = mount(AppKitProvider, {
+      props: { typography: { scale: 1.2, headingWeight: 600 } },
+      slots: {
+        default: () =>
+          h(
+            AppKitProvider,
+            { typography: { scale: undefined, headingWeight: 800 } },
+            { default: () => h(Probe) }
+          )
+      }
+    })
+    expect(wrapper.get("i").text()).toBe("1.2|800")
   })
 })

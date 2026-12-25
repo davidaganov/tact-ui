@@ -92,6 +92,25 @@ const handleSelect = (value: string) => {
   emit("update:modelValue", value)
 }
 
+const handleKeydown = (event: KeyboardEvent, index: number) => {
+  const last = props.options.length - 1
+  const isRtl =
+    containerRef.value !== null && getComputedStyle(containerRef.value).direction === "rtl"
+  const forward = isRtl ? "ArrowLeft" : "ArrowRight"
+  const backward = isRtl ? "ArrowRight" : "ArrowLeft"
+
+  let next: number
+  if (event.key === forward) next = index === last ? 0 : index + 1
+  else if (event.key === backward) next = index === 0 ? last : index - 1
+  else if (event.key === "Home") next = 0
+  else if (event.key === "End") next = last
+  else return
+
+  event.preventDefault()
+  tabRefs.value[next]?.focus()
+  handleSelect(props.options[next]!.value)
+}
+
 watch(
   () => [activeIndex.value, props.options.length, props.fullWidth, props.size],
   () => {
@@ -139,6 +158,7 @@ useResizeObserver(containerRef, () => updatePill())
       type="button"
       role="tab"
       :aria-selected="props.modelValue === option.value"
+      :tabindex="idx === activeIndex ? 0 : -1"
       :class="
         cn(
           'relative z-10 flex h-full cursor-pointer items-center gap-1.5 whitespace-nowrap transition-colors duration-200',
@@ -150,6 +170,7 @@ useResizeObserver(containerRef, () => updatePill())
         )
       "
       @click="() => handleSelect(option.value)"
+      @keydown="(event) => handleKeydown(event, idx)"
     >
       <ui-icon
         v-if="option.icon"

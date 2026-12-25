@@ -16,6 +16,9 @@ const current = ref(props.value)
 const formatter = computed(
   () => new Intl.NumberFormat(props.locale ?? kitLocale.value.code, props.format)
 )
+// Frames keep the precision of the values, so that whole numbers do not flash fractions
+const countDecimals = (value: number) => (String(value).split(".")[1] ?? "").length
+
 let frame = 0
 const run = (from: number) => {
   if (frame) cancelAnimationFrame(frame)
@@ -30,9 +33,11 @@ const run = (from: number) => {
   }
   const start = performance.now()
   const duration = props.duration / Math.max(0.25, theme.value.motion?.speed ?? 1)
+  const decimals = Math.min(20, Math.max(countDecimals(from), countDecimals(props.value)))
   const tick = (time: number) => {
     const progress = Math.min(1, Math.max(0, (time - start) / duration))
-    current.value = from + (props.value - from) * (1 - (1 - progress) ** 3)
+    const value = from + (props.value - from) * (1 - (1 - progress) ** 3)
+    current.value = progress < 1 ? Number(value.toFixed(decimals)) : props.value
     if (progress < 1) frame = requestAnimationFrame(tick)
   }
   frame = requestAnimationFrame(tick)

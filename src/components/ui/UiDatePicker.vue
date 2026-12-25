@@ -10,6 +10,7 @@ import {
   DatePickerTrigger
 } from "reka-ui"
 import { Calendar } from "@lucide/vue"
+import { useFieldError } from "../../composables/useFieldError"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -82,6 +83,7 @@ const openDate = computed(() => {
 const placeholderDate = shallowRef<DateValue>(parseSafeDate(model.value) ?? openDate.value)
 
 const resolvedId = computed(() => props.id ?? generatedId)
+const { errorId, errorAttrs } = useFieldError(resolvedId, () => props.error)
 const hasError = computed(() => Boolean(props.error))
 const isInteractive = computed(() => !props.disabled && !props.readonly)
 
@@ -149,7 +151,7 @@ watch(open, (isOpen) => {
         <div :class="part('trigger', triggerBoxClasses)">
           <date-picker-field
             v-slot="{ segments }"
-            class="text-fg flex min-w-0 flex-1 items-center text-sm select-none"
+            class="text-fg ios-field-text flex min-w-0 flex-1 items-center text-sm select-none"
           >
             <template
               v-for="segment in segments"
@@ -164,7 +166,8 @@ watch(open, (isOpen) => {
               </date-picker-input>
               <date-picker-input
                 v-else
-                class="focus:bg-primary-50 focus:text-primary rounded-xs px-0.5 tabular-nums outline-none"
+                v-bind="errorAttrs"
+                class="focus:bg-primary-50 focus:text-primary-500 rounded-xs px-0.5 tabular-nums outline-none"
                 :part="segment.part"
               >
                 {{ segment.value }}
@@ -204,13 +207,12 @@ watch(open, (isOpen) => {
         :class="
           part(
             'content',
-            'border-border-200 bg-surface shadow-2 z-[60] w-80 overflow-hidden rounded-(--ui-dropdown-radius) border p-3'
+            'border-border-200 bg-surface shadow-2 z-(--ui-z-popover) w-80 overflow-hidden rounded-(--ui-dropdown-radius) border p-3'
           )
         "
         :side-offset="6"
         :collision-padding="16"
         :avoid-collisions="true"
-        :body-lock="false"
         @close-auto-focus="preventPointerCloseAutoFocus"
       >
         <ui-date-picker-grid
@@ -225,7 +227,8 @@ watch(open, (isOpen) => {
 
     <p
       v-if="hasError"
-      :class="part('error', 'text-danger text-xs leading-snug')"
+      :id="errorId"
+      :class="part('error', 'text-danger-ink text-xs leading-snug')"
     >
       {{ props.error }}
     </p>

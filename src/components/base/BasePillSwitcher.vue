@@ -57,8 +57,8 @@ const options = computed<PillGroupOption[]>(() =>
   props.items.map((item) => (typeof item === "string" ? { value: item, label: item } : item))
 )
 
-const resolvedEnableLabel = computed(() => props.enableLabel ?? "Enable")
-const resolvedDisableLabel = computed(() => props.disableLabel ?? "Disable")
+const resolvedEnableLabel = computed(() => props.enableLabel ?? messages.value.common.enable)
+const resolvedDisableLabel = computed(() => props.disableLabel ?? messages.value.common.disable)
 const resolvedDeleteLabel = computed(() => props.deleteLabel ?? messages.value.media.remove)
 
 const inSet = (source: ReadonlySet<string> | readonly string[] | undefined, value: string) => {

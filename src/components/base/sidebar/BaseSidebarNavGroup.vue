@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ChevronDown } from "@lucide/vue"
+import { useUiKitConfig } from "../../../composables/useUiKitConfig"
 import SkeletonLine from "../../skeleton/SkeletonLine.vue"
 import UiButton from "../../ui/UiButton.vue"
 import UiIcon from "../../ui/UiIcon.vue"
@@ -18,12 +19,14 @@ const props = withDefaults(
   }>(),
   {
     loading: false,
-    filterPlaceholder: "Filter...",
+    filterPlaceholder: undefined,
     hiddenCount: 0,
-    showMoreLabel: "Show more",
+    showMoreLabel: undefined,
     showFilter: true
   }
 )
+
+const { messages } = useUiKitConfig()
 
 const open = defineModel<boolean>("open", { default: false })
 const filter = defineModel<string>("filter", { default: "" })
@@ -74,14 +77,16 @@ const handleShowMore = () => {
     <div
       class="sidebar-collapse mt-0.5"
       :class="{ 'sidebar-collapse--open': open }"
+      :inert="!open"
     >
       <div class="sidebar-collapse__inner">
         <div class="flex flex-col gap-0.5 pt-0.5 pb-1 pl-2">
           <base-search-field
             v-if="props.showFilter && (!props.loading || props.count > 0)"
             v-model="filter"
-            class="mb-1 [&_input]:h-8 [&_input]:text-xs"
-            :placeholder="props.filterPlaceholder"
+            class="mb-1"
+            input-class="h-8 text-xs"
+            :placeholder="props.filterPlaceholder ?? messages.common.filter"
           />
 
           <div
@@ -105,7 +110,7 @@ const handleShowMore = () => {
             class="text-fg-500 mt-0.5 w-full justify-start"
             @click="handleShowMore"
           >
-            {{ props.showMoreLabel }} ({{ props.hiddenCount }})
+            {{ props.showMoreLabel ?? messages.common.showMore }} ({{ props.hiddenCount }})
           </ui-button>
         </div>
       </div>

@@ -34,11 +34,11 @@ const handleClose = () => {
     </transition>
 
     <aside
-      class="border-border-200 bg-surface fixed left-0 z-30 flex flex-col border-r transition-transform"
+      class="border-border-200 bg-surface fixed left-0 z-30 flex flex-col border-r transition-[translate,visibility]"
       :class="[
         props.widthClass,
         props.topOffsetClass,
-        props.open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        props.open ? 'translate-x-0' : 'invisible -translate-x-full lg:visible lg:translate-x-0'
       ]"
       :data-testid="props.testId"
     >

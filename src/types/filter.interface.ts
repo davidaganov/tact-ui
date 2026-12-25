@@ -15,6 +15,11 @@ export interface FilterFieldDefinition {
   placeholder?: string
   searchPlaceholder?: string
   optionsLoading?: boolean
+  /**
+   * `search-select` only: show `options` as they are, because the parent filters them in response
+   * to `field-search`. Enabled by default for fields that define `optionsLoading`.
+   */
+  serverFilter?: boolean
   min?: string
   max?: string
   minKey?: string

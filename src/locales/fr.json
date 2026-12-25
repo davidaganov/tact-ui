@@ -1,6 +1,8 @@
 {
   "common": {
+    "back": "Retour",
     "close": "Fermer",
+    "clear": "Effacer",
     "cancel": "Annuler",
     "confirm": "Confirmer",
     "apply": "Appliquer",
@@ -24,11 +26,22 @@
     "today": "Aujourd’hui",
     "closeConfirmTitle": "Confirmer la fermeture",
     "closeConfirmText": "Voulez-vous vraiment fermer ? Les modifications non enregistrées seront perdues.",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "actions": "Actions",
+    "enable": "Activer",
+    "disable": "Désactiver",
+    "filter": "Filtrer…",
+    "showMore": "Afficher plus",
+    "toggleSubmenu": "Afficher ou masquer le sous-menu",
+    "breadcrumb": "Fil d’Ariane",
+    "panel": "Panneau",
+    "hexColor": "Couleur hexadécimale",
+    "digit": "Chiffre {index} sur {count}"
   },
   "avatar": {
     "change": "Modifier l’avatar",
-    "view": "Avatar"
+    "view": "Avatar",
+    "alt": "Avatar de l’utilisateur"
   },
   "media": {
     "add": "Ajouter",
@@ -39,7 +52,8 @@
     "closePreview": "Fermer l’aperçu",
     "clickToUndo": "Cliquez pour annuler",
     "imageManager": "Gestionnaire d’images",
-    "selectedImages": "Images sélectionnées"
+    "selectedImages": "Images sélectionnées",
+    "maxFiles": "Nombre maximal de fichiers : {max}"
   },
   "dateRange": {
     "selectDate": "Sélectionner une date",

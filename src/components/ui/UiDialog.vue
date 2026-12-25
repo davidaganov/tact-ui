@@ -1,9 +1,17 @@
 <script setup lang="ts">
-import { normalizeClass, ref, useAttrs } from "vue"
-import { DialogContent, DialogOverlay, DialogPortal, DialogRoot } from "reka-ui"
+import { defineComponent, normalizeClass, onBeforeUnmount, onMounted, ref, useAttrs } from "vue"
+import {
+  DialogContent,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  injectDialogRootContext
+} from "reka-ui"
 import { useDocumentScrollLock } from "../../composables/useDocumentScrollLock"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
+import { hasOpenPopup } from "../../lib/openPopup"
+import { isToastInteraction } from "../../lib/toastRegion"
 import type { UiParts } from "../../types"
 
 defineOptions({ inheritAttrs: false })
@@ -23,7 +31,7 @@ const props = withDefaults(
     ui: undefined,
     maxWidth: undefined,
     backdrop: undefined,
-    zIndex: "z-[60]",
+    zIndex: "z-(--ui-z-modal)",
     customClass: "",
     preventOpenAutoFocus: false,
     persistent: false,
@@ -39,12 +47,28 @@ useDocumentScrollLock(open)
 const { components } = useUiKitConfig()
 const attrs = useAttrs()
 const contentElRef = ref<HTMLElement | null>(null)
+const describedBy = ref<string>()
+
+// Reka UI refers to a description even when the dialog has none and then warns about it.
+// The dialog is linked to a `DialogDescription` only if the slot has rendered one.
+const DescriptionLink = defineComponent({
+  setup() {
+    const { descriptionId } = injectDialogRootContext()
+    onMounted(() => {
+      describedBy.value = document.getElementById(descriptionId) ? descriptionId : undefined
+    })
+    onBeforeUnmount(() => {
+      describedBy.value = undefined
+    })
+    return () => null
+  }
+})
 
 const getContentAttrs = () => {
   const { class: contentClass, ...contentAttrs } = attrs
   return {
     "data-ui-panel": "dialog",
-    "aria-describedby": undefined,
+    "aria-describedby": describedBy.value,
     ...contentAttrs,
     "data-testid": props.testId ?? contentAttrs["data-testid"],
     class: part(
@@ -60,6 +84,10 @@ const getContentAttrs = () => {
 
 const handleDismiss = (event: Event) => {
   if (props.persistent) event.preventDefault()
+}
+
+const handleInteractOutside = (event: Event) => {
+  if (props.persistent || hasOpenPopup() || isToastInteraction(event)) event.preventDefault()
 }
 
 const handleOpenAutoFocus = (event: Event) => {
@@ -87,13 +115,14 @@ const handleOpenAutoFocus = (event: Event) => {
         as-child
         @open-auto-focus="handleOpenAutoFocus"
         @escape-key-down="handleDismiss"
-        @interact-outside="handleDismiss"
+        @interact-outside="handleInteractOutside"
       >
         <div
           ref="contentElRef"
           tabindex="-1"
           v-bind="getContentAttrs()"
         >
+          <description-link />
           <slot />
         </div>
       </dialog-content>

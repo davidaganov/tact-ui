@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, type HTMLAttributes } from "vue"
 import { SliderRange, SliderRoot, SliderThumb, SliderTrack } from "reka-ui"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import type { UiParts } from "../../types"
 
@@ -65,11 +66,13 @@ const sliderValue = computed<number[]>({
   }
 })
 
-const thumbLabels = computed(() =>
-  props.mode === "single"
-    ? [props.label]
-    : [props.minLabel ?? `${props.label} minimum`, props.maxLabel ?? `${props.label} maximum`]
-)
+const { messages } = useUiKitConfig()
+
+const thumbLabels = computed(() => {
+  if (props.mode === "single") return [props.label]
+  const { min, max } = messages.value.common
+  return [props.minLabel ?? `${props.label} ${min}`, props.maxLabel ?? `${props.label} ${max}`]
+})
 
 const handleValueCommit = (values: number[]) => {
   const lowerValue = values[0]

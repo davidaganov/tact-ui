@@ -59,6 +59,7 @@ const handleClear = () => {
     <ui-input
       v-model="model"
       :class="inputClasses"
+      :aria-label="resolvedPlaceholder"
       :placeholder="resolvedPlaceholder"
       :size="props.size"
     />
@@ -67,7 +68,7 @@ const handleClear = () => {
       v-if="model"
       type="button"
       class="text-fg-500 hover:text-fg absolute right-2 flex cursor-pointer items-center justify-center rounded-full p-0.5 transition-colors"
-      :aria-label="messages.common.close"
+      :aria-label="messages.common.clear"
       @click="handleClear"
     >
       <ui-icon
