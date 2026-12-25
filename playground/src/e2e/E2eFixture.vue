@@ -74,6 +74,11 @@ const picture =
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="120"><rect width="180" height="120" fill="#7658ba"/></svg>'
   )
+const scrollLayouts = {
+  column: "flex flex-col",
+  row: "flex",
+  grid: "grid grid-rows-[auto_1fr]"
+}
 const pictures = ["a", "b"].map((name) => ({ name: `${name}.svg`, url: picture }))
 
 const open = ref(scenario !== "page")
@@ -404,6 +409,24 @@ onMounted(() => {
             Line {{ line }}
           </p>
         </ui-scroll-block>
+      </template>
+
+      <template v-else-if="scenario === 'scroll-layouts'">
+        <div
+          v-for="(layout, name) in scrollLayouts"
+          :key="name"
+          :data-testid="name"
+          class="h-40 w-60"
+          :class="layout"
+        >
+          <p>Title</p>
+          <ui-scroll-block
+            class="flex-1"
+            orientation="both"
+          >
+            <div class="size-240" />
+          </ui-scroll-block>
+        </div>
       </template>
 
       <base-drawer

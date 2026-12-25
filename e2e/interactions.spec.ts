@@ -337,6 +337,26 @@ test.describe("cards, images and scrolling", () => {
     await page.getByRole("button", { name: "Scroll down" }).click()
     await expect(page.getByText("Line 60", { exact: true })).toBeInViewport()
   })
+
+  test("a scroll block fits into flex and grid layouts and scrolls there", async ({ page }) => {
+    await openCase(page, "scroll-layouts")
+    for (const layout of ["column", "row", "grid"]) {
+      const sizes = await page.getByTestId(layout).evaluate((frame) => {
+        const viewport = frame.querySelector("[data-reka-scroll-area-viewport]")!
+        return {
+          sticksOut: [
+            frame.scrollWidth - frame.clientWidth,
+            frame.scrollHeight - frame.clientHeight
+          ],
+          scrolls: [
+            viewport.scrollWidth > viewport.clientWidth,
+            viewport.scrollHeight > viewport.clientHeight
+          ]
+        }
+      })
+      expect(sizes, layout).toEqual({ sticksOut: [0, 0], scrolls: [true, true] })
+    }
+  })
 })
 
 // Colours are measured after the opening animation. `Animation.finished` is not enough: it rejects
