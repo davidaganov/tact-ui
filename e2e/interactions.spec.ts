@@ -302,10 +302,10 @@ test.describe("cards, images and scrolling", () => {
   })
 })
 
-const findViolations = async (page: Page, options: axe.RunOptions) => {
-  // Colours are measured after the opening animation. `Animation.finished` is not enough: it rejects
-  // when the animation is cancelled, for example by a transition that starts over.
-  await page.waitForFunction(() =>
+// Colours are measured after the opening animation. `Animation.finished` is not enough: it rejects
+// when the animation is cancelled, for example by a transition that starts over.
+const finishAnimations = (page: Page) =>
+  page.waitForFunction(() =>
     document
       .getAnimations()
       .every(
@@ -313,14 +313,30 @@ const findViolations = async (page: Page, options: axe.RunOptions) => {
           playState !== "running" || effect?.getComputedTiming().iterations === Infinity
       )
   )
+
+const runAxe = async (page: Page, options: axe.RunOptions) => {
+  await finishAnimations(page)
   await page.addScriptTag({ content: axe.source })
   return page.evaluate(async (runOptions) => {
     const engine = (window as Window & { axe?: typeof axe }).axe!
-    const { violations } = await engine.run(document, runOptions)
-    return violations.flatMap(({ id, nodes }) =>
-      nodes.map(({ html, any }) => `${id}: ${any[0]?.data?.contrastRatio ?? ""} ${html}`)
+    const { violations, incomplete } = await engine.run(document, runOptions)
+    const [failed, skipped] = [violations, incomplete].map((results) =>
+      results.flatMap(({ id, nodes }) =>
+        nodes.map(({ html, any }) => `${id}: ${any[0]?.data?.contrastRatio ?? ""} ${html}`)
+      )
     )
+    return { failed: failed!, skipped: skipped! }
   }, options)
+}
+
+const findViolations = async (page: Page, options: axe.RunOptions) =>
+  (await runAxe(page, options)).failed
+
+const findUnreadableText = async (page: Page) => {
+  // axe skips text on a texture without a word, so there must be neither textures nor skipped text
+  await page.addStyleTag({ content: ".ui-background { background-image: none !important }" })
+  const { failed, skipped } = await runAxe(page, { runOnly: ["color-contrast"] })
+  return [...failed, ...skipped]
 }
 
 test.describe("accessibility", () => {
@@ -355,9 +371,15 @@ test.describe("accessibility", () => {
       test.setTimeout(60_000)
       for (const preset of PRESETS) {
         await openCase(page, "gallery", { preset, scheme })
-        const violations = await findViolations(page, { runOnly: ["color-contrast"] })
-        expect(violations, preset).toEqual([])
+        expect(await findUnreadableText(page), preset).toEqual([])
       }
+    })
+
+    test(`every component is readable in the ${scheme} theme`, async ({ page }) => {
+      test.setTimeout(60_000)
+      await openCase(page, "catalog", { scheme })
+      await expect(page.locator("section[data-component]")).not.toHaveCount(0)
+      expect(await findUnreadableText(page)).toEqual([])
     })
   }
 })

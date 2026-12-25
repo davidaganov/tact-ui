@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue"
+import { computed, defineAsyncComponent, onMounted, ref } from "vue"
 import { DialogDescription, DialogTitle } from "reka-ui"
 import { Trash2 } from "@lucide/vue"
 import {
@@ -16,6 +16,7 @@ import {
   BaseToastContainer,
   type FilterFieldDefinition,
   type FilterValues,
+  resolveUiTheme,
   type SortValue,
   UiAlert,
   UiButton,
@@ -41,6 +42,8 @@ import {
   useToast
 } from "../../../src"
 import PlaygroundCommandPalette from "../components/PlaygroundCommandPalette.vue"
+
+const CatalogFixture = defineAsyncComponent(() => import("./CatalogFixture.vue"))
 
 const uiPresetNames = Object.keys(uiPresets) as UiPreset[]
 
@@ -280,6 +283,12 @@ onMounted(() => {
         </header>
         <ui-dialog v-model="open"><dialog-title>Page dialog</dialog-title></ui-dialog>
       </div>
+
+      <catalog-fixture
+        v-else-if="scenario === 'catalog'"
+        :theme="resolveUiTheme({ preset })"
+        :dark="scheme === 'dark'"
+      />
 
       <div
         v-else-if="scenario === 'gallery'"
