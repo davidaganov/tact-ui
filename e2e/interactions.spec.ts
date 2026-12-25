@@ -23,9 +23,11 @@ const events = (page: Page) => page.getByTestId("events")
 const popper = (page: Page) => page.locator("[data-reka-popper-content-wrapper]")
 
 const openPopup = async (page: Page, popup: string) => {
-  const buttons = page.getByTestId("dialog").locator('button:not([aria-label="Clear"])')
+  const buttons = page.getByTestId("fields").locator('button:not([aria-label="Clear"])')
   await (popup === "UiSelect" ? buttons.first() : buttons.last()).click()
   await expect(popper(page)).toBeVisible()
+  // Reka UI starts to listen for clicks outside in the next task
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)))
 }
 
 const isOnTop = (element: Locator) =>
@@ -38,14 +40,29 @@ const styleOf = (element: Locator, property: "boxShadow" | "opacity" | "zIndex")
 
 test.describe("overlays", () => {
   for (const popup of POPUPS) {
-    test(`${popup} opens above the dialog it belongs to`, async ({ page }) => {
+    test(`${popup} opens above its dialog and closes without it`, async ({ page }) => {
       await openCase(page, "dialog", { popup })
       await openPopup(page, popup)
       await expect.poll(() => isOnTop(popper(page))).toBe(true)
       const dialog = page.getByTestId("dialog")
       expect(await dialog.evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0)
+
+      await page.mouse.click(20, 700)
+      await expect(popper(page)).toBeHidden()
+      await expect(dialog).toBeVisible()
     })
   }
+
+  test("a click that closes a popup keeps the drawer open", async ({ page }) => {
+    test.setTimeout(60_000)
+    for (const popup of POPUPS) {
+      await openCase(page, "dialog", { popup, surface: "drawer" })
+      await openPopup(page, popup)
+      await page.mouse.click(300, 700)
+      await expect(popper(page), popup).toBeHidden()
+      await expect(page.getByTestId("dialog"), popup).toBeVisible()
+    }
+  })
 
   test("the page behind a dialog stays in place", async ({ page }) => {
     await openCase(page, "page")

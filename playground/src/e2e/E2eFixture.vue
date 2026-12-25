@@ -90,6 +90,7 @@ const events = ref<string[]>([])
 const liveError = computed(() =>
   text.value && text.value.length < 5 ? "Enter at least 5 characters" : ""
 )
+const isDrawer = params.get("surface") === "drawer"
 const isPopup = (name: string) => popup === null || popup === name
 const report = (event: string) => {
   events.value.push(event)
@@ -113,17 +114,24 @@ onMounted(() => {
     <main class="bg-background text-fg min-h-screen p-6">
       <output data-testid="events">{{ events.join(",") }}</output>
 
-      <ui-dialog
+      <component
+        v-bind="
+          isDrawer
+            ? { title: 'Edit project', 'data-testid': 'dialog' }
+            : { maxWidth: 'max-w-lg', testId: 'dialog' }
+        "
+        :is="isDrawer ? BaseDrawer : UiDialog"
         v-if="scenario === 'dialog' || scenario === 'toasts'"
         v-model="open"
-        max-width="max-w-lg"
-        test-id="dialog"
       >
-        <dialog-title>Edit project</dialog-title>
-        <dialog-description>All fields are optional</dialog-description>
+        <template v-if="!isDrawer">
+          <dialog-title>Edit project</dialog-title>
+          <dialog-description>All fields are optional</dialog-description>
+        </template>
         <div
           v-if="scenario === 'dialog'"
           class="space-y-3 pt-4"
+          data-testid="fields"
         >
           <ui-select
             v-if="isPopup('UiSelect')"
@@ -183,7 +191,7 @@ onMounted(() => {
             title="Delete the project"
           />
         </div>
-      </ui-dialog>
+      </component>
       <base-toast-container v-if="scenario === 'toasts'" />
 
       <div

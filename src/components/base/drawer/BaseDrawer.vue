@@ -5,6 +5,7 @@ import { useMediaQuery } from "@vueuse/core"
 import { useDocumentScrollLock } from "../../../composables/useDocumentScrollLock"
 import { useDrawerSwipeClose } from "../../../composables/useDrawerSwipeClose"
 import { useUiKitConfig } from "../../../composables/useUiKitConfig"
+import { hasOpenPopup } from "../../../lib/openPopup"
 import { isToastInteraction } from "../../../lib/toastRegion"
 import BaseConfirmDialog from "../dialog/BaseConfirmDialog.vue"
 import BaseDrawerHeader from "./BaseDrawerHeader.vue"
@@ -123,15 +124,7 @@ const contentAttrs = (attrs: Record<string, unknown>) =>
   props.description ? attrs : { "aria-describedby": undefined, ...attrs }
 
 const handleInteractOutside = (event: Event) => {
-  if (typeof document === "undefined") return
-  const openDialogs = document.querySelectorAll('[role="dialog"][data-state="open"]')
-  const hasNestedDialog = Array.from(openDialogs).some(
-    (el) => el !== dialogContentRef.value && !dialogContentRef.value?.contains(el)
-  )
-
-  if (hasNestedDialog || isToastInteraction(event)) {
-    event.preventDefault()
-  }
+  if (hasOpenPopup() || isToastInteraction(event)) event.preventDefault()
 }
 
 watch(open, (isOpen) => {

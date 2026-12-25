@@ -10,6 +10,7 @@ import {
 import { useDocumentScrollLock } from "../../composables/useDocumentScrollLock"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
+import { hasOpenPopup } from "../../lib/openPopup"
 import { isToastInteraction } from "../../lib/toastRegion"
 import type { UiParts } from "../../types"
 
@@ -86,7 +87,7 @@ const handleDismiss = (event: Event) => {
 }
 
 const handleInteractOutside = (event: Event) => {
-  if (props.persistent || isToastInteraction(event)) event.preventDefault()
+  if (props.persistent || hasOpenPopup() || isToastInteraction(event)) event.preventDefault()
 }
 
 const handleOpenAutoFocus = (event: Event) => {
