@@ -2,6 +2,14 @@
 
 All notable changes to **tact-ui** are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- **`UiScrollBlock`:** scrolls again inside flex and grid layouts.
+- **`tact-ui/nuxt`:** components can be imported from `#components`, the `tactUi` options in `nuxt.config.ts` are read, and a component of the app wins over a library component with the same name.
+- **`BaseDrawer`:** slides out of the screen completely when it closes.
+
 ## [1.0.0] - 2026-12-25
 
 ### Added
