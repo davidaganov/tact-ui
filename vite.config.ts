@@ -37,7 +37,12 @@ export default defineConfig({
       output: {
         preserveModules: true,
         preserveModulesRoot: "src",
-        entryFileNames: "[name].js",
+        // The script and the styles of a component are modules of their own. They get names of their
+        // own too, so that the component itself is `UiButton.vue.js` and not `UiButton2.vue.js`.
+        entryFileNames: ({ facadeModuleId }) => {
+          const part = facadeModuleId?.match(/\?vue&type=(\w+)/)?.[1]
+          return part ? `[name].${part}.js` : "[name].js"
+        },
         assetFileNames: (assetInfo) => {
           if (assetInfo.names?.some((name) => name.endsWith(".css"))) {
             return "styles/components.css"
