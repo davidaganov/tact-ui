@@ -5,11 +5,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/davidaganov/pure-ui.git"
+    "url": "git+https://github.com/davidaganov/tact-ui.git"
   },
-  "homepage": "https://github.com/davidaganov/pure-ui#readme",
+  "homepage": "https://github.com/davidaganov/tact-ui#readme",
   "bugs": {
-    "url": "https://github.com/davidaganov/pure-ui/issues"
+    "url": "https://github.com/davidaganov/tact-ui/issues"
   },
   "keywords": [
     "vue",
@@ -59,6 +59,7 @@
     "./tokens.json": "./tokens.json"
   },
   "scripts": {
+    "prepare": "node scripts/install-hooks.mjs",
     "prepack": "pnpm build",
     "dev": "vite --config playground/vite.config.ts",
     "build": "pnpm build:lib && pnpm build:styles && pnpm build:types && pnpm build:ai",
