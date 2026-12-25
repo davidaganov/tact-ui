@@ -32,6 +32,7 @@ jobs:
       - run: pnpm format:check
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm build:playground
       - name: Check that the generated docs are committed
         run: git diff --exit-code -- llms.txt llms-full.txt tokens.json
       - run: pnpm check:pkg
