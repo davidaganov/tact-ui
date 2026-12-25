@@ -2,7 +2,12 @@
   "name": "tact-ui",
   "version": "1.0.0",
   "description": "Themeable Vue 3 + Reka UI + Tailwind CSS v4 component library for Vue and Nuxt apps",
+  "author": "David Aganov <davidaganov21@gmail.com>",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/davidaganov/tact-ui.git"
@@ -50,6 +55,14 @@
     "./locales": {
       "types": "./dist/locales/index.d.ts",
       "import": "./dist/locales/index.js"
+    },
+    "./nuxt": {
+      "types": "./dist/nuxt/index.d.ts",
+      "import": "./dist/nuxt/index.js"
+    },
+    "./nuxt/toast-plugin": {
+      "types": "./dist/nuxt/toast.plugin.d.ts",
+      "import": "./dist/nuxt/toast.plugin.js"
     },
     "./tokens.css": "./dist/styles/tokens.css",
     "./theme.css": "./dist/styles/theme.css",

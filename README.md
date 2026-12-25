@@ -29,7 +29,19 @@ Import the theme once in your Tailwind CSS v4 entry (after `@import "tailwindcss
 
 ## Quick Start
 
-Register toasts once per Vue app (in Nuxt, do this inside a plugin so SSR requests never share state):
+### Nuxt 3 / 4
+
+Add the built-in module in `nuxt.config.ts` to auto-import all components, composables, and the SSR-safe toast plugin:
+
+```ts
+export default defineNuxtConfig({
+  modules: ["tact-ui/nuxt"]
+})
+```
+
+### Vue 3 (Vite)
+
+Register toasts once per Vue app:
 
 ```ts
 import { createToast } from "tact-ui"
