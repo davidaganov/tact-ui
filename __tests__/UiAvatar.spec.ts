@@ -1,8 +1,19 @@
-import { mount } from "@vue/test-utils"
-import { describe, expect, it } from "vitest"
-import { h } from "vue"
+import { flushPromises, mount } from "@vue/test-utils"
+import { describe, expect, it, vi } from "vitest"
+import { h, nextTick } from "vue"
+import { AvatarImage } from "reka-ui"
 import { AppKitProvider, UiAvatar } from "../src"
-import { ru } from "../src/locales"
+import { en, ru } from "../src/locales"
+
+const dialogHandlers = vi.hoisted(() => [] as ((files: Pick<FileList, "item">) => void)[])
+
+vi.mock("@vueuse/core", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useFileDialog: () => ({
+    open: vi.fn(),
+    onChange: (handler: (files: Pick<FileList, "item">) => void) => dialogHandlers.push(handler)
+  })
+}))
 
 describe("UiAvatar", () => {
   it("renders fallback content and emits click in click mode", async () => {
@@ -46,5 +57,32 @@ describe("UiAvatar", () => {
       props: { changeLabel: "Upload photo" }
     })
     expect(overridden.find("button").attributes("aria-label")).toBe("Upload photo")
+  })
+
+  it("keeps showing the current image until the source changes", async () => {
+    const wrapper = mount(UiAvatar, { props: { src: "/old.png" } })
+    const skeleton = () => wrapper.find(".skeleton-shimmer").exists()
+    await flushPromises()
+    expect(skeleton()).toBe(true)
+
+    wrapper.findComponent(AvatarImage).vm.$emit("loadingStatusChange", "loaded")
+    await nextTick()
+    expect(skeleton()).toBe(false)
+
+    // The upload fails: the parent never changes `src`
+    const file = new File(["x"], "new.png", { type: "image/png" })
+    dialogHandlers.at(-1)!({ item: () => file })
+    expect(wrapper.emitted("upload")).toHaveLength(1)
+    await wrapper.setProps({ isUploading: true })
+    await wrapper.setProps({ isUploading: false })
+    expect(skeleton()).toBe(false)
+
+    await wrapper.setProps({ src: "/new.png" })
+    expect(skeleton()).toBe(true)
+  })
+
+  it("is labelled by what a click does", () => {
+    const view = mount(UiAvatar, { props: { actionMode: "click" } })
+    expect(view.get("button").attributes("aria-label")).toBe(en.messages.avatar.view)
   })
 })

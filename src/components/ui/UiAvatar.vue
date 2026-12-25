@@ -55,22 +55,16 @@ const imageLoadError = ref(false)
 
 const hoverIcon = computed(() => (props.actionMode === "click" && props.src ? Eye : Camera))
 
-const resolvedChangeLabel = computed(() => props.changeLabel ?? messages.value.avatar.change)
-
-const resolvedCompactLabel = computed(() =>
+const actionLabel = computed(() =>
   props.actionMode === "click"
     ? (props.viewLabel ?? messages.value.avatar.view)
-    : resolvedChangeLabel.value
+    : (props.changeLabel ?? messages.value.avatar.change)
 )
 
-const handleImageLoad = () => {
-  isImageLoaded.value = true
-  imageLoadError.value = false
-}
-
-const handleImageError = () => {
-  imageLoadError.value = true
-  isImageLoaded.value = true
+// Not the native `load` event: a server-rendered image may finish loading before hydration
+const handleLoadingStatus = (status: "idle" | "loading" | "loaded" | "error") => {
+  isImageLoaded.value = status === "loaded"
+  imageLoadError.value = status === "error"
 }
 
 const handleOpen = (event: MouseEvent) => {
@@ -85,8 +79,7 @@ onChange((files) => {
   const file = files?.item(0)
   if (!file || !file.type.startsWith("image/")) return
 
-  imageLoadError.value = false
-  isImageLoaded.value = false
+  // The current image stays until `src` changes: the upload may fail
   emit("upload", file)
 })
 
@@ -106,8 +99,8 @@ watch(
       type="button"
       class="group bg-primary-100 ring-border-200 focus-visible:ring-primary relative shrink-0 cursor-pointer overflow-hidden rounded-(--ui-avatar-radius) ring-1 transition-opacity outline-none focus-visible:ring-2"
       :class="part('root', props.sizeClass)"
-      :aria-label="resolvedChangeLabel"
-      :title="resolvedChangeLabel"
+      :aria-label="actionLabel"
+      :title="actionLabel"
       @click="handleOpen"
     >
       <avatar-root class="block size-full rounded-(--ui-avatar-radius)">
@@ -132,8 +125,7 @@ watch(
           :class="part('image', 'size-full object-cover')"
           :src="props.src"
           :alt="props.alt"
-          @load="handleImageLoad"
-          @error="handleImageError"
+          @loading-status-change="handleLoadingStatus"
         />
 
         <avatar-fallback
@@ -171,8 +163,8 @@ watch(
       v-else
       type="button"
       class="group bg-primary focus-visible:ring-primary relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-(--ui-avatar-radius) text-xs font-bold text-(--ui-primary-on) transition-colors outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-offset-2"
-      :aria-label="resolvedCompactLabel"
-      :title="resolvedCompactLabel"
+      :aria-label="actionLabel"
+      :title="actionLabel"
       @click="handleOpen"
     >
       <avatar-root class="flex size-full items-center justify-center">
@@ -192,8 +184,7 @@ watch(
           :class="part('image', 'size-full object-cover')"
           :src="props.src"
           :alt="props.alt"
-          @load="handleImageLoad"
-          @error="handleImageError"
+          @loading-status-change="handleLoadingStatus"
         />
 
         <avatar-fallback
