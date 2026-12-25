@@ -1,4 +1,4 @@
-import { mount } from "@vue/test-utils"
+import { flushPromises, mount } from "@vue/test-utils"
 import { describe, expect, it, vi } from "vitest"
 import { h, nextTick } from "vue"
 import { AppKitProvider, BaseConfirmDialog } from "../src"
@@ -27,11 +27,11 @@ describe("BaseConfirmDialog", () => {
     await nextTick()
     expect(document.body.textContent).toContain("Delete record?")
     expect(document.body.textContent).toContain("This cannot be undone.")
-    expect(document.body.textContent).toContain("Закрыть")
+    expect(document.body.textContent).toContain("Подтвердить")
     expect(document.body.textContent).toContain("Отмена")
 
     const confirmBtn = Array.from(document.body.querySelectorAll("button")).find(
-      (btn) => btn.textContent?.trim() === "Закрыть"
+      (btn) => btn.textContent?.trim() === "Подтвердить"
     )
     expect(confirmBtn).toBeDefined()
     confirmBtn!.click()
@@ -66,6 +66,18 @@ describe("BaseConfirmDialog", () => {
 
     expect(onConfirm).toHaveBeenCalledTimes(1)
     expect(onUpdate).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it("is described by its subtitle", async () => {
+    const wrapper = mount(BaseConfirmDialog, {
+      attachTo: document.body,
+      props: { modelValue: true, title: "Delete?", subtitle: "This cannot be undone." }
+    })
+    await flushPromises()
+    const dialog = document.body.querySelector('[role="dialog"]')!
+    const description = document.getElementById(dialog.getAttribute("aria-describedby") ?? "")
+    expect(description?.textContent).toContain("This cannot be undone.")
     wrapper.unmount()
   })
 })

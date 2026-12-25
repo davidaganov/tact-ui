@@ -1,5 +1,5 @@
-import { mount } from "@vue/test-utils"
-import { describe, expect, it } from "vitest"
+import { flushPromises, mount } from "@vue/test-utils"
+import { describe, expect, it, vi } from "vitest"
 import { h, nextTick } from "vue"
 import { DialogTitle } from "reka-ui"
 import { UiDialog } from "../src"
@@ -48,6 +48,21 @@ describe("UiDialog", () => {
     expect(dialog?.classList.contains("max-w-xl")).toBe(true)
     expect(dialog?.classList.contains("max-w-lg")).toBe(false)
     expect(dialog?.classList.contains("max-w-md")).toBe(false)
+    wrapper.unmount()
+  })
+
+  it("does not refer to a missing description", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const wrapper = mount(UiDialog, {
+      props: { modelValue: true, testId: "plain" },
+      slots: { default: () => h(DialogTitle, null, { default: () => "Dialog title" }) },
+      attachTo: document.body
+    })
+    await flushPromises()
+    const dialog = document.body.querySelector('[data-testid="plain"]')!
+    expect(dialog.hasAttribute("aria-describedby")).toBe(false)
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
     wrapper.unmount()
   })
 })

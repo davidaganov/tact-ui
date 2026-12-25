@@ -6,6 +6,7 @@ export type DeepPartial<T> = {
 
 export interface UiKitMessages {
   common: {
+    back: string
     close: string
     clear: string
     cancel: string

@@ -1,6 +1,12 @@
 <script setup lang="ts">
-import { normalizeClass, ref, useAttrs } from "vue"
-import { DialogContent, DialogOverlay, DialogPortal, DialogRoot } from "reka-ui"
+import { defineComponent, normalizeClass, onBeforeUnmount, onMounted, ref, useAttrs } from "vue"
+import {
+  DialogContent,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  injectDialogRootContext
+} from "reka-ui"
 import { useDocumentScrollLock } from "../../composables/useDocumentScrollLock"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
@@ -40,12 +46,28 @@ useDocumentScrollLock(open)
 const { components } = useUiKitConfig()
 const attrs = useAttrs()
 const contentElRef = ref<HTMLElement | null>(null)
+const describedBy = ref<string>()
+
+// Reka UI refers to a description even when the dialog has none and then warns about it.
+// The dialog is linked to a `DialogDescription` only if the slot has rendered one.
+const DescriptionLink = defineComponent({
+  setup() {
+    const { descriptionId } = injectDialogRootContext()
+    onMounted(() => {
+      describedBy.value = document.getElementById(descriptionId) ? descriptionId : undefined
+    })
+    onBeforeUnmount(() => {
+      describedBy.value = undefined
+    })
+    return () => null
+  }
+})
 
 const getContentAttrs = () => {
   const { class: contentClass, ...contentAttrs } = attrs
   return {
     "data-ui-panel": "dialog",
-    "aria-describedby": undefined,
+    "aria-describedby": describedBy.value,
     ...contentAttrs,
     "data-testid": props.testId ?? contentAttrs["data-testid"],
     class: part(
@@ -99,6 +121,7 @@ const handleOpenAutoFocus = (event: Event) => {
           tabindex="-1"
           v-bind="getContentAttrs()"
         >
+          <description-link />
           <slot />
         </div>
       </dialog-content>

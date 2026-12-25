@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue"
+import { computed, ref, watch } from "vue"
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot } from "reka-ui"
 import { useMediaQuery } from "@vueuse/core"
 import { useDocumentScrollLock } from "../../../composables/useDocumentScrollLock"
@@ -45,7 +45,6 @@ const isMobile = useMediaQuery("(max-width: 639px)")
 useDocumentScrollLock(open)
 
 const showConfirmDialog = ref(false)
-const isClosingConfirmed = ref(false)
 const dialogContentRef = ref<HTMLElement | null>(null)
 
 const releaseDrawerFocus = () => {
@@ -59,7 +58,6 @@ const releaseDrawerFocus = () => {
 
 const closeDrawer = () => {
   releaseDrawerFocus()
-  isClosingConfirmed.value = true
   open.value = false
 }
 
@@ -96,6 +94,13 @@ const requestClose = () => {
   closeDrawer()
 }
 
+// Escape and outside clicks arrive here. The parent changes the model directly, so it can always
+// close the drawer, for example after saving, without the "unsaved changes" question.
+const handleOpenUpdate = (value: boolean) => {
+  if (value) open.value = true
+  else requestClose()
+}
+
 const onConfirmClose = () => {
   showConfirmDialog.value = false
   closeDrawer()
@@ -125,31 +130,22 @@ const handleInteractOutside = (event: Event) => {
   }
 }
 
-watch(open, (isOpenVal, wasOpen) => {
-  if (!wasOpen || isOpenVal) {
-    if (isOpenVal) {
-      resetSwipeState()
-    }
+watch(open, (isOpen) => {
+  if (isOpen) {
+    resetSwipeState()
     return
   }
 
-  if (props.closeConfirm && !isClosingConfirmed.value) {
-    open.value = true
-    releaseDrawerFocus()
-    showConfirmDialog.value = true
-    return
-  }
-
+  showConfirmDialog.value = false
   emit("close")
-
-  nextTick(() => {
-    isClosingConfirmed.value = false
-  })
 })
 </script>
 
 <template>
-  <dialog-root v-model:open="open">
+  <dialog-root
+    :open="open"
+    @update:open="handleOpenUpdate"
+  >
     <dialog-portal>
       <dialog-overlay
         class="data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fill-mode-both fixed inset-0 z-(--ui-z-drawer) bg-black/40 data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out"
