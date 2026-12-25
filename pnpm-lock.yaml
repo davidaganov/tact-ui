@@ -306,6 +306,9 @@ importers:
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
+      polyglot-keeper:
+        specifier: ^1.4.0
+        version: 1.4.0
       prettier:
         specifier: ^3.9.6
         version: 3.10.1
@@ -1084,6 +1087,10 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
+  dotenv@17.4.2:
+    resolution: {integrity: sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw==}
+    engines: {node: '>=12'}
+
   editorconfig@3.0.2:
     resolution: {integrity: sha512-T0ix8GhtxyKVfUFEcvdNDt3YGqlwkFHbD4/5bgFUDgFmxhI/cSRAeJ87/Sz//Cq8Eam6JX/e23RkoFO71P7aAA==}
     engines: {node: '>=20'}
@@ -1523,6 +1530,11 @@ packages:
   playwright@1.66.1:
     resolution: {integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==}
     engines: {node: '>=20'}
+    hasBin: true
+
+  polyglot-keeper@1.4.0:
+    resolution: {integrity: sha512-GbNFe1+OjcrdAMrr4EhkLf6XvWORWOrcmc8j//F5kSJVrAvPtCGWPezRvP3rljzqwihzV3WVuC5A1TPh8/GdZQ==}
+    engines: {node: '>=20.0.0'}
     hasBin: true
 
   postcss-selector-parser@7.2.1:
@@ -2607,6 +2619,8 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
+  dotenv@17.4.2: {}
+
   editorconfig@3.0.2:
     dependencies:
       '@one-ini/wasm': 0.2.1
@@ -2992,6 +3006,10 @@ snapshots:
   playwright@1.66.1:
     dependencies:
       playwright-core: 1.66.1
+
+  polyglot-keeper@1.4.0:
+    dependencies:
+      dotenv: 17.4.2
 
   postcss-selector-parser@7.2.1:
     dependencies:

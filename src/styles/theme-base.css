@@ -49,6 +49,7 @@
   --color-warning-soft: var(--ui-warning-soft);
   --color-warning-50: var(--ui-warning-50);
   --color-warning-on: var(--ui-warning-on);
+  --color-warning-ink: var(--ui-warning-ink);
 
   --color-success: var(--ui-success);
   --color-success-light: var(--ui-success-light);

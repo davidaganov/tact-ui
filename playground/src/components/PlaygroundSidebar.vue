@@ -27,6 +27,7 @@ const translateGroup = (group: string) => {
     Inputs: t.value.nav.inputs,
     Navigation: t.value.nav.navigation,
     "Data & Display": t.value.nav.dataDisplay,
+    "Typography & Headers": t.value.nav.typographyHeaders,
     Overlays: t.value.nav.overlays,
     "Filters & Media": t.value.nav.filtersMedia,
     "Layouts & Blocks": t.value.nav.layoutsBlocks

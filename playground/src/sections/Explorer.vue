@@ -46,6 +46,9 @@ const emit = defineEmits<{ navigate: [id: string] }>()
 const { t } = usePlaygroundI18n()
 const toast = useToast()
 
+const description = computed(
+  () => (t.value.componentDescriptions as Record<string, string>)[props.entry.name] ?? ""
+)
 const relatedSubcomponents = computed(() => RELATED_SUBCOMPONENTS[props.entry.name] ?? [])
 
 const initial = initialValues(props.entry)
@@ -177,6 +180,12 @@ const isVModelProp = (propName: string) =>
         <h1 class="text-h2 text-fg-900 mt-1 font-semibold">
           {{ props.entry.name }}
         </h1>
+        <p
+          v-if="description"
+          class="text-body-sm text-fg-500 mt-1 max-w-2xl"
+        >
+          {{ description }}
+        </p>
       </div>
 
       <div class="flex max-w-full min-w-0 flex-wrap items-center gap-2">
@@ -288,7 +297,7 @@ const isVModelProp = (propName: string) =>
               :class="useIframe ? 'overflow-auto' : 'overflow-visible'"
             >
               <div
-                class="mx-auto grid gap-3"
+                class="mx-auto grid max-w-full gap-3"
                 :class="compare ? (expanded ? 'md:grid-cols-2' : '2xl:grid-cols-2') : ''"
                 :style="{ width: width }"
               >

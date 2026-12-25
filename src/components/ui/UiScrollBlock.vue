@@ -69,7 +69,7 @@ defineExpose({ scrollToBottom, contentElement })
 <template>
   <scroll-area-root
     :type="props.type"
-    :class="cn('relative flex flex-col overflow-hidden', props.class)"
+    :class="cn('relative flex flex-col overflow-clip', props.class)"
     :style="rootStyle"
   >
     <scroll-area-viewport

@@ -97,7 +97,6 @@ const COMPONENT_CATEGORIES: {
       "BaseResourceCard",
       "BaseEmptyState",
       "BaseCollapse",
-      "BasePageHeader",
       "BaseStatusPage",
       "BaseLoadingScreen",
       "BaseOfflineBanner",
@@ -106,6 +105,11 @@ const COMPONENT_CATEGORIES: {
       "UiReveal",
       "UiTransition"
     ]
+  },
+  {
+    group: "Typography & Headers",
+    icon: Type,
+    names: ["BasePageHeader", "BaseSectionHeader", "BaseDetailHeader", "HeroSection"]
   },
   {
     group: "Overlays",
@@ -143,7 +147,6 @@ const COMPONENT_CATEGORIES: {
       "SettingsRow",
       "FormSection",
       "AuthForm",
-      "HeroSection",
       "PricingCard"
     ]
   }

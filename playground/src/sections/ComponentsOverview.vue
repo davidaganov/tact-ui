@@ -52,6 +52,7 @@ const translateGroup = (group: string) => {
     Inputs: t.value.nav.inputs,
     Navigation: t.value.nav.navigation,
     "Data & Display": t.value.nav.dataDisplay,
+    "Typography & Headers": t.value.nav.typographyHeaders,
     Overlays: t.value.nav.overlays,
     "Filters & Media": t.value.nav.filtersMedia,
     "Layouts & Blocks": t.value.nav.layoutsBlocks
@@ -73,6 +74,7 @@ const items = computed(() => {
           group: cat.group,
           groupLabel: translateGroup(cat.group),
           icon: cat.icon,
+          description: (t.value.componentDescriptions as Record<string, string>)[name] ?? "",
           propsCount: entry?.props.length ?? 0,
           partsCount: entry?.parts.length ?? 0
         }
@@ -80,7 +82,10 @@ const items = computed(() => {
     )
     .filter(
       (item) =>
-        !q || item.name.toLowerCase().includes(q) || item.groupLabel.toLowerCase().includes(q)
+        !q ||
+        item.name.toLowerCase().includes(q) ||
+        item.groupLabel.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q)
     )
 })
 </script>
@@ -180,30 +185,38 @@ const items = computed(() => {
             </div>
           </div>
 
-          <div class="flex items-center justify-between gap-2 px-4 py-3">
+          <div class="flex flex-1 flex-col justify-between gap-2 px-4 py-3">
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span
-                  class="text-body-sm text-fg-900 group-hover:text-primary truncate font-semibold"
-                >
-                  {{ item.name }}
-                </span>
-                <ui-icon
-                  :icon="ArrowUpRight"
-                  :size="14"
-                  class="text-fg-400 group-hover:text-primary shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex min-w-0 items-center gap-1.5">
+                  <span
+                    class="text-body-sm text-fg-900 group-hover:text-primary truncate font-semibold"
+                  >
+                    {{ item.name }}
+                  </span>
+                  <ui-icon
+                    :icon="ArrowUpRight"
+                    :size="14"
+                    class="text-fg-400 group-hover:text-primary shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </div>
+                <ui-status-badge
+                  size="xxs"
+                  color="neutral"
+                  variant="soft"
+                  :label="item.groupLabel"
                 />
               </div>
-              <p class="text-fg-500 mt-0.5 font-mono text-[11px] tabular-nums">
-                {{ item.propsCount }} {{ t.components.propsCount }}
+              <p
+                v-if="item.description"
+                class="text-fg-500 mt-1 line-clamp-2 text-xs leading-relaxed"
+              >
+                {{ item.description }}
               </p>
             </div>
-            <ui-status-badge
-              size="xxs"
-              color="neutral"
-              variant="soft"
-              :label="item.groupLabel"
-            />
+            <p class="text-fg-400 font-mono text-[11px] tabular-nums">
+              {{ item.propsCount }} {{ t.components.propsCount }}
+            </p>
           </div>
         </a>
       </div>

@@ -1,15 +1,20 @@
 <script setup lang="ts">
-import { type Component, computed, ref, watch } from "vue"
+import { type Component, computed, onUnmounted, ref, watch } from "vue"
 import { DialogRoot, DialogTitle } from "reka-ui"
+import { Repeat, RotateCcw } from "@lucide/vue"
 import * as kit from "../../../src"
 import {
   AppKitProvider,
   BaseCommandPaletteTrigger,
+  BaseSearchField,
   BaseToastContainer,
   UiButton,
+  UiCard,
   UiInput,
   UiRadioGroup,
   UiRadioOption,
+  UiSelect,
+  UiStatusBadge,
   UiSwitch,
   UiTable,
   UiTableBody,
@@ -21,7 +26,7 @@ import {
   useToast
 } from "../../../src"
 import { usePlaygroundI18n } from "../i18n"
-import { examples, isOverlay } from "../samples"
+import { examples, isAnimated, isOverlay } from "../samples"
 import PlaygroundCommandPalette from "./PlaygroundCommandPalette.vue"
 
 const props = withDefaults(
@@ -40,17 +45,60 @@ const props = withDefaults(
   }
 )
 
-const { kitLocale } = usePlaygroundI18n()
+const { t, kitLocale } = usePlaygroundI18n()
 const toast = useToast()
 const open = ref(false)
 const localModel = ref<Record<string, unknown>>({})
+const replayKey = ref(0)
+const looping = ref(false)
+const filterQuery = ref("")
+const filterTeam = ref("design")
+let loopTimer: ReturnType<typeof setInterval> | null = null
+
+const stopLoop = () => {
+  if (loopTimer) {
+    clearInterval(loopTimer)
+    loopTimer = null
+  }
+  looping.value = false
+}
+
+const handleReplay = () => {
+  replayKey.value += 1
+}
+
+const handleToggleLoop = () => {
+  if (looping.value) {
+    stopLoop()
+    return
+  }
+  looping.value = true
+  replayKey.value += 1
+  loopTimer = setInterval(() => {
+    replayKey.value += 1
+  }, 1800)
+}
+
+onUnmounted(stopLoop)
 
 watch(
   () => props.name,
   () => {
     localModel.value = {}
     open.value = false
+    replayKey.value = 0
+    stopLoop()
   }
+)
+
+const isFullWidthDemo = computed(() =>
+  [
+    "BaseFilterBar",
+    "BasePageHeader",
+    "BaseSectionHeader",
+    "BaseDetailHeader",
+    "BaseStatGroup"
+  ].includes(props.name)
 )
 
 const component = computed(() => kit[props.name as keyof typeof kit] as Component)
@@ -94,9 +142,34 @@ const handleNotify = () => {
       :class="
         props.inline
           ? 'flex min-w-0 items-center justify-center'
-          : 'ui-background bg-background text-fg flex min-h-64 w-full items-center justify-center rounded-lg p-6 sm:p-8'
+          : 'ui-background bg-background text-fg relative flex min-h-64 w-full flex-col items-center justify-center rounded-lg p-6 sm:p-8'
       "
     >
+      <div
+        v-if="!props.inline && isAnimated(props.name)"
+        class="absolute top-3 right-3 z-10 flex items-center gap-1.5"
+      >
+        <ui-button
+          size="xs"
+          color="neutral"
+          variant="outline"
+          :prepend-icon="RotateCcw"
+          @click="handleReplay"
+        >
+          {{ t.components.replay }}
+        </ui-button>
+        <ui-button
+          size="xs"
+          :color="looping ? 'primary' : 'neutral'"
+          :variant="looping ? 'soft' : 'outline'"
+          :prepend-icon="Repeat"
+          :aria-pressed="looping"
+          @click="handleToggleLoop"
+        >
+          {{ looping ? t.components.stopLoop : t.components.loop }}
+        </ui-button>
+      </div>
+
       <div
         class="min-w-0"
         :class="props.inline ? '' : 'mx-auto w-full max-w-xl'"
@@ -108,8 +181,9 @@ const handleNotify = () => {
           <ui-button @click="handleOpen">Open preview</ui-button>
         </div>
 
-        <template
+        <div
           v-if="props.name === 'BaseCommandPalette' || props.name === 'BaseCommandPaletteTrigger'"
+          class="flex justify-center"
         >
           <base-command-palette-trigger
             v-if="props.name === 'BaseCommandPaletteTrigger'"
@@ -129,12 +203,15 @@ const handleNotify = () => {
             v-model:open="open"
             :enabled="false"
           />
-        </template>
+        </div>
 
-        <template v-else-if="props.name === 'BaseToastContainer'">
+        <div
+          v-else-if="props.name === 'BaseToastContainer'"
+          class="flex justify-center"
+        >
           <ui-button @click="handleNotify">Show toast</ui-button>
           <base-toast-container v-bind="bindings" />
-        </template>
+        </div>
 
         <dialog-root
           v-else-if="props.name === 'BaseDrawerHeader'"
@@ -189,29 +266,67 @@ const handleNotify = () => {
 
         <div
           v-else
-          class="flex min-w-0 justify-center"
+          class="flex min-w-0"
+          :class="isFullWidthDemo ? 'w-full' : 'justify-center'"
         >
           <component
             :is="component"
+            :key="isAnimated(props.name) ? replayKey : undefined"
             v-bind="bindings"
+            :class="isFullWidthDemo ? 'w-full' : undefined"
           >
             <template
-              v-if="props.name === 'AppShell'"
-              #navigation
+              v-if="props.name === 'BaseFilterBar'"
+              #trailing
             >
-              <ui-button variant="soft">Projects</ui-button>
+              <ui-button size="sm">New project</ui-button>
             </template>
             <template
-              v-if="props.name === 'SplitLayout'"
-              #panel
+              v-if="props.name === 'BasePageHeader'"
+              #actions
             >
-              Orbit Studio
+              <ui-button size="sm">New project</ui-button>
             </template>
             <template
-              v-if="props.name === 'UiTransition'"
+              v-if="props.name === 'BaseResourceCard'"
+              #footer
+            >
+              <div class="flex items-center justify-between pt-2">
+                <ui-status-badge
+                  size="xs"
+                  color="success"
+                  variant="dot"
+                  label="Active"
+                />
+                <span class="text-fg-400 text-xs">12 components</span>
+              </div>
+            </template>
+            <template
+              v-if="props.name === 'BaseFilterBar'"
               #default
             >
-              <div>{{ props.text }}</div>
+              <base-search-field
+                v-model="filterQuery"
+                placeholder="Search projects..."
+                class="w-full sm:w-52"
+              />
+              <ui-select
+                v-model="filterTeam"
+                size="sm"
+                :options="[
+                  { value: 'design', label: 'Design' },
+                  { value: 'dev', label: 'Engineering' }
+                ]"
+              />
+            </template>
+            <template
+              v-else-if="props.name === 'UiTransition' || props.name === 'UiReveal'"
+              #default
+            >
+              <ui-card class="px-6 py-4 text-center">
+                <p class="text-body-md text-fg-900 font-semibold">{{ props.text || "Welcome" }}</p>
+                <p class="text-fg-500 mt-0.5 text-xs">Animated with theme motion tokens</p>
+              </ui-card>
             </template>
             <template
               v-else-if="props.name === 'UiDialog'"

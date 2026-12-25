@@ -79,7 +79,9 @@
     "test:geometry": "playwright test",
     "test:watch": "vitest",
     "check:pkg": "publint",
-    "check:size": "size-limit && node scripts/check-consumer-size.mjs"
+    "check:size": "size-limit && node scripts/check-consumer-size.mjs",
+    "i18n:sync": "polyglot-keeper sync",
+    "i18n:serve": "polyglot-keeper serve"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -123,6 +125,7 @@
     "eslint-plugin-vue": "^10.10.0",
     "globals": "^17.11.0",
     "happy-dom": "^21.0.4",
+    "polyglot-keeper": "^1.4.0",
     "prettier": "^3.9.6",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "publint": "^0.3.25",

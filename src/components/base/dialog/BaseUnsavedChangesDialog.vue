@@ -80,7 +80,7 @@ const handleOpenUpdate = (value: boolean) => {
   >
     <div class="flex flex-col items-center text-center">
       <div
-        class="bg-warning-50 text-warning-on mb-4 flex size-12 items-center justify-center rounded-full"
+        class="bg-warning-50 text-warning-ink mb-4 flex size-12 items-center justify-center rounded-full"
       >
         <ui-icon
           :icon="AlertTriangle"

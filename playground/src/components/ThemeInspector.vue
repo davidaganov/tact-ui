@@ -134,7 +134,7 @@ const removeCustomColor = () => {
 <template>
   <ui-card
     :padding="false"
-    class="overflow-hidden lg:sticky lg:top-20"
+    class="isolate overflow-clip lg:sticky lg:top-20"
   >
     <ui-scroll-block
       class="lg:max-h-[calc(100vh-6rem)]"

@@ -95,6 +95,7 @@ const compareLabel = computed(() =>
 )
 
 const moreActions = computed<UiDropdownItem[]>(() => [
+  { value: "save", label: t.value.themes.actions.save, icon: Bookmark },
   { value: "import", label: t.value.themes.actions.import, icon: Upload },
   { value: "shuffle", label: t.value.themes.actions.shuffle, icon: Shuffle },
   { value: "reset", label: t.value.themes.actions.reset, icon: RotateCcw, separatorBefore: true },
@@ -171,6 +172,10 @@ const handleApplyToSite = () => {
 }
 
 const handleMoreAction = (value: string) => {
+  if (value === "save") {
+    saveOpen.value = true
+    return
+  }
   if (value === "import") {
     fileInput.value?.click()
     return
@@ -229,18 +234,19 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
-    <div class="border-border-100 flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-      <div class="flex flex-wrap items-center gap-3">
-        <h1 class="text-h2 text-fg-900 font-semibold">{{ t.themes.title }}</h1>
-        <span
-          class="border-border-200 bg-surface-50 text-fg-500 rounded-md border px-2 py-0.5 font-mono text-xs capitalize"
-        >
-          {{ theme.preset }}
-        </span>
+  <div class="space-y-5">
+    <h1 class="sr-only">{{ t.themes.title }}</h1>
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0 overflow-x-auto">
+        <ui-tab-strip
+          v-model="activeTab"
+          rounded="md"
+          :options="themeTabOptions"
+        />
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex shrink-0 items-center gap-2">
         <input
           ref="fileInput"
           hidden
@@ -252,17 +258,10 @@ onMounted(() => {
           size="sm"
           variant="soft"
           :prepend-icon="Check"
+          :title="t.themes.actions.applyToSite"
           @click="handleApplyToSite"
         >
-          {{ t.themes.actions.applyToSite }}
-        </ui-button>
-        <ui-button
-          size="sm"
-          variant="outline"
-          :prepend-icon="Bookmark"
-          @click="saveOpen = true"
-        >
-          {{ t.themes.actions.save }}
+          {{ t.themes.actions.apply }}
         </ui-button>
         <ui-button
           size="sm"
@@ -277,14 +276,6 @@ onMounted(() => {
           @select="handleMoreAction"
         />
       </div>
-    </div>
-
-    <div class="min-w-0 overflow-x-auto">
-      <ui-tab-strip
-        v-model="activeTab"
-        rounded="md"
-        :options="themeTabOptions"
-      />
     </div>
 
     <foundations

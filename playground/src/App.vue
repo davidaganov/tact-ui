@@ -195,7 +195,7 @@ onUnmounted(() => {
   <app-kit-provider v-bind="config">
     <div class="ui-background bg-background text-fg-900 min-h-screen">
       <header
-        class="border-border-200 bg-surface fixed top-0 right-0 left-0 z-40 flex h-14 items-center justify-between gap-1 border-b px-2 sm:gap-4 sm:px-4"
+        class="border-border-200 bg-surface fixed top-0 right-0 left-0 z-40 isolate flex h-14 items-center justify-between gap-1 border-b px-2 sm:gap-4 sm:px-4"
       >
         <div class="flex items-center gap-1 sm:gap-6">
           <div class="flex items-center gap-2">
@@ -209,15 +209,42 @@ onUnmounted(() => {
               @click="handleOpenMobileSidebar"
             />
             <a
-              class="text-fg-900 hidden items-center gap-2 font-semibold sm:flex"
+              class="text-fg-900 hidden items-center gap-2 font-semibold tracking-tight sm:flex"
               href="#/themes"
             >
-              <span
-                class="bg-primary flex size-7 items-center justify-center rounded-md text-xs font-semibold text-(--ui-primary-on)"
+              <svg
+                class="text-fg-900 size-6 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
               >
-                T
-              </span>
-              <span class="text-body-md text-fg-900 hidden font-semibold sm:inline">Tact UI</span>
+                <rect
+                  x="2"
+                  y="2"
+                  width="20"
+                  height="20"
+                  rx="6"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                />
+                <rect
+                  x="6.5"
+                  y="6.5"
+                  width="11"
+                  height="11"
+                  rx="3"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  opacity="0.45"
+                />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="2.25"
+                  fill="currentColor"
+                />
+              </svg>
+              <span class="text-body-md text-fg-900 hidden font-semibold sm:inline">TactUI</span>
             </a>
           </div>
 

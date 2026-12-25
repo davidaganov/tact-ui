@@ -88,7 +88,14 @@ export const examples: Record<string, Record<string, unknown>> = {
   BaseImageManagerDialog: { items: [item] },
   BaseImagePreviewDialog: { src },
   BaseStatWidget: icon,
-  BaseStatGroup: { items: [{ ...icon, key: "projects" }], activeKey: null },
+  BaseStatGroup: {
+    items: [
+      { ...icon, key: "projects", label: "Projects", count: 12 },
+      { ...icon, key: "members", label: "Members", count: 28 },
+      { ...icon, key: "reports", label: "Reports", count: 6 }
+    ],
+    activeKey: "projects"
+  },
   BaseToastItem: { toast },
   BaseBreadcrumb: { items: [{ label: "Workspace" }, { label: "Team" }] },
   BasePillSwitcher: { items: options, modelValue: "design" },
@@ -101,6 +108,7 @@ export const examples: Record<string, Record<string, unknown>> = {
     field: { key: "team", type: "select", label: "Team", options },
     draftValues: { team: "design" }
   },
+  BaseSidebar: { open: true, topOffsetClass: "top-0 h-full" },
   BaseSidebarNavItem: { item: { key: "team", label: "Team" } },
   BaseSidebarNavGroup: { label: "Team", count: 2 },
   BasePagination: { page: 2, pageSize: 10, total: 80 },
@@ -110,9 +118,18 @@ export const examples: Record<string, Record<string, unknown>> = {
     title: "Page unavailable",
     subtitle: "Check the address."
   },
-  BaseResourceCard: { title: "Workspace", description: "Studio projects" },
-  BasePageHeader: { title: "Overview" },
-  BaseSectionHeader: { title: "Overview" },
+  BaseResourceCard: {
+    title: "Workspace",
+    keyLabel: "PRO",
+    description: "Design tokens, components, and shared layouts for your team.",
+    icon: Star,
+    clickable: true
+  },
+  BasePageHeader: {
+    title: "Overview",
+    subtitle: "Track active projects, recent releases, and team metrics."
+  },
+  BaseSectionHeader: { title: "Team activity", subtitle: "Updated 5 minutes ago" },
   BaseCollapse: { summary: "Details" },
   BaseOptionPickerDialog: { items: options },
   BaseDrawerHeader: { title: "Project details", isMobile: false },
@@ -171,6 +188,8 @@ export const initialValues = (entry: Entry) => {
   return { ...result, ...examples[entry.name] }
 }
 export const isOverlay = (name: string) => name.endsWith("Dialog") || name === "BaseDrawer"
+export const isAnimated = (name: string) =>
+  ["UiTransition", "UiReveal", "UiAnimatedNumber"].includes(name)
 export const isViewportIsolated = (name: string) =>
   [
     "BaseSidebar",

@@ -1,0 +1,17 @@
+{
+  "envFile": ".env",
+  "json": {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "envVarName": "POLYGLOT_API_KEY",
+    "localeFormat": "short",
+    "locales": ["EN", "RU"],
+    "defaultLocale": "EN",
+    "localesDir": "playground/src/locales",
+    "trackChanges": "off",
+    "batchSize": 35,
+    "batchDelay": 1000,
+    "retryDelay": 10000,
+    "maxRetries": 3
+  }
+}
