@@ -2,6 +2,7 @@
 import { type Component, computed } from "vue"
 import { CircleAlert, CircleCheck, Info, Pin, TriangleAlert, X } from "@lucide/vue"
 import { useUiKitConfig } from "../../../composables/useUiKitConfig"
+import { colorClasses } from "../../../lib/appearance"
 import type { ToastItem, ToastType } from "../../../types"
 import UiButton from "../../ui/UiButton.vue"
 import UiIcon from "../../ui/UiIcon.vue"
@@ -14,23 +15,11 @@ const ICON_MAP: Record<ToastType, Component> = {
   info: Info
 }
 
-const STYLE_MAP: Record<ToastType, { container: string; progress: string }> = {
-  success: {
-    container: "bg-success text-white",
-    progress: "bg-white/40"
-  },
-  error: {
-    container: "bg-danger text-white",
-    progress: "bg-white/40"
-  },
-  warning: {
-    container: "bg-warning text-white",
-    progress: "bg-white/40"
-  },
-  info: {
-    container: "bg-info text-white",
-    progress: "bg-white/40"
-  }
+const TONE_MAP: Record<ToastType, string> = {
+  success: colorClasses.success,
+  error: colorClasses.danger,
+  warning: colorClasses.warning,
+  info: colorClasses.info
 }
 
 const props = defineProps<{
@@ -61,13 +50,7 @@ const defaultTitle = computed(() => {
   return titleMap[props.toast.type] || toastMessages.notification
 })
 
-const toastContainerClass = computed(
-  () => STYLE_MAP[props.toast.type]?.container ?? STYLE_MAP.info.container
-)
-
-const toastProgressClass = computed(
-  () => STYLE_MAP[props.toast.type]?.progress ?? STYLE_MAP.info.progress
-)
+const toneClass = computed(() => TONE_MAP[props.toast.type] ?? TONE_MAP.info)
 
 const handleClose = () => {
   emit("close", props.toast.id)
@@ -76,21 +59,20 @@ const handleClose = () => {
 
 <template>
   <div
-    class="relative overflow-hidden rounded-sm shadow-md"
+    class="relative overflow-hidden rounded-sm bg-(--tone) text-(--on) shadow-md"
     role="alert"
-    :class="toastContainerClass"
+    :class="toneClass"
     :data-toast-id="props.toast.id"
     :aria-live="props.toast.type === 'error' ? 'assertive' : 'polite'"
     :aria-label="`${defaultTitle}: ${props.toast.message}`"
   >
     <div
       v-if="props.toast.showProgress && props.toast.timeout && props.toast.timeout > 0"
-      class="absolute top-0 right-0 left-0 h-0.75 bg-white/20"
+      class="absolute top-0 right-0 left-0 h-0.75 bg-current/20"
       data-testid="toast-progress-bar"
     >
       <div
-        class="h-full transition-[width] duration-75 ease-linear"
-        :class="toastProgressClass"
+        class="h-full bg-current/40 transition-[width] duration-75 ease-linear"
         :style="{ width: `${props.toast.progress ?? 0}%` }"
       />
     </div>
@@ -99,7 +81,7 @@ const handleClose = () => {
       <div class="mb-1 flex items-center gap-2">
         <ui-spinner
           v-if="props.toast.loading"
-          class="shrink-0 border-2 border-white/30 border-t-white"
+          class="shrink-0 border-2 border-current/30 border-t-current"
           :size="16"
         />
         <ui-icon
@@ -123,7 +105,7 @@ const handleClose = () => {
           variant="ghost"
           size="xs"
           icon
-          class="shrink-0 text-white/80 hover:bg-white/10 hover:text-white"
+          class="shrink-0 text-current hover:bg-current/15"
           :aria-label="messages.common.close"
           @click.stop="handleClose"
         >
@@ -136,7 +118,7 @@ const handleClose = () => {
 
       <p
         v-if="props.toast.message"
-        class="text-sm leading-relaxed opacity-85"
+        class="text-sm leading-relaxed"
       >
         {{ props.toast.message }}
       </p>
@@ -152,7 +134,7 @@ const handleClose = () => {
           class="flex-1 tracking-wider"
           :class="
             !action.color && !action.variant
-              ? 'border border-white/25 bg-white/15 text-white hover:bg-white/25'
+              ? 'border border-current/40 bg-transparent text-current hover:bg-current/15'
               : ''
           "
           :color="action.color"
