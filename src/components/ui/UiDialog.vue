@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { defineComponent, normalizeClass, onBeforeUnmount, onMounted, ref, useAttrs } from "vue"
+import {
+  defineComponent,
+  normalizeClass,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  type StyleValue,
+  useAttrs
+} from "vue"
 import {
   DialogContent,
   DialogOverlay,
@@ -8,6 +16,7 @@ import {
   injectDialogRootContext
 } from "reka-ui"
 import { useDocumentScrollLock } from "../../composables/useDocumentScrollLock"
+import { useModalLayer } from "../../composables/useModalLayer"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { hasOpenPopup } from "../../lib/openPopup"
@@ -31,7 +40,7 @@ const props = withDefaults(
     ui: undefined,
     maxWidth: undefined,
     backdrop: undefined,
-    zIndex: "z-(--ui-z-modal)",
+    zIndex: "z-[max(var(--ui-z-modal),var(--ui-z-layer,0))]",
     customClass: "",
     preventOpenAutoFocus: false,
     persistent: false,
@@ -43,6 +52,7 @@ const part = useUiParts("Dialog", props)
 const open = defineModel<boolean>({ default: false })
 
 useDocumentScrollLock(open)
+const layerStyle = useModalLayer(open)
 
 const { components } = useUiKitConfig()
 const attrs = useAttrs()
@@ -68,9 +78,11 @@ const getContentAttrs = () => {
   const { class: contentClass, ...contentAttrs } = attrs
   return {
     "data-ui-panel": "dialog",
+    "data-ui-modal": "",
     "aria-describedby": describedBy.value,
     ...contentAttrs,
     "data-testid": props.testId ?? contentAttrs["data-testid"],
+    style: [contentAttrs.style as StyleValue, layerStyle.value],
     class: part(
       "content",
       "bg-(--ui-dialog-bg) shadow-(--ui-dialog-shadow) data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 fixed top-1/2 left-1/2 max-h-[90vh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-(--ui-dialog-radius) p-6 outline-none data-[state=closed]:duration-200 data-[state=open]:duration-300",
@@ -109,6 +121,7 @@ const handleOpenAutoFocus = (event: Event) => {
             props.zIndex
           )
         "
+        :style="layerStyle"
       />
 
       <dialog-content

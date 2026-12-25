@@ -37,7 +37,7 @@ const handleClose = () => {
   <ui-dialog
     v-model="open"
     max-width="max-w-4xl"
-    z-index="z-(--ui-z-preview)"
+    z-index="z-[max(var(--ui-z-preview),var(--ui-z-layer,0))]"
     custom-class="w-fit! overflow-hidden border-0 bg-gray-950 p-0!"
     :prevent-open-auto-focus="true"
   >

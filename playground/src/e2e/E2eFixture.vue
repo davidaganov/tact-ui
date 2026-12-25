@@ -94,6 +94,8 @@ const sort = ref<SortValue>({ field: "v1", order: "asc" })
 const code = ref<(typeof codes)[number] | null>(null)
 const scrollBlock = ref<InstanceType<typeof UiScrollBlock> | null>(null)
 const events = ref<string[]>([])
+const nestedDrawer = ref(false)
+const nestedDialog = ref(false)
 
 const liveError = computed(() =>
   text.value && text.value.length < 5 ? "Enter at least 5 characters" : ""
@@ -437,6 +439,34 @@ onMounted(() => {
       >
         <ui-input label="Name" />
       </base-drawer>
+
+      <template v-else-if="scenario === 'nested'">
+        <!-- Declared before the dialog that opens them: the order in the document must not matter -->
+        <ui-dialog
+          v-model="nestedDialog"
+          test-id="nested-dialog"
+        >
+          <dialog-title>Delete the project?</dialog-title>
+        </ui-dialog>
+        <base-drawer
+          v-model="nestedDrawer"
+          title="Project"
+          data-testid="drawer"
+        >
+          <ui-select
+            v-model="selected"
+            :options="options"
+          />
+          <ui-button @click="nestedDialog = true">Delete</ui-button>
+        </base-drawer>
+        <ui-dialog
+          v-model="open"
+          test-id="dialog"
+        >
+          <dialog-title>Projects</dialog-title>
+          <ui-button @click="nestedDrawer = true">Open project</ui-button>
+        </ui-dialog>
+      </template>
 
       <base-confirm-dialog
         v-else-if="scenario === 'confirm'"
