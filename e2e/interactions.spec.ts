@@ -249,6 +249,14 @@ test.describe("cards, images and scrolling", () => {
     await context.close()
   })
 
+  test("the time picker opens at the selected time", async ({ page }) => {
+    await openCase(page, "dialog", { popup: "UiTimePicker" })
+    await openPopup(page, "UiTimePicker")
+    await expect(
+      popper(page).getByRole("button", { name: "10", exact: true }).first()
+    ).toBeInViewport()
+  })
+
   test("scrollToBottom() reaches the end of the content", async ({ page }) => {
     await openCase(page, "scroll")
     await expect(page.getByText("Line 60", { exact: true })).not.toBeInViewport()

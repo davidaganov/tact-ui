@@ -36,12 +36,12 @@ const props = withDefaults(
 
 const viewportRef = ref<InstanceType<typeof ScrollAreaViewport> | null>(null)
 
-const contentElement = (): HTMLElement | null => viewportRef.value?.$el ?? null
+// The viewport is the element that scrolls. `$el` is not: the component has two root nodes.
+const contentElement = (): HTMLElement | null => viewportRef.value?.viewportElement ?? null
 
 const scrollToBottom = async () => {
   await nextTick()
-  // The content grows inside the viewport, and only the viewport scrolls
-  const viewport = viewportRef.value?.viewportElement
+  const viewport = contentElement()
   if (viewport) viewport.scrollTop = viewport.scrollHeight
 }
 
