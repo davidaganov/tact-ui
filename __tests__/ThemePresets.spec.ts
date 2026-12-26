@@ -1,4 +1,5 @@
 import { mount } from "@vue/test-utils"
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { h, nextTick } from "vue"
 import { DialogTitle } from "reka-ui"
@@ -34,6 +35,11 @@ describe("theme presets", () => {
     expect(nativeTokens["--ui-field-bg"]).toBe("var(--ui-surface-100)")
     expect(contrastRatio("#ffffff", "#000000")).toBe(21)
     expect(accentForeground("#fefefe")).toBe("#000000")
+  })
+  // These two are written by hand, `pnpm build:ai` does not update them
+  it.each(["README.md", "skills/tact-ui/SKILL.md"])("%s names every preset", (file) => {
+    const list = /presets \(([^)]+)\)/.exec(readFileSync(file, "utf8"))?.[1] ?? ""
+    expect(list.match(/\w+/g)?.sort()).toEqual(Object.keys(uiPresets).sort())
   })
   it("uses the default preset instead of an unknown one", () => {
     // For example a saved theme from before the preset was removed
