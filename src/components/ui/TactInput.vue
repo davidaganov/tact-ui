@@ -301,7 +301,7 @@ defineExpose({
   <primitive
     v-else
     ref="inputRef"
-    v-bind="passthroughAttrs"
+    v-bind="{ ...passthroughAttrs, ...errorAttrs }"
     :id="props.id"
     :as="props.as"
     :as-child="props.asChild"
