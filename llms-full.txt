@@ -430,7 +430,7 @@ Props:
 - `srDescription`: `string`
 - `testId`: `string`
 - `modelValue`: `boolean`
-Events: `update:modelValue`
+Events: `update:modelValue`, `openAutoFocus: [event: Event]`
 Slots: `default`
 UI parts: `content`, `overlay`
 
