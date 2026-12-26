@@ -44,7 +44,8 @@
     "regenerate": "Régénérer",
     "addItem": "Ajouter un élément",
     "newItem": "Nouvel élément",
-    "typeMessage": "Écrire un message..."
+    "typeMessage": "Écrire un message...",
+    "resize": "Redimensionner"
   },
   "avatar": {
     "change": "Modifier l’avatar",

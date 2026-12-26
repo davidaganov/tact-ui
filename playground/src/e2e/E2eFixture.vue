@@ -24,6 +24,7 @@ import {
   TactPillGroup,
   TactPinInput,
   TactProvider,
+  TactResizeHandle,
   TactResourceCard,
   TactScrollBlock,
   TactSearchSelect,
@@ -96,6 +97,8 @@ const scrollBlock = ref<InstanceType<typeof TactScrollBlock> | null>(null)
 const events = ref<string[]>([])
 const nestedDrawer = ref(false)
 const nestedDialog = ref(false)
+const panelWidth = ref(200)
+let panelStart = 0
 
 const liveError = computed(() =>
   text.value && text.value.length < 5 ? "Enter at least 5 characters" : ""
@@ -104,6 +107,12 @@ const isDrawer = params.get("surface") === "drawer"
 const isPopup = (name: string) => popup === null || popup === name
 const report = (event: string) => {
   events.value.push(event)
+}
+const handleResizeStart = () => {
+  panelStart = panelWidth.value
+}
+const handleResize = (deltaPx: number) => {
+  panelWidth.value = panelStart + deltaPx
 }
 
 const toast = useToast()
@@ -297,6 +306,23 @@ onMounted(() => {
         variant="segmented"
         :options="options.slice(0, 2)"
       />
+
+      <div
+        v-else-if="scenario === 'resize'"
+        class="flex h-40"
+      >
+        <div
+          class="bg-surface-200 shrink-0"
+          data-testid="panel"
+          :style="{ width: `${panelWidth}px` }"
+        />
+        <tact-resize-handle
+          orientation="vertical"
+          @resize-start="handleResizeStart"
+          @resize="handleResize"
+          @resize-end="report('end')"
+        />
+      </div>
 
       <catalog-fixture
         v-else-if="scenario === 'catalog'"

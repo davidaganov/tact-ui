@@ -44,7 +44,8 @@
     "regenerate": "Generer på nytt",
     "addItem": "Legg til element",
     "newItem": "Nytt element",
-    "typeMessage": "Skriv en melding..."
+    "typeMessage": "Skriv en melding...",
+    "resize": "Endre størrelse"
   },
   "avatar": {
     "change": "Endre profilbilde",

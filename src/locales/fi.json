@@ -44,7 +44,8 @@
     "regenerate": "Luo uudelleen",
     "addItem": "Lisää kohde",
     "newItem": "Uusi kohde",
-    "typeMessage": "Kirjoita viesti..."
+    "typeMessage": "Kirjoita viesti...",
+    "resize": "Muuta kokoa"
   },
   "avatar": {
     "change": "Vaihda avatar",

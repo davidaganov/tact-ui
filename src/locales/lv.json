@@ -44,7 +44,8 @@
     "regenerate": "Ģenerēt vēlreiz",
     "addItem": "Pievienot vienumu",
     "newItem": "Jauns vienums",
-    "typeMessage": "Ierakstiet ziņojumu..."
+    "typeMessage": "Ierakstiet ziņojumu...",
+    "resize": "Mainīt izmēru"
   },
   "avatar": {
     "change": "Mainīt avatāru",

@@ -451,6 +451,54 @@ const findUnreadableText = async (page: Page) => {
   return [...failed, ...skipped]
 }
 
+test.describe("resize handle", () => {
+  test.use({ hasTouch: true })
+
+  test("moves with the mouse, a finger and the keyboard", async ({ page }) => {
+    await openCase(page, "resize")
+    const handle = page.getByRole("separator", { name: "Resize" })
+    const panelWidth = () =>
+      page.getByTestId("panel").evaluate((node) => Math.round(node.getBoundingClientRect().width))
+    const handleCenter = async () => {
+      const box = (await handle.boundingBox())!
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    }
+    expect(await panelWidth()).toBe(200)
+
+    let { x, y } = await handleCenter()
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 60, y + 300, { steps: 4 })
+    expect(await panelWidth()).toBe(260)
+    await page.mouse.up()
+    await page.mouse.move(x, y)
+    expect(await panelWidth()).toBe(260)
+
+    const client = await page.context().newCDPSession(page)
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", left?: number) =>
+      client.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: left === undefined ? [] : [{ x: left, y }]
+      })
+    ;({ x, y } = await handleCenter())
+    await touch("touchStart", x)
+    await touch("touchMove", x - 40)
+    await touch("touchMove", x - 80)
+    await expect.poll(panelWidth).toBe(180)
+    await touch("touchEnd")
+
+    await handle.focus()
+    const position = Number(await handle.getAttribute("aria-valuenow"))
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("Shift+ArrowRight")
+    await expect.poll(panelWidth).toBe(240)
+    await expect
+      .poll(async () => Number(await handle.getAttribute("aria-valuenow")))
+      .toBeGreaterThan(position)
+    await expect(events(page)).toHaveText("end,end,end,end")
+  })
+})
+
 test.describe("accessibility", () => {
   const rules: axe.RunOptions["rules"] = {
     // Page-level rules do not apply to a fixture with a single component
