@@ -1,19 +1,31 @@
-import { computed, type MaybeRefOrGetter, toValue } from "vue"
+import { computed, inject, type InjectionKey, type MaybeRefOrGetter, type Ref, toValue } from "vue"
 
-/** Links a form control to its error message for assistive technology. */
+interface FormFieldContext {
+  /** Id of the hint or the error under the control */
+  describedBy: Readonly<Ref<string | undefined>>
+  invalid: Readonly<Ref<boolean>>
+}
+
+/** What `TactFormField` tells the control inside it */
+export const FORM_FIELD_KEY: InjectionKey<FormFieldContext> = Symbol("ui-form-field")
+
+/** Links a form control to its error message and to the `TactFormField` around it. */
 export const useFieldError = (
   fieldId: MaybeRefOrGetter<string>,
   error: MaybeRefOrGetter<string | undefined>,
   describedBy?: MaybeRefOrGetter<unknown>
 ) => {
+  const formField = inject(FORM_FIELD_KEY, undefined)
   const errorId = computed(() => `${toValue(fieldId)}-error`)
 
   // Keys are added only when needed: an explicit `undefined` would erase attributes set elsewhere.
   const errorAttrs = computed(() => {
-    const invalid = Boolean(toValue(error))
-    const ids = [toValue(describedBy), invalid && errorId.value].filter(Boolean).join(" ")
+    const hasError = Boolean(toValue(error))
+    const ids = [toValue(describedBy), formField?.describedBy.value, hasError && errorId.value]
+      .filter(Boolean)
+      .join(" ")
     return {
-      ...(invalid && { "aria-invalid": true }),
+      ...((hasError || formField?.invalid.value) && { "aria-invalid": true }),
       ...(ids && { "aria-describedby": ids })
     }
   })

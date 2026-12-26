@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs"
 import { describe, expect, it, vi } from "vitest"
 import * as kit from "../src"
+import * as unprefixedKit from "../src/unprefixed"
 import tactUiModule, {
   NUXT_COMPONENT_NAMES,
   NUXT_COMPOSABLE_NAMES,
@@ -76,6 +77,21 @@ describe("tact-ui/nuxt module", () => {
     const presets: unknown[] = []
     nuxt.callHook("imports:sources", presets)
     expect(presets).toEqual([])
+  })
+
+  // Not `Transition` in particular: the compiler of Vue would never look for it
+  it("uses the names of tact-ui/unprefixed when the prefix is empty", () => {
+    const nuxt = createMockNuxt({ prefix: "" })
+    tactUiModule(undefined, nuxt)
+
+    const components: Array<{ pascalName: string; filePath: string }> = []
+    nuxt.callHook("components:extend", components)
+    const exports: Record<string, unknown> = unprefixedKit
+    for (const { pascalName, filePath } of components) {
+      const [name] = /Tact\w+(?=\.vue\.js$)/.exec(filePath)!
+      expect(exports[pascalName], pascalName).toBe((kit as Record<string, unknown>)[name])
+    }
+    expect(components.map(({ pascalName }) => pascalName)).toContain("MotionTransition")
   })
 
   // With the common entry of the package, a single `Lazy` component would load the whole library.

@@ -430,7 +430,7 @@ Props:
 - `srDescription`: `string`
 - `testId`: `string`
 - `modelValue`: `boolean`
-Events: `update:modelValue`
+Events: `update:modelValue`, `openAutoFocus: [event: Event]`
 Slots: `default`
 UI parts: `content`, `overlay`
 
@@ -1357,7 +1357,7 @@ Props:
 - `size`: `"sm" | "md"`
 - `ui`: `UiParts<"TabStrip">`
 - `label`: `string`
-- `keepMounted`: `boolean`
+- `keepMounted`: `boolean` = true
 - `modelValue`: `string`
 Events: `update:modelValue`
 Slots: `panel`

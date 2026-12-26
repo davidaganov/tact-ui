@@ -63,6 +63,28 @@ describe("TactTabs", () => {
     expect(selectedPanel.attributes("aria-labelledby")).toBe(tabs[1]?.attributes("id"))
     expect(wrapper.emitted("update:modelValue")).toEqual([["code"]])
   })
+
+  it.each([
+    [undefined, ["preview", "code"]],
+    [false, ["preview", ""]]
+  ])("renders the panels with keepMounted: %s", async (keepMounted, texts) => {
+    const wrapper = mount(TactTabs, {
+      props: {
+        options: [
+          { value: "preview", label: "Preview" },
+          { value: "code", label: "Code" }
+        ],
+        keepMounted
+      },
+      slots: { panel: ({ item }) => item.value }
+    })
+    const getTexts = () => wrapper.findAll('[role="tabpanel"]').map((panel) => panel.text())
+    expect(getTexts()).toEqual(texts)
+
+    await wrapper.findAll('[role="tab"]')[1]?.trigger("click")
+    expect(getTexts()[1]).toBe("code")
+    expect(getTexts()[0]).toBe(keepMounted === false ? "" : "preview")
+  })
 })
 
 describe("TactPillGroup", () => {
