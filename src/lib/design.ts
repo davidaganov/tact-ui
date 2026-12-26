@@ -9,7 +9,8 @@ export const fontPresets: Record<UiTypography, [string, string]> = {
   friendly: ["Nunito Sans Variable", "Nunito Sans Variable"],
   editorial: ["Playfair Display Variable", "DM Sans Variable"],
   technical: ["Space Grotesk Variable", "Inter Variable"],
-  minimal: ["DM Sans Variable", "DM Sans Variable"]
+  minimal: ["DM Sans Variable", "DM Sans Variable"],
+  expressive: ["Unbounded Variable", "Onest Variable"]
 }
 export const motionPresets: Record<UiMotion, { duration: number; ease: string }> = {
   instant: { duration: 0, ease: "linear" },
@@ -21,12 +22,12 @@ export const motionPresets: Record<UiMotion, { duration: number; ease: string }>
 const defaults: Record<UiPreset, [UiTypography, UiMotion]> = {
   minimal: ["minimal", "snappy"],
   soft: ["friendly", "smooth"],
-  sharp: ["clean", "snappy"],
   glass: ["geometric", "smooth"],
   bold: ["technical", "spring"],
   paper: ["editorial", "smooth"],
   studio: ["modern", "expressive"],
-  terminal: ["technical", "instant"]
+  terminal: ["technical", "instant"],
+  native: ["expressive", "spring"]
 }
 export const validHex = (value: unknown): value is string =>
   typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)
@@ -61,7 +62,7 @@ export const resolveDesign = (preset: UiPreset, options: UiThemeOptions): UiDesi
       bodyWeight: 400,
       tracking: -0.02,
       lineHeight: 1.5,
-      tabular: false,
+      tabular: preset === "native",
       ...definedValues(options.typography)
     },
     motion: {
@@ -69,7 +70,7 @@ export const resolveDesign = (preset: UiPreset, options: UiThemeOptions): UiDesi
       speed: 1,
       hover: preset === "studio" ? "lift" : "none",
       press: "scale",
-      dialog: "scale",
+      dialog: preset === "native" ? "slide" : "scale",
       dropdown: "slide",
       page: "fade",
       ...definedValues(options.motion)
@@ -91,7 +92,9 @@ export const resolveDesign = (preset: UiPreset, options: UiThemeOptions): UiDesi
             ? "grid"
             : preset === "studio"
               ? "glow"
-              : "solid",
+              : preset === "native"
+                ? "gradient"
+                : "solid",
       intensity: 0.12,
       ...definedValues(options.background)
     },
@@ -330,10 +333,16 @@ export const designTokens = (theme: UiTheme, foreground: (hex: string) => string
     tokens[prefix] = pair(base, dark)
     tokens[prefix + "-solid-on"] = pair(foreground(base), foreground(dark))
     tokens[prefix + "-on"] = tokens[prefix + "-solid-on"]
+    const darkTint = (pct: number) => `color-mix(in srgb, ${dark} ${pct}%, var(--ui-surface))`
+    const darkTintStep: Partial<Record<(typeof colorSteps)[number], string>> = {
+      50: darkTint(12),
+      100: darkTint(18),
+      200: darkTint(28)
+    }
     tokens[prefix + "-ink"] = pair(dayScale[7], darkScale[2])
-    tokens[prefix + "-light"] = pair(dayScale[0], darkScale[10])
+    tokens[prefix + "-light"] = pair(dayScale[0], darkTint(14))
     for (const [i, step] of colorSteps.entries()) {
-      tokens[prefix + "-" + step] = pair(dayScale[i], darkScale[10 - i])
+      tokens[prefix + "-" + step] = pair(dayScale[i], darkTintStep[step] ?? darkScale[10 - i])
       tokens["--ui-palette-" + key + "-" + step] = tokens[prefix + "-" + step]
     }
     if (key === "primary") tokens[prefix + "-500"] = tokens[prefix + "-ink"]

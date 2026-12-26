@@ -146,6 +146,66 @@ const acquireThemeState = (options: UseThemeOptions) => {
 }
 
 /**
+ * Runs a theme update inside a circular View Transition expanding from the pointer event
+ * (or top-center when no event is provided), falling back gracefully when unsupported.
+ */
+export const runThemeTransition = async (
+  update: () => void,
+  event?: MouseEvent,
+  options: { animate?: boolean; duration?: number } = {}
+) => {
+  const animate = options.animate ?? true
+  const duration = options.duration ?? DEFAULT_TRANSITION_DURATION
+
+  if (!isClient()) {
+    update()
+    return
+  }
+
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  const startViewTransition = document.startViewTransition?.bind(document)
+
+  if (!animate || !startViewTransition || prefersReducedMotion) {
+    disableTransitionsBriefly()
+    update()
+    return
+  }
+
+  const x = event?.clientX ?? window.innerWidth / 2
+  const y = event?.clientY ?? 0
+  const maxRadius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
+  )
+
+  document.documentElement.classList.add("ui-theme-transitioning")
+
+  const transition = startViewTransition(async () => {
+    update()
+    await nextTick()
+  })
+
+  try {
+    await transition.ready
+    document.documentElement.animate(
+      {
+        clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxRadius}px at ${x}px ${y}px)`]
+      },
+      {
+        duration,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        pseudoElement: "::view-transition-new(root)"
+      }
+    )
+    await transition.finished
+  } catch {
+    // The browser skips a transition when a newer one starts; the theme itself is already applied
+  } finally {
+    document.documentElement.classList.remove("ui-theme-transitioning")
+  }
+}
+
+/**
  * Light, dark and system theme with a custom accent. All calls share one theme:
  * the first active call sets the options and later calls may omit them.
  */
@@ -156,54 +216,8 @@ export const useTheme = (options: UseThemeOptions = {}) => {
   const transitionDuration =
     options.transitionDuration ?? state.options.transitionDuration ?? DEFAULT_TRANSITION_DURATION
 
-  const runTransition = async (update: () => void, event?: MouseEvent) => {
-    if (!isClient()) {
-      update()
-      return
-    }
-
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const startViewTransition = document.startViewTransition?.bind(document)
-
-    if (!animate || !startViewTransition || prefersReducedMotion) {
-      disableTransitionsBriefly()
-      update()
-      return
-    }
-
-    const x = event?.clientX ?? window.innerWidth / 2
-    const y = event?.clientY ?? 0
-    const maxRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    )
-
-    document.documentElement.classList.add("ui-theme-transitioning")
-
-    const transition = startViewTransition(async () => {
-      update()
-      await nextTick()
-    })
-
-    try {
-      await transition.ready
-      document.documentElement.animate(
-        {
-          clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxRadius}px at ${x}px ${y}px)`]
-        },
-        {
-          duration: transitionDuration,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          pseudoElement: "::view-transition-new(root)"
-        }
-      )
-      await transition.finished
-    } catch {
-      // The browser skips a transition when a newer one starts; the theme itself is already applied
-    } finally {
-      document.documentElement.classList.remove("ui-theme-transitioning")
-    }
-  }
+  const runTransition = (update: () => void, event?: MouseEvent) =>
+    runThemeTransition(update, event, { animate, duration: transitionDuration })
 
   const setTheme = (nextMode: ThemeMode, event?: MouseEvent) => {
     state.start()

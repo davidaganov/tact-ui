@@ -33,7 +33,8 @@ const scoped = computed(() =>
     props.shape,
     props.motion,
     props.icons,
-    props.neutral
+    props.neutral,
+    props.tokens
   ].some((value) => value !== undefined)
 )
 const theme = computed<UiThemeOptions>(() => {
@@ -58,22 +59,38 @@ const theme = computed<UiThemeOptions>(() => {
     elevation: props.elevation ?? base.elevation
   })
 })
-const tokens = computed(() => (scoped.value ? uiThemeTokens(theme.value) : undefined))
+const tokens = computed(() =>
+  scoped.value ? { ...uiThemeTokens(theme.value), ...props.tokens } : undefined
+)
 // The wrapper is always there, because switching it on later would remount the whole app.
 // Without a theme it takes no part in the layout.
 const wrapperStyle = computed(() => tokens.value ?? { display: "contents" })
 const portalTarget = computed(() => portal.value ?? parent.portalTarget.value)
 const resolvedLocale = computed(() => props.locale ?? parent.locale.value)
 const delay = computed(() => props.tooltipDelayDuration ?? parent.tooltipDelayDuration.value)
+const skipDelay = computed(
+  () => props.tooltipSkipDelayDuration ?? parent.tooltipSkipDelayDuration.value
+)
+const mergeComponentDefaults = <K extends keyof UiComponentDefaults>(
+  target: UiComponentDefaults,
+  key: K,
+  previous: UiComponentDefaults[K],
+  next: UiComponentDefaults[K]
+) => {
+  if (!next) return
+  target[key] = {
+    ...previous,
+    ...next,
+    ui: { ...previous?.ui, ...next.ui }
+  } as UiComponentDefaults[K]
+}
 const components = computed<UiComponentDefaults>(() => {
   const base = parent.components.value
   const overrides = props.components
   if (!overrides) return base
-  const merged = { ...base }
+  const merged: UiComponentDefaults = { ...base }
   for (const key of Object.keys(overrides) as (keyof UiComponentDefaults)[]) {
-    const previous = base[key]
-    const next = overrides[key]
-    Object.assign(merged, { [key]: { ...previous, ...next, ui: { ...previous?.ui, ...next?.ui } } })
+    mergeComponentDefaults(merged, key, base[key], overrides[key])
   }
   return merged
 })
@@ -89,6 +106,7 @@ provide(UI_KIT_CONFIG_KEY, {
   linkComponent: computed(() => props.linkComponent ?? parent.linkComponent.value),
   resolveMediaUrl: computed(() => props.resolveMediaUrl ?? parent.resolveMediaUrl.value),
   tooltipDelayDuration: delay,
+  tooltipSkipDelayDuration: skipDelay,
   components,
   hasTooltipProvider: true
 })
@@ -106,6 +124,7 @@ onMounted(() => {
   >
     <tooltip-provider
       :delay-duration="delay"
+      :skip-delay-duration="skipDelay"
       :ignore-non-keyboard-focus="true"
     >
       <div

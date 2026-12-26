@@ -36,7 +36,15 @@
     "breadcrumb": "Murupolku",
     "panel": "Paneeli",
     "hexColor": "Heksaväri",
-    "digit": "Numero {index}/{count}"
+    "digit": "Numero {index}/{count}",
+    "copy": "Kopioi",
+    "edit": "Muokkaa",
+    "send": "Lähetä",
+    "stop": "Pysäytä",
+    "regenerate": "Luo uudelleen",
+    "addItem": "Lisää kohde",
+    "newItem": "Uusi kohde",
+    "typeMessage": "Kirjoita viesti..."
   },
   "avatar": {
     "change": "Vaihda avatar",

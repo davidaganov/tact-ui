@@ -130,7 +130,7 @@ const handleSelectTab = (value: string) => {
 
     <div
       v-if="props.tabs?.length"
-      class="hidden shrink-0 md:block"
+      class="hidden shrink-0 md:flex md:items-center"
     >
       <tact-tab-strip
         variant="segmented"

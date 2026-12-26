@@ -41,6 +41,7 @@ const { messages } = useUiKitConfig()
     :backdrop="props.backdrop"
     :persistent="props.persistent"
     :prevent-open-auto-focus="props.preventOpenAutoFocus"
+    :sr-title="props.title ? undefined : messages.common.panel"
     :test-id="props.testId"
     custom-class="border-border-200 flex max-h-[90vh] flex-col overflow-hidden border p-0 text-fg"
   >

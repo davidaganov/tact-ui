@@ -26,6 +26,7 @@ import {
   TactInput,
   TactProvider,
   TactReveal,
+  TactScrollBlock,
   TactSelect,
   TactTabStrip,
   type UiDropdownItem,
@@ -52,7 +53,7 @@ const Foundations = defineAsyncComponent(() => import("./Foundations.vue"))
 
 const STORAGE_KEY = "tact-ui:builder:v1"
 const AXES = {
-  neutral: ["gray", "zinc", "slate", "stone", "sand"],
+  neutral: ["gray", "zinc", "slate", "stone", "sand", "midnight"],
   density: ["compact", "normal", "comfortable"],
   radius: ["none", "sm", "md", "lg", "xl", "full"],
   elevation: ["flat", "subtle", "raised"]
@@ -238,12 +239,28 @@ onMounted(() => {
     <h1 class="sr-only">{{ t.themes.title }}</h1>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="min-w-0 overflow-x-auto">
-        <tact-tab-strip
-          v-model="activeTab"
-          rounded="md"
-          :options="themeTabOptions"
+      <div class="flex max-w-full min-w-0 items-center gap-2">
+        <tact-button
+          v-if="activeTab !== 'tokens'"
+          size="sm"
+          color="neutral"
+          :variant="inspectorOpen ? 'ghost' : 'soft'"
+          :icon="inspectorOpen ? PanelLeftClose : PanelLeftOpen"
+          :title="t.themes.stage.toggleInspector"
+          :aria-label="t.themes.stage.toggleInspector"
+          class="hidden shrink-0 lg:inline-flex"
+          @click="inspectorOpen = !inspectorOpen"
         />
+        <tact-scroll-block
+          orientation="horizontal"
+          class="max-w-full min-w-0"
+        >
+          <tact-tab-strip
+            v-model="activeTab"
+            rounded="md"
+            :options="themeTabOptions"
+          />
+        </tact-scroll-block>
       </div>
 
       <div class="flex shrink-0 items-center gap-2">
@@ -301,7 +318,7 @@ onMounted(() => {
         @remove-saved="handleRemoveSaved"
       />
 
-      <div class="min-w-0 space-y-6">
+      <div class="flex min-w-0 flex-col gap-6">
         <oklch-scales-card
           v-if="activeTab === 'colors'"
           :theme="theme"
@@ -361,16 +378,6 @@ onMounted(() => {
         <tact-card class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-              <tact-button
-                size="sm"
-                color="neutral"
-                :variant="inspectorOpen ? 'ghost' : 'soft'"
-                :icon="inspectorOpen ? PanelLeftClose : PanelLeftOpen"
-                :title="t.themes.stage.toggleInspector"
-                :aria-label="t.themes.stage.toggleInspector"
-                class="hidden lg:inline-flex"
-                @click="inspectorOpen = !inspectorOpen"
-              />
               <tact-tab-strip
                 v-model="view"
                 rounded="sm"

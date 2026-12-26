@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { Entry } from "virtual:pure-catalog"
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import {
   Check,
+  ChevronRight,
   Columns2,
   Copy,
+  FileCode2,
   Maximize2,
   Minimize2,
   Monitor,
@@ -14,8 +16,11 @@ import {
 } from "@lucide/vue"
 import {
   resolveUiTheme,
+  TactAlert,
   TactButton,
   TactCard,
+  TactDrawer,
+  TactIcon,
   TactInput,
   TactScrollBlock,
   TactSelect,
@@ -40,6 +45,12 @@ import { usePlaygroundI18n } from "../i18n"
 import { RELATED_SUBCOMPONENTS } from "../navigation"
 import { optionsFor } from "../options"
 import { choices, examples, initialValues, isViewportIsolated, slotText, snippet } from "../samples"
+import {
+  extractSourceDependencies,
+  findComponentSourcePath,
+  loadSourceFile,
+  type SourceDependency
+} from "../sourceExplorer"
 
 const props = defineProps<{ entry: Entry; theme: UiTheme; dark: boolean }>()
 const emit = defineEmits<{ navigate: [id: string] }>()
@@ -105,9 +116,62 @@ const fullSfcCode = computed(() =>
   snippet(props.entry.name, { ...examples[props.entry.name], ...bindings.value }, text.value, true)
 )
 
+const activeCodeTab = ref("template")
+const sourcePath = ref<string | null>(null)
+const sourceCode = ref("")
+const sourceDeps = ref<SourceDependency[]>([])
+const hasConfigDep = computed(() => sourceDeps.value.some((dep) => dep.isConfig))
+
+const depDrawerOpen = ref(false)
+const depHistory = ref<string[]>([])
+const depCode = ref("")
+const depNested = ref<SourceDependency[]>([])
+const activeDepPath = computed(() => depHistory.value[depHistory.value.length - 1] ?? "")
+
+const openDependency = async (path: string, push = true) => {
+  if (push) depHistory.value = [...depHistory.value, path]
+  depCode.value = await loadSourceFile(path)
+  depNested.value = extractSourceDependencies(path, depCode.value)
+  depDrawerOpen.value = true
+}
+
+const handleDepBack = async () => {
+  if (depHistory.value.length <= 1) {
+    depDrawerOpen.value = false
+    return
+  }
+  depHistory.value = depHistory.value.slice(0, -1)
+  const prev = activeDepPath.value
+  if (prev) await openDependency(prev, false)
+}
+
+watch(depDrawerOpen, (isOpen) => {
+  if (!isOpen) depHistory.value = []
+})
+
+watch(
+  () => props.entry.name,
+  async (name) => {
+    const path = findComponentSourcePath(name)
+    sourcePath.value = path
+    if (!path) {
+      sourceCode.value = ""
+      sourceDeps.value = []
+      return
+    }
+    const code = await loadSourceFile(path)
+    sourceCode.value = code
+    sourceDeps.value = extractSourceDependencies(path, code)
+  },
+  { immediate: true }
+)
+
 const codeTabs = computed<CodeBlockTab[]>(() => [
   { value: "template", label: t.value.components.template, code: templateCode.value },
-  { value: "sfc", label: t.value.components.fullSfc, code: fullSfcCode.value }
+  { value: "sfc", label: t.value.components.fullSfc, code: fullSfcCode.value },
+  ...(sourceCode.value
+    ? [{ value: "source", label: t.value.components.source, code: sourceCode.value }]
+    : [])
 ])
 
 const uiPartsCode = computed(() => {
@@ -137,8 +201,6 @@ const handleCopyImport = async () => {
 
 const handleApplyPatch = (patch: Record<string, string | boolean>) => {
   edits.value = { ...edits.value, ...patch }
-  sandboxToolbar.value?.focus()
-  sandboxToolbar.value?.scrollIntoView({ block: "start" })
 }
 
 const handleApplyPropValue = (propName: string, value: string) => {
@@ -158,8 +220,28 @@ const isVModelProp = (propName: string) =>
   <div class="space-y-6">
     <div class="border-border-100 flex flex-wrap items-end justify-between gap-4 border-b pb-4">
       <div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-fg-500 text-xs font-medium">{{ t.nav.components }}</span>
+        <nav
+          :aria-label="t.nav.components"
+          class="flex flex-wrap items-center gap-1.5 text-xs"
+        >
+          <a
+            href="#/components"
+            class="text-fg-500 hover:text-fg focus-visible:ring-primary/40 cursor-pointer rounded-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            @click.prevent="emit('navigate', 'components')"
+          >
+            {{ t.nav.components }}
+          </a>
+          <tact-icon
+            class="text-fg-300 shrink-0"
+            :icon="ChevronRight"
+            :size="14"
+          />
+          <span
+            aria-current="page"
+            class="text-fg font-semibold"
+          >
+            {{ props.entry.name }}
+          </span>
           <tact-status-badge
             size="xxs"
             color="neutral"
@@ -173,7 +255,7 @@ const isVModelProp = (propName: string) =>
             variant="soft"
             :label="`${props.entry.parts.length} ui parts`"
           />
-        </div>
+        </nav>
         <h1 class="text-h2 text-fg-900 mt-1 font-semibold">
           {{ props.entry.name }}
         </h1>
@@ -292,43 +374,87 @@ const isVModelProp = (propName: string) =>
           </div>
 
           <div class="space-y-4 px-4 pb-4">
-            <div
-              class="border-border-200 bg-surface-100/70 rounded-lg border p-3"
-              :class="useIframe ? 'overflow-auto' : 'overflow-visible'"
+            <tact-scroll-block
+              v-if="useIframe"
+              orientation="horizontal"
+              class="border-border-200 bg-surface-100/70 rounded-lg border"
+              viewport-class="p-3"
             >
               <div
                 class="mx-auto grid max-w-full gap-3"
                 :class="compare ? (expanded ? 'md:grid-cols-2' : '2xl:grid-cols-2') : ''"
                 :style="{ width: width }"
               >
-                <template v-if="useIframe">
-                  <preview-frame
-                    v-for="(panel, index) in panels"
-                    :key="index"
-                    :theme="panel"
-                    :dark="props.dark"
-                    :name="props.entry.name"
-                    :text="text"
-                    :values="bindings"
-                    class="block rounded-md"
-                    :style="{ height: expanded ? '70vh' : '420px' }"
-                  />
-                </template>
-                <template v-else>
-                  <component-preview
-                    v-for="(panel, index) in panels"
-                    :key="index"
-                    :theme="panel"
-                    :dark="props.dark"
-                    :name="props.entry.name"
-                    :text="text"
-                    :values="bindings"
-                  />
-                </template>
+                <preview-frame
+                  v-for="(panel, index) in panels"
+                  :key="index"
+                  :theme="panel"
+                  :dark="props.dark"
+                  :name="props.entry.name"
+                  :text="text"
+                  :values="bindings"
+                  class="block rounded-md"
+                  :style="{ height: expanded ? '70vh' : '420px' }"
+                />
+              </div>
+            </tact-scroll-block>
+            <div
+              v-else
+              class="border-border-200 bg-surface-100/70 overflow-visible rounded-lg border p-3"
+            >
+              <div
+                class="mx-auto grid max-w-full gap-3"
+                :class="compare ? (expanded ? 'md:grid-cols-2' : '2xl:grid-cols-2') : ''"
+                :style="{ width: width }"
+              >
+                <component-preview
+                  v-for="(panel, index) in panels"
+                  :key="index"
+                  :theme="panel"
+                  :dark="props.dark"
+                  :name="props.entry.name"
+                  :text="text"
+                  :values="bindings"
+                />
               </div>
             </div>
 
-            <code-block :tabs="codeTabs" />
+            <code-block
+              v-model:tab="activeCodeTab"
+              :tabs="codeTabs"
+            />
+
+            <div
+              v-if="activeCodeTab === 'source' && sourceDeps.length"
+              class="border-border-100 bg-surface-50 space-y-2.5 rounded-lg border p-3"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-fg-700 text-xs font-semibold">
+                  {{ t.components.sourceDeps }} ({{ sourceDeps.length }})
+                </span>
+                <span class="text-fg-500 text-xs">{{ t.components.sourceDepsHint }}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <tact-button
+                  v-for="dep in sourceDeps"
+                  :key="dep.path"
+                  size="xs"
+                  :variant="dep.isConfig ? 'soft' : 'outline'"
+                  :color="dep.isConfig ? 'info' : 'neutral'"
+                  :prepend-icon="FileCode2"
+                  @click="() => openDependency(dep.path)"
+                >
+                  <span class="font-mono">{{ dep.label }}</span>
+                </tact-button>
+              </div>
+              <tact-alert
+                v-if="hasConfigDep"
+                color="info"
+                variant="soft"
+              >
+                {{ t.components.sourceConfigNote }}
+              </tact-alert>
+            </div>
           </div>
         </tact-card>
 
@@ -583,5 +709,47 @@ const isVModelProp = (propName: string) =>
         />
       </div>
     </tact-card>
+    <tact-drawer
+      v-model="depDrawerOpen"
+      size="lg"
+      :title="activeDepPath.replace(/^src\//, '')"
+      :show-back="depHistory.length > 1"
+      @back="handleDepBack"
+    >
+      <div class="space-y-4">
+        <tact-alert
+          v-if="activeDepPath.endsWith('/useUiKitConfig.ts')"
+          color="info"
+          variant="soft"
+        >
+          {{ t.components.sourceConfigNote }}
+        </tact-alert>
+        <code-block
+          :label="activeDepPath"
+          :code="depCode"
+        />
+        <div
+          v-if="depNested.length"
+          class="space-y-2"
+        >
+          <span class="text-fg-700 block text-xs font-semibold">
+            {{ t.components.sourceDeps }} ({{ depNested.length }})
+          </span>
+          <div class="flex flex-wrap gap-1.5">
+            <tact-button
+              v-for="dep in depNested"
+              :key="dep.path"
+              size="xs"
+              :variant="dep.isConfig ? 'soft' : 'outline'"
+              :color="dep.isConfig ? 'info' : 'neutral'"
+              :prepend-icon="FileCode2"
+              @click="() => openDependency(dep.path)"
+            >
+              <span class="font-mono">{{ dep.label }}</span>
+            </tact-button>
+          </div>
+        </div>
+      </div>
+    </tact-drawer>
   </div>
 </template>

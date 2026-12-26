@@ -36,7 +36,15 @@
     "breadcrumb": "Gezinti yolu",
     "panel": "Panel",
     "hexColor": "Hex renk",
-    "digit": "{count} haneden {index}. hane"
+    "digit": "{count} haneden {index}. hane",
+    "copy": "Kopyala",
+    "edit": "Düzenle",
+    "send": "Gönder",
+    "stop": "Durdur",
+    "regenerate": "Yeniden oluştur",
+    "addItem": "Öğe ekle",
+    "newItem": "Yeni öğe",
+    "typeMessage": "Bir mesaj yazın..."
   },
   "avatar": {
     "change": "Avatarı değiştir",

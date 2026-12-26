@@ -36,7 +36,15 @@
     "breadcrumb": "Brotkrümelnavigation",
     "panel": "Panel",
     "hexColor": "Hex-Farbe",
-    "digit": "Ziffer {index} von {count}"
+    "digit": "Ziffer {index} von {count}",
+    "copy": "Kopieren",
+    "edit": "Bearbeiten",
+    "send": "Senden",
+    "stop": "Stopp",
+    "regenerate": "Neu generieren",
+    "addItem": "Element hinzufügen",
+    "newItem": "Neues Element",
+    "typeMessage": "Nachricht eingeben..."
   },
   "avatar": {
     "change": "Profilbild ändern",

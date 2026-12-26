@@ -6,6 +6,7 @@ import {
   colorSteps,
   semanticColors,
   TactCard,
+  TactScrollBlock,
   type UiTheme,
   useToast
 } from "../../../src"
@@ -55,7 +56,10 @@ const copy = async (value: string) => {
       <p class="text-fg-500 text-xs">{{ t.themes.stage.oklchHint }}</p>
     </div>
 
-    <div class="overflow-x-auto">
+    <tact-scroll-block
+      orientation="horizontal"
+      class="w-full"
+    >
       <div class="min-w-[520px] space-y-2">
         <div
           v-for="row in palettes"
@@ -86,6 +90,6 @@ const copy = async (value: string) => {
           </button>
         </div>
       </div>
-    </div>
+    </tact-scroll-block>
   </tact-card>
 </template>

@@ -6,8 +6,8 @@ Themeable Vue 3 & Nuxt component library built on **Reka UI** and **Tailwind CSS
 
 ## Features
 
-- **99 components** — primitives (`Ui*`), compositions (`Base*`), layouts (`TactAppShell`, `TactSplitLayout`), blocks (`TactMetricCard`, `TactDataToolbar`, `TactFormSection`, `TactSettingsRow`, `TactAuthForm`, `TactPricingCard`), and skeletons.
-- **OKLCH theme engine** — 8 presets (`minimal`, `soft`, `sharp`, `glass`, `bold`, `paper`, `studio`, `terminal`), 5 neutral palettes, 3 densities, 6 radius scales, 3 elevations, and custom named colors.
+- **120 components** — primitives (`TactButton`, `TactInput`, `TactSelect`, …), compositions (`TactModal`, `TactDrawer`, `TactActionSheet`, `TactListGroup`, …), layouts (`TactAppShell`), blocks (`TactMetricCard`, `TactDataToolbar`, `TactFormSection`, `TactAuthForm`, `TactPricingCard`, `TactChatComposer`, …), and skeletons.
+- **OKLCH theme engine** — 8 presets (`minimal`, `soft`, `glass`, `bold`, `paper`, `studio`, `terminal`, `native`), 6 neutral palettes (`gray`, `zinc`, `slate`, `stone`, `sand`, `midnight`), 3 densities, 6 radius scales, 3 elevations, and custom named colors.
 - **Verified design contracts** — automated WCAG 2.2 AA + APCA contrast, 4 px control grid, concentric radii, axe-core accessibility, and Playwright browser geometry tests.
 - **SSR & i18n ready** — ESM-only, Vue 3 (Vite) & Nuxt 3/4 compatible, 11 built-in locales (`da`, `de`, `en`, `es`, `fi`, `fr`, `lv`, `no`, `ru`, `sv`, `tr`).
 - **AI-native docs** — ships `llms.txt`, `llms-full.txt`, `tokens.json`, `DESIGN_SYSTEM.md`, and a portable Agent Skill (`skills/tact-ui/SKILL.md`).
@@ -37,11 +37,11 @@ Add the built-in module in `nuxt.config.ts` to auto-import all components, compo
 export default defineNuxtConfig({
   modules: ["tact-ui/nuxt"],
   // Optional, these are the defaults
-  tactUi: { components: true, composables: true, toast: true, prefix: "" }
+  tactUi: { components: true, composables: true, toast: true, prefix: "Tact" }
 })
 ```
 
-A component of your app wins over a Tact UI component with the same name. Every component has a file of its own, so `<LazyUiDatePicker>` loads nothing but the date picker.
+A component of your app wins over a Tact UI component with the same name. Every component has a file of its own, so `<LazyTactDatePicker>` loads nothing but the date picker.
 
 ### Vue 3 (Vite)
 
@@ -101,6 +101,7 @@ const { mode, isDark, toggleTheme, setAccent } = useTheme({
 ### Customizing Styles
 
 - **Theme axes & defaults:** pass `defineUiKitConfig({ preset, accent, typography, motion, components })` to `TactProvider` (nested providers inherit and override locally).
+- **Existing Tailwind theme:** import `tact-ui/integration.css` instead of `tact-ui/theme.css` when the app already owns its typography, radius and color scales. It includes TactUI's component styles, tokens and animations, with utility aliases for TactUI-specific names.
 - **CSS tokens:** override `--ui-*` variables after `@import "tact-ui/theme.css";` — see [tokens.css](./src/styles/tokens.css).
 - **Per-part classes:** pass `:ui="{ root: '...', label: '...' }"` on supported components (`UiParts<"Button">`).
 

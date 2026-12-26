@@ -36,7 +36,15 @@
     "breadcrumb": "Fil d’Ariane",
     "panel": "Panneau",
     "hexColor": "Couleur hexadécimale",
-    "digit": "Chiffre {index} sur {count}"
+    "digit": "Chiffre {index} sur {count}",
+    "copy": "Copier",
+    "edit": "Modifier",
+    "send": "Envoyer",
+    "stop": "Arrêter",
+    "regenerate": "Régénérer",
+    "addItem": "Ajouter un élément",
+    "newItem": "Nouvel élément",
+    "typeMessage": "Écrire un message..."
   },
   "avatar": {
     "change": "Modifier l’avatar",

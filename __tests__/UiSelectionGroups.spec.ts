@@ -1,6 +1,6 @@
 import { flushPromises, mount } from "@vue/test-utils"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { TactPillGroup, TactTabStrip } from "../src"
+import { TactPillGroup, TactTabs, TactTabStrip } from "../src"
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -35,6 +35,33 @@ describe("TactTabStrip", () => {
     await flushPromises()
     expect(highlighted()).toEqual(["SPAN"])
     expect(wrapper.get("span.bg-primary").attributes("style")).toContain("width: 80px")
+  })
+})
+
+describe("TactTabs", () => {
+  it("links tabs to their panels and switches content with the keyboard", async () => {
+    const wrapper = mount(TactTabs, {
+      props: {
+        options: [
+          { value: "preview", label: "Preview" },
+          { value: "code", label: "", ariaLabel: "Source code" }
+        ]
+      },
+      slots: { panel: ({ item }) => item.value }
+    })
+
+    const tabs = wrapper.findAll('[role="tab"]')
+    expect(wrapper.get('[role="tabpanel"]').attributes("id")).toBe(
+      tabs[0]?.attributes("aria-controls")
+    )
+    expect(tabs[1]?.attributes("aria-label")).toBe("Source code")
+    expect(tabs[1]?.attributes("title")).toBeUndefined()
+
+    await tabs[0]?.trigger("keydown", { key: "ArrowRight" })
+    const selectedPanel = wrapper.get(`[id="${tabs[1]?.attributes("aria-controls")}"]`)
+    expect(selectedPanel.text()).toBe("code")
+    expect(selectedPanel.attributes("aria-labelledby")).toBe(tabs[1]?.attributes("id"))
+    expect(wrapper.emitted("update:modelValue")).toEqual([["code"]])
   })
 })
 

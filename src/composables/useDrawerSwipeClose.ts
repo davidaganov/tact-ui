@@ -13,7 +13,7 @@ export interface UseDrawerSwipeCloseReturn {
   isSwiping: Ref<boolean>
   cardStyle: ComputedRef<CSSProperties>
   resetSwipeState: () => void
-  handleSwipeStart: (event: TouchEvent) => void
+  handleSwipeStart: (event: PointerEvent) => void
 }
 
 export const useDrawerSwipeClose = (
@@ -22,7 +22,7 @@ export const useDrawerSwipeClose = (
   const translateY = ref(0)
   const isSwiping = ref(false)
   const isClosingAnimation = ref(false)
-  const touchStartY = ref(0)
+  const startY = ref(0)
   let closeTimer: ReturnType<typeof setTimeout> | null = null
 
   const clearCloseTimer = () => {
@@ -40,41 +40,39 @@ export const useDrawerSwipeClose = (
 
     return {
       transform: `translateY(${translateY.value}px)`,
-      transition: isSwiping.value ? "none" : "transform 0.3s ease-out",
+      transition: isSwiping.value ? "none" : "transform 0.22s ease-out",
       ...(isSwiping.value || isClosingAnimation.value ? { animation: "none" } : {})
     }
   })
 
+  const removeDocumentListeners = () => {
+    if (typeof document === "undefined") return
+    document.removeEventListener("pointermove", handlePointerMove)
+    document.removeEventListener("pointerup", handlePointerEnd)
+    document.removeEventListener("pointercancel", handlePointerEnd)
+  }
+
   const resetSwipeState = () => {
     clearCloseTimer()
+    removeDocumentListeners()
     translateY.value = 0
     isSwiping.value = false
     isClosingAnimation.value = false
   }
 
-  const handleTouchMove = (moveEvent: TouchEvent) => {
+  const handlePointerMove = (moveEvent: PointerEvent) => {
     if (!isSwiping.value) return
-    const touch = moveEvent.touches[0]
-    if (!touch) return
-
-    translateY.value = Math.max(0, touch.clientY - touchStartY.value)
-
-    if (moveEvent.cancelable) moveEvent.preventDefault()
+    translateY.value = Math.max(0, moveEvent.clientY - startY.value)
   }
 
-  const removeDocumentListeners = () => {
-    if (typeof document === "undefined") return
-    document.removeEventListener("touchmove", handleTouchMove)
-    document.removeEventListener("touchend", handleTouchEnd)
-  }
-
-  const handleTouchEnd = () => {
+  const handlePointerEnd = () => {
+    if (!isSwiping.value) return
     isSwiping.value = false
     removeDocumentListeners()
 
-    if (translateY.value > 100) {
+    if (translateY.value > 80) {
       isClosingAnimation.value = true
-      translateY.value = typeof window !== "undefined" ? window.innerHeight : 0
+      translateY.value = typeof window !== "undefined" ? window.innerHeight : 600
       clearCloseTimer()
       closeTimer = setTimeout(() => {
         closeTimer = null
@@ -86,38 +84,43 @@ export const useDrawerSwipeClose = (
         }
 
         options.onCloseConfirmed()
-      }, 300)
+      }, 220)
     } else {
       translateY.value = 0
     }
   }
 
-  const handleSwipeStart = (event: TouchEvent) => {
+  const handleSwipeStart = (event: PointerEvent) => {
     if (!options.isMobile.value || options.fullScreen.value || typeof document === "undefined") {
       return
     }
+    if (event.pointerType === "mouse" && event.button !== 0) return
 
     const target = event.target
-    if (target instanceof Element && (target.closest("button") || target.closest("dialog-close"))) {
+    if (target instanceof Element && target.closest("button, a, input, select, textarea")) {
       return
     }
 
-    const touch = event.touches[0]
-    if (!touch) return
+    if (event.pointerType === "mouse") event.preventDefault()
+    if (event.currentTarget instanceof HTMLElement && typeof event.pointerId === "number") {
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId)
+      } catch {
+        // Ignore synthetic events without an active pointer
+      }
+    }
 
-    touchStartY.value = touch.clientY
+    startY.value = event.clientY
     isSwiping.value = true
     isClosingAnimation.value = false
 
-    document.addEventListener("touchmove", handleTouchMove, { passive: false })
-    document.addEventListener("touchend", handleTouchEnd)
+    document.addEventListener("pointermove", handlePointerMove)
+    document.addEventListener("pointerup", handlePointerEnd)
+    document.addEventListener("pointercancel", handlePointerEnd)
   }
 
   if (getCurrentInstance()) {
-    onBeforeUnmount(() => {
-      clearCloseTimer()
-      removeDocumentListeners()
-    })
+    onBeforeUnmount(resetSwipeState)
   }
 
   return {

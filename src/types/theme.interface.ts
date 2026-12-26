@@ -10,14 +10,22 @@ export interface UseThemeOptions {
 }
 
 export type UiPreset =
-  "minimal" | "soft" | "sharp" | "glass" | "bold" | "paper" | "studio" | "terminal"
+  "minimal" | "soft" | "glass" | "bold" | "paper" | "studio" | "terminal" | "native"
 export type UiDensity = "compact" | "normal" | "comfortable"
 export type UiRadius = "none" | "sm" | "md" | "lg" | "xl" | "full"
-export type UiNeutral = "gray" | "zinc" | "slate" | "stone" | "sand"
+export type UiNeutral = "gray" | "zinc" | "slate" | "stone" | "sand" | "midnight"
 export type UiElevation = "flat" | "subtle" | "raised"
 
 export type UiTypography =
-  "system" | "modern" | "clean" | "geometric" | "friendly" | "editorial" | "technical" | "minimal"
+  | "system"
+  | "modern"
+  | "clean"
+  | "geometric"
+  | "friendly"
+  | "editorial"
+  | "technical"
+  | "minimal"
+  | "expressive"
 export type UiMotion = "instant" | "snappy" | "smooth" | "spring" | "expressive"
 export type UiBackground = "solid" | "gradient" | "glow" | "dots" | "grid" | "noise"
 export type UiSurface =

@@ -43,7 +43,7 @@ interface NuxtLike {
 /** The components of the library by their folder in `components` */
 const COMPONENT_FOLDERS = {
   app: ["TactProvider"],
-  layouts: ["TactAppShell", "TactSplitLayout"],
+  layouts: ["TactAppShell"],
   blocks: [
     "TactActivityFeed",
     "TactAuthForm",
@@ -51,8 +51,7 @@ const COMPONENT_FOLDERS = {
     "TactFormSection",
     "TactHeroSection",
     "TactMetricCard",
-    "TactPricingCard",
-    "TactSettingsRow"
+    "TactPricingCard"
   ],
   "blocks/chat": ["TactChatComposer", "TactChatMessage", "TactChatThinkingIndicator"],
   skeleton: ["TactDataTableSkeleton", "TactSkeletonLine"],
@@ -73,6 +72,7 @@ const COMPONENT_FOLDERS = {
     "TactDialog",
     "TactDivider",
     "TactDropdown",
+    "TactFormField",
     "TactIcon",
     "TactInput",
     "TactKbd",
@@ -89,6 +89,7 @@ const COMPONENT_FOLDERS = {
     "TactRadioGroup",
     "TactRadioOption",
     "TactRange",
+    "TactResizeHandle",
     "TactReveal",
     "TactScrollBlock",
     "TactSearchSelect",
@@ -97,6 +98,7 @@ const COMPONENT_FOLDERS = {
     "TactStatusBadge",
     "TactSwitch",
     "TactTabStrip",
+    "TactTabs",
     "TactTextarea",
     "TactTimePicker",
     "TactTooltip",
@@ -113,8 +115,12 @@ const COMPONENT_FOLDERS = {
   base: [
     "TactBreadcrumb",
     "TactCollapse",
+    "TactTableOfContents",
+    "TactCodePreview",
     "TactEmptyState",
     "TactEntityAvatar",
+    "TactListGroup",
+    "TactListItem",
     "TactLoadingScreen",
     "TactLogo",
     "TactOfflineBanner",
@@ -134,16 +140,11 @@ const COMPONENT_FOLDERS = {
     "TactConfirmDialog",
     "TactModal",
     "TactOptionPickerDialog",
+    "TactPromptDialog",
     "TactUnsavedChangesDialog"
   ],
   "base/drawer": ["TactDrawer", "TactDrawerActions", "TactDrawerBody", "TactDrawerHeader"],
-  "base/filter": [
-    "TactFilterBar",
-    "TactFilterMenu",
-    "TactFilterMenuField",
-    "TactSearchField",
-    "TactSortingMenu"
-  ],
+  "base/filter": ["TactFilterMenu", "TactFilterMenuField", "TactSearchField", "TactSortingMenu"],
   "base/media": [
     "TactAttachmentPreview",
     "TactImageItem",

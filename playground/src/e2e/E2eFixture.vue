@@ -291,6 +291,13 @@ onMounted(() => {
         <tact-dialog v-model="open"><dialog-title>Page dialog</dialog-title></tact-dialog>
       </div>
 
+      <tact-tab-strip
+        v-else-if="scenario === 'segmented'"
+        v-model="selected"
+        variant="segmented"
+        :options="options.slice(0, 2)"
+      />
+
       <catalog-fixture
         v-else-if="scenario === 'catalog'"
         :theme="resolveUiTheme({ preset })"

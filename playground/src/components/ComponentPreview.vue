@@ -5,18 +5,17 @@ import { DialogRoot, DialogTitle } from "reka-ui"
 import { Repeat, RotateCcw } from "@lucide/vue"
 import * as kit from "../../../src"
 import {
+  TactAvatar,
   TactButton,
   TactCard,
   TactCommandPaletteTrigger,
   TactInput,
+  TactListItem,
   TactProvider,
   TactRadioGroup,
   TactRadioOption,
-  TactSearchField,
-  TactSelect,
   TactSidebarNavItem,
   TactStatusBadge,
-  TactSwitch,
   TactTable,
   TactTableBody,
   TactTableCell,
@@ -57,8 +56,6 @@ const open = ref(false)
 const localModel = ref<Record<string, unknown>>({})
 const replayKey = ref(0)
 const looping = ref(false)
-const filterQuery = ref("")
-const filterTeam = ref("design")
 let loopTimer: ReturnType<typeof setInterval> | null = null
 
 const stopLoop = () => {
@@ -104,7 +101,8 @@ const isFullWidthDemo = computed(
       "TactInput",
       "TactPhoneInput",
       "TactMobileTabBar",
-      "TactFilterBar",
+      "TactListGroup",
+      "TactListItem",
       "TactPageHeader",
       "TactSectionHeader",
       "TactDetailHeader",
@@ -349,23 +347,6 @@ const handleNotify = () => {
               </tact-button>
             </template>
             <template
-              v-if="props.name === 'TactSplitLayout'"
-              #panel
-            >
-              <div class="space-y-2">
-                <p class="text-h4 text-fg-900 font-semibold">Tact Studio</p>
-                <p class="text-body-sm text-fg-600">
-                  Design system workspace with shared tokens and accessible components.
-                </p>
-              </div>
-            </template>
-            <template
-              v-if="props.name === 'TactFilterBar'"
-              #trailing
-            >
-              <tact-button size="md">New project</tact-button>
-            </template>
-            <template
               v-if="props.name === 'TactPageHeader'"
               #actions
             >
@@ -399,19 +380,6 @@ const handleNotify = () => {
               </div>
             </template>
             <template
-              v-else-if="props.name === 'TactSplitLayout'"
-              #default
-            >
-              <tact-card class="space-y-3">
-                <p class="text-body-md text-fg-900 font-semibold">Sign in</p>
-                <tact-input
-                  label="Email"
-                  placeholder="team@tact-ui.dev"
-                />
-                <tact-button class="w-full">Continue</tact-button>
-              </tact-card>
-            </template>
-            <template
               v-else-if="props.name === 'TactSidebar'"
               #default
             >
@@ -421,27 +389,6 @@ const handleNotify = () => {
               />
               <tact-sidebar-nav-item :item="{ key: 'projects', label: 'Projects' }" />
               <tact-sidebar-nav-item :item="{ key: 'settings', label: 'Settings' }" />
-            </template>
-            <template
-              v-else-if="props.name === 'TactFilterBar'"
-              #default
-            >
-              <tact-search-field
-                v-model="filterQuery"
-                size="md"
-                placeholder="Search projects..."
-                class="w-full md:max-w-52"
-              />
-              <tact-select
-                v-model="filterTeam"
-                size="md"
-                label="Team"
-                hide-label
-                :options="[
-                  { value: 'design', label: 'Design' },
-                  { value: 'dev', label: 'Engineering' }
-                ]"
-              />
             </template>
             <template
               v-else-if="props.name === 'TactTransition' || props.name === 'TactReveal'"
@@ -465,10 +412,61 @@ const handleNotify = () => {
               </tact-button>
             </template>
             <template
-              v-else-if="props.name === 'TactSettingsRow'"
+              v-else-if="props.name === 'TactListGroup'"
               #default
             >
-              <tact-switch label="Enabled" />
+              <tact-list-item
+                title="Design System"
+                description="1,240 messages · 2m ago"
+                interactive
+                chevron
+              >
+                <template #leading>
+                  <tact-avatar
+                    compact
+                    action-mode="none"
+                    size-class="size-8"
+                  >
+                    <template #fallback>DS</template>
+                  </tact-avatar>
+                </template>
+              </tact-list-item>
+              <tact-list-item
+                title="Mobile Release"
+                description="Ready for QA"
+                interactive
+                chevron
+              >
+                <template #leading>
+                  <tact-avatar
+                    compact
+                    action-mode="none"
+                    size-class="size-8"
+                  >
+                    <template #fallback>MR</template>
+                  </tact-avatar>
+                </template>
+                <template #trailing>
+                  <tact-status-badge
+                    size="xs"
+                    color="success"
+                    variant="soft"
+                    label="New"
+                  />
+                </template>
+              </tact-list-item>
+            </template>
+            <template
+              v-else-if="props.name === 'TactListItem'"
+              #leading
+            >
+              <tact-avatar
+                compact
+                action-mode="none"
+                size-class="size-8"
+              >
+                <template #fallback>DS</template>
+              </tact-avatar>
             </template>
             <template
               v-else-if="props.name === 'TactFormSection'"

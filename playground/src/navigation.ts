@@ -89,6 +89,7 @@ const COMPONENT_CATEGORIES: {
     icon: Database,
     names: [
       "TactCard",
+      "TactListGroup",
       "TactTable",
       "TactDataTable",
       "TactAvatar",
@@ -143,7 +144,6 @@ const COMPONENT_CATEGORIES: {
     group: "Filters & Media",
     icon: Filter,
     names: [
-      "TactFilterBar",
       "TactFilterMenu",
       "TactMultiSelectPopover",
       "TactSortingMenu",
@@ -157,11 +157,9 @@ const COMPONENT_CATEGORIES: {
     names: [
       "TactAppShell",
       "TactContainer",
-      "TactSplitLayout",
       "TactMetricCard",
       "TactActivityFeed",
       "TactDataToolbar",
-      "TactSettingsRow",
       "TactFormSection",
       "TactAuthForm",
       "TactPricingCard",
@@ -176,6 +174,7 @@ const COMPONENT_CATEGORIES: {
 const catalogSet = new Set(catalog.map((entry) => entry.name))
 
 export const RELATED_SUBCOMPONENTS: Record<string, string[]> = {
+  TactListGroup: ["TactListItem"],
   TactTable: ["TactTableHeader", "TactTableBody", "TactTableRow", "TactTableHead", "TactTableCell"],
   TactRadioGroup: ["TactRadioOption"],
   TactDrawer: ["TactDrawerHeader", "TactDrawerBody", "TactDrawerActions"],

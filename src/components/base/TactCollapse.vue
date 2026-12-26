@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import { computed, useId } from "vue"
 import { ChevronDown } from "@lucide/vue"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { useUiParts } from "../../composables/useUiParts"
+import type { UiParts } from "../../types"
 import TactIcon from "../ui/TactIcon.vue"
 
 const open = defineModel<boolean>({ default: false })
@@ -7,12 +11,22 @@ const open = defineModel<boolean>({ default: false })
 const props = withDefaults(
   defineProps<{
     summary: string
+    ui?: UiParts<"Collapse">
+    variant?: "outlined" | "plain"
     muted?: boolean
   }>(),
   {
-    muted: false
+    ui: undefined,
+    variant: undefined,
+    muted: undefined
   }
 )
+
+const part = useUiParts("Collapse", props)
+const { components } = useUiKitConfig()
+const plain = computed(() => (props.variant ?? components.value.Collapse?.variant) === "plain")
+const muted = computed(() => props.muted ?? components.value.Collapse?.muted ?? false)
+const contentId = useId()
 
 const toggle = () => {
   open.value = !open.value
@@ -21,32 +35,49 @@ const toggle = () => {
 
 <template>
   <div
-    class="rounded-lg"
-    :class="props.muted ? 'bg-surface-100' : 'border-border-200 border'"
+    :class="
+      part(
+        'root',
+        !plain && 'rounded-lg',
+        muted ? 'bg-surface-100' : !plain && 'border-border-200 border'
+      )
+    "
   >
     <button
       type="button"
-      class="text-body-sm duration-fast hover:bg-surface-100/80 flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors"
-      :class="props.muted ? 'text-fg-500' : 'text-fg font-medium'"
+      :class="
+        part(
+          'trigger',
+          'text-body-sm duration-fast hover:bg-surface-100/80 flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors',
+          muted ? 'text-fg-500' : 'text-fg font-medium'
+        )
+      "
       :aria-expanded="open"
+      :aria-controls="contentId"
       @click="toggle"
     >
       <span>{{ props.summary }}</span>
       <tact-icon
-        class="text-fg-400 shrink-0 transition-transform duration-200"
         :icon="ChevronDown"
         :size="14"
-        :class="open ? 'rotate-0' : '-rotate-90'"
+        :class="
+          part(
+            'icon',
+            'text-fg-400 shrink-0 transition-transform duration-200',
+            open ? 'rotate-0' : '-rotate-90'
+          )
+        "
       />
     </button>
 
     <div
+      :id="contentId"
       class="base-collapse"
       :class="{ 'base-collapse--open': open }"
       :inert="!open"
     >
       <div class="base-collapse__inner">
-        <div class="border-border-200 border-t p-3">
+        <div :class="part('content', 'p-3', !plain && 'border-border-200 border-t')">
           <slot />
         </div>
       </div>

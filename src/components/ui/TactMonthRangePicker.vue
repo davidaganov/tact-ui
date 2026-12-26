@@ -177,6 +177,9 @@ watch(open, (isOpen) => {
               ? 'border-primary/40 bg-primary-100 text-primary-500 font-semibold'
               : ''
           "
+          :aria-pressed="
+            normalizedDraft.start === preset.start && normalizedDraft.end === preset.end
+          "
           @click="() => handlePresetClick(preset)"
         >
           {{ preset.label }}
@@ -193,9 +196,10 @@ watch(open, (isOpen) => {
             idx + 1 === normalizedDraft.start || idx + 1 === normalizedDraft.end
               ? 'bg-primary text-(--ui-primary-on) font-semibold'
               : idx + 1 > normalizedDraft.start && idx + 1 < normalizedDraft.end
-                ? 'bg-primary-100 text-primary-500'
+                ? 'ring-primary/35 bg-primary-100 text-primary-500 font-medium ring-1 ring-inset'
                 : 'text-fg-700 hover:bg-surface-hover hover:text-fg'
           "
+          :aria-pressed="idx + 1 >= normalizedDraft.start && idx + 1 <= normalizedDraft.end"
           @click="() => handleMonthClick(idx + 1)"
         >
           {{ label }}

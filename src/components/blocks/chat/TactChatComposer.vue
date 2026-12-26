@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
 import { ArrowUp, Square } from "@lucide/vue"
+import { useUiKitConfig } from "../../../composables/useUiKitConfig"
 import TactButton from "../../ui/TactButton.vue"
 import TactIcon from "../../ui/TactIcon.vue"
 import TactTextarea from "../../ui/TactTextarea.vue"
@@ -15,12 +16,12 @@ const props = withDefaults(
     stopLabel?: string
   }>(),
   {
-    placeholder: "Type a message...",
+    placeholder: undefined,
     loading: false,
     disabled: false,
     canSubmit: undefined,
-    sendLabel: "Send",
-    stopLabel: "Stop"
+    sendLabel: undefined,
+    stopLabel: undefined
   }
 )
 
@@ -30,6 +31,11 @@ const emit = defineEmits<{
   submit: [text: string]
   stop: []
 }>()
+
+const { messages } = useUiKitConfig()
+const resolvedPlaceholder = computed(() => props.placeholder ?? messages.value.common.typeMessage)
+const resolvedSendLabel = computed(() => props.sendLabel ?? messages.value.common.send)
+const resolvedStopLabel = computed(() => props.stopLabel ?? messages.value.common.stop)
 
 const textareaRef = ref<InstanceType<typeof TactTextarea> | null>(null)
 
@@ -80,8 +86,8 @@ defineExpose({ focus })
         auto-resize
         :rows="1"
         :disabled="props.disabled"
-        :placeholder="props.placeholder"
-        class="max-h-40 border-0 bg-transparent p-0 focus:ring-0"
+        :placeholder="resolvedPlaceholder"
+        class="max-h-40 rounded-none border-0 bg-transparent p-0 focus:ring-0"
         @keydown="handleKeydown"
       />
     </div>
@@ -97,8 +103,8 @@ defineExpose({ focus })
         variant="soft"
         size="sm"
         icon
-        :title="props.stopLabel"
-        :aria-label="props.stopLabel"
+        :title="resolvedStopLabel"
+        :aria-label="resolvedStopLabel"
         @click="handleStop"
       >
         <tact-icon
@@ -114,8 +120,8 @@ defineExpose({ focus })
         size="sm"
         icon
         :disabled="!isSubmittable"
-        :title="props.sendLabel"
-        :aria-label="props.sendLabel"
+        :title="resolvedSendLabel"
+        :aria-label="resolvedSendLabel"
         @click="handleSubmit"
       >
         <tact-icon

@@ -10,10 +10,13 @@ import {
 } from "vue"
 import {
   DialogContent,
+  DialogDescription,
   DialogOverlay,
   DialogPortal,
   DialogRoot,
-  injectDialogRootContext
+  DialogTitle,
+  injectDialogRootContext,
+  VisuallyHidden
 } from "reka-ui"
 import { useDocumentScrollLock } from "../../composables/useDocumentScrollLock"
 import { useModalLayer } from "../../composables/useModalLayer"
@@ -34,6 +37,8 @@ const props = withDefaults(
     customClass?: string
     preventOpenAutoFocus?: boolean
     persistent?: boolean
+    srTitle?: string
+    srDescription?: string
     testId?: string
   }>(),
   {
@@ -44,6 +49,8 @@ const props = withDefaults(
     customClass: "",
     preventOpenAutoFocus: false,
     persistent: false,
+    srTitle: undefined,
+    srDescription: undefined,
     testId: undefined
   }
 )
@@ -136,6 +143,12 @@ const handleOpenAutoFocus = (event: Event) => {
           v-bind="getContentAttrs()"
         >
           <description-link />
+          <visually-hidden v-if="props.srTitle || props.srDescription">
+            <dialog-title v-if="props.srTitle">{{ props.srTitle }}</dialog-title>
+            <dialog-description v-if="props.srDescription">
+              {{ props.srDescription }}
+            </dialog-description>
+          </visually-hidden>
           <slot />
         </div>
       </dialog-content>

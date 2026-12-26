@@ -77,7 +77,7 @@ const hasShowcase = computed(
           v-for="labelPosition in labelPositions"
           :key="labelPosition"
           type="button"
-          class="border-border-200 bg-surface-50 hover:border-primary/50 flex flex-col justify-between gap-3 rounded-lg border p-4"
+          class="border-border-200 bg-surface-50 hover:border-primary/50 flex flex-col justify-between gap-3 rounded-lg border p-4 text-left"
           @click="emit('apply', { labelPosition })"
         >
           <component-preview
@@ -132,7 +132,7 @@ const hasShowcase = computed(
           v-for="size in sizeChoices"
           :key="size"
           type="button"
-          class="group flex flex-col items-center gap-2 rounded-md p-1.5 transition-colors hover:bg-surface"
+          class="group flex flex-col items-center gap-2 rounded-md p-1.5 text-left transition-colors hover:bg-surface"
           @click="emit('apply', { size })"
         >
           <component-preview
@@ -160,7 +160,7 @@ const hasShowcase = computed(
           v-for="color in colorChoices"
           :key="color"
           type="button"
-          class="group flex flex-col items-center gap-1.5 rounded-md p-1.5 transition-colors hover:bg-surface"
+          class="group flex flex-col items-center gap-1.5 rounded-md p-1.5 text-left transition-colors hover:bg-surface"
           @click="emit('apply', { color })"
         >
           <component-preview
@@ -186,7 +186,7 @@ const hasShowcase = computed(
       >
         <button
           type="button"
-          class="group flex flex-col items-center gap-2 rounded-md p-1.5 hover:bg-surface"
+          class="group flex flex-col items-center gap-2 rounded-md p-1.5 text-left hover:bg-surface"
           @click="emit('apply', { disabled: false, loading: false })"
         >
           <component-preview
@@ -203,7 +203,7 @@ const hasShowcase = computed(
         <button
           v-if="hasLoading"
           type="button"
-          class="group flex flex-col items-center gap-2 rounded-md p-1.5 hover:bg-surface"
+          class="group flex flex-col items-center gap-2 rounded-md p-1.5 text-left hover:bg-surface"
           @click="emit('apply', { loading: true, disabled: false })"
         >
           <component-preview
@@ -220,7 +220,7 @@ const hasShowcase = computed(
         <button
           v-if="hasDisabled"
           type="button"
-          class="group flex flex-col items-center gap-2 rounded-md p-1.5 hover:bg-surface"
+          class="group flex flex-col items-center gap-2 rounded-md p-1.5 text-left hover:bg-surface"
           @click="emit('apply', { disabled: true, loading: false })"
         >
           <component-preview

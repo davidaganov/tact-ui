@@ -4,12 +4,12 @@ import axe from "axe-core"
 const PRESETS = [
   "minimal",
   "soft",
-  "sharp",
   "glass",
   "paper",
   "studio",
   "terminal",
-  "bold"
+  "bold",
+  "native"
 ] as const
 
 const assertGeometry = async (page: Page, contextLabel: string) => {
@@ -97,6 +97,66 @@ test.describe("Playground real-browser geometry & layout audit (all presets × m
 
     expect(pageErrors).toEqual([])
   })
+})
+
+test("segmented tabs keep a bordered, centered indicator at both ends", async ({ page }) => {
+  await page.goto("/e2e.html?case=segmented&preset=terminal")
+  const strip = page.getByRole("tablist")
+  const pill = strip.locator(":scope > span")
+  await expect(strip).toHaveCSS("border-left-width", "1px")
+  await expect(pill).toHaveCSS("border-left-width", "1px")
+  for (const index of [0, 1]) {
+    await strip.getByRole("tab").nth(index).click()
+    await expect
+      .poll(() =>
+        pill.evaluate((el, first) => {
+          const rect = el.getBoundingClientRect()
+          const root = el.parentElement!.getBoundingClientRect()
+          const tab = el
+            .parentElement!.querySelector('[aria-selected="true"]')!
+            .getBoundingClientRect()
+          const inset = rect.top - root.top
+          const edge = first ? rect.left - root.left : root.right - rect.right
+          return Math.max(
+            Math.abs(inset - (root.bottom - rect.bottom)),
+            Math.abs(inset - edge),
+            Math.abs(rect.left - tab.left),
+            Math.abs(rect.right - tab.right)
+          )
+        }, index === 0)
+      )
+      .toBeLessThan(0.05)
+  }
+})
+
+test("segmented tabs keep whole pixel gaps at 125% display scaling", async ({
+  playwright,
+  baseURL
+}) => {
+  const browser = await playwright.chromium.launch({ args: ["--force-device-scale-factor=1.25"] })
+  try {
+    const page = await browser.newPage({
+      baseURL,
+      viewport: null,
+      deviceScaleFactor: undefined,
+      isMobile: undefined
+    })
+    await page.goto("/e2e.html?case=segmented&preset=terminal")
+    expect(await page.evaluate(() => devicePixelRatio)).toBe(1.25)
+    const gaps = await page
+      .getByRole("tablist")
+      .locator(":scope > span")
+      .evaluate((el) => {
+        const root = el.parentElement!.getBoundingClientRect()
+        const pill = el.getBoundingClientRect()
+        return [pill.top - root.top, root.bottom - pill.bottom].map((gap) => gap * devicePixelRatio)
+      })
+    const expected = Math.round(gaps[0]!)
+    expect(expected).toBeGreaterThan(0)
+    for (const gap of gaps) expect(gap).toBeCloseTo(expected, 2)
+  } finally {
+    await browser.close()
+  }
 })
 
 test("Playground fits a 375px viewport and keeps controls usable", async ({ page }) => {

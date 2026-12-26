@@ -117,7 +117,8 @@ describe("design controls", () => {
   it("formats numbers without animation when duration is zero", async () => {
     const wrapper = mount(TactAnimatedNumber, { props: { value: 0, duration: 0, locale: "en-US" } })
     await wrapper.setProps({ value: 1300 })
-    expect(wrapper.text()).toBe("1,300")
+    expect(wrapper.get('[aria-hidden="true"]').text()).toBe("1,300")
+    expect(wrapper.get(".sr-only").text()).toBe("1,300")
     wrapper.unmount()
   })
 
@@ -138,13 +139,14 @@ describe("design controls", () => {
 
     await wrapper.setProps({ value: 1234 })
     await runFrame(300)
-    expect(wrapper.text()).toMatch(/^\d+$/)
+    expect(wrapper.get('[aria-hidden="true"]').text()).toMatch(/^\d+$/)
     await runFrame(1000)
-    expect(wrapper.text()).toBe("1,234")
+    expect(wrapper.get('[aria-hidden="true"]').text()).toBe("1,234")
+    expect(wrapper.get(".sr-only").text()).toBe("1,234")
 
     await wrapper.setProps({ value: 1250.5 })
     await runFrame(300)
-    expect(wrapper.text()).toMatch(/^1,2\d\d(\.\d)?$/)
+    expect(wrapper.get('[aria-hidden="true"]').text()).toMatch(/^1,2\d\d(\.\d)?$/)
     wrapper.unmount()
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
