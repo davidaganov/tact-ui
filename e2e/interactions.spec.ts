@@ -535,6 +535,41 @@ test.describe("accessibility", () => {
       }
     })
 
+    test(`text is readable on both ends of a gradient card in the ${scheme} theme`, async ({
+      page
+    }) => {
+      // The preset colors and accents whose text is dark or close to the limit
+      for (const accent of ["", "#8b5cf6", "#ea580c", "#16a34a", "#ec4899", "#1677c8"]) {
+        await openCase(page, "gradients", { scheme, ...(accent && { accent }) })
+        const contrasts = await page.locator("[data-ui-gradient]").evaluateAll((cards) => {
+          const context = document.createElement("canvas").getContext("2d")!
+          const luminance = (color: string) => {
+            context.fillStyle = color
+            context.fillRect(0, 0, 1, 1)
+            const [r, g, b] = Array.from(context.getImageData(0, 0, 1, 1).data, (channel) => {
+              const value = channel / 255
+              return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+            }) as [number, number, number]
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b
+          }
+          return cards.map((card) => {
+            const { backgroundImage, color } = getComputedStyle(card)
+            const text = luminance(color)
+            return (backgroundImage.match(/(?:rgb|color)\([^()]+\)/g) ?? []).map((end) => {
+              const background = luminance(end)
+              const [light, dark] = [Math.max(text, background), Math.min(text, background)]
+              return (light + 0.05) / (dark + 0.05)
+            })
+          })
+        })
+        expect(contrasts, accent).toHaveLength(7)
+        for (const ends of contrasts) {
+          expect(ends, accent).toHaveLength(2)
+          expect(Math.min(...ends), accent).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    })
+
     test(`every component is readable in the ${scheme} theme`, async ({ page }) => {
       test.setTimeout(60_000)
       await openCase(page, "catalog", { scheme })
