@@ -43,6 +43,8 @@ export default defineNuxtConfig({
 
 A component of your app wins over a Tact UI component with the same name. Every component has a file of its own, so `<LazyTactDatePicker>` loads nothing but the date picker.
 
+With `prefix: ""` the components are called `Button`, `Input` and so on, like the exports of `tact-ui/unprefixed`. Only `TactTransition` becomes `MotionTransition`: `<Transition>` is a component of Vue.
+
 ### Vue 3 (Vite)
 
 Register toasts once per Vue app:
