@@ -451,6 +451,47 @@ const findUnreadableText = async (page: Page) => {
   return [...failed, ...skipped]
 }
 
+test("tabs that do not fit scroll inside their strip", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 })
+  await openCase(page, "tabs", { selected: "v7" })
+  const strips = await page.getByRole("tablist").all()
+  expect(strips).toHaveLength(6)
+
+  const expectSelected = async (name: string) => {
+    for (const strip of strips) {
+      const variant = (await strip.getAttribute("aria-label"))!
+      const tab = strip.getByRole("tab", { selected: true })
+      await expect(tab, variant).toHaveText(name)
+      await expect(tab, variant).toBeInViewport({ ratio: 0.99 })
+      // The highlight stays behind its tab while the strip scrolls
+      const distance = () =>
+        strip.evaluate((node) => {
+          const [pill, selected] = [":scope > span", '[aria-selected="true"]'].map((selector) =>
+            node.querySelector(selector)!.getBoundingClientRect()
+          ) as [DOMRect, DOMRect]
+          return Math.abs(pill.left - selected.left) + Math.abs(pill.right - selected.right)
+        })
+      await expect.poll(distance, variant).toBeLessThan(0.5)
+    }
+    expect(
+      await page.evaluate(() => {
+        const { scrollWidth, clientWidth } = document.documentElement
+        return scrollWidth - clientWidth
+      })
+    ).toBeLessThanOrEqual(0)
+  }
+
+  // The selected tab is in view from the start
+  await expectSelected("Option 7")
+  await strips[0]!.getByRole("tab", { selected: true }).focus()
+  await page.keyboard.press("End")
+  await expectSelected("Option 11")
+  await page.keyboard.press("Home")
+  await expectSelected("Option 0")
+  await strips[0]!.getByRole("tab", { name: "Option 2", exact: true }).click()
+  await expectSelected("Option 2")
+})
+
 test.describe("resize handle", () => {
   test.use({ hasTouch: true })
 

@@ -47,7 +47,7 @@ const selected = computed(() => {
 </script>
 
 <template>
-  <div>
+  <div class="min-w-0">
     <tact-tab-strip
       v-if="selected !== undefined"
       :model-value="selected"

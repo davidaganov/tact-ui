@@ -34,6 +34,7 @@ import {
   TactSidebarNavItem,
   TactSortingMenu,
   TactStatusBadge,
+  TactTabs,
   TactTabStrip,
   TactTextarea,
   TactTimePicker,
@@ -62,6 +63,7 @@ const tones = ["primary", "secondary", "neutral", "success", "warning", "danger"
 const buttonVariants = ["solid", "soft", "outline", "ghost", "link"] as const
 const badgeVariants = ["solid", "soft", "outline", "dot"] as const
 const alertVariants = ["solid", "soft", "outline", "accent"] as const
+const tabVariants = ["pill", "segmented", "underline", "subtle"] as const
 
 const options = Array.from({ length: 12 }, (_, i) => ({ value: `v${i}`, label: `Option ${i}` }))
 const codes = [
@@ -85,7 +87,7 @@ const scrollLayouts = {
 const pictures = ["a", "b"].map((name) => ({ name: `${name}.svg`, url: picture }))
 
 const open = ref(scenario !== "page")
-const selected = ref("v1")
+const selected = ref(params.get("selected") ?? "v1")
 const text = ref("")
 const color = ref("#7251b5")
 const date = ref("2026-08-12")
@@ -309,6 +311,33 @@ onMounted(() => {
         variant="segmented"
         :options="options.slice(0, 2)"
       />
+
+      <div
+        v-else-if="scenario === 'tabs'"
+        class="space-y-4"
+      >
+        <tact-tab-strip
+          v-for="variant in tabVariants"
+          :key="variant"
+          v-model="selected"
+          :aria-label="variant"
+          :variant="variant"
+          :options="options"
+        />
+        <tact-tab-strip
+          v-model="selected"
+          full-width
+          aria-label="full width"
+          :options="options"
+        />
+        <div class="flex">
+          <tact-tabs
+            v-model="selected"
+            label="tabs in a row"
+            :options="options"
+          />
+        </div>
+      </div>
 
       <div
         v-else-if="scenario === 'resize'"
