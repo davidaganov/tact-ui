@@ -9,6 +9,7 @@ import {
   TactButton,
   TactDialog,
   TactProvider,
+  type UiPreset,
   uiPresets,
   uiThemeCss,
   uiThemeTokens
@@ -33,6 +34,15 @@ describe("theme presets", () => {
     expect(nativeTokens["--ui-field-bg"]).toBe("var(--ui-surface-100)")
     expect(contrastRatio("#ffffff", "#000000")).toBe(21)
     expect(accentForeground("#fefefe")).toBe("#000000")
+  })
+  it("uses the default preset instead of an unknown one", () => {
+    // For example a saved theme from before the preset was removed
+    const preset = "sharp" as UiPreset
+    expect(resolveUiTheme({ preset })).toEqual(resolveUiTheme())
+    expect(resolveUiTheme({ preset, density: "compact" }).density).toBe("compact")
+
+    const wrapper = mount(TactProvider, { props: { preset }, slots: { default: "Content" } })
+    expect(wrapper.text()).toBe("Content")
   })
   it("exports the runtime values and rejects invalid accent strings", () => {
     const theme = resolveUiTheme({
