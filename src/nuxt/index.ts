@@ -167,6 +167,7 @@ const RENAMED_COMPONENTS: Record<string, string> = { Transition: "MotionTransiti
 
 export const NUXT_COMPOSABLE_NAMES = [
   "useTheme",
+  "runThemeTransition",
   "useToast",
   "useUiKitConfig",
   "useUiParts",

@@ -58,6 +58,13 @@ describe("tact-ui/nuxt module", () => {
     expect(presets).toEqual([{ from: "tact-ui", imports: [...NUXT_COMPOSABLE_NAMES] }])
   })
 
+  it("auto-imports only names that the package exports", () => {
+    expect(NUXT_COMPOSABLE_NAMES.filter((name) => !(name in kit))).toEqual([])
+    expect(NUXT_COMPOSABLE_NAMES).toEqual(
+      expect.arrayContaining(["useTheme", "runThemeTransition", "useToast"])
+    )
+  })
+
   it("respects prefix and disable flags", () => {
     const nuxt = createMockNuxt()
     tactUiModule({ prefix: "Ui", composables: false, toast: false }, nuxt)
