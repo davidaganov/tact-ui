@@ -22,7 +22,7 @@ const props = defineProps<{
 const model = defineModel<string>()
 const id = useId()
 const options = computed(() =>
-  props.options.map((option, index) => ({
+  (props.options ?? []).map((option, index) => ({
     ...option,
     id: `${id}-tab-${index}`,
     panelId: `${id}-panel-${index}`

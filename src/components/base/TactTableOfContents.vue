@@ -26,7 +26,7 @@ const update = () => {
   const bounds = props.scrollContainer?.getBoundingClientRect()
   const top = (bounds?.top ?? 0) + (props.offset ?? 0)
   const bottom = bounds?.bottom ?? window.innerHeight
-  const headings = props.items.flatMap((item) => {
+  const headings = (props.items ?? []).flatMap((item) => {
     const heading = document.getElementById(item.id)
     return heading && (!props.scrollContainer || props.scrollContainer.contains(heading))
       ? [{ id: item.id, top: heading.getBoundingClientRect().top }]

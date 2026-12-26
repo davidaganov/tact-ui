@@ -55,6 +55,22 @@ export const examples: Record<string, Record<string, unknown>> = {
   TactPinInput: { modelValue: "123" },
   TactPillGroup: { options, modelValue: "design" },
   TactTabStrip: { options, modelValue: "design" },
+  TactTabs: { options, modelValue: "design" },
+  TactCodePreview: { expanded: true },
+  TactTableOfContents: {
+    label: "On this page",
+    items: [
+      { id: "overview", label: "Overview" },
+      { id: "tokens", label: "Tokens" }
+    ]
+  },
+  TactFormField: { label: "Workspace", hint: "Visible to your team." },
+  TactResizeHandle: { orientation: "vertical" },
+  TactPromptDialog: {
+    title: "Rename project",
+    inputLabel: "Project name",
+    placeholder: "Orbit"
+  },
   TactSwitch: { label: "Notifications", modelValue: true },
   TactCheckbox: { modelValue: true },
   TactTooltip: { content: "Save changes" },
@@ -208,6 +224,7 @@ export const slotText: Record<string, string> = {
   TactProse: "Typography for long-form content.",
   TactContainer: "Page content",
   TactModal: "Project settings can be updated here.",
+  TactCodePreview: "const theme = resolveUiTheme({ preset: 'native' })",
   TactChatMessage: "Your project is ready."
 }
 export const choices = (field: Field) =>
@@ -311,7 +328,7 @@ export const snippet = (
   if (overlay) template = '<TactButton @click="open = true">Open preview</TactButton>\n' + template
   if (name === "TactRadioOption") template = "<TactRadioGroup>" + template + "</TactRadioGroup>"
   if (name === "TactDrawerHeader") template = "<DialogRoot>" + template + "</DialogRoot>"
-  if (name.startsWith("TactTable")) {
+  if (name.startsWith("TactTable") && name !== "TactTableOfContents") {
     const table =
       "<TactTable><TactTableHeader><TactTableRow><TactTableHead>Project</TactTableHead><TactTableHead>Status</TactTableHead></TactTableRow></TactTableHeader><TactTableBody><TactTableRow><TactTableCell>Orbit</TactTableCell><TactTableCell>Active</TactTableCell></TactTableRow></TactTableBody></TactTable>"
     template = table.replaceAll("<" + name + ">", tag + ">").replaceAll("><", ">\n<")

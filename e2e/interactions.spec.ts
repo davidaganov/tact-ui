@@ -444,7 +444,9 @@ const findViolations = async (page: Page, options: axe.RunOptions) =>
 
 const findUnreadableText = async (page: Page) => {
   // axe skips text on a texture without a word, so there must be neither textures nor skipped text
-  await page.addStyleTag({ content: ".ui-background { background-image: none !important }" })
+  await page.addStyleTag({
+    content: ".ui-background, [data-ui-gradient] { background-image: none !important }"
+  })
   const { failed, skipped } = await runAxe(page, { runOnly: ["color-contrast"] })
   return [...failed, ...skipped]
 }

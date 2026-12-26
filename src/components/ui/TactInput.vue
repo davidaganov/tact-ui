@@ -211,12 +211,9 @@ defineExpose({
       />
 
       <div
-        :class="
-          floatingLabel
-            ? 'floating-field relative flex h-full min-w-0 flex-1 items-center'
-            : 'flex h-full min-w-0 flex-1 items-center'
-        "
-        :data-filled="floatingLabel && hasValue ? '' : undefined"
+        v-if="floatingLabel"
+        class="floating-field relative flex h-full min-w-0 flex-1 items-center"
+        :data-filled="hasValue ? '' : undefined"
         :data-floated="isFloated ? '' : undefined"
       >
         <primitive
@@ -227,15 +224,15 @@ defineExpose({
           :as-child="props.asChild"
           :type="props.type"
           :value="model"
-          :placeholder="!floatingLabel || inputFocused ? props.placeholder : undefined"
+          :placeholder="inputFocused ? props.placeholder : undefined"
           :disabled="props.disabled ? true : undefined"
           :data-disabled="props.disabled ? '' : undefined"
           :aria-disabled="props.disabled || undefined"
           :class="
             cn(
               innerInputClasses,
-              floatingLabel && 'floating-input h-full w-full leading-none',
-              floatingLabel && !isFloated && 'opacity-0',
+              'floating-input h-full w-full leading-none',
+              !isFloated && 'opacity-0',
               isFloated && 'pt-3'
             )
           "
@@ -244,7 +241,6 @@ defineExpose({
           @blur="handleBlur"
         />
         <label
-          v-if="floatingLabel"
           :class="
             part(
               'label',
@@ -257,6 +253,25 @@ defineExpose({
           {{ props.label }}
         </label>
       </div>
+
+      <primitive
+        v-else
+        ref="inputRef"
+        v-bind="{ ...passthroughAttrs, ...errorAttrs }"
+        :id="resolvedId"
+        :as="props.as"
+        :as-child="props.asChild"
+        :type="props.type"
+        :value="model"
+        :placeholder="props.placeholder"
+        :disabled="props.disabled ? true : undefined"
+        :data-disabled="props.disabled ? '' : undefined"
+        :aria-disabled="props.disabled || undefined"
+        :class="innerInputClasses"
+        @input="handleInput"
+        @focus="handleFocus"
+        @blur="handleBlur"
+      />
 
       <button
         v-if="showClear"

@@ -14,7 +14,7 @@ const variants: Record<CardVariant, string> = {
   tinted: "bg-(--soft)",
   pastel: "border border-[color-mix(in_srgb,var(--tone)_20%,transparent)] bg-(--soft) text-(--ink)",
   gradient:
-    "bg-[linear-gradient(135deg,var(--tone),color-mix(in_srgb,var(--tone)_76%,black))] text-(--on)",
+    "bg-(--tone) bg-[linear-gradient(135deg,var(--tone),color-mix(in_srgb,var(--tone)_76%,black))] text-(--on)",
   glass:
     "border border-(--ui-card-border) bg-(--ui-card-bg)/75 shadow-(--ui-card-shadow) backdrop-blur"
 }
@@ -55,6 +55,7 @@ useSpotlight(root, spotlight)
   <div
     ref="root"
     :data-ui-spotlight="spotlight ? '' : undefined"
+    :data-ui-gradient="variant === 'gradient' ? '' : undefined"
     :style="customTone"
     :class="
       cn(
