@@ -5,6 +5,7 @@ import { Copy, Download, X } from "@lucide/vue"
 import {
   TactButton,
   TactDialog,
+  TactScrollBlock,
   TactTabStrip,
   type UiTheme,
   uiThemeCss,
@@ -119,9 +120,15 @@ const handleClose = () => {
         </div>
       </div>
 
-      <pre
-        class="border-border-200 bg-background text-fg-700 max-h-[52vh] overflow-auto rounded-lg border p-4 font-mono text-xs leading-6"
-        >{{ activeCode }}</pre>
+      <tact-scroll-block
+        orientation="both"
+        max-height="52vh"
+        class="border-border-200 bg-background rounded-lg border"
+      >
+        <pre class="text-fg-700 w-max min-w-full p-4 font-mono text-xs leading-6">{{
+          activeCode
+        }}</pre>
+      </tact-scroll-block>
     </div>
   </tact-dialog>
 </template>

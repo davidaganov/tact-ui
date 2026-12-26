@@ -108,12 +108,6 @@ const handleSelect = (preset: UiPreset) => {
   border-radius: 999px;
 }
 
-[data-preset="sharp"] .mini-panel {
-  border-radius: 2px;
-  border-color: var(--ui-fg-400);
-  gap: 3px;
-}
-
 [data-preset="terminal"] .mini-panel,
 [data-preset="terminal"] .mini-cta {
   border-radius: 0;
@@ -129,5 +123,15 @@ const handleSelect = (preset: UiPreset) => {
 [data-preset="bold"] .mini-panel {
   border: 2px solid var(--ui-fg-900);
   box-shadow: 2px 2px 0 var(--ui-fg-900);
+}
+
+[data-preset="native"] .mini-panel {
+  border-color: transparent;
+  border-radius: 12px;
+  box-shadow: var(--ui-shadow-1);
+}
+
+[data-preset="native"] .mini-cta {
+  border-radius: 999px;
 }
 </style>

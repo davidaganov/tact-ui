@@ -53,6 +53,7 @@ const { open, onChange } = useFileDialog({
 const isImageLoaded = ref(false)
 const imageLoadError = ref(false)
 
+const isInteractive = computed(() => props.actionMode !== "none")
 const hoverIcon = computed(() => (props.actionMode === "click" && props.src ? Eye : Camera))
 
 const actionLabel = computed(() =>
@@ -68,6 +69,7 @@ const handleLoadingStatus = (status: "idle" | "loading" | "loaded" | "error") =>
 }
 
 const handleOpen = (event: MouseEvent) => {
+  if (!isInteractive.value) return
   if (props.actionMode === "click") {
     emit("click", event)
     return
@@ -94,14 +96,18 @@ watch(
 
 <template>
   <div>
-    <button
+    <component
+      :is="isInteractive ? 'button' : 'div'"
       v-if="!props.compact"
-      type="button"
-      class="group bg-primary-100 ring-border-200 focus-visible:ring-primary relative shrink-0 cursor-pointer overflow-hidden rounded-(--ui-avatar-radius) ring-1 transition-opacity outline-none focus-visible:ring-2"
-      :class="part('root', props.sizeClass)"
-      :aria-label="actionLabel"
-      :title="actionLabel"
-      @click="handleOpen"
+      :type="isInteractive ? 'button' : undefined"
+      class="group bg-primary-100 ring-border-200 relative shrink-0 overflow-hidden rounded-(--ui-avatar-radius) ring-1 transition-opacity outline-none"
+      :class="[
+        part('root', props.sizeClass),
+        isInteractive && 'focus-visible:ring-primary cursor-pointer focus-visible:ring-2'
+      ]"
+      :aria-label="isInteractive ? actionLabel : undefined"
+      :title="isInteractive ? actionLabel : undefined"
+      @click="isInteractive ? handleOpen($event) : undefined"
     >
       <avatar-root class="block size-full rounded-(--ui-avatar-radius)">
         <tact-skeleton-line
@@ -147,6 +153,7 @@ watch(
       </avatar-root>
 
       <span
+        v-if="isInteractive"
         aria-hidden="true"
         class="bg-primary/70 absolute inset-0 z-10 flex items-center justify-center rounded-(--ui-avatar-radius) opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
       >
@@ -157,15 +164,20 @@ watch(
           :stroke-width="2"
         />
       </span>
-    </button>
+    </component>
 
-    <button
+    <component
+      :is="isInteractive ? 'button' : 'div'"
       v-else
-      type="button"
-      class="group bg-primary focus-visible:ring-primary relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-(--ui-avatar-radius) text-xs font-bold text-(--ui-primary-on) transition-colors outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-offset-2"
-      :aria-label="actionLabel"
-      :title="actionLabel"
-      @click="handleOpen"
+      :type="isInteractive ? 'button' : undefined"
+      class="group bg-primary relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-(--ui-avatar-radius) text-xs font-bold text-(--ui-primary-on) transition-colors outline-none"
+      :class="
+        isInteractive &&
+        'focus-visible:ring-primary cursor-pointer hover:opacity-90 focus-visible:ring-2 focus-visible:ring-offset-2'
+      "
+      :aria-label="isInteractive ? actionLabel : undefined"
+      :title="isInteractive ? actionLabel : undefined"
+      @click="isInteractive ? handleOpen($event) : undefined"
     >
       <avatar-root class="flex size-full items-center justify-center">
         <div
@@ -196,6 +208,7 @@ watch(
       </avatar-root>
 
       <span
+        v-if="isInteractive"
         aria-hidden="true"
         class="bg-primary/70 absolute inset-0 z-10 flex items-center justify-center rounded-(--ui-avatar-radius) opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
       >
@@ -206,6 +219,6 @@ watch(
           :stroke-width="2"
         />
       </span>
-    </button>
+    </component>
   </div>
 </template>

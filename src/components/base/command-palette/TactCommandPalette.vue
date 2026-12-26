@@ -13,7 +13,9 @@ import { useEventListener } from "@vueuse/core"
 import { Search, SearchX, X } from "@lucide/vue"
 import { useDocumentScrollLock } from "../../../composables/useDocumentScrollLock"
 import { useModalLayer } from "../../../composables/useModalLayer"
+import { useUiParts } from "../../../composables/useUiParts"
 import { isToastInteraction } from "../../../lib/toastRegion"
+import type { UiParts } from "../../../types"
 import type {
   CommandPaletteDisplayGroup,
   CommandPaletteDisplayItem,
@@ -25,6 +27,7 @@ import TactCommandPaletteItem from "./TactCommandPaletteItem.vue"
 
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"CommandPalette">
     labels: CommandPaletteLabels
     items: readonly T[]
     groupedItems: readonly CommandPaletteDisplayGroup<T>[]
@@ -33,8 +36,10 @@ const props = withDefaults(
     testId?: string
     inputTestId?: string
   }>(),
-  { enabled: true, testId: undefined, inputTestId: undefined }
+  { ui: undefined, enabled: true, testId: undefined, inputTestId: undefined }
 )
+
+const part = useUiParts("CommandPalette", props)
 
 const isOpen = defineModel<boolean>("open", { required: true })
 const query = defineModel<string>("query", { required: true })
@@ -152,7 +157,12 @@ if (typeof window !== "undefined") {
   <dialog-root v-model:open="isOpen">
     <dialog-portal>
       <dialog-overlay
-        class="fixed inset-0 z-[max(var(--ui-z-preview),var(--ui-z-layer,0))] bg-black/35 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:duration-150 data-[state=closed]:duration-150"
+        :class="
+          part(
+            'overlay',
+            'fixed inset-0 z-[max(var(--ui-z-preview),var(--ui-z-layer,0))] bg-black/35 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:duration-150 data-[state=closed]:duration-150'
+          )
+        "
         :style="layerStyle"
       />
 
@@ -161,7 +171,12 @@ if (typeof window !== "undefined") {
         @interact-outside="handleInteractOutside"
       >
         <div
-          class="fixed left-1/2 top-4 sm:top-[14%] md:top-[16%] z-[max(var(--ui-z-preview),var(--ui-z-layer,0))] flex max-h-[calc(100dvh-2rem)] sm:max-h-[calc(86dvh-1rem)] md:max-h-[calc(84dvh-1rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-border-200 bg-surface shadow-4 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[state=open]:duration-150 data-[state=closed]:duration-150"
+          :class="
+            part(
+              'panel',
+              'fixed left-1/2 top-4 sm:top-[14%] md:top-[16%] z-[max(var(--ui-z-preview),var(--ui-z-layer,0))] flex max-h-[calc(100dvh-2rem)] sm:max-h-[calc(86dvh-1rem)] md:max-h-[calc(84dvh-1rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-border-200 bg-surface shadow-4 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[state=open]:duration-150 data-[state=closed]:duration-150'
+            )
+          "
           :style="layerStyle"
           role="dialog"
           aria-modal="true"
@@ -176,7 +191,14 @@ if (typeof window !== "undefined") {
             </dialog-description>
           </visually-hidden>
 
-          <div class="flex shrink-0 items-center gap-2.5 border-b border-border-100 px-3.5 py-2.5">
+          <div
+            :class="
+              part(
+                'search',
+                'flex shrink-0 items-center gap-2.5 border-b border-border-100 px-3.5 py-2.5'
+              )
+            "
+          >
             <tact-icon
               class="shrink-0 text-fg-400"
               :icon="Search"
@@ -186,7 +208,12 @@ if (typeof window !== "undefined") {
             <input
               v-model="query"
               type="text"
-              class="h-7 w-full bg-transparent text-sm ios-field-text text-fg placeholder:text-fg-500 focus:outline-none"
+              :class="
+                part(
+                  'input',
+                  'h-7 w-full bg-transparent text-sm ios-field-text text-fg placeholder:text-fg-500 focus:outline-none'
+                )
+              "
               role="combobox"
               aria-autocomplete="list"
               :aria-activedescendant="props.items.length ? optionId(selectedIndex) : undefined"
@@ -226,7 +253,9 @@ if (typeof window !== "undefined") {
 
           <div
             :id="listboxId"
-            class="flex min-h-0 flex-1 max-h-92 flex-col overflow-y-auto px-2 py-2"
+            :class="
+              part('results', 'flex min-h-0 flex-1 max-h-92 flex-col overflow-y-auto px-2 py-2')
+            "
             :role="props.items.length ? 'listbox' : undefined"
             :aria-label="props.items.length ? props.labels.title : undefined"
           >
@@ -240,15 +269,25 @@ if (typeof window !== "undefined") {
                 :size="24"
               />
               <p class="text-sm font-medium text-fg-700">
-                {{ props.labels.noResultsTitle }}
+                {{
+                  !query.trim()
+                    ? (props.labels.emptyTitle ?? props.labels.noResultsTitle)
+                    : props.labels.noResultsTitle
+                }}
               </p>
               <p class="text-xs text-fg-500">
-                {{ props.labels.noResultsDescription }}
+                {{
+                  !query.trim()
+                    ? (props.labels.emptyDescription ?? props.labels.noResultsDescription)
+                    : props.labels.noResultsDescription
+                }}
               </p>
             </div>
 
             <div
-              v-for="(group, groupIndex) in props.groupedItems"
+              v-for="(group, groupIndex) in props.groupedItems.filter(
+                (group) => group.items.length
+              )"
               class="flex flex-col gap-0.5"
               role="group"
               :aria-label="group.category"
@@ -277,7 +316,12 @@ if (typeof window !== "undefined") {
           </div>
 
           <div
-            class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border-100 bg-surface-50 px-3.5 py-2 text-[11px] text-fg-500"
+            :class="
+              part(
+                'footer',
+                'flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border-100 bg-surface-50 px-3.5 py-2 text-[11px] text-fg-500'
+              )
+            "
           >
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span class="flex items-center gap-1">

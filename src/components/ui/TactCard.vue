@@ -1,33 +1,65 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, useTemplateRef } from "vue"
+import { useSpotlight } from "../../composables/useSpotlight"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
+import { colorClasses, toneStyle } from "../../lib/appearance"
 import { cn } from "../../lib/cn"
-import type { CardVariant, UiParts } from "../../types"
+import type { CardVariant, UiColor, UiParts } from "../../types"
 
 const variants: Record<CardVariant, string> = {
   flat: "bg-(--ui-card-bg)",
   outlined: "border border-(--ui-card-border) bg-(--ui-card-bg)",
   elevated: "bg-(--ui-card-bg) shadow-(--ui-card-shadow)",
-  tinted: "bg-primary-50",
+  tinted: "bg-(--soft)",
+  pastel: "border border-[color-mix(in_srgb,var(--tone)_20%,transparent)] bg-(--soft) text-(--ink)",
+  gradient:
+    "bg-[linear-gradient(135deg,var(--tone),color-mix(in_srgb,var(--tone)_76%,black))] text-(--on)",
   glass:
     "border border-(--ui-card-border) bg-(--ui-card-bg)/75 shadow-(--ui-card-shadow) backdrop-blur"
 }
 const props = withDefaults(
-  defineProps<{ ui?: UiParts<"Card">; variant?: CardVariant; padding?: boolean; class?: string }>(),
-  { ui: undefined, variant: undefined, padding: undefined, class: undefined }
+  defineProps<{
+    ui?: UiParts<"Card">
+    variant?: CardVariant
+    color?: UiColor
+    padding?: boolean
+    spotlight?: boolean
+    class?: string
+  }>(),
+  {
+    ui: undefined,
+    variant: undefined,
+    color: undefined,
+    padding: undefined,
+    spotlight: undefined,
+    class: undefined
+  }
 )
 const part = useUiParts("Card", props)
 
 const { components } = useUiKitConfig()
 const variant = computed(() => props.variant ?? components.value.Card?.variant)
+const color = computed<UiColor>(() => props.color ?? components.value.Card?.color ?? "primary")
+const needsTone = computed(
+  () => variant.value === "tinted" || variant.value === "pastel" || variant.value === "gradient"
+)
+const toneClass = computed(() => (needsTone.value ? colorClasses[color.value] : undefined))
+const customTone = computed(() => (needsTone.value ? toneStyle(color.value) : undefined))
 const padded = computed(() => props.padding ?? components.value.Card?.padding ?? true)
+const root = useTemplateRef<HTMLElement>("root")
+const spotlight = computed(() => props.spotlight ?? components.value.Card?.spotlight ?? false)
+useSpotlight(root, spotlight)
 </script>
 <template>
   <div
+    ref="root"
+    :data-ui-spotlight="spotlight ? '' : undefined"
+    :style="customTone"
     :class="
       cn(
         'shrink-0 overflow-hidden rounded-(--ui-card-radius)',
+        toneClass,
         variant ? variants[variant] : 'ui-panel',
         padded && 'p-(--ui-card-padding) sm:p-(--ui-card-padding-wide)',
         part('root'),

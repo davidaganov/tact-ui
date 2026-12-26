@@ -43,6 +43,14 @@ export interface UiKitMessages {
     panel: string
     hexColor: string
     digit: string
+    copy: string
+    edit: string
+    send: string
+    stop: string
+    regenerate: string
+    addItem: string
+    newItem: string
+    typeMessage: string
   }
   avatar: {
     change: string

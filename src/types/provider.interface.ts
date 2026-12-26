@@ -10,12 +10,15 @@ export type UiKitMediaUrlResolver = (url: string) => string | Promise<string>
 /** Design options can be overridden within a nested provider. */
 export interface UiKitConfig extends UiThemeOptions {
   scheme?: "light" | "dark"
+  /** Optional CSS custom property overrides merged onto the theme scope and portal container. */
+  tokens?: Record<string, string>
   components?: UiComponentDefaults
   locale?: UiKitLocale
   messages?: DeepPartial<UiKitMessages>
   linkComponent?: UiKitLinkComponent
   resolveMediaUrl?: UiKitMediaUrlResolver
   tooltipDelayDuration?: number
+  tooltipSkipDelayDuration?: number
 }
 
 export interface UiKitConfigContext {
@@ -24,6 +27,7 @@ export interface UiKitConfigContext {
   portalTarget: ComputedRef<HTMLElement | undefined>
   components: ComputedRef<UiComponentDefaults>
   tooltipDelayDuration: ComputedRef<number>
+  tooltipSkipDelayDuration: ComputedRef<number>
   locale: ComputedRef<UiKitLocale>
   messages: ComputedRef<UiKitMessages>
   linkComponent: ComputedRef<UiKitLinkComponent>

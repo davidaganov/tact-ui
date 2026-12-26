@@ -36,7 +36,15 @@
     "breadcrumb": "Breadcrumb",
     "panel": "Panel",
     "hexColor": "Hex color",
-    "digit": "Digit {index} of {count}"
+    "digit": "Digit {index} of {count}",
+    "copy": "Copy",
+    "edit": "Edit",
+    "send": "Send",
+    "stop": "Stop",
+    "regenerate": "Regenerate",
+    "addItem": "Add item",
+    "newItem": "New item",
+    "typeMessage": "Type a message..."
   },
   "avatar": {
     "change": "Change avatar",

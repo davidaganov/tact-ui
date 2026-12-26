@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { computed } from "vue"
 import { Pencil, RotateCcw } from "@lucide/vue"
+import { useUiKitConfig } from "../../../composables/useUiKitConfig"
 import TactButton from "../../ui/TactButton.vue"
 import TactCopyButton from "../../ui/TactCopyButton.vue"
 import TactIcon from "../../ui/TactIcon.vue"
@@ -22,9 +24,9 @@ const props = withDefaults(
     editable: false,
     regeneratable: false,
     disabled: false,
-    editLabel: "Edit",
-    regenerateLabel: "Regenerate",
-    copyLabel: "Copy"
+    editLabel: undefined,
+    regenerateLabel: undefined,
+    copyLabel: undefined
   }
 )
 
@@ -32,6 +34,13 @@ const emit = defineEmits<{
   edit: []
   regenerate: []
 }>()
+
+const { messages } = useUiKitConfig()
+const resolvedEditLabel = computed(() => props.editLabel ?? messages.value.common.edit)
+const resolvedRegenerateLabel = computed(
+  () => props.regenerateLabel ?? messages.value.common.regenerate
+)
+const resolvedCopyLabel = computed(() => props.copyLabel ?? messages.value.common.copy)
 
 const handleEdit = () => {
   emit("edit")
@@ -58,9 +67,7 @@ const handleRegenerate = () => {
       <slot />
     </div>
 
-    <div
-      class="text-fg-500 flex items-center gap-1 px-1 text-[11px] opacity-80 transition-opacity group-hover:opacity-100"
-    >
+    <div class="text-fg-500 flex items-center gap-1 px-1 text-[11px]">
       <span
         v-if="props.timestamp"
         class="font-mono tabular-nums"
@@ -75,8 +82,8 @@ const handleRegenerate = () => {
         icon-only
         :icon-size="13"
         :value="props.copyText"
-        :title="props.copyLabel"
-        :aria-label="props.copyLabel"
+        :title="resolvedCopyLabel"
+        :aria-label="resolvedCopyLabel"
       />
 
       <tact-button
@@ -86,8 +93,8 @@ const handleRegenerate = () => {
         size="xs"
         icon
         :disabled="props.disabled"
-        :title="props.editLabel"
-        :aria-label="props.editLabel"
+        :title="resolvedEditLabel"
+        :aria-label="resolvedEditLabel"
         @click="handleEdit"
       >
         <tact-icon
@@ -103,8 +110,8 @@ const handleRegenerate = () => {
         size="xs"
         icon
         :disabled="props.disabled"
-        :title="props.regenerateLabel"
-        :aria-label="props.regenerateLabel"
+        :title="resolvedRegenerateLabel"
+        :aria-label="resolvedRegenerateLabel"
         @click="handleRegenerate"
       >
         <tact-icon

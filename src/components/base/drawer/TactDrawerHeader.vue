@@ -24,7 +24,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   (e: "back"): void
   (e: "requestClose"): void
-  (e: "swipeStart", event: TouchEvent): void
+  (e: "swipeStart", event: PointerEvent): void
 }>()
 
 const { messages } = useUiKitConfig()
@@ -62,7 +62,7 @@ const handleRequestClose = () => {
   emit("requestClose")
 }
 
-const handleSwipeStart = (event: TouchEvent) => {
+const handleSwipeStart = (event: PointerEvent) => {
   emit("swipeStart", event)
 }
 </script>
@@ -70,27 +70,27 @@ const handleSwipeStart = (event: TouchEvent) => {
 <template>
   <div
     v-if="!props.fullScreen"
-    class="flex cursor-grab justify-center py-2 active:cursor-grabbing sm:hidden"
-    @touchstart="handleSwipeStart"
+    class="flex cursor-grab touch-none justify-center pt-2.5 pb-1 select-none active:cursor-grabbing sm:hidden"
+    @pointerdown="handleSwipeStart"
   >
-    <div class="h-1 w-10 rounded-full bg-gray-300" />
+    <div class="bg-border-400/50 h-1 w-10 rounded-full" />
   </div>
 
   <div
-    class="border-border-200 flex items-center justify-between gap-3 border-b py-4 sm:py-5"
+    class="border-border-200 flex items-center justify-between gap-3 border-b py-3.5 sm:py-5"
     :class="[
-      props.fullScreen ? 'px-4 sm:px-6' : 'px-6',
+      props.fullScreen ? 'px-4 sm:px-6' : 'px-4 sm:px-6',
       props.fullScreen
         ? 'sm:cursor-default'
-        : 'cursor-grab active:cursor-grabbing sm:cursor-default'
+        : 'cursor-grab touch-none select-none active:cursor-grabbing sm:cursor-default sm:touch-auto sm:select-auto'
     ]"
-    @touchstart="handleSwipeStart"
+    @pointerdown="handleSwipeStart"
   >
     <div class="flex min-w-0 items-center gap-2.5">
       <button
         v-if="props.showBack || (props.fullScreen && props.isMobile)"
         type="button"
-        class="text-fg-500 hover:bg-primary-100 hover:text-fg -mt-0.5 -ml-2 flex size-9 shrink-0 items-center justify-center rounded-sm transition-colors"
+        class="text-fg-500 hover:bg-surface-hover hover:text-fg focus-visible:ring-primary/40 -ml-1.5 flex h-(--ui-control-h-sm) w-(--ui-control-h-sm) shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
         :aria-label="props.showBack ? messages.common.back : messages.common.close"
         @click="handleHeaderBack"
       >
@@ -131,13 +131,13 @@ const handleSwipeStart = (event: TouchEvent) => {
       <slot name="actions" />
       <dialog-close
         v-if="!(props.fullScreen && props.isMobile)"
-        class="bg-primary-200 text-primary-500 hover:bg-primary-200/80 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors"
+        class="bg-surface-100 text-fg-500 hover:bg-surface-200 hover:text-fg focus-visible:ring-primary/40 flex h-(--ui-control-h-sm) w-(--ui-control-h-sm) shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
         :aria-label="messages.common.close"
         @click.prevent="handleRequestClose"
       >
         <tact-icon
           :icon="X"
-          :size="18"
+          :size="16"
         />
       </dialog-close>
     </div>

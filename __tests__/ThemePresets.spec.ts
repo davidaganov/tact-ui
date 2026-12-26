@@ -22,11 +22,15 @@ describe("theme presets", () => {
         4.5
       )
     }
-    expect(resolveUiTheme({ preset: "sharp", density: "comfortable" })).toMatchObject({
-      ...uiPresets.sharp,
-      preset: "sharp",
+    expect(resolveUiTheme({ preset: "terminal", density: "comfortable" })).toMatchObject({
+      ...uiPresets.terminal,
+      preset: "terminal",
       density: "comfortable"
     })
+    const nativeTokens = uiThemeTokens(resolveUiTheme({ preset: "native" }))
+    expect(nativeTokens["--ui-radius-control"]).toBe("9999px")
+    expect(nativeTokens["--ui-radius-field"]).toBe("18px")
+    expect(nativeTokens["--ui-field-bg"]).toBe("var(--ui-surface-100)")
     expect(contrastRatio("#ffffff", "#000000")).toBe(21)
     expect(accentForeground("#fefefe")).toBe("#000000")
   })

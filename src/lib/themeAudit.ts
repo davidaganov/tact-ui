@@ -137,14 +137,19 @@ export const auditUiTheme = (
   ])
   for (const scheme of ["light", "dark"] as const) {
     const isDark = scheme === "dark"
-    const hexToken = (key: string) => {
-      const value = tokens[key] ?? ""
-      const pair = value.match(/^light-dark\((#[0-9a-f]{6}),(#[0-9a-f]{6})\)$/i)
-      const hex = pair ? pair[isDark ? 2 : 1] : value
-      return /^#[0-9a-f]{6}$/i.test(hex) ? hex : undefined
-    }
     const neutralBase = isDark ? "#08090d" : "#ffffff"
     const card = mixHex(neutralHex, isDark ? 0.21 : 0, neutralBase)
+    const hexToken = (key: string) => {
+      const value = tokens[key] ?? ""
+      const pair = value.match(/^light-dark\((#[0-9a-f]{6}),(.+)\)$/i)
+      const part = (pair ? pair[isDark ? 2 : 1] : value).trim()
+      if (/^#[0-9a-f]{6}$/i.test(part)) return part
+      const mixed = part.match(
+        /^color-mix\(in srgb,\s*(#[0-9a-f]{6})\s+(\d+(?:\.\d+)?)%,\s*var\(--ui-surface\)\)$/i
+      )
+      if (mixed) return mixHex(mixed[1], Number(mixed[2]) / 100, card)
+      return undefined
+    }
     const background = mixHex(
       neutralHex,
       isDark ? 0.09 : theme.preset === "glass" ? 0.19 : 0.08,

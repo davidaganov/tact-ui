@@ -36,7 +36,15 @@
     "breadcrumb": "Brödsmulor",
     "panel": "Panel",
     "hexColor": "Hexfärg",
-    "digit": "Siffra {index} av {count}"
+    "digit": "Siffra {index} av {count}",
+    "copy": "Kopiera",
+    "edit": "Redigera",
+    "send": "Skicka",
+    "stop": "Stoppa",
+    "regenerate": "Generera igen",
+    "addItem": "Lägg till objekt",
+    "newItem": "Nytt objekt",
+    "typeMessage": "Skriv ett meddelande..."
   },
   "avatar": {
     "change": "Byt avatar",

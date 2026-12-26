@@ -19,22 +19,23 @@ import TactTooltip from "./TactTooltip.vue"
 defineOptions({ inheritAttrs: false })
 
 const buttonVariants = cva(
-  "inline-flex items-center cursor-pointer justify-center gap-2 whitespace-nowrap rounded-(--ui-button-radius) text-sm font-[number:var(--ui-button-weight,600)] transition-[color,background-color,border-color,box-shadow,filter,translate,scale] duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 shrink-0",
+  "inline-flex items-center cursor-pointer justify-center whitespace-nowrap rounded-(--ui-button-radius) text-sm font-[number:var(--ui-button-weight,600)] transition-[color,background-color,border-color,box-shadow,filter,translate,scale] duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 shrink-0",
   {
     variants: {
       variant: {
         solid: "bg-(--tone) text-(--on) shadow-(--ui-button-shadow) hover:brightness-90",
         soft: "bg-(--soft) text-(--ink) hover:bg-(--tone)/20",
-        outline: "border border-(--tone)/40 bg-transparent text-(--ink) hover:bg-(--soft)",
+        outline:
+          "border border-(--outline-border,color-mix(in_srgb,var(--tone)_40%,transparent)) bg-transparent text-(--ink) hover:bg-(--soft)",
         ghost: "bg-transparent text-(--ink) hover:bg-(--soft)",
         link: "bg-transparent text-(--ink) underline-offset-4 hover:underline"
       },
       size: {
-        xxs: "h-(--ui-control-h-xxs) px-2 text-xs",
-        xs: "h-(--ui-control-h-xs) px-2.5 text-xs",
-        sm: "h-(--ui-button-height-sm) px-3 text-xs",
-        md: "h-(--ui-button-height-md) px-4 text-sm",
-        lg: "h-(--ui-button-height-lg) px-6 text-base"
+        xxs: "h-(--ui-control-h-xxs) gap-1 px-1.5 text-xs",
+        xs: "h-(--ui-control-h-xs) gap-1.5 px-2 text-xs",
+        sm: "h-(--ui-button-height-sm) gap-1.5 px-(--ui-control-px-sm) text-xs",
+        md: "h-(--ui-button-height-md) gap-2 px-(--ui-control-px-md) text-sm",
+        lg: "h-(--ui-button-height-lg) gap-2 px-(--ui-control-px-lg) text-base"
       }
     },
     defaultVariants: {
@@ -60,6 +61,7 @@ const props = withDefaults(
     appendIcon?: Component
     iconSize?: number
     title?: string
+    tooltipDelayDuration?: number
     ariaLabel?: string
   }>(),
   {
@@ -77,6 +79,7 @@ const props = withDefaults(
     appendIcon: undefined,
     iconSize: 18,
     title: undefined,
+    tooltipDelayDuration: undefined,
     ariaLabel: undefined
   }
 )
@@ -189,6 +192,7 @@ const ButtonInner: FunctionalComponent = (_, { slots }) => [
     v-if="props.title"
     side="top"
     :content="props.title"
+    :delay-duration="props.tooltipDelayDuration"
   >
     <component
       v-bind="rootAttrs"

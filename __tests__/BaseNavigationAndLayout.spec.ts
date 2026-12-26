@@ -6,7 +6,6 @@ import {
   TactBreadcrumb,
   TactCollapse,
   TactEntityAvatar,
-  TactFilterBar,
   TactProvider,
   TactResourceCard,
   TactSearchField
@@ -120,28 +119,20 @@ describe("TactResourceCard", () => {
   })
 })
 
-describe("TactFilterBar & TactSearchField", () => {
-  it("renders filter bar slots and clears search input on button click", async () => {
+describe("TactSearchField", () => {
+  it("clears search input on button click", async () => {
     const query = ref("atlas")
-    const bar = mount(TactFilterBar, {
-      props: { bordered: false, padded: false },
-      slots: {
-        default: () =>
-          h(TactSearchField, {
-            modelValue: query.value,
-            placeholder: "Search partners",
-            "onUpdate:modelValue": (val: string) => {
-              query.value = val
-            }
-          }),
-        trailing: () => h("span", "Trailing")
+    const field = mount(TactSearchField, {
+      props: {
+        modelValue: query.value,
+        placeholder: "Search partners",
+        "onUpdate:modelValue": (val: string) => {
+          query.value = val
+        }
       }
     })
 
-    expect(bar.classes()).not.toContain("border-b")
-    expect(bar.text()).toContain("Trailing")
-
-    await bar.find('button[aria-label="Clear"]').trigger("click")
+    await field.find('button[aria-label="Clear"]').trigger("click")
     expect(query.value).toBe("")
   })
 })

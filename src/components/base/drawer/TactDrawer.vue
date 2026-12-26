@@ -6,8 +6,10 @@ import { useDocumentScrollLock } from "../../../composables/useDocumentScrollLoc
 import { useDrawerSwipeClose } from "../../../composables/useDrawerSwipeClose"
 import { useModalLayer } from "../../../composables/useModalLayer"
 import { useUiKitConfig } from "../../../composables/useUiKitConfig"
+import { useUiParts } from "../../../composables/useUiParts"
 import { hasOpenPopup } from "../../../lib/openPopup"
 import { isToastInteraction } from "../../../lib/toastRegion"
+import type { UiParts } from "../../../types"
 import TactConfirmDialog from "../dialog/TactConfirmDialog.vue"
 import TactDrawerHeader from "./TactDrawerHeader.vue"
 
@@ -24,16 +26,20 @@ const DRAWER_SIZE_MAP = {
 
 const props = withDefaults(
   defineProps<{
+    ui?: UiParts<"Drawer">
     title?: string
     description?: string
     showBack?: boolean
     closeConfirm?: boolean
     closeConfirmText?: string
     fullScreen?: boolean
+    variant?: "floating" | "flush"
     size?: keyof typeof DRAWER_SIZE_MAP
     maxWidth?: string
   }>(),
   {
+    ui: undefined,
+    variant: undefined,
     title: "",
     description: undefined,
     showBack: false,
@@ -52,7 +58,9 @@ const emit = defineEmits<{
   (e: "back"): void
 }>()
 
-const { messages } = useUiKitConfig()
+const { messages, components } = useUiKitConfig()
+const part = useUiParts("Drawer", props)
+const variant = computed(() => props.variant ?? components.value.Drawer?.variant ?? "floating")
 const isMobile = useMediaQuery("(max-width: 639px)")
 
 useDocumentScrollLock(open)
@@ -161,6 +169,7 @@ watch(open, (isOpen) => {
     <dialog-portal>
       <dialog-overlay
         class="data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fill-mode-both fixed inset-0 z-[max(var(--ui-z-drawer),var(--ui-z-layer,0))] bg-black/40 data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out"
+        :class="part('overlay')"
         :style="layerStyle"
       />
 
@@ -172,15 +181,21 @@ watch(open, (isOpen) => {
           ref="dialogContentRef"
           data-ui-modal
           v-bind="contentAttrs($attrs)"
-          class="bg-surface shadow-4 sm:border-border-200 data-[state=open]:animate-in data-[state=closed]:animate-out fill-mode-both fixed z-[max(var(--ui-z-drawer),var(--ui-z-layer,0))] flex max-w-full flex-col overflow-x-hidden outline-none data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out sm:inset-y-3 sm:right-3 sm:h-[calc(100%-1.5rem)] sm:rounded-(--ui-dialog-radius) sm:border"
+          class="bg-surface shadow-4 sm:border-border-200 data-[state=open]:animate-in data-[state=closed]:animate-out fill-mode-both fixed z-[max(var(--ui-z-drawer),var(--ui-z-layer,0))] flex max-w-full flex-col overflow-x-hidden outline-none data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out"
           :class="[
             DRAWER_SIZE_MAP[props.size],
             props.maxWidth,
             props.fullScreen
               ? 'max-sm:inset-0 max-sm:h-full max-sm:max-h-none max-sm:w-full max-sm:rounded-none'
-              : 'max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[90vh] max-sm:touch-pan-y max-sm:rounded-t-2xl',
-            DESKTOP_SLIDE_CLASS,
+              : 'max-sm:border-border-200 max-sm:inset-x-0 max-sm:bottom-0 max-sm:mx-auto max-sm:max-h-[90dvh] max-sm:w-full max-sm:max-w-md max-sm:rounded-t-(--ui-dialog-radius) max-sm:border-t',
+            variant === 'flush'
+              ? 'sm:inset-y-0 sm:right-0 sm:h-full sm:border-l sm:data-[state=open]:slide-in-from-right-full sm:data-[state=closed]:slide-out-to-right-full'
+              : [
+                  'sm:inset-y-3 sm:right-3 sm:h-[calc(100%-1.5rem)] sm:rounded-(--ui-dialog-radius) sm:border',
+                  DESKTOP_SLIDE_CLASS
+                ],
             mobileSlideClass,
+            part('panel'),
             { 'animate-none touch-none transition-none': isSwiping }
           ]"
           :style="[cardStyle, layerStyle]"
@@ -207,9 +222,12 @@ watch(open, (isOpen) => {
             data-drawer-scrollable
             class="flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain has-[.drawer-actions--fixed]:pb-0!"
             :class="
-              props.fullScreen
-                ? 'px-4 pt-4 max-sm:pb-0 sm:px-6 sm:pt-5 sm:pb-8'
-                : 'px-6 pt-5 max-sm:pb-0 sm:pb-8'
+              part(
+                'body',
+                props.fullScreen
+                  ? 'px-4 pt-4 max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-5 sm:pb-8'
+                  : 'px-4 pt-4 max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-5 sm:pb-8'
+              )
             "
           >
             <div class="flex min-w-0 flex-1 flex-col">
@@ -219,7 +237,7 @@ watch(open, (isOpen) => {
 
           <div
             v-if="$slots.footer"
-            class="border-border-200 border-t px-6 py-4"
+            :class="part('footer', 'border-border-200 border-t px-6 py-4')"
           >
             <slot name="footer" />
           </div>

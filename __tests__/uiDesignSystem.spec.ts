@@ -4,7 +4,7 @@ import { auditUiTheme, resolveUiTheme, type UiPreset, uiPresets } from "../src"
 const PRESETS = Object.keys(uiPresets) as UiPreset[]
 const RADII = ["none", "sm", "md", "lg", "xl", "full"] as const
 const DENSITIES = ["compact", "normal", "comfortable"] as const
-const NEUTRALS = ["gray", "zinc", "slate", "stone", "sand"] as const
+const NEUTRALS = ["gray", "zinc", "slate", "stone", "sand", "midnight"] as const
 const ELEVATIONS = ["flat", "subtle", "raised"] as const
 
 const formatIssues = (issues: ReturnType<typeof auditUiTheme>["issues"]) =>
@@ -54,7 +54,7 @@ describe("UI Design System Audit (100% contract)", () => {
     for (const preset of PRESETS)
       for (const radius of ["none", "sm", "md", "lg", "xl", "full"] as const)
         for (const density of ["compact", "normal", "comfortable"] as const)
-          for (const neutral of ["gray", "zinc", "slate", "stone", "sand"] as const)
+          for (const neutral of NEUTRALS)
             for (const elevation of ["flat", "subtle", "raised"] as const) {
               const report = auditUiTheme(
                 resolveUiTheme({ preset, radius, density, neutral, elevation })

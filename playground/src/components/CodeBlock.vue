@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
 import { Check, Copy } from "@lucide/vue"
-import { TactButton, TactTabStrip, useToast } from "../../../src"
+import { TactButton, TactScrollBlock, TactTabStrip, useToast } from "../../../src"
 import { usePlaygroundI18n } from "../i18n"
 
 export interface CodeBlockTab {
@@ -27,12 +27,18 @@ const props = withDefaults(
 
 const { t } = usePlaygroundI18n()
 const toast = useToast()
-const activeTab = ref(props.tabs?.[0]?.value ?? "default")
+const activeTab = defineModel<string>("tab", { default: "" })
+const resolvedTab = computed({
+  get: () => activeTab.value || props.tabs?.[0]?.value || "default",
+  set: (value: string) => {
+    activeTab.value = value
+  }
+})
 const copied = ref(false)
 
 const currentCode = computed(() => {
   if (props.tabs?.length) {
-    return props.tabs.find((tab) => tab.value === activeTab.value)?.code ?? props.tabs[0].code
+    return props.tabs.find((tab) => tab.value === resolvedTab.value)?.code ?? props.tabs[0].code
   }
   return props.code
 })
@@ -78,7 +84,7 @@ const handleCopy = async () => {
     >
       <tact-tab-strip
         v-if="props.tabs && props.tabs.length > 1"
-        v-model="activeTab"
+        v-model="resolvedTab"
         size="sm"
         rounded="sm"
         :options="props.tabs.map((tab) => ({ value: tab.value, label: tab.label }))"
@@ -101,10 +107,16 @@ const handleCopy = async () => {
       </tact-button>
     </div>
 
-    <pre
-      class="text-fg-800 overflow-x-auto font-mono text-xs leading-6"
-      :class="props.compact ? 'px-3.5 py-2.5' : 'p-4'"
-      v-html="highlighted"
-    />
+    <tact-scroll-block
+      orientation="both"
+      max-height="28rem"
+      class="w-full"
+    >
+      <pre
+        class="text-fg-800 w-max min-w-full font-mono text-xs leading-6"
+        :class="props.compact ? 'px-3.5 py-2.5' : 'p-4'"
+        v-html="highlighted"
+      />
+    </tact-scroll-block>
   </div>
 </template>

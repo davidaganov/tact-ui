@@ -8,7 +8,10 @@ const props = withDefaults(defineProps<{ ui?: UiParts<"AppShell">; variant?: She
   variant: "sidebar"
 })
 const slots = useSlots()
-const side = computed(() => Boolean(slots.navigation) && props.variant !== "topbar")
+const mobile = computed(() => props.variant === "mobile")
+const side = computed(
+  () => Boolean(slots.navigation) && props.variant !== "topbar" && !mobile.value
+)
 const floating = computed(() => props.variant === "floating")
 const workspace = computed(() => props.variant === "workspace")
 const part = useUiParts("AppShell", props)
@@ -16,13 +19,18 @@ const part = useUiParts("AppShell", props)
 <template>
   <div
     :class="
-      part('root', 'ui-background @container/shell bg-background text-fg flex min-w-0 flex-col')
+      part(
+        'root',
+        'ui-background @container/shell bg-background text-fg flex min-w-0 flex-col',
+        mobile && 'min-h-dvh'
+      )
     "
   >
     <div
       :class="[
         'flex min-w-0 flex-1 flex-col',
         floating ? 'gap-3 p-3' : '',
+        mobile && 'mx-auto w-full max-w-md',
         side && '@2xl/shell:grid @2xl/shell:grid-cols-[auto_minmax(0,1fr)]',
         side && ($slots.header ? '@2xl/shell:grid-rows-[auto_1fr]' : '@2xl/shell:grid-rows-[1fr]')
       ]"
@@ -32,8 +40,11 @@ const part = useUiParts("AppShell", props)
         :class="
           part(
             'header',
-            'flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-surface',
-            floating ? 'ui-panel rounded-xl' : 'border-b border-border-200',
+            'flex flex-wrap items-center justify-between gap-3 px-4 py-3',
+            mobile
+              ? 'bg-background/90 sticky top-0 z-(--ui-z-sticky) backdrop-blur-md'
+              : 'bg-surface',
+            floating ? 'ui-panel rounded-xl' : !mobile && 'border-b border-border-200',
             side && '@2xl/shell:col-start-2'
           )
         "
@@ -41,7 +52,7 @@ const part = useUiParts("AppShell", props)
         <slot name="header" />
       </header>
       <nav
-        v-if="$slots.navigation"
+        v-if="$slots.navigation && !mobile"
         :class="
           part(
             'navigation',
@@ -69,6 +80,7 @@ const part = useUiParts("AppShell", props)
               'main',
               'min-w-0',
               !floating && 'p-4',
+              mobile && 'flex flex-col gap-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]',
               props.variant === 'topbar' && 'mx-auto w-full max-w-5xl'
             )
           "
@@ -88,6 +100,17 @@ const part = useUiParts("AppShell", props)
           <slot name="aside" />
         </aside>
       </div>
+      <nav
+        v-if="$slots.navigation && mobile"
+        :class="
+          part(
+            'navigation',
+            'border-border-100 bg-surface/95 sticky bottom-0 z-(--ui-z-sticky) flex items-center justify-around gap-1 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md'
+          )
+        "
+      >
+        <slot name="navigation" />
+      </nav>
       <footer
         v-if="$slots.footer"
         :class="part('footer', 'col-span-full min-w-0')"

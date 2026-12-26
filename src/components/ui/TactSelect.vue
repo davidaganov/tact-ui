@@ -36,6 +36,7 @@ const props = withDefaults(
     options: UiSelectOption[]
     placeholder?: string
     selectedLabel?: string
+    compactLabel?: string
     searchPlaceholder?: string
     searchable?: boolean
     width?: string
@@ -43,6 +44,7 @@ const props = withDefaults(
     disabled?: boolean
     size?: UiSelectSize
     variant?: SelectVariant
+    rounded?: "default" | "pill"
     triggerClass?: HTMLAttributes["class"]
     prependIcon?: Component
     testId?: string
@@ -56,6 +58,7 @@ const props = withDefaults(
     id: undefined,
     placeholder: undefined,
     selectedLabel: undefined,
+    compactLabel: undefined,
     searchPlaceholder: undefined,
     searchable: false,
     minWidth: "160px",
@@ -63,6 +66,7 @@ const props = withDefaults(
     disabled: false,
     size: undefined,
     variant: undefined,
+    rounded: "default",
     triggerClass: undefined,
     prependIcon: undefined,
     testId: undefined,
@@ -75,6 +79,11 @@ const fieldVariant = computed<SelectVariant>(
   () => props.variant ?? components.value.Select?.variant ?? "outlined"
 )
 const resolvedWidth = computed(() => props.width ?? components.value.Select?.width ?? "w-fit")
+const isFullWidth = computed(
+  () =>
+    resolvedWidth.value === "w-full" ||
+    (typeof attrs.class === "string" && /\bw-full\b/.test(attrs.class))
+)
 
 const emit = defineEmits<{ closeAutoFocus: [event: Event] }>()
 
@@ -104,10 +113,11 @@ const selectModel = computed({
 
 const currentLabel = computed(
   () =>
-    selectedOption.value?.label ??
-    (model.value ? props.selectedLabel : undefined) ??
-    props.placeholder ??
-    props.label ??
+    (selectedOption.value && props.compactLabel) ||
+    selectedOption.value?.label ||
+    (model.value ? props.selectedLabel : undefined) ||
+    props.placeholder ||
+    props.label ||
     messages.value.common.select
 )
 
@@ -155,7 +165,8 @@ const variantClasses = computed(() => {
 
 const triggerClasses = computed(() => {
   return cn(
-    "flex cursor-pointer items-center justify-between gap-2 rounded-(--ui-input-radius) outline-none transition-colors duration-fast data-[state=open]:border-primary data-[state=open]:ring-2 data-[state=open]:ring-primary/20 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 text-fg",
+    "flex min-w-0 max-w-full overflow-hidden cursor-pointer items-center justify-between gap-2 outline-none transition-colors duration-fast data-[state=open]:border-primary data-[state=open]:ring-2 data-[state=open]:ring-primary/20 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 text-fg",
+    props.rounded === "pill" ? "rounded-full" : "rounded-(--ui-input-radius)",
     variantClasses.value,
     sizeClasses.value,
     resolvedWidth.value,
@@ -216,7 +227,11 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
 </script>
 
 <template>
-  <div :class="part('root', 'grid min-w-0 gap-1.5')">
+  <div
+    :class="
+      part('root', 'flex min-w-0 flex-col gap-1.5', isFullWidth ? 'w-full' : 'w-fit max-w-full')
+    "
+  >
     <label
       v-if="props.label"
       :for="resolvedId"
@@ -240,7 +255,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
         :disabled="props.disabled"
       >
         <span
-          class="flex min-w-0 items-center gap-2 truncate"
+          class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden"
           :class="{ 'text-fg-500': !model && !selectedOption }"
         >
           <tact-icon
@@ -255,7 +270,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
             class="size-4 shrink-0 rounded-full object-cover"
             :src="selectedOption.avatarUrl"
           />
-          <span class="truncate">{{ currentLabel }}</span>
+          <span class="min-w-0 truncate">{{ currentLabel }}</span>
         </span>
         <tact-icon
           class="text-fg-500 shrink-0 transition-transform"
@@ -336,7 +351,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                   :class="
                     part(
                       'option',
-                      'text-body-md focus:bg-primary-100 focus:text-fg relative flex w-full cursor-pointer items-center rounded-[max(2px,calc(var(--ui-dropdown-radius)-4px))] py-2 pr-8 pl-2.5 outline-none select-none data-[state=checked]:font-semibold data-[state=checked]:bg-primary-50 data-[state=checked]:text-primary-500 data-[highlighted]:bg-primary-100 hover:bg-primary-100 data-disabled:pointer-events-none data-disabled:opacity-50'
+                      'text-body-md focus:bg-surface-hover focus:text-fg relative flex w-full cursor-pointer items-center rounded-[max(2px,calc(var(--ui-dropdown-radius)-4px))] py-2 pr-8 pl-2.5 outline-none select-none data-[state=checked]:font-semibold data-[state=checked]:bg-surface-100 data-[state=checked]:text-fg data-[highlighted]:bg-surface-hover hover:bg-surface-hover data-disabled:pointer-events-none data-disabled:opacity-50'
                     )
                   "
                   :value="toItemValue(opt.value)"

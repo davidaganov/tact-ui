@@ -26,8 +26,8 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  "update:accent": [hex: string]
-  resetAccent: []
+  "update:accent": [hex: string, event?: MouseEvent]
+  resetAccent: [event?: MouseEvent]
 }>()
 
 const isAccentActive = (hex: string) =>
@@ -37,8 +37,8 @@ const isCustomAccent = computed(
   () => Boolean(props.accent) && !props.presets.some((hex) => isAccentActive(hex))
 )
 
-const handleSelectAccent = (hex: string) => {
-  emit("update:accent", hex)
+const handleSelectAccent = (hex: string, event: MouseEvent) => {
+  emit("update:accent", hex, event)
 }
 
 const handleCustomInput = (event: Event) => {
@@ -48,8 +48,8 @@ const handleCustomInput = (event: Event) => {
   }
 }
 
-const handleReset = () => {
-  emit("resetAccent")
+const handleReset = (event: MouseEvent) => {
+  emit("resetAccent", event)
 }
 </script>
 
@@ -79,7 +79,7 @@ const handleReset = () => {
           :title="hex"
           :aria-label="hex"
           :aria-pressed="isAccentActive(hex)"
-          @click="() => handleSelectAccent(hex)"
+          @click="(event) => handleSelectAccent(hex, event)"
         />
 
         <label

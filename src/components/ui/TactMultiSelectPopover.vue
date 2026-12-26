@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
 import { Plus } from "@lucide/vue"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import type { UiSelectOption } from "../../types"
 import TactButton from "./TactButton.vue"
 import TactCheckbox from "./TactCheckbox.vue"
@@ -15,6 +16,7 @@ const props = withDefaults(
     emptyText?: string
     creatable?: boolean
     createPlaceholder?: string
+    addLabel?: string
     searchable?: boolean
     searchPlaceholder?: string
     side?: "top" | "right" | "bottom" | "left"
@@ -25,9 +27,10 @@ const props = withDefaults(
     title: undefined,
     emptyText: undefined,
     creatable: false,
-    createPlaceholder: "New item",
+    createPlaceholder: undefined,
+    addLabel: undefined,
     searchable: false,
-    searchPlaceholder: "Search...",
+    searchPlaceholder: undefined,
     side: "bottom",
     align: "end",
     width: "w-64"
@@ -41,6 +44,15 @@ const emit = defineEmits<{
   toggle: [value: string]
   create: [label: string]
 }>()
+
+const { messages } = useUiKitConfig()
+const resolvedCreatePlaceholder = computed(
+  () => props.createPlaceholder ?? messages.value.common.newItem
+)
+const resolvedSearchPlaceholder = computed(
+  () => props.searchPlaceholder ?? messages.value.common.search
+)
+const resolvedAddLabel = computed(() => props.addLabel ?? messages.value.common.addItem)
 
 const searchQuery = ref("")
 const newItemLabel = ref("")
@@ -89,7 +101,7 @@ const handleCreate = () => {
           variant="outline"
           size="sm"
         >
-          <span>{{ props.title ?? "Select" }}</span>
+          <span>{{ props.title ?? messages.common.select }}</span>
           <span
             v-if="selected.length > 0"
             class="text-primary font-mono text-xs tabular-nums"
@@ -115,7 +127,7 @@ const handleCreate = () => {
         v-model="searchQuery"
         size="sm"
         clearable
-        :placeholder="props.searchPlaceholder"
+        :placeholder="resolvedSearchPlaceholder"
       />
     </div>
 
@@ -153,7 +165,7 @@ const handleCreate = () => {
         v-model="newItemLabel"
         size="sm"
         class="flex-1 text-xs"
-        :placeholder="props.createPlaceholder"
+        :placeholder="resolvedCreatePlaceholder"
       />
       <tact-button
         type="submit"
@@ -162,7 +174,7 @@ const handleCreate = () => {
         size="sm"
         icon
         :disabled="!newItemLabel.trim()"
-        aria-label="Add item"
+        :aria-label="resolvedAddLabel"
       >
         <tact-icon
           :icon="Plus"

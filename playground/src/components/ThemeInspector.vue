@@ -53,7 +53,7 @@ const emit = defineEmits<{
 const theme = defineModel<UiTheme>({ required: true })
 const { t } = usePlaygroundI18n()
 
-const NEUTRALS = ["gray", "zinc", "slate", "stone", "sand"] as const
+const NEUTRALS = ["gray", "zinc", "slate", "stone", "sand", "midnight"] as const
 const SHAPES = ["button", "card", "input", "dialog", "avatar", "badge", "dropdown"] as const
 
 const presetView = ref<"builtin" | "saved">("builtin")

@@ -14,7 +14,8 @@ export type UiColor =
   | "danger"
   | "info"
 export type AlertVariant = "soft" | "solid" | "outline" | "accent"
-export type CardVariant = "flat" | "outlined" | "elevated" | "tinted" | "glass"
+export type CardVariant =
+  "flat" | "outlined" | "elevated" | "tinted" | "glass" | "pastel" | "gradient"
 export type InputVariant = "outlined" | "filled" | "underlined" | "ghost"
 export type SelectVariant = "outlined" | "filled" | "ghost"
 
@@ -28,6 +29,12 @@ export interface UiPartNames {
   Switch: "root" | "label" | "thumb" | "track"
   Textarea: "error" | "label" | "root" | "input"
   Avatar: "image" | "fallback" | "root"
+  TableOfContents: "root" | "rail" | "indicator" | "link" | "active"
+  CodePreview: "root" | "actions" | "content" | "fade"
+  ScrollBlock: "root" | "viewport" | "thumb"
+  Collapse: "root" | "trigger" | "icon" | "content"
+  Drawer: "overlay" | "panel" | "body" | "footer"
+  CommandPalette: "overlay" | "panel" | "search" | "input" | "results" | "footer"
   Range: "thumb" | "root" | "track" | "range"
   DateRangePicker: "trigger" | "content"
   Card: "root" | "header" | "body" | "footer"
@@ -41,18 +48,22 @@ export interface UiPartNames {
   DataTable: "root" | "table" | "head" | "row" | "cell" | "mobileRow"
   Dialog: "content" | "overlay"
   AppShell: "root" | "header" | "navigation" | "main" | "aside" | "footer"
-  SplitLayout: "root" | "panel" | "main"
   FormSection: "root" | "header" | "body" | "footer"
-  SettingsRow: "root" | "title" | "description" | "control"
   DataToolbar: "root" | "search" | "actions"
   MetricCard: "root" | "label" | "value" | "detail"
   ActivityFeed: "root" | "item" | "marker" | "body"
   AuthForm: "root" | "fields" | "submit"
   HeroSection: "root" | "title" | "description" | "actions" | "media"
   PricingCard: "root" | "price" | "features" | "footer"
+  ActionSheet: "overlay" | "panel" | "header" | "body" | "item"
+  ListGroup: "root" | "title" | "list" | "description"
+  ListItem: "root" | "main" | "leading" | "body" | "title" | "description" | "trailing"
 }
 export type UiParts<K extends keyof UiPartNames> = Partial<Record<UiPartNames[K], string>>
 interface ComponentOptions {
+  ScrollBlock: { edgeFade?: boolean }
+  Collapse: { variant?: "outlined" | "plain"; muted?: boolean }
+  Drawer: { variant?: "floating" | "flush" }
   Select: { size?: InputSize; variant?: SelectVariant; width?: string }
   TimePicker: { size?: InputSize }
   DatePicker: { size?: InputSize }
@@ -64,7 +75,7 @@ interface ComponentOptions {
   Button: { color?: UiColor; variant?: ButtonVariant; size?: ButtonSize }
   Alert: { color?: UiColor; variant?: AlertVariant }
   StatusBadge: { color?: UiColor; variant?: StatusBadgeVariant; size?: StatusBadgeSize }
-  Card: { variant?: CardVariant; padding?: boolean }
+  Card: { variant?: CardVariant; color?: UiColor; padding?: boolean; spotlight?: boolean }
   Input: { variant?: InputVariant; size?: InputSize; labelPosition?: InputLabelPosition }
   Dialog: { maxWidth?: string; backdrop?: "dim" | "blur" }
 }

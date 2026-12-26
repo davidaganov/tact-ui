@@ -34,7 +34,7 @@ const handleSelect = (item: MobileTabBarItem) => {
         :key="item.key"
         type="button"
         class="relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-medium transition-colors"
-        :class="item.active ? 'text-primary' : 'text-fg-500 hover:text-fg'"
+        :class="item.active ? 'text-primary-500' : 'text-fg-500 hover:text-fg'"
         :aria-current="item.active ? 'page' : undefined"
         @click="() => handleSelect(item)"
       >

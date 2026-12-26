@@ -140,7 +140,7 @@ watch(
         :side-offset="8"
         :collision-padding="16"
         @close-auto-focus="preventPointerCloseAutoFocus"
-        class="border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-(--ui-z-popover) w-72 rounded-xl border p-4 outline-none"
+        class="border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-(--ui-z-popover) w-80 max-w-[calc(100vw-2rem)] rounded-xl border p-4 outline-none"
       >
         <div class="mb-3 flex items-center justify-between">
           <span class="text-body-sm text-fg font-semibold">
@@ -170,7 +170,7 @@ watch(
             <div class="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                class="text-body-sm flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-1.5 font-medium transition-colors"
+                class="text-body-sm focus-visible:ring-primary/40 flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-(--ui-radius-control) border px-2.5 py-1.5 font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
                 :class="
                   draftOrder === 'asc'
                     ? 'border-primary bg-primary-50 text-primary-500'
@@ -180,15 +180,16 @@ watch(
                 @click="handleSetAscending"
               >
                 <tact-icon
+                  class="shrink-0"
                   :icon="ArrowUp"
                   :size="14"
                 />
-                {{ messages.common.ascending }}
+                <span class="truncate">{{ messages.common.ascending }}</span>
               </button>
 
               <button
                 type="button"
-                class="text-body-sm flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-1.5 font-medium transition-colors"
+                class="text-body-sm focus-visible:ring-primary/40 flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-(--ui-radius-control) border px-2.5 py-1.5 font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
                 :class="
                   draftOrder === 'desc'
                     ? 'border-primary bg-primary-50 text-primary-500'
@@ -198,10 +199,11 @@ watch(
                 @click="handleSetDescending"
               >
                 <tact-icon
+                  class="shrink-0"
                   :icon="ArrowDown"
                   :size="14"
                 />
-                {{ messages.common.descending }}
+                <span class="truncate">{{ messages.common.descending }}</span>
               </button>
             </div>
           </div>

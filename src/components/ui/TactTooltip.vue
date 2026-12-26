@@ -33,7 +33,7 @@ const props = withDefaults(
   }
 )
 
-const { hasTooltipProvider, tooltipDelayDuration } = useUiKitConfig()
+const { hasTooltipProvider, tooltipDelayDuration, tooltipSkipDelayDuration } = useUiKitConfig()
 const delay = computed(() => props.delayDuration ?? tooltipDelayDuration.value)
 </script>
 
@@ -42,6 +42,7 @@ const delay = computed(() => props.delayDuration ?? tooltipDelayDuration.value)
     :is="hasTooltipProvider ? PassThrough : TooltipProvider"
     v-if="props.content || $slots.content"
     :delay-duration="delay"
+    :skip-delay-duration="tooltipSkipDelayDuration"
   >
     <tooltip-root
       :delay-duration="delay"

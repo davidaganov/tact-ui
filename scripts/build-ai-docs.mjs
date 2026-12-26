@@ -29,7 +29,7 @@ const llmsLines = [
   "## Documentation & Reference",
   "- [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md): Stack-agnostic design contract (control height scale, concentric radius math, Safe Area, OKLCH + APCA rules, cursor/focus/scrollbar rules). Use when porting TactUI principles to another stack or keeping it as a non-dependency reference.",
   "- [llms-full.txt](./llms-full.txt): Complete compact API reference for all exported Vue components (props, types, defaults, events, slots, ui parts).",
-  "- [tokens.json](./tokens.json): Machine-readable JSON export of all 8 presets, semantic colors, and resolved CSS tokens.",
+  "- [tokens.json](./tokens.json): Machine-readable JSON export of all built-in presets, semantic colors, and resolved CSS tokens.",
   "- [AGENTS.md](./AGENTS.md): Repository rules and QA commands (`test:ui`, `test:a11y`, `test:geometry`, `check:pkg`, `check:size`).",
   "- [skills/tact-ui/SKILL.md](./skills/tact-ui/SKILL.md): Portable Agent Skill supporting both direct package consumption and reference-only usage.",
   "",

@@ -132,6 +132,13 @@ export const examples: Record<string, Record<string, unknown>> = {
   },
   TactModal: { title: "Project settings" },
   TactActionSheet: { title: "Select a team", items: options },
+  TactListGroup: { title: "Recent chats", description: "Synced locally" },
+  TactListItem: {
+    title: "Design System",
+    description: "1,240 messages · 2m ago",
+    interactive: true,
+    chevron: true
+  },
   TactSidebarNavItem: { item: { key: "team", label: "Team" } },
   TactSidebarNavGroup: { label: "Team", count: 2 },
   TactPagination: { page: 2, pageSize: 10, total: 80 },
@@ -169,7 +176,6 @@ export const examples: Record<string, Record<string, unknown>> = {
     ]
   },
   TactDataToolbar: { modelValue: "", placeholder: "Search projects" },
-  TactSettingsRow: { title: "Notifications", description: "Weekly reports" },
   TactFormSection: { title: "Workspace" },
   TactHeroSection: {
     title: "One space for your team",
@@ -231,7 +237,6 @@ export const isViewportIsolated = (name: string) =>
     "TactOfflineBanner",
     "TactDrawerActions",
     "TactAppShell",
-    "TactSplitLayout",
     "TactStatusPage"
   ].includes(name)
 export const snippet = (

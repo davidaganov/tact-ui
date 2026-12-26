@@ -1,0 +1,110 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue"
+import { useEventListener, useResizeObserver } from "@vueuse/core"
+import { useUiParts } from "../../composables/useUiParts"
+import type { TableOfContentsItem, UiParts } from "../../types"
+
+const props = defineProps<{
+  items: readonly TableOfContentsItem[]
+  label: string
+  scrollContainer?: HTMLElement | null
+  offset?: number
+  ui?: UiParts<"TableOfContents">
+}>()
+const part = useUiParts("TableOfContents", props)
+const nav = useTemplateRef<HTMLElement>("nav")
+const active = ref<string[]>([])
+const marker = ref({ top: "0px", height: "0px" })
+const scrollTarget = computed(
+  () => props.scrollContainer ?? (typeof window === "undefined" ? undefined : window)
+)
+let frame: number | undefined
+
+const update = () => {
+  frame = undefined
+  if (!nav.value) return
+  const bounds = props.scrollContainer?.getBoundingClientRect()
+  const top = (bounds?.top ?? 0) + (props.offset ?? 0)
+  const bottom = bounds?.bottom ?? window.innerHeight
+  const headings = props.items.flatMap((item) => {
+    const heading = document.getElementById(item.id)
+    return heading && (!props.scrollContainer || props.scrollContainer.contains(heading))
+      ? [{ id: item.id, top: heading.getBoundingClientRect().top }]
+      : []
+  })
+  active.value = headings
+    .filter(
+      (heading, index) => heading.top < bottom && (headings[index + 1]?.top ?? Infinity) > top
+    )
+    .map((heading) => heading.id)
+  const fallback = [...headings].reverse().find((heading) => heading.top <= top) ?? headings[0]
+  if (!active.value.length && fallback) active.value = [fallback.id]
+  const links = Array.from(nav.value.querySelectorAll<HTMLElement>("[data-toc-active]"))
+  // Read positions from the current active IDs rather than waiting for a Vue DOM update.
+  const current = links.filter((link) => active.value.includes(link.dataset.tocActive ?? ""))
+  const first = current[0]
+  const last = current.at(-1)
+  marker.value =
+    first && last
+      ? {
+          top: `${first.offsetTop}px`,
+          height: `${last.offsetTop + last.offsetHeight - first.offsetTop}px`
+        }
+      : { top: "0px", height: "0px" }
+}
+
+const schedule = () => {
+  if (typeof window !== "undefined" && frame === undefined)
+    frame = window.requestAnimationFrame(update)
+}
+
+useEventListener(scrollTarget, "scroll", schedule, { passive: true })
+useEventListener("resize", schedule, { passive: true })
+useResizeObserver(nav, schedule)
+watch(() => [props.items, props.scrollContainer, props.offset], schedule, { flush: "post" })
+onMounted(schedule)
+onBeforeUnmount(() => {
+  if (frame !== undefined) window.cancelAnimationFrame(frame)
+})
+</script>
+
+<template>
+  <nav
+    ref="nav"
+    :aria-label="props.label"
+    :class="part('root', 'relative pl-4')"
+  >
+    <div
+      aria-hidden="true"
+      :class="part('rail', 'bg-border-200 absolute inset-y-0 left-1 w-px')"
+    />
+    <div
+      aria-hidden="true"
+      :class="
+        part(
+          'indicator',
+          'bg-primary absolute left-1 w-px motion-safe:transition-[top,height] duration-200'
+        )
+      "
+      :style="marker"
+    />
+    <a
+      v-for="item in props.items"
+      :key="item.id"
+      :href="'#' + encodeURIComponent(item.id)"
+      :data-toc-active="item.id"
+      :aria-current="active[0] === item.id ? 'location' : undefined"
+      :class="
+        part(
+          'link',
+          'text-fg-500 hover:bg-surface-hover block rounded-sm px-2 py-1 text-sm transition-colors',
+          active.includes(item.id) && part('active', 'text-fg'),
+          item.depth && 'text-xs'
+        )
+      "
+      :style="{ paddingInlineStart: `calc(var(--spacing, 4px) * ${2 + 3 * (item.depth ?? 0)})` }"
+    >
+      {{ item.label }}
+    </a>
+  </nav>
+</template>

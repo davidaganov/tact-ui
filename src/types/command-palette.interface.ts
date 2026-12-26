@@ -18,6 +18,8 @@ export interface CommandPaletteLabels {
   description: string
   placeholder: string
   clear: string
+  emptyTitle?: string
+  emptyDescription?: string
   noResultsTitle: string
   noResultsDescription: string
   hintNavigate: string

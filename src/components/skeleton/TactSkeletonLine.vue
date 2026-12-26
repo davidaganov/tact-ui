@@ -24,7 +24,7 @@ const passthroughAttrs = computed(() => {
 
 const mergedClass = computed(() =>
   cn(
-    "skeleton-shimmer relative overflow-hidden bg-surface-200/90",
+    "skeleton-shimmer relative overflow-hidden bg-surface-200/65",
     props.rounded,
     props.class,
     typeof attrs.class === "string" ? attrs.class : undefined
@@ -48,7 +48,7 @@ const mergedClass = computed(() =>
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.65) 50%,
+    light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.045)) 50%,
     transparent 100%
   );
   animation: skeleton-shimmer-sweep 1.6s infinite ease-in-out;

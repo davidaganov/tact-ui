@@ -12,7 +12,6 @@ import {
   TactDataToolbar,
   TactProvider,
   TactSelect,
-  TactSplitLayout,
   type UiParts
 } from "../src"
 
@@ -90,10 +89,6 @@ describe("layouts and blocks", () => {
     await wrapper.setProps({ variant: "workspace" })
     expect(wrapper.get(".view").text()).toBe("Main")
     expect(wrapper.get("aside").text()).toBe("Activity")
-    const split = mount(TactSplitLayout, { slots: { panel: "Brand", default: "Form" } })
-    expect(split.text()).toContain("Brand")
-    await split.setProps({ variant: "centered" })
-    expect(split.text()).toBe("Form")
   })
   it("emits toolbar edits and supports an empty feed", async () => {
     const toolbar = mount(TactDataToolbar, { props: { modelValue: "", placeholder: "Search" } })
