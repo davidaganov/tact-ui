@@ -76,6 +76,7 @@ export const useUiKitConfig = (): UiKitConfigContext => {
     resolveMediaUrl: computed(() => undefined),
     components: computed(() => ({})),
     tooltipDelayDuration: computed(() => 250),
+    tooltipSkipDelayDuration: computed(() => 300),
     theme: computed(() => ({})),
     scheme: computed(() => undefined),
     portalTarget: computed(() => undefined),

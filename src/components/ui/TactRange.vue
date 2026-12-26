@@ -110,16 +110,21 @@ const handleValueCommit = (values: number[]) => {
       />
     </slider-track>
     <slider-thumb
-      v-for="thumbLabel in thumbLabels"
+      v-for="(thumbLabel, index) in thumbLabels"
       :key="thumbLabel"
-      :aria-label="thumbLabel"
-      :class="
-        part(
-          'thumb',
-          'border-primary bg-surface focus-visible:ring-primary/40 shadow-1 block size-5 cursor-grab rounded-full border-2 active:cursor-grabbing data-disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:outline-none',
-          props.thumbClass
-        )
-      "
-    />
+      as-child
+    >
+      <span
+        :aria-label="thumbLabel"
+        :aria-valuenow="sliderValue[index]"
+        :class="
+          part(
+            'thumb',
+            'border-primary bg-surface focus-visible:ring-primary/40 shadow-1 block size-5 cursor-grab rounded-full border-2 active:cursor-grabbing data-disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:outline-none',
+            props.thumbClass
+          )
+        "
+      />
+    </slider-thumb>
   </slider-root>
 </template>

@@ -1,0 +1,163 @@
+import { mount } from "@vue/test-utils"
+import { describe, expect, it, vi } from "vitest"
+import { h, nextTick } from "vue"
+import {
+  TactActionSheet,
+  TactAppShell,
+  TactCard,
+  TactListGroup,
+  TactListItem,
+  TactProvider,
+  TactSelect
+} from "../src"
+
+describe("mobile & native primitives", () => {
+  it("renders TactListGroup and TactListItem with interactive main action and sibling trailing buttons", async () => {
+    const clicked: string[] = []
+    const wrapper = mount(TactListGroup, {
+      props: { title: "Chats", description: "Synced locally" },
+      slots: {
+        default: () => [
+          h(
+            TactListItem,
+            {
+              title: "Design Team",
+              description: "1,240 messages",
+              interactive: true,
+              onClick: () => clicked.push("row")
+            },
+            {
+              trailing: () =>
+                h("button", { type: "button", onClick: () => clicked.push("more") }, "More")
+            }
+          ),
+          h(TactListItem, { title: "Locked Chat", interactive: true, disabled: true })
+        ]
+      }
+    })
+
+    expect(wrapper.text()).toContain("Chats")
+    expect(wrapper.text()).toContain("Synced locally")
+    const buttons = wrapper.findAll("button")
+    expect(buttons).toHaveLength(3)
+    await buttons[0]!.trigger("click")
+    await buttons[1]!.trigger("click")
+    await buttons[2]!.trigger("click")
+    expect(clicked).toEqual(["row", "more"])
+  })
+
+  it("supports pastel and gradient variants with color roles on TactCard", () => {
+    const pastel = mount(TactCard, {
+      props: { variant: "pastel", color: "success" },
+      slots: { default: () => "Pastel tile" }
+    })
+    expect(pastel.classes().join(" ")).toContain("bg-(--soft)")
+    expect(pastel.classes().join(" ")).toContain("[--tone:var(--ui-success)]")
+
+    const gradient = mount(TactCard, {
+      props: { variant: "gradient", color: "coral" },
+      slots: { default: () => "Gradient tile" }
+    })
+    expect(gradient.classes().join(" ")).toContain("text-(--on)")
+    expect(gradient.attributes("style")).toContain("--ui-custom-coral")
+  })
+
+  it("renders compactLabel and pill trigger in TactSelect", () => {
+    const wrapper = mount(TactSelect, {
+      props: {
+        modelValue: "ru",
+        compactLabel: "RU",
+        rounded: "pill",
+        label: "Language",
+        hideLabel: true,
+        options: [
+          { value: "ru", label: "Русский" },
+          { value: "en", label: "English" }
+        ]
+      }
+    })
+    const trigger = wrapper.find("button")
+    expect(trigger.text()).toContain("RU")
+    expect(trigger.classes()).toContain("rounded-full")
+  })
+
+  it("respects locked and showClose props on TactActionSheet", async () => {
+    const updates: boolean[] = []
+    const wrapper = mount(TactProvider, {
+      attachTo: document.body,
+      slots: {
+        default: () =>
+          h(
+            TactActionSheet,
+            {
+              modelValue: true,
+              title: "Chat actions",
+              showClose: true,
+              locked: true,
+              "onUpdate:modelValue": (v: boolean) => updates.push(v)
+            },
+            {
+              default: () => h("p", "Uploading snapshot...")
+            }
+          )
+      }
+    })
+    try {
+      await nextTick()
+      const panel = document.querySelector("[data-ui-modal]")
+      expect(panel?.textContent).toContain("Chat actions")
+      expect(panel?.textContent).toContain("Uploading snapshot...")
+      const closeBtn = panel?.querySelector<HTMLButtonElement>("button[aria-label]")
+      expect(closeBtn?.disabled).toBe(true)
+      closeBtn?.click()
+      await nextTick()
+      expect(updates).toEqual([])
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it("closes TactActionSheet when dragged down past threshold", async () => {
+    const updates: boolean[] = []
+    const wrapper = mount(TactProvider, {
+      attachTo: document.body,
+      slots: {
+        default: () =>
+          h(TactActionSheet, {
+            modelValue: true,
+            title: "Drag me",
+            "onUpdate:modelValue": (v: boolean) => updates.push(v)
+          })
+      }
+    })
+    try {
+      await nextTick()
+      vi.useFakeTimers()
+      const header = document.querySelector("[data-ui-modal] > div")
+      expect(header).toBeTruthy()
+      header!.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, clientY: 100 }))
+      document.dispatchEvent(new MouseEvent("pointermove", { bubbles: true, clientY: 220 }))
+      document.dispatchEvent(new MouseEvent("pointerup", { bubbles: true, clientY: 220 }))
+      vi.advanceTimersByTime(250)
+      await nextTick()
+      expect(updates).toEqual([false])
+    } finally {
+      wrapper.unmount()
+      vi.useRealTimers()
+    }
+  })
+
+  it("renders TactAppShell mobile variant with centered container and bottom navigation", () => {
+    const wrapper = mount(TactAppShell, {
+      props: { variant: "mobile" },
+      slots: {
+        header: () => h("h1", "Recap"),
+        default: () => h("div", "Content"),
+        navigation: () => h("button", { type: "button" }, "Home")
+      }
+    })
+    expect(wrapper.html()).toContain("max-w-md")
+    expect(wrapper.find("nav").classes()).toContain("bottom-0")
+    expect(wrapper.find("header").classes()).toContain("sticky")
+  })
+})

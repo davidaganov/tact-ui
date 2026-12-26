@@ -7,10 +7,13 @@ import {
   DropdownMenuPortal,
   DropdownMenuRoot,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from "reka-ui"
 import { unrefElement } from "@vueuse/core"
-import { Check, MoreVertical } from "@lucide/vue"
+import { Check, ChevronRight, MoreVertical } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
@@ -40,6 +43,8 @@ const props = withDefaults(
     align?: UiDropdownAlign
     size?: UiDropdownSize
     sideOffset?: number
+    modal?: boolean
+    triggerAsChild?: boolean
     minWidthClass?: string
     triggerClass?: string
     contentClass?: string
@@ -52,6 +57,8 @@ const props = withDefaults(
     align: undefined,
     size: "md",
     sideOffset: 6,
+    modal: true,
+    triggerAsChild: false,
     minWidthClass: "min-w-40",
     triggerClass: undefined,
     contentClass: "",
@@ -59,6 +66,8 @@ const props = withDefaults(
     testId: undefined
   }
 )
+
+const open = defineModel<boolean>("open")
 
 const resolvedTriggerClass = computed(
   () =>
@@ -72,7 +81,10 @@ const emit = defineEmits<{
 }>()
 
 const triggerRef = ref<ComponentPublicInstance | null>(null)
-const slots = defineSlots<{ trigger?: () => unknown }>()
+const slots = defineSlots<{
+  trigger?: () => unknown
+  "item-icon"?: (props: { item: UiDropdownItem }) => unknown
+}>()
 const isTriggerNamed = ref(Boolean(slots.trigger))
 
 // A label would replace the visible text of the trigger, so the generic one is only for icons
@@ -86,6 +98,8 @@ onMounted(detectTriggerName)
 onUpdated(detectTriggerName)
 
 const showCheckColumn = computed(() => props.items.some((item) => item.checked !== undefined))
+const hasSubCheckColumn = (children: UiDropdownItem[]) =>
+  children.some((item) => item.checked !== undefined)
 
 const itemClass = (color: UiDropdownItemColor | undefined) =>
   part(
@@ -100,16 +114,21 @@ const handleSelect = (value: string) => {
   emit("select", value)
 }
 
-const handleOpenChange = (open: boolean) => {
-  if (open) initFocusModality()
+const handleOpenChange = (isOpen: boolean) => {
+  if (isOpen) initFocusModality()
 }
 </script>
 
 <template>
-  <dropdown-menu-root @update:open="handleOpenChange">
+  <dropdown-menu-root
+    v-model:open="open"
+    :modal="props.modal"
+    @update:open="handleOpenChange"
+  >
     <dropdown-menu-trigger
       ref="triggerRef"
-      :class="part('trigger', resolvedTriggerClass)"
+      :as-child="props.triggerAsChild"
+      :class="props.triggerAsChild ? undefined : part('trigger', resolvedTriggerClass)"
       :disabled="props.disabled"
       :aria-label="props.ariaLabel ?? (isTriggerNamed ? undefined : messages.common.actions)"
       @click.stop
@@ -163,24 +182,128 @@ const handleOpenChange = (open: boolean) => {
             {{ item.label }}
           </dropdown-menu-label>
 
+          <dropdown-menu-sub v-else-if="item.children?.length">
+            <dropdown-menu-sub-trigger
+              :class="itemClass(item.color)"
+              :disabled="item.disabled"
+            >
+              <slot
+                name="item-icon"
+                :item="item"
+              >
+                <tact-icon
+                  v-if="item.icon"
+                  :icon="item.icon"
+                  :size="14"
+                />
+              </slot>
+              <span class="flex-1">{{ item.label }}</span>
+              <tact-icon
+                :icon="ChevronRight"
+                :size="14"
+                class="text-fg-500 ml-auto"
+              />
+            </dropdown-menu-sub-trigger>
+
+            <dropdown-menu-portal>
+              <dropdown-menu-sub-content
+                data-ui-panel="dropdown"
+                :side-offset="4"
+                :class="
+                  part(
+                    'content',
+                    'border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-(--ui-z-dropdown) overflow-hidden rounded-(--ui-dropdown-radius) border p-1 data-[state=closed]:duration-150 data-[state=open]:duration-150',
+                    props.minWidthClass,
+                    props.contentClass
+                  )
+                "
+                @click.stop
+              >
+                <template
+                  v-for="child in item.children"
+                  :key="child.value"
+                >
+                  <dropdown-menu-separator
+                    v-if="child.separatorBefore"
+                    :class="part('separator', 'bg-border-200 my-1 h-px')"
+                  />
+
+                  <dropdown-menu-label
+                    v-if="child.type === 'label'"
+                    :class="
+                      part(
+                        'label',
+                        'text-label-sm text-fg-500 px-2.5 py-1.5 font-semibold tracking-wide uppercase'
+                      )
+                    "
+                  >
+                    {{ child.label }}
+                  </dropdown-menu-label>
+
+                  <dropdown-menu-item
+                    v-else
+                    :class="itemClass(child.color)"
+                    :disabled="child.disabled"
+                    @select="() => handleSelect(child.value)"
+                  >
+                    <slot
+                      name="item-icon"
+                      :item="child"
+                    >
+                      <tact-icon
+                        v-if="child.icon"
+                        :icon="child.icon"
+                        :size="14"
+                      />
+                      <tact-icon
+                        v-else-if="hasSubCheckColumn(item.children)"
+                        :class="child.checked ? 'text-primary-500' : 'opacity-0'"
+                        :icon="Check"
+                        :size="14"
+                      />
+                    </slot>
+                    <span class="flex-1">{{ child.label }}</span>
+                    <tact-icon
+                      v-if="child.checked && (child.icon || $slots['item-icon'])"
+                      :icon="Check"
+                      :size="14"
+                      class="text-primary-500 ml-auto"
+                    />
+                  </dropdown-menu-item>
+                </template>
+              </dropdown-menu-sub-content>
+            </dropdown-menu-portal>
+          </dropdown-menu-sub>
+
           <dropdown-menu-item
             v-else
             :class="itemClass(item.color)"
             :disabled="item.disabled"
             @select="() => handleSelect(item.value)"
           >
+            <slot
+              name="item-icon"
+              :item="item"
+            >
+              <tact-icon
+                v-if="item.icon"
+                :icon="item.icon"
+                :size="14"
+              />
+              <tact-icon
+                v-else-if="showCheckColumn"
+                :class="item.checked ? 'text-primary-500' : 'opacity-0'"
+                :icon="Check"
+                :size="14"
+              />
+            </slot>
+            <span class="flex-1">{{ item.label }}</span>
             <tact-icon
-              v-if="item.icon"
-              :icon="item.icon"
-              :size="14"
-            />
-            <tact-icon
-              v-else-if="showCheckColumn"
-              :class="item.checked ? 'text-primary-500' : 'opacity-0'"
+              v-if="item.checked && (item.icon || $slots['item-icon'])"
               :icon="Check"
               :size="14"
+              class="text-primary-500 ml-auto"
             />
-            {{ item.label }}
           </dropdown-menu-item>
         </template>
       </dropdown-menu-content>

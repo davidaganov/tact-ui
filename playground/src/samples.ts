@@ -55,6 +55,22 @@ export const examples: Record<string, Record<string, unknown>> = {
   TactPinInput: { modelValue: "123" },
   TactPillGroup: { options, modelValue: "design" },
   TactTabStrip: { options, modelValue: "design" },
+  TactTabs: { options, modelValue: "design" },
+  TactCodePreview: { expanded: true },
+  TactTableOfContents: {
+    label: "On this page",
+    items: [
+      { id: "overview", label: "Overview" },
+      { id: "tokens", label: "Tokens" }
+    ]
+  },
+  TactFormField: { label: "Workspace", hint: "Visible to your team." },
+  TactResizeHandle: { orientation: "vertical" },
+  TactPromptDialog: {
+    title: "Rename project",
+    inputLabel: "Project name",
+    placeholder: "Orbit"
+  },
   TactSwitch: { label: "Notifications", modelValue: true },
   TactCheckbox: { modelValue: true },
   TactTooltip: { content: "Save changes" },
@@ -132,6 +148,13 @@ export const examples: Record<string, Record<string, unknown>> = {
   },
   TactModal: { title: "Project settings" },
   TactActionSheet: { title: "Select a team", items: options },
+  TactListGroup: { title: "Recent chats", description: "Synced locally" },
+  TactListItem: {
+    title: "Design System",
+    description: "1,240 messages · 2m ago",
+    interactive: true,
+    chevron: true
+  },
   TactSidebarNavItem: { item: { key: "team", label: "Team" } },
   TactSidebarNavGroup: { label: "Team", count: 2 },
   TactPagination: { page: 2, pageSize: 10, total: 80 },
@@ -169,7 +192,6 @@ export const examples: Record<string, Record<string, unknown>> = {
     ]
   },
   TactDataToolbar: { modelValue: "", placeholder: "Search projects" },
-  TactSettingsRow: { title: "Notifications", description: "Weekly reports" },
   TactFormSection: { title: "Workspace" },
   TactHeroSection: {
     title: "One space for your team",
@@ -202,6 +224,7 @@ export const slotText: Record<string, string> = {
   TactProse: "Typography for long-form content.",
   TactContainer: "Page content",
   TactModal: "Project settings can be updated here.",
+  TactCodePreview: "const theme = resolveUiTheme({ preset: 'native' })",
   TactChatMessage: "Your project is ready."
 }
 export const choices = (field: Field) =>
@@ -231,7 +254,6 @@ export const isViewportIsolated = (name: string) =>
     "TactOfflineBanner",
     "TactDrawerActions",
     "TactAppShell",
-    "TactSplitLayout",
     "TactStatusPage"
   ].includes(name)
 export const snippet = (
@@ -306,7 +328,7 @@ export const snippet = (
   if (overlay) template = '<TactButton @click="open = true">Open preview</TactButton>\n' + template
   if (name === "TactRadioOption") template = "<TactRadioGroup>" + template + "</TactRadioGroup>"
   if (name === "TactDrawerHeader") template = "<DialogRoot>" + template + "</DialogRoot>"
-  if (name.startsWith("TactTable")) {
+  if (name.startsWith("TactTable") && name !== "TactTableOfContents") {
     const table =
       "<TactTable><TactTableHeader><TactTableRow><TactTableHead>Project</TactTableHead><TactTableHead>Status</TactTableHead></TactTableRow></TactTableHeader><TactTableBody><TactTableRow><TactTableCell>Orbit</TactTableCell><TactTableCell>Active</TactTableCell></TactTableRow></TactTableBody></TactTable>"
     template = table.replaceAll("<" + name + ">", tag + ">").replaceAll("><", ">\n<")

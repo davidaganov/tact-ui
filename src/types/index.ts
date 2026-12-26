@@ -79,3 +79,5 @@ export type {
 export type { TooltipSide } from "./tooltip.type"
 export type * from "./command-palette.interface"
 export type * from "./layout.type"
+
+export type * from "./table-of-contents.interface"

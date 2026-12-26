@@ -52,10 +52,8 @@ onBeforeUnmount(() => {
 })
 </script>
 <template>
-  <span
-    class="tabular-nums"
-    :aria-label="formatter.format(props.value)"
-  >
+  <span class="tabular-nums">
+    <span class="sr-only">{{ formatter.format(props.value) }}</span>
     <span aria-hidden="true">{{ formatter.format(current) }}</span>
   </span>
 </template>

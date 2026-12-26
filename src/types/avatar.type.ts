@@ -1,1 +1,1 @@
-export type UiAvatarActionMode = "upload" | "click"
+export type UiAvatarActionMode = "upload" | "click" | "none"

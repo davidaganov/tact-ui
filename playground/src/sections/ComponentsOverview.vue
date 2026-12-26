@@ -8,21 +8,17 @@ import {
   TactIcon,
   TactSearchField,
   TactStatusBadge,
-  TactTabStrip,
   type UiTheme
 } from "../../../src"
 import ComponentPreview from "../components/ComponentPreview.vue"
 import { usePlaygroundI18n } from "../i18n"
 import { catalogCategories } from "../navigation"
 import { isOverlay, slotText } from "../samples"
-import AppearanceSection from "./AppearanceSection.vue"
-import Foundations from "./Foundations.vue"
 
 const props = defineProps<{ theme: UiTheme; dark: boolean }>()
 const emit = defineEmits<{ navigate: [id: string] }>()
 
 const { t } = usePlaygroundI18n()
-const tab = ref<"catalog" | "matrix" | "defaults">("catalog")
 const activeCategory = ref("all")
 const query = ref("")
 
@@ -30,21 +26,12 @@ const catalogMap = new Map(catalog.map((entry) => [entry.name, entry]))
 
 const SKIP_MINI_PREVIEW = new Set([
   "TactAppShell",
-  "TactSplitLayout",
   "TactSidebar",
   "TactStatusPage",
   "TactLoadingScreen",
   "TactOfflineBanner",
   "TactHeroSection",
-  "TactCommandPalette",
-  "TactToastContainer",
-  "TactImagesPanel",
-  "TactDateRangePicker",
-  "TactDataTable",
-  "TactScrollBlock",
-  "TactTransition",
-  "TactReveal",
-  "TactTable"
+  "TactToastContainer"
 ])
 
 const translateGroup = (group: string) => {
@@ -99,23 +86,9 @@ const items = computed(() => {
           {{ t.components.subtitle }}
         </p>
       </div>
-      <div class="min-w-0 overflow-x-auto">
-        <tact-tab-strip
-          v-model="tab"
-          rounded="md"
-          :options="[
-            { value: 'catalog', label: t.components.catalog },
-            { value: 'matrix', label: t.components.variantMatrix },
-            { value: 'defaults', label: t.components.globalDefaults }
-          ]"
-        />
-      </div>
     </div>
 
-    <div
-      v-if="tab === 'catalog'"
-      class="space-y-5"
-    >
+    <div class="space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-1.5">
           <tact-button
@@ -228,13 +201,5 @@ const items = computed(() => {
         :icon="SearchX"
       />
     </div>
-
-    <foundations
-      v-else-if="tab === 'matrix'"
-      :matrix="true"
-      :theme="props.theme"
-    />
-
-    <appearance-section v-else />
   </div>
 </template>

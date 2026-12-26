@@ -13,4 +13,7 @@ export interface TabStripOption {
   badge?: number | string
   dot?: boolean
   title?: string
+  ariaLabel?: string
+  panelId?: string
+  id?: string
 }

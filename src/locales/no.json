@@ -36,7 +36,15 @@
     "breadcrumb": "Brødsmulesti",
     "panel": "Panel",
     "hexColor": "Hex-farge",
-    "digit": "Siffer {index} av {count}"
+    "digit": "Siffer {index} av {count}",
+    "copy": "Kopier",
+    "edit": "Rediger",
+    "send": "Send",
+    "stop": "Stopp",
+    "regenerate": "Generer på nytt",
+    "addItem": "Legg til element",
+    "newItem": "Nytt element",
+    "typeMessage": "Skriv en melding..."
   },
   "avatar": {
     "change": "Endre profilbilde",

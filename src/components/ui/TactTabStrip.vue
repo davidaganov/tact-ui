@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue"
-import { useResizeObserver } from "@vueuse/core"
+import { useDevicePixelRatio, useResizeObserver } from "@vueuse/core"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
-import { cn } from "../../lib/cn"
 import type {
   TabStripOption,
   TabStripRounded,
@@ -13,20 +12,15 @@ import type {
 } from "../../types"
 import TactIcon from "./TactIcon.vue"
 
-const SIZE_MAP: Record<
-  TabStripSize,
-  { container: string; tab: string; inset: string; insetVar: string }
-> = {
+const SIZE_MAP: Record<TabStripSize, { container: string; tab: string; insetVar: string }> = {
   sm: {
-    container: "h-(--ui-control-h-sm) p-(--ui-control-inset-sm)",
+    container: "h-(--ui-control-h-sm)",
     tab: "px-(--ui-control-px-sm) text-xs",
-    inset: "inset-y-(--ui-control-inset-sm)",
     insetVar: "--ui-control-inset-sm"
   },
   md: {
-    container: "h-(--ui-control-h-md) p-(--ui-control-inset-md)",
+    container: "h-(--ui-control-h-md)",
     tab: "px-(--ui-control-px-md) text-sm",
-    inset: "inset-y-(--ui-control-inset-md)",
     insetVar: "--ui-control-inset-md"
   }
 }
@@ -63,6 +57,7 @@ const emit = defineEmits<{
 }>()
 
 const { components } = useUiKitConfig()
+const { pixelRatio } = useDevicePixelRatio()
 const part = useUiParts("TabStrip", props)
 
 const resolvedVariant = computed<TabStripVariant>(
@@ -79,11 +74,23 @@ const containerRef = ref<HTMLElement | null>(null)
 const tabRefs = ref<HTMLElement[]>([])
 // `null` until the tabs can be measured, so never in server-rendered HTML. Without the pill the
 // selected tab has the same background itself, otherwise its light text would be unreadable.
-const pillStyle = ref<{ transform: string; width: string } | null>(null)
+const pillStyle = ref<{ left: string; width: string } | null>(null)
 
 const roundedConfig = computed(() => ROUNDED_MAP[resolvedRounded.value])
 const sizeConfig = computed(() => SIZE_MAP[resolvedSize.value])
 const isUnderline = computed(() => resolvedVariant.value === "underline")
+// Snap the shared inset once so opposite edges don't round in different directions.
+const tabInset = computed(() => {
+  const token = `var(${sizeConfig.value.insetVar})`
+  if (
+    !containerRef.value ||
+    resolvedVariant.value !== "segmented" ||
+    !CSS.supports("padding", "round(nearest, 2px, 1px)")
+  )
+    return token
+  return `round(nearest, ${token}, ${1 / pixelRatio.value}px)`
+})
+
 const innerRadius = computed(() =>
   isUnderline.value
     ? "9999px"
@@ -96,7 +103,7 @@ const outerRadius = computed(() =>
     ? "0px"
     : resolvedRounded.value === "full"
       ? "9999px"
-      : `min(calc(${roundedConfig.value.outerVar} * 9999), calc(${roundedConfig.value.outerVar} + var(${sizeConfig.value.insetVar})))`
+      : `min(calc(${roundedConfig.value.outerVar} * 9999), calc(${roundedConfig.value.outerVar} + var(--tab-inset)))`
 )
 
 const containerVariantClasses = computed(() => {
@@ -106,37 +113,37 @@ const containerVariantClasses = computed(() => {
     case "underline":
       return "border-border-200 border-b bg-transparent p-0"
     case "subtle":
-      return "border border-transparent bg-transparent"
+      return "bg-transparent"
     case "pill":
     default:
-      return "border-border-200 bg-surface-200 border"
+      return "ring-border-200 bg-surface-200 ring-1 ring-inset"
   }
 })
 
 const indicatorVariantClasses = computed(() => {
   switch (resolvedVariant.value) {
     case "segmented":
-      return cn(sizeConfig.value.inset, "border-border-200 bg-surface shadow-1 border")
+      return "inset-y-(--tab-inset) border-border-200 bg-surface shadow-1 border"
     case "underline":
       return "bottom-0 h-0.5 bg-primary"
     case "subtle":
-      return cn(sizeConfig.value.inset, "bg-primary-100")
+      return "inset-y-(--tab-inset) bg-surface-hover"
     case "pill":
     default:
-      return cn(sizeConfig.value.inset, "bg-primary shadow-1")
+      return "inset-y-(--tab-inset) bg-primary shadow-1"
   }
 })
 
 const activeTabClasses = computed(() => {
   switch (resolvedVariant.value) {
     case "segmented":
-      return "font-semibold text-fg"
+      return "font-medium text-fg"
     case "underline":
     case "subtle":
-      return "font-semibold text-primary-500"
+      return "font-medium text-primary-500"
     case "pill":
     default:
-      return "font-semibold text-(--ui-primary-on)"
+      return "font-medium text-(--ui-primary-on)"
   }
 })
 
@@ -144,6 +151,8 @@ const activeIndex = computed(() => {
   const idx = props.options.findIndex((option) => option.value === props.modelValue)
   return idx === -1 ? 0 : idx
 })
+
+const activeTabEl = computed(() => tabRefs.value[activeIndex.value] ?? null)
 
 const setTabRef = (el: unknown, idx: number) => {
   if (el instanceof HTMLElement) {
@@ -153,9 +162,26 @@ const setTabRef = (el: unknown, idx: number) => {
 
 const updatePill = () => {
   const el = tabRefs.value[activeIndex.value]
-  // The width is 0 while the strip is hidden
-  pillStyle.value = el?.offsetWidth
-    ? { transform: `translateX(${el.offsetLeft}px)`, width: `${el.offsetWidth}px` }
+  const container = containerRef.value
+  if (!el || !container) {
+    pillStyle.value = null
+    return
+  }
+  const elRect = el.getBoundingClientRect()
+  if (elRect.width > 0) {
+    // Absolute offsets start at the padding edge. Keep fractional pixels at browser zoom.
+    const origin =
+      container.getBoundingClientRect().left +
+      parseFloat(getComputedStyle(container).borderLeftWidth)
+    pillStyle.value = {
+      left: `${elRect.left - origin}px`,
+      width: `${elRect.width}px`
+    }
+    return
+  }
+  // Fallback for jsdom/happy-dom where getBoundingClientRect returns zeros
+  pillStyle.value = el.offsetWidth
+    ? { left: `${el.offsetLeft}px`, width: `${el.offsetWidth}px` }
     : null
 }
 
@@ -182,25 +208,36 @@ const handleKeydown = (event: KeyboardEvent, index: number) => {
   handleSelect(props.options[next]!.value)
 }
 
+const schedulePillUpdate = () => {
+  void nextTick(() => {
+    updatePill()
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(updatePill)
+    }
+  })
+}
+
 watch(
   () => [
     activeIndex.value,
-    props.options.length,
+    props.options.map((option) => `${option.value}:${option.label ?? ""}`).join("|"),
     props.fullWidth,
     resolvedSize.value,
     resolvedVariant.value
   ],
   () => {
-    void nextTick(updatePill)
+    tabRefs.value.length = props.options.length
+    schedulePillUpdate()
   },
   { flush: "post" }
 )
 
 onMounted(() => {
-  void nextTick(updatePill)
+  schedulePillUpdate()
 })
 
 useResizeObserver(containerRef, () => updatePill())
+useResizeObserver(activeTabEl, () => updatePill())
 </script>
 
 <template>
@@ -210,14 +247,15 @@ useResizeObserver(containerRef, () => updatePill())
     :class="
       part(
         'root',
-        'relative isolate items-center',
+        'relative isolate items-center p-(--tab-inset)',
         sizeConfig.container,
         containerVariantClasses,
+        !isUnderline && 'overflow-hidden',
         !isUnderline && roundedConfig.container,
         props.fullWidth ? 'flex w-full' : 'inline-flex w-fit'
       )
     "
-    :style="{ borderRadius: outerRadius }"
+    :style="{ borderRadius: outerRadius, '--tab-inset': tabInset }"
   >
     <span
       v-if="pillStyle"
@@ -225,7 +263,7 @@ useResizeObserver(containerRef, () => updatePill())
       :class="
         part(
           'indicator',
-          'absolute left-0 z-0 transition-[transform,width] duration-200 ease-out',
+          'absolute z-0 transition-[left,width] duration-200 ease-out',
           indicatorVariantClasses
         )
       "
@@ -239,7 +277,9 @@ useResizeObserver(containerRef, () => updatePill())
       type="button"
       role="tab"
       :title="option.title"
-      :aria-label="!option.label && option.title ? option.title : undefined"
+      :id="option.id"
+      :aria-controls="option.panelId"
+      :aria-label="option.ariaLabel ?? (!option.label ? option.title : undefined)"
       :aria-selected="props.modelValue === option.value"
       :tabindex="idx === activeIndex ? 0 : -1"
       :class="
@@ -253,7 +293,7 @@ useResizeObserver(containerRef, () => updatePill())
                 activeTabClasses,
                 !pillStyle &&
                   (resolvedVariant === 'segmented'
-                    ? 'border-border-200 bg-surface shadow-1 border'
+                    ? 'ring-border-200 bg-surface shadow-1 ring-1 ring-inset'
                     : resolvedVariant === 'subtle'
                       ? 'bg-primary-100'
                       : resolvedVariant === 'pill'

@@ -14,7 +14,9 @@ void app.then(({ default: root }) => {
       import("@fontsource-variable/geist"),
       import("@fontsource-variable/manrope"),
       import("@fontsource-variable/playfair-display"),
-      import("@fontsource-variable/space-grotesk")
+      import("@fontsource-variable/space-grotesk"),
+      import("@fontsource-variable/onest"),
+      import("@fontsource-variable/unbounded")
     ])
   }
 

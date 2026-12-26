@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test"
 import axe from "axe-core"
 
-const PRESETS = ["minimal", "soft", "sharp", "glass", "paper", "studio", "terminal", "bold"]
+const PRESETS = ["minimal", "soft", "glass", "paper", "studio", "terminal", "bold", "native"]
 const POPUPS = [
   "TactSelect",
   "TactSearchSelect",
@@ -444,7 +444,9 @@ const findViolations = async (page: Page, options: axe.RunOptions) =>
 
 const findUnreadableText = async (page: Page) => {
   // axe skips text on a texture without a word, so there must be neither textures nor skipped text
-  await page.addStyleTag({ content: ".ui-background { background-image: none !important }" })
+  await page.addStyleTag({
+    content: ".ui-background, [data-ui-gradient] { background-image: none !important }"
+  })
   const { failed, skipped } = await runAxe(page, { runOnly: ["color-contrast"] })
   return [...failed, ...skipped]
 }
@@ -492,4 +494,28 @@ test.describe("accessibility", () => {
       expect(await findUnreadableText(page)).toEqual([])
     })
   }
+})
+
+test("TactActionSheet closes by dragging down and by clicking backdrop", async ({ page }) => {
+  await page.goto("/#/component/TactActionSheet", { waitUntil: "networkidle" })
+  const openBtn = page.getByRole("button", { name: "Open preview" })
+  await openBtn.click()
+  const panel = page.locator("[data-ui-modal]")
+  await expect(panel).toBeVisible()
+  await finishAnimations(page)
+
+  const header = panel.locator(":scope > div").first()
+  const box = await header.boundingBox()
+  expect(box).not.toBeNull()
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + 180, { steps: 6 })
+  await page.mouse.up()
+  await expect(panel).toBeHidden()
+
+  await openBtn.click()
+  await expect(panel).toBeVisible()
+  await finishAnimations(page)
+  await page.mouse.click(10, 10)
+  await expect(panel).toBeHidden()
 })

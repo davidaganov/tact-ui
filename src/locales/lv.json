@@ -36,7 +36,15 @@
     "breadcrumb": "Navigācijas ceļš",
     "panel": "Panelis",
     "hexColor": "Hex krāsa",
-    "digit": "Cipars {index} no {count}"
+    "digit": "Cipars {index} no {count}",
+    "copy": "Kopēt",
+    "edit": "Rediģēt",
+    "send": "Sūtīt",
+    "stop": "Apturēt",
+    "regenerate": "Ģenerēt vēlreiz",
+    "addItem": "Pievienot vienumu",
+    "newItem": "Jauns vienums",
+    "typeMessage": "Ierakstiet ziņojumu..."
   },
   "avatar": {
     "change": "Mainīt avatāru",

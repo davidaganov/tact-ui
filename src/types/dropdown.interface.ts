@@ -15,4 +15,5 @@ export interface UiDropdownItem {
   separatorBefore?: boolean
   type?: "item" | "label"
   checked?: boolean
+  children?: UiDropdownItem[]
 }

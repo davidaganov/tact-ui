@@ -17,13 +17,6 @@ export const uiPresets: Record<UiPreset, Omit<UiTheme, "preset" | keyof UiDesign
     density: "comfortable",
     elevation: "subtle"
   },
-  sharp: {
-    accent: "#0369a1",
-    neutral: "slate",
-    radius: "sm",
-    density: "compact",
-    elevation: "flat"
-  },
   glass: {
     accent: "#6d42d9",
     neutral: "slate",
@@ -52,7 +45,20 @@ export const uiPresets: Record<UiPreset, Omit<UiTheme, "preset" | keyof UiDesign
     density: "compact",
     elevation: "flat"
   },
-  bold: { accent: "#c93915", neutral: "sand", radius: "md", density: "normal", elevation: "raised" }
+  bold: {
+    accent: "#c93915",
+    neutral: "sand",
+    radius: "md",
+    density: "normal",
+    elevation: "raised"
+  },
+  native: {
+    accent: "#1677c8",
+    neutral: "midnight",
+    radius: "full",
+    density: "normal",
+    elevation: "subtle"
+  }
 }
 
 const scales = {
@@ -62,12 +68,12 @@ const scales = {
     sm: 28,
     md: 32,
     lg: 40,
-    insetSm: 4,
-    insetMd: 4,
-    insetLg: 6,
-    pxSm: 10,
-    pxMd: 12,
-    pxLg: 16,
+    insetSm: 2,
+    insetMd: 2,
+    insetLg: 4,
+    pxSm: 8,
+    pxMd: 10,
+    pxLg: 14,
     padding: 12,
     wide: 16,
     row: 8,
@@ -79,9 +85,9 @@ const scales = {
     sm: 32,
     md: 40,
     lg: 48,
-    insetSm: 4,
+    insetSm: 2,
     insetMd: 4,
-    insetLg: 6,
+    insetLg: 4,
     pxSm: 12,
     pxMd: 14,
     pxLg: 18,
@@ -113,7 +119,8 @@ export const hues = {
   zinc: "#71717a",
   slate: "#48678d",
   stone: "#887665",
-  sand: "#b48645"
+  sand: "#b48645",
+  midnight: "#1f5396"
 }
 const radiusScales = {
   none: { xs: 0, sm: 0, md: 0, lg: 0, xl: 0, xxl: 0 },
@@ -301,8 +308,11 @@ export const uiThemeTokens = (options: UiThemeOptions) => {
     "--ui-radius-xl": px(rs.xl),
     "--ui-radius-2xl": px(rs.xxl),
     "--ui-radius-control": radius === "full" ? "9999px" : px(rs.md),
-    "--ui-radius-field": radius === "full" ? "9999px" : px(rs.md),
+    "--ui-radius-field":
+      radius === "full" ? (preset === "native" ? px(rs.lg) : "9999px") : px(rs.md),
     "--ui-input-radius": "var(--ui-radius-field)",
+    "--ui-field-bg": preset === "native" ? "var(--ui-surface-100)" : "var(--ui-surface)",
+    "--ui-field-border": preset === "native" ? "var(--ui-border-100)" : "var(--ui-border-200)",
     ...Object.fromEntries(
       colorScale(hue, theme.saturation).map((hex, i) => [
         "--ui-palette-neutral-" + colorSteps[i],
@@ -335,7 +345,13 @@ export const uiThemeTokens = (options: UiThemeOptions) => {
     "--ui-card-padding-wide": px(wide),
     "--ui-cell-padding": px(row),
     "--ui-gap": px(gap),
-    "--ui-button-weight": bold ? "800" : preset === "minimal" ? "500" : "600"
+    "--ui-button-weight": bold
+      ? "800"
+      : preset === "native"
+        ? "700"
+        : preset === "minimal"
+          ? "500"
+          : "600"
   }
 }
 

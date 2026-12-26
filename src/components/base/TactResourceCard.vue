@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { type Component, computed } from "vue"
+import { type Component, computed, useTemplateRef } from "vue"
 import { ChevronRight } from "@lucide/vue"
+import { useSpotlight } from "../../composables/useSpotlight"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import type { ButtonRouteLocation } from "../../types"
 import TactIcon from "../ui/TactIcon.vue"
@@ -16,6 +17,7 @@ const props = withDefaults(
     iconSize?: number
     to?: ButtonRouteLocation
     clickable?: boolean
+    spotlight?: boolean
     dataTestid?: string
   }>(),
   {
@@ -37,6 +39,12 @@ const emit = defineEmits<{
 }>()
 
 const { linkComponent } = useUiKitConfig()
+
+const surface = useTemplateRef<HTMLElement>("surface")
+useSpotlight(
+  surface,
+  computed(() => !!props.spotlight)
+)
 
 const hasRoute = computed(() => {
   if (!props.to) return false
@@ -63,6 +71,8 @@ const handleClick = (event: MouseEvent) => {
 
 <template>
   <div
+    ref="surface"
+    :data-ui-spotlight="props.spotlight ? '' : undefined"
     class="resource-card group border-border-200 bg-surface shadow-1 hover:border-border-300 hover:shadow-2 relative flex h-full flex-col gap-2.5 rounded-xl border p-4 transition-all duration-150"
     :data-testid="props.dataTestid"
   >

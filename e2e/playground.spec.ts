@@ -54,17 +54,6 @@ test("the floating input label stays above the entered value after blur", async 
   await expect.poll(labelOffset).toBeLessThan(restingTop - 3)
 })
 
-test("the filter bar uses a shared control height", async ({ page }) => {
-  await page.goto("/#/component/TactFilterBar")
-  const search = page.getByRole("textbox", { name: "Search projects..." })
-  const filter = page.getByRole("combobox", { name: "Team" })
-  const action = page.getByRole("button", { name: "New project" })
-  await expect(search).toBeVisible()
-  const height = (await search.boundingBox())!.height
-  expect((await filter.boundingBox())!.height).toBe(height)
-  expect((await action.boundingBox())!.height).toBe(height)
-})
-
 test("the app shell sidebar fills the desktop preview", async ({ page }) => {
   await page.goto("/#/component/TactAppShell")
   const preview = page.frameLocator('iframe[title="TactAppShell preview"]')

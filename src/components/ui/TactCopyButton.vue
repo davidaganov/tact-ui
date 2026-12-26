@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from "vue"
+import { computed, onBeforeUnmount, ref } from "vue"
 import { Check, Copy } from "@lucide/vue"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import type { ButtonSize, ButtonVariant, UiColor } from "../../types"
 import TactButton from "./TactButton.vue"
 import TactIcon from "./TactIcon.vue"
@@ -39,8 +40,16 @@ const emit = defineEmits<{
   copied: [value: string]
 }>()
 
+const { messages } = useUiKitConfig()
 const copied = ref(false)
 let resetTimer: ReturnType<typeof setTimeout> | null = null
+
+const hasVisibleLabel = computed(() => !props.iconOnly && Boolean(props.label || props.copiedLabel))
+const resolvedAriaLabel = computed(
+  () =>
+    props.ariaLabel ??
+    (hasVisibleLabel.value ? undefined : (props.title ?? messages.value.common.copy))
+)
 
 const handleCopy = async () => {
   if (props.disabled || !props.value) return
@@ -72,7 +81,7 @@ onBeforeUnmount(() => {
     :icon="props.iconOnly"
     :disabled="props.disabled"
     :title="props.title"
-    :aria-label="props.ariaLabel ?? (props.iconOnly ? (props.title ?? 'Copy') : undefined)"
+    :aria-label="resolvedAriaLabel"
     @click="handleCopy"
   >
     <tact-icon
@@ -80,7 +89,7 @@ onBeforeUnmount(() => {
       :size="props.iconSize"
       :class="copied ? 'text-success-ink' : undefined"
     />
-    <span v-if="!props.iconOnly && (props.label || props.copiedLabel)">
+    <span v-if="hasVisibleLabel">
       {{ copied ? (props.copiedLabel ?? props.label) : props.label }}
     </span>
   </tact-button>

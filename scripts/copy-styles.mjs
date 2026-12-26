@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs"
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 
 const rootDir = resolve(import.meta.dirname, "..")
@@ -15,13 +15,49 @@ if (!existsSync(componentsCssPath)) {
   writeFileSync(componentsCssPath, "", "utf8")
 }
 
+const animationPackage = resolve(rootDir, "node_modules/tw-animate-css")
+copyFileSync(
+  resolve(animationPackage, "dist/tw-animate.css"),
+  resolve(distStylesDir, "animations.css")
+)
+copyFileSync(resolve(animationPackage, "LICENSE"), resolve(distStylesDir, "animations.LICENSE"))
+
 const themeCss = [
   '@import "./tokens.css";',
   '@import "./theme-base.css";',
-  '@import "tw-animate-css";',
+  '@import "./animations.css";',
   '@import "./components.css";',
   '@source "..";',
   ""
 ].join("\n")
 
 writeFileSync(resolve(distStylesDir, "theme.css"), themeCss, "utf8")
+
+// Keep utility aliases for TactUI without replacing the host application's scales and palette.
+const themeBase = readFileSync(resolve(srcStylesDir, "theme-base.css"), "utf8")
+const utilityTheme = themeBase.match(/@theme inline \{([\s\S]*?)\n\}/)
+if (!utilityTheme) throw new Error("TactUI utility theme not found")
+const hostAliases = utilityTheme[1]
+  .split("\n")
+  .filter((line) =>
+    /^\s*--(?:color-(?:surface|fg|border-\d|danger|warning|success|info)|shadow-(?:[1-4]|card|focus)|text-(?:h[1-6]|body|label)|transition-duration-fast)/.test(
+      line
+    )
+  )
+writeFileSync(
+  resolve(distStylesDir, "integration-base.css"),
+  themeBase.replace(utilityTheme[0], "@theme inline {\n" + hostAliases.join("\n") + "\n}"),
+  "utf8"
+)
+writeFileSync(
+  resolve(distStylesDir, "integration.css"),
+  [
+    '@import "./tokens.css" layer(base);',
+    '@import "./integration-base.css";',
+    '@import "./animations.css";',
+    '@import "./components.css" layer(components);',
+    '@source "..";',
+    ""
+  ].join("\n"),
+  "utf8"
+)

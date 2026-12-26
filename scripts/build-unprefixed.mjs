@@ -5,9 +5,14 @@ const rootDir = resolve(import.meta.dirname, "..")
 const srcIndex = readFileSync(resolve(rootDir, "src/index.ts"), "utf8")
 const eol = srcIndex.includes("\r\n") ? "\r\n" : "\n"
 
+// Vue intercepts `<Transition>` as a built-in element, so `TactTransition` cannot be unprefixed to `Transition`
+const UNPREFIXED_RENAMES = {
+  Transition: "MotionTransition"
+}
+
 const generated = srcIndex.replace(
   /export \{ default as Tact(\w+) \} from/g,
-  "export { default as $1 } from"
+  (_, name) => `export { default as ${UNPREFIXED_RENAMES[name] ?? name} } from`
 )
 
 const header = `// Auto-generated from src/index.ts by scripts/build-unprefixed.mjs. Do not edit manually.${eol}`

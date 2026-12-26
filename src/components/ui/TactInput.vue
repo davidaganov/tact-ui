@@ -210,15 +210,10 @@ defineExpose({
         "
       />
 
-      <primitive
-        as="div"
-        :as-child="!floatingLabel"
-        :class="
-          floatingLabel
-            ? 'floating-field relative flex h-full min-w-0 flex-1 items-center'
-            : undefined
-        "
-        :data-filled="floatingLabel && hasValue ? '' : undefined"
+      <div
+        v-if="floatingLabel"
+        class="floating-field relative flex h-full min-w-0 flex-1 items-center"
+        :data-filled="hasValue ? '' : undefined"
         :data-floated="isFloated ? '' : undefined"
       >
         <primitive
@@ -229,15 +224,15 @@ defineExpose({
           :as-child="props.asChild"
           :type="props.type"
           :value="model"
-          :placeholder="!floatingLabel || inputFocused ? props.placeholder : undefined"
+          :placeholder="inputFocused ? props.placeholder : undefined"
           :disabled="props.disabled ? true : undefined"
           :data-disabled="props.disabled ? '' : undefined"
           :aria-disabled="props.disabled || undefined"
           :class="
             cn(
               innerInputClasses,
-              floatingLabel && 'floating-input h-full w-full leading-none',
-              floatingLabel && !isFloated && 'opacity-0',
+              'floating-input h-full w-full leading-none',
+              !isFloated && 'opacity-0',
               isFloated && 'pt-3'
             )
           "
@@ -246,11 +241,10 @@ defineExpose({
           @blur="handleBlur"
         />
         <label
-          v-if="floatingLabel"
           :class="
             part(
               'label',
-              'floating-label text-fg-500 cursor-text absolute inset-x-0 truncate leading-none transition-[top,transform,font-size] duration-(--ui-dur-fast) motion-reduce:transition-none',
+              'floating-label text-fg-500 cursor-text absolute inset-x-0 truncate text-left leading-none transition-[top,transform,font-size] duration-(--ui-dur-fast) motion-reduce:transition-none',
               isFloated ? 'top-0.5 translate-y-0 text-[10px]' : 'top-1/2 -translate-y-1/2 text-sm'
             )
           "
@@ -258,7 +252,26 @@ defineExpose({
         >
           {{ props.label }}
         </label>
-      </primitive>
+      </div>
+
+      <primitive
+        v-else
+        ref="inputRef"
+        v-bind="{ ...passthroughAttrs, ...errorAttrs }"
+        :id="resolvedId"
+        :as="props.as"
+        :as-child="props.asChild"
+        :type="props.type"
+        :value="model"
+        :placeholder="props.placeholder"
+        :disabled="props.disabled ? true : undefined"
+        :data-disabled="props.disabled ? '' : undefined"
+        :aria-disabled="props.disabled || undefined"
+        :class="innerInputClasses"
+        @input="handleInput"
+        @focus="handleFocus"
+        @blur="handleBlur"
+      />
 
       <button
         v-if="showClear"

@@ -36,7 +36,15 @@
     "breadcrumb": "Ruta de navegación",
     "panel": "Panel",
     "hexColor": "Color hexadecimal",
-    "digit": "Dígito {index} de {count}"
+    "digit": "Dígito {index} de {count}",
+    "copy": "Copiar",
+    "edit": "Editar",
+    "send": "Enviar",
+    "stop": "Detener",
+    "regenerate": "Regenerar",
+    "addItem": "Añadir elemento",
+    "newItem": "Nuevo elemento",
+    "typeMessage": "Escribe un mensaje..."
   },
   "avatar": {
     "change": "Cambiar avatar",
