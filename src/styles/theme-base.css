@@ -199,7 +199,7 @@
   }
 
   [data-ui-scope]
-    :is(button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"]):not(
+    :is(button, summary, [role="button"], [role="tab"], [role^="menuitem"], [role="option"]):not(
       :disabled
     ):not([aria-disabled="true"]):not([data-disabled]) {
     cursor: pointer;
@@ -213,7 +213,7 @@
       textarea,
       [role="button"],
       [role="tab"],
-      [role="menuitem"],
+      [role^="menuitem"],
       [role="option"]
     ):is(:disabled, [aria-disabled="true"], [data-disabled]) {
     cursor: not-allowed;
