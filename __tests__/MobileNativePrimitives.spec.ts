@@ -10,6 +10,7 @@ import {
   TactProvider,
   TactSelect
 } from "../src"
+import { ru } from "../src/locales"
 
 describe("mobile & native primitives", () => {
   it("renders TactListGroup and TactListItem with interactive main action and sibling trailing buttons", async () => {
@@ -44,6 +45,24 @@ describe("mobile & native primitives", () => {
     await buttons[1]!.trigger("click")
     await buttons[2]!.trigger("click")
     expect(clicked).toEqual(["row", "more"])
+  })
+
+  it("names a TactActionSheet without a title in the language of the app", async () => {
+    const wrapper = mount(TactProvider, {
+      props: { locale: ru },
+      slots: { default: () => h(TactActionSheet, { modelValue: true }) },
+      attachTo: document.body
+    })
+    try {
+      await nextTick()
+      const sheet = document.querySelector('[role="dialog"]')
+      const getText = (attribute: string) =>
+        document.getElementById(sheet?.getAttribute(attribute) ?? "")?.textContent?.trim()
+      expect(getText("aria-labelledby")).toBe(ru.messages.common.actions)
+      expect(getText("aria-describedby")).toBe(ru.messages.common.select)
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it("gives a TactListItem link an address with and without a link component", () => {

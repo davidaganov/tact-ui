@@ -163,7 +163,7 @@ const handleInteractOutside = (event: Event) => {
                 v-else
                 class="sr-only"
               >
-                Menu
+                {{ messages.common.actions }}
               </dialog-title>
               <button
                 v-if="props.showClose"
@@ -183,11 +183,11 @@ const handleInteractOutside = (event: Event) => {
               v-else
               class="sr-only"
             >
-              Menu
+              {{ messages.common.actions }}
             </dialog-title>
           </slot>
           <dialog-description class="sr-only">
-            {{ props.description ?? props.title ?? "Select an option" }}
+            {{ props.description ?? props.title ?? messages.common.select }}
           </dialog-description>
         </div>
 
