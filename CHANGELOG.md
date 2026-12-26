@@ -2,6 +2,21 @@
 
 All notable changes to **tact-ui** are documented in this file.
 
+## [1.1.0](https://github.com/davidaganov/tact-ui/compare/v1.0.1...v1.1.0) (2026-12-26)
+
+
+### Features
+
+* add native theme, mobile primitives, source explorer, and a11y fixes ([e52f7bc](https://github.com/davidaganov/tact-ui/commit/e52f7bc33b7150ca62eda77ff1b31c6f8281b9a8))
+* add native theme, mobile primitives, source explorer, and a11y fixes ([5f04255](https://github.com/davidaganov/tact-ui/commit/5f042559ee1c88651e3a5be2769e5f90c9c0dad3))
+* native theme, mobile primitives, source explorer, and a11y fixes ([2d7096f](https://github.com/davidaganov/tact-ui/commit/2d7096f85fc4c0de1ec30783df9709e7063a431b))
+
+
+### Bug Fixes
+
+* **deps:** pin fontsource onest and unbounded to 5.x for minimumReleaseAge ([2295a1d](https://github.com/davidaganov/tact-ui/commit/2295a1d5b15793d63df2677c07c0dfbbaa896d9e))
+* restore TactInput focus box, gradient contrast check, and playground samples ([fa0833d](https://github.com/davidaganov/tact-ui/commit/fa0833dc5e298318dadb48fff7d77c1abd096af7))
+
 ## [1.0.1] - 2026-12-26
 
 ### Added
