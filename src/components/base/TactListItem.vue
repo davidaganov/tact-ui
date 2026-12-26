@@ -50,18 +50,21 @@ const isInteractive = computed(
 )
 const isBlocked = computed(() => props.disabled || props.loading)
 
+const isLink = computed(() => Boolean(props.to) || Boolean(props.href))
+
+// A blocked link has no address. Otherwise the browser or the router would still open it: with the
+// mouse, with Enter or from the context menu.
 const mainTag = computed(() => {
   if (!isInteractive.value) return "div"
-  if (props.to) return linkComponent.value
-  if (props.href) return "a"
-  return "button"
+  if (!isLink.value) return "button"
+  return props.to && !isBlocked.value ? linkComponent.value : "a"
 })
 
 const mainBindings = computed(() => {
   if (!isInteractive.value) return {}
-  if (props.to) return { to: props.to, "aria-disabled": isBlocked.value || undefined }
-  if (props.href) return { href: props.href, "aria-disabled": isBlocked.value || undefined }
-  return { type: "button", disabled: isBlocked.value }
+  if (!isLink.value) return { type: "button", disabled: isBlocked.value }
+  if (isBlocked.value) return { role: "link", "aria-disabled": true }
+  return mainTag.value === "a" ? { href: props.to ?? props.href } : { to: props.to }
 })
 
 const hasTrailing = computed(() => Boolean(slots.trailing))

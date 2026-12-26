@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it, vi } from "vitest"
-import { h, nextTick } from "vue"
+import { defineComponent, h, nextTick } from "vue"
 import {
   TactActionSheet,
   TactAppShell,
@@ -44,6 +44,37 @@ describe("mobile & native primitives", () => {
     await buttons[1]!.trigger("click")
     await buttons[2]!.trigger("click")
     expect(clicked).toEqual(["row", "more"])
+  })
+
+  it("gives a TactListItem link an address with and without a link component", () => {
+    const props = { title: "Docs", to: "/docs" }
+    expect(mount(TactListItem, { props }).get("a").attributes("href")).toBe("/docs")
+
+    const RouterLink = defineComponent({
+      props: { to: { type: String, required: true } },
+      template: '<a :href="`/base${to}`"><slot /></a>'
+    })
+    const wrapper = mount(TactProvider, {
+      props: { linkComponent: RouterLink },
+      slots: { default: () => h(TactListItem, props) }
+    })
+    expect(wrapper.get("a").attributes("href")).toBe("/base/docs")
+  })
+
+  it.each([
+    ["disabled", { href: "/docs" }],
+    ["disabled", { to: "/docs" }],
+    ["loading", { href: "/docs" }]
+  ] as const)("takes the address away from a %s TactListItem link", async (state, address) => {
+    const wrapper = mount(TactListItem, { props: { title: "Docs", ...address } })
+    expect(wrapper.get("a").attributes("href")).toBe("/docs")
+
+    await wrapper.setProps({ [state]: true })
+    const link = wrapper.get('[role="link"]')
+    expect(link.attributes("href")).toBeUndefined()
+    expect(link.attributes("aria-disabled")).toBe("true")
+    await link.trigger("click")
+    expect(wrapper.emitted("click")).toBeUndefined()
   })
 
   it("supports pastel and gradient variants with color roles on TactCard", () => {
