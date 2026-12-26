@@ -9,6 +9,7 @@ import {
   type SortValue,
   TactAlert,
   TactButton,
+  TactCard,
   TactCollapse,
   TactColorPicker,
   TactConfirmDialog,
@@ -24,6 +25,7 @@ import {
   TactPillGroup,
   TactPinInput,
   TactProvider,
+  TactResizeHandle,
   TactResourceCard,
   TactScrollBlock,
   TactSearchSelect,
@@ -53,6 +55,7 @@ const scenario = params.get("case")
 const popup = params.get("popup")
 const align = params.get("align") ?? "start"
 const scheme = params.get("scheme") === "dark" ? "dark" : "light"
+const accent = params.get("accent") ?? undefined
 const preset = uiPresetNames.find((name) => name === params.get("preset")) ?? "soft"
 
 const tones = ["primary", "secondary", "neutral", "success", "warning", "danger", "info"] as const
@@ -96,6 +99,8 @@ const scrollBlock = ref<InstanceType<typeof TactScrollBlock> | null>(null)
 const events = ref<string[]>([])
 const nestedDrawer = ref(false)
 const nestedDialog = ref(false)
+const panelWidth = ref(200)
+let panelStart = 0
 
 const liveError = computed(() =>
   text.value && text.value.length < 5 ? "Enter at least 5 characters" : ""
@@ -104,6 +109,12 @@ const isDrawer = params.get("surface") === "drawer"
 const isPopup = (name: string) => popup === null || popup === name
 const report = (event: string) => {
   events.value.push(event)
+}
+const handleResizeStart = () => {
+  panelStart = panelWidth.value
+}
+const handleResize = (deltaPx: number) => {
+  panelWidth.value = panelStart + deltaPx
 }
 
 const toast = useToast()
@@ -120,6 +131,7 @@ onMounted(() => {
   <tact-provider
     :preset="preset"
     :scheme="scheme"
+    :accent="accent"
   >
     <main class="bg-background text-fg min-h-screen p-6">
       <output data-testid="events">{{ events.join(",") }}</output>
@@ -297,6 +309,37 @@ onMounted(() => {
         variant="segmented"
         :options="options.slice(0, 2)"
       />
+
+      <div
+        v-else-if="scenario === 'resize'"
+        class="flex h-40"
+      >
+        <div
+          class="bg-surface-200 shrink-0"
+          data-testid="panel"
+          :style="{ width: `${panelWidth}px` }"
+        />
+        <tact-resize-handle
+          orientation="vertical"
+          @resize-start="handleResizeStart"
+          @resize="handleResize"
+          @resize-end="report('end')"
+        />
+      </div>
+
+      <div
+        v-else-if="scenario === 'gradients'"
+        class="grid grid-cols-2 gap-4"
+      >
+        <tact-card
+          v-for="tone in tones"
+          :key="tone"
+          variant="gradient"
+          :color="tone"
+        >
+          {{ tone }}
+        </tact-card>
+      </div>
 
       <catalog-fixture
         v-else-if="scenario === 'catalog'"

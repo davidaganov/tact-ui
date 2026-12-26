@@ -17,6 +17,12 @@ All notable changes to **tact-ui** are documented in this file.
 * **deps:** pin fontsource onest and unbounded to 5.x for minimumReleaseAge ([2295a1d](https://github.com/davidaganov/tact-ui/commit/2295a1d5b15793d63df2677c07c0dfbbaa896d9e))
 * restore TactInput focus box, gradient contrast check, and playground samples ([fa0833d](https://github.com/davidaganov/tact-ui/commit/fa0833dc5e298318dadb48fff7d77c1abd096af7))
 
+### Removed
+
+* `TactSettingsRow`: use `TactListItem` with the `#trailing` slot.
+* `TactFilterBar` and `TactSplitLayout`: they only arranged their slots, use a flex row and a two-column grid.
+* the `sharp` preset: `{ preset: "minimal", accent: "#0369a1", neutral: "slate", radius: "sm", density: "compact", elevation: "flat", typography: { preset: "clean" } }` looks almost the same.
+
 ## [1.0.1] - 2026-12-26
 
 ### Added

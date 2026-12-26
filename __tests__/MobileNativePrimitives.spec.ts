@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it, vi } from "vitest"
-import { h, nextTick } from "vue"
+import { defineComponent, h, nextTick } from "vue"
 import {
   TactActionSheet,
   TactAppShell,
@@ -10,6 +10,7 @@ import {
   TactProvider,
   TactSelect
 } from "../src"
+import { ru } from "../src/locales"
 
 describe("mobile & native primitives", () => {
   it("renders TactListGroup and TactListItem with interactive main action and sibling trailing buttons", async () => {
@@ -44,6 +45,55 @@ describe("mobile & native primitives", () => {
     await buttons[1]!.trigger("click")
     await buttons[2]!.trigger("click")
     expect(clicked).toEqual(["row", "more"])
+  })
+
+  it("names a TactActionSheet without a title in the language of the app", async () => {
+    const wrapper = mount(TactProvider, {
+      props: { locale: ru },
+      slots: { default: () => h(TactActionSheet, { modelValue: true }) },
+      attachTo: document.body
+    })
+    try {
+      await nextTick()
+      const sheet = document.querySelector('[role="dialog"]')
+      const getText = (attribute: string) =>
+        document.getElementById(sheet?.getAttribute(attribute) ?? "")?.textContent?.trim()
+      expect(getText("aria-labelledby")).toBe(ru.messages.common.actions)
+      expect(getText("aria-describedby")).toBe(ru.messages.common.select)
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it("gives a TactListItem link an address with and without a link component", () => {
+    const props = { title: "Docs", to: "/docs" }
+    expect(mount(TactListItem, { props }).get("a").attributes("href")).toBe("/docs")
+
+    const RouterLink = defineComponent({
+      props: { to: { type: String, required: true } },
+      template: '<a :href="`/base${to}`"><slot /></a>'
+    })
+    const wrapper = mount(TactProvider, {
+      props: { linkComponent: RouterLink },
+      slots: { default: () => h(TactListItem, props) }
+    })
+    expect(wrapper.get("a").attributes("href")).toBe("/base/docs")
+  })
+
+  it.each([
+    ["disabled", { href: "/docs" }],
+    ["disabled", { to: "/docs" }],
+    ["loading", { href: "/docs" }]
+  ] as const)("takes the address away from a %s TactListItem link", async (state, address) => {
+    const wrapper = mount(TactListItem, { props: { title: "Docs", ...address } })
+    expect(wrapper.get("a").attributes("href")).toBe("/docs")
+
+    await wrapper.setProps({ [state]: true })
+    const link = wrapper.get('[role="link"]')
+    expect(link.attributes("href")).toBeUndefined()
+    expect(link.attributes("aria-disabled")).toBe("true")
+    await link.trigger("click")
+    expect(wrapper.emitted("click")).toBeUndefined()
   })
 
   it("supports pastel and gradient variants with color roles on TactCard", () => {

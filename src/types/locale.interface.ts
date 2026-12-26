@@ -51,6 +51,7 @@ export interface UiKitMessages {
     addItem: string
     newItem: string
     typeMessage: string
+    resize: string
   }
   avatar: {
     change: string

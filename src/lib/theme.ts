@@ -216,8 +216,12 @@ const themeFields = fields({
 /** Validates plain theme configuration read from JSON or browser storage. */
 export const isUiThemeOptions = (value: unknown): value is UiThemeOptions => themeFields(value)
 
+// The name of a preset can come from a saved theme or from plain JavaScript and no longer exist
+const isPreset = (value: unknown): value is UiPreset =>
+  typeof value === "string" && Object.hasOwn(uiPresets, value)
+
 export const resolveUiTheme = (options: UiThemeOptions = {}): UiTheme => {
-  const preset = options.preset ?? "minimal"
+  const preset = isPreset(options.preset) ? options.preset : "minimal"
   const base = uiPresets[preset]
   return {
     ...resolveDesign(preset, options),

@@ -44,7 +44,8 @@
     "regenerate": "Yeniden oluştur",
     "addItem": "Öğe ekle",
     "newItem": "Yeni öğe",
-    "typeMessage": "Bir mesaj yazın..."
+    "typeMessage": "Bir mesaj yazın...",
+    "resize": "Yeniden boyutlandır"
   },
   "avatar": {
     "change": "Avatarı değiştir",

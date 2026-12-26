@@ -43,6 +43,8 @@ export default defineNuxtConfig({
 
 A component of your app wins over a Tact UI component with the same name. Every component has a file of its own, so `<LazyTactDatePicker>` loads nothing but the date picker.
 
+With `prefix: ""` the components are called `Button`, `Input` and so on, like the exports of `tact-ui/unprefixed`. Only `TactTransition` becomes `MotionTransition`: `<Transition>` is a component of Vue.
+
 ### Vue 3 (Vite)
 
 Register toasts once per Vue app:
@@ -101,7 +103,7 @@ const { mode, isDark, toggleTheme, setAccent } = useTheme({
 ### Customizing Styles
 
 - **Theme axes & defaults:** pass `defineUiKitConfig({ preset, accent, typography, motion, components })` to `TactProvider` (nested providers inherit and override locally).
-- **Existing Tailwind theme:** import `tact-ui/integration.css` instead of `tact-ui/theme.css` when the app already owns its typography, radius and color scales. It includes TactUI's component styles, tokens and animations, with utility aliases for TactUI-specific names.
+- **Existing Tailwind theme:** import `tact-ui/integration.css` instead of `tact-ui/theme.css` when the app already owns its typography, radius and color scales. It includes TactUI's component styles, tokens and animations, with utility aliases for TactUI-specific names. The `primary`, `secondary`, `background` and `border` colors and the `display` and `body` fonts are taken from your theme if it has them. If it has its own `primary`, pass the same color to `TactProvider` as `accent`: the color of the text on it depends on the accent.
 - **CSS tokens:** override `--ui-*` variables after `@import "tact-ui/theme.css";` — see [tokens.css](./src/styles/tokens.css).
 - **Per-part classes:** pass `:ui="{ root: '...', label: '...' }"` on supported components (`UiParts<"Button">`).
 
