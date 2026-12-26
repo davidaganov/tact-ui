@@ -1357,7 +1357,7 @@ Props:
 - `size`: `"sm" | "md"`
 - `ui`: `UiParts<"TabStrip">`
 - `label`: `string`
-- `keepMounted`: `boolean`
+- `keepMounted`: `boolean` = true
 - `modelValue`: `string`
 Events: `update:modelValue`
 Slots: `panel`
