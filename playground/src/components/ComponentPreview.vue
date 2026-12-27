@@ -1053,7 +1053,7 @@ watch(
                     @update:model-value="(val) => setFieldValue('seats', val)"
                   />
                 </tact-form-field>
-                <div class="flex gap-2">
+                <div class="flex flex-wrap gap-2">
                   <tact-button type="submit">Validate &amp; Save</tact-button>
                   <tact-button
                     type="reset"
