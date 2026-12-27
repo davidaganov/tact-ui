@@ -60,14 +60,15 @@ test("report filters handle cross-year periods, partial ranges, locales and reve
   await expect(page.getByText(/декабрь 2025/i)).toBeVisible()
 })
 
-test("autocomplete commits custom values, preserves datalist suggestions, and respects IME", async ({
+test("autocomplete commits custom values, preserves listbox suggestions, and respects IME", async ({
   page
 }) => {
   await page.goto("/e2e.html?case=autocomplete")
   const input = page.getByRole("combobox", { name: "City" }).or(page.getByLabel("City")).first()
-  const listId = await input.getAttribute("list")
+  const listId = await input.getAttribute("aria-controls")
   expect(listId).toBeTruthy()
-  expect(await page.locator(`#${listId} option`).count()).toBe(3)
+  await input.focus()
+  await expect(page.locator(`#${listId} [role="option"]`)).toHaveCount(3)
 
   await input.fill("Lisbon")
   await expect(page.getByTestId("autocomplete-value")).toHaveText("")

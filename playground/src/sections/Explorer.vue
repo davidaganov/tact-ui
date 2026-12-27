@@ -374,7 +374,7 @@ const propPlaceholder = (field: (typeof props.entry.props)[number]) => {
     >
       <div
         class="grid items-start gap-6"
-        :class="{ 'xl:grid-cols-[minmax(0,1fr)_300px]': !expanded }"
+        :class="{ 'xl:grid-cols-[minmax(0,1fr)_280px]': !expanded }"
       >
         <tact-card
           class="min-w-0 space-y-4"

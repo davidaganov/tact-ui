@@ -54,7 +54,7 @@ onMounted(() => {
 <template>
   <div
     ref="containerRef"
-    class="w-full min-w-0"
+    class="w-full min-w-0 overflow-hidden"
   >
     <motion-config reduced-motion="user">
       <component
@@ -66,6 +66,7 @@ onMounted(() => {
             v-for="(item, index) in props.items"
             :key="keyOf(item, index)"
             :as="itemTag"
+            class="min-w-0"
             :layout="props.layout"
             :initial="activePreset.initial"
             :animate="activePreset.animate"

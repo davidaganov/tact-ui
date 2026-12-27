@@ -245,11 +245,16 @@ defineExpose({ chart: instance, container: containerRef, exportImage })
 
     <div
       v-else
-      ref="containerRef"
       role="img"
       :aria-label="props.ariaLabel"
       class="w-full min-w-0"
       :style="{ height: props.height }"
-    />
+    >
+      <div
+        ref="containerRef"
+        aria-hidden="true"
+        class="h-full w-full min-w-0"
+      />
+    </div>
   </div>
 </template>

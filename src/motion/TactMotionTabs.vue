@@ -59,7 +59,7 @@ const handleSelect = (value: string) => {
           type="button"
           role="tab"
           :aria-selected="currentValue === item.value"
-          class="relative z-10 inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
+          class="relative isolate z-10 inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
           :class="[
             props.variant === 'pill' ? 'rounded-(--ui-radius-md)' : 'pb-2.5',
             currentValue === item.value ? 'text-fg-900' : 'text-fg-500 hover:text-fg'
@@ -69,6 +69,7 @@ const handleSelect = (value: string) => {
           <motion
             v-if="currentValue === item.value"
             as="span"
+            aria-hidden="true"
             :layout-id="indicatorId"
             :transition="{ type: 'spring', stiffness: 420, damping: 32 }"
             class="pointer-events-none absolute"
@@ -78,12 +79,13 @@ const handleSelect = (value: string) => {
                 : 'bg-primary inset-x-1 -bottom-px h-0.5 rounded-full'
             "
           />
-          <span>{{ item.label }}</span>
+          <span class="relative z-10">{{ item.label }}</span>
           <tact-status-badge
             v-if="item.badge"
             size="xxs"
             color="primary"
             variant="soft"
+            class="relative z-10"
             :label="item.badge"
           />
         </button>

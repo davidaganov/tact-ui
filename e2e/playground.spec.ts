@@ -118,6 +118,7 @@ test("the floating input label stays above the entered value after blur", async 
 })
 
 test("the app shell sidebar fills the desktop preview", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/#/component/TactAppShell")
   const preview = page.frameLocator('iframe[title="TactAppShell preview"]')
   const sidebar = preview.getByRole("navigation")

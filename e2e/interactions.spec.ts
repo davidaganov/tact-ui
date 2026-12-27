@@ -441,19 +441,25 @@ const finishAnimations = (page: Page) =>
       )
   )
 
-const runAxe = async (page: Page, options: axe.RunOptions) => {
+const runAxe = async (page: Page, options: axe.RunOptions, exclude: string[] = []) => {
   await finishAnimations(page)
   await page.addScriptTag({ content: axe.source })
-  return page.evaluate(async (runOptions) => {
-    const engine = (window as Window & { axe?: typeof axe }).axe!
-    const { violations, incomplete } = await engine.run(document, runOptions)
-    const [failed, skipped] = [violations, incomplete].map((results) =>
-      results.flatMap(({ id, nodes }) =>
-        nodes.map(({ html, any }) => `${id}: ${any[0]?.data?.contrastRatio ?? ""} ${html}`)
+  return page.evaluate(
+    async ({ runOptions, excludeSelectors }) => {
+      const engine = (window as Window & { axe?: typeof axe }).axe!
+      const context = excludeSelectors.length
+        ? { include: [document.documentElement], exclude: excludeSelectors.map((s) => [s]) }
+        : document
+      const { violations, incomplete } = await engine.run(context, runOptions)
+      const [failed, skipped] = [violations, incomplete].map((results) =>
+        results.flatMap(({ id, nodes }) =>
+          nodes.map(({ html, any }) => `${id}: ${any[0]?.data?.contrastRatio ?? ""} ${html}`)
+        )
       )
-    )
-    return { failed: failed!, skipped: skipped! }
-  }, options)
+      return { failed: failed!, skipped: skipped! }
+    },
+    { runOptions: options, excludeSelectors: exclude }
+  )
 }
 
 const findViolations = async (page: Page, options: axe.RunOptions) =>
@@ -464,7 +470,10 @@ const findUnreadableText = async (page: Page) => {
   await page.addStyleTag({
     content: ".ui-background, [data-ui-gradient] { background-image: none !important }"
   })
-  const { failed, skipped } = await runAxe(page, { runOnly: ["color-contrast"] })
+  // SVG <text> inside ECharts canvases uses SVG fill rather than CSS color, which axe cannot resolve
+  const { failed, skipped } = await runAxe(page, { runOnly: ["color-contrast"] }, [
+    '[role="img"] svg'
+  ])
   return [...failed, ...skipped]
 }
 

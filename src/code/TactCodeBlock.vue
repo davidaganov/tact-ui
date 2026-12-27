@@ -185,7 +185,7 @@ watch([activeCode, activeLang, highlightSet], () => {
           :data-highlighted="highlightSet.has(index + 1) ? 'true' : undefined"
         ><span
           v-if="props.showLineNumbers"
-          class="text-fg-400 me-4 inline-block w-6 text-end select-none tabular-nums"
+          class="text-fg-500 me-4 inline-block w-6 text-end select-none tabular-nums"
           aria-hidden="true"
         >{{ index + 1 }}</span>{{ line }}</span></code></pre>
       </tact-scroll-block>

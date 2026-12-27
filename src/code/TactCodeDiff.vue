@@ -183,10 +183,10 @@ const handleModeChange = (next: string) => {
           "
         >
           <template v-if="props.showLineNumbers">
-            <span class="text-fg-400 w-7 shrink-0 pe-2 text-end select-none tabular-nums">
+            <span class="text-fg-500 w-7 shrink-0 pe-2 text-end select-none tabular-nums">
               {{ line.oldNum ?? "" }}
             </span>
-            <span class="text-fg-400 w-7 shrink-0 pe-2 text-end select-none tabular-nums">
+            <span class="text-fg-500 w-7 shrink-0 pe-2 text-end select-none tabular-nums">
               {{ line.newNum ?? "" }}
             </span>
           </template>
@@ -197,7 +197,7 @@ const handleModeChange = (next: string) => {
                 ? 'text-success-ink'
                 : line.type === 'remove'
                   ? 'text-danger-ink'
-                  : 'text-fg-400'
+                  : 'text-fg-500'
             "
           >
             {{ line.type === "add" ? "+" : line.type === "remove" ? "-" : " " }}
@@ -226,13 +226,13 @@ const handleModeChange = (next: string) => {
           >
             <span
               v-if="props.showLineNumbers"
-              class="text-fg-400 w-7 shrink-0 pe-2 text-end select-none tabular-nums"
+              class="text-fg-500 w-7 shrink-0 pe-2 text-end select-none tabular-nums"
             >
               {{ row.left?.oldNum ?? "" }}
             </span>
             <span
               class="w-4 shrink-0 text-center font-semibold select-none"
-              :class="row.left?.type === 'remove' ? 'text-danger-ink' : 'text-fg-400'"
+              :class="row.left?.type === 'remove' ? 'text-danger-ink' : 'text-fg-500'"
             >
               {{ row.left?.type === "remove" ? "-" : " " }}
             </span>
@@ -251,13 +251,13 @@ const handleModeChange = (next: string) => {
           >
             <span
               v-if="props.showLineNumbers"
-              class="text-fg-400 w-7 shrink-0 pe-2 text-end select-none tabular-nums"
+              class="text-fg-500 w-7 shrink-0 pe-2 text-end select-none tabular-nums"
             >
               {{ row.right?.newNum ?? "" }}
             </span>
             <span
               class="w-4 shrink-0 text-center font-semibold select-none"
-              :class="row.right?.type === 'add' ? 'text-success-ink' : 'text-fg-400'"
+              :class="row.right?.type === 'add' ? 'text-success-ink' : 'text-fg-500'"
             >
               {{ row.right?.type === "add" ? "+" : " " }}
             </span>
