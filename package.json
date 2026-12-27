@@ -12,7 +12,7 @@
     "type": "git",
     "url": "git+https://github.com/davidaganov/tact-ui.git"
   },
-  "homepage": "https://github.com/davidaganov/tact-ui#readme",
+  "homepage": "https://tact.aganov.dev",
   "bugs": {
     "url": "https://github.com/davidaganov/tact-ui/issues"
   },
@@ -35,6 +35,8 @@
   ],
   "files": [
     "dist",
+    "README.md",
+    "LICENSE",
     "llms.txt",
     "llms-full.txt",
     "DESIGN_SYSTEM.md",

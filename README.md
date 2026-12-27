@@ -1,26 +1,26 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/logo-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="./assets/logo-light.svg" />
-  <img src="./assets/logo-light.svg" alt="TactUI" width="88" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/davidaganov/tact-ui/main/assets/logo-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/davidaganov/tact-ui/main/assets/logo-light.svg" />
+  <img src="https://raw.githubusercontent.com/davidaganov/tact-ui/main/assets/logo-light.svg" alt="TactUI" width="88" />
 </picture>
 
 # TactUI
 
 [![npm version](https://img.shields.io/npm/v/tact-ui?color=blue)](https://www.npmjs.com/package/tact-ui)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/davidaganov/tact-ui/blob/main/LICENSE)
 [![Vue 3 & Nuxt](https://img.shields.io/badge/Vue%203%20%26%20Nuxt-3%2F4-brightgreen)](https://vuejs.org/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind%20CSS-v4-38bdf8)](https://tailwindcss.com/)
 [![CI](https://github.com/davidaganov/tact-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/davidaganov/tact-ui/actions/workflows/ci.yml)
 
-[Live Playground](https://tact.aganov.dev) · [Figma Plugin](https://www.figma.com/community/plugin/1719113350022940889) · [Design System](./DESIGN_SYSTEM.md) · [AI Reference (`llms.txt`)](./llms.txt) · [Contributing](./CONTRIBUTING.md)
+[Live Playground](https://tact.aganov.dev) · [Figma Plugin](https://www.figma.com/community/plugin/1719113350022940889) · [Design System](https://github.com/davidaganov/tact-ui/blob/main/DESIGN_SYSTEM.md) · [AI Reference (`llms.txt`)](https://github.com/davidaganov/tact-ui/blob/main/llms.txt) · [Contributing](https://github.com/davidaganov/tact-ui/blob/main/CONTRIBUTING.md)
 
 </div>
 
 Ready-to-ship Vue 3 & Nuxt component library built on **Reka UI** and **Tailwind CSS v4** — stop spending engineering time and AI tokens styling headless primitives or aligning radii, heights, and spacing by hand. Focus on product features instead.
 
-![TactUI Theme Studio](./assets/theme-studio.png)
+![TactUI Theme Studio](https://raw.githubusercontent.com/davidaganov/tact-ui/main/assets/theme-studio.png)
 
 ## Features
 
@@ -31,7 +31,7 @@ Ready-to-ship Vue 3 & Nuxt component library built on **Reka UI** and **Tailwind
 - **Native Figma export** — export your exact theme and component subset (including addons) from Theme Studio into Figma via the [**TactUI Kit**](https://www.figma.com/community/plugin/1719113350022940889) plugin with Light/Dark Variables, styles, and in-place token sync.
 - **SSR & i18n ready** — ESM-only, `"sideEffects": ["**/*.css"]`, Vue 3 (Vite) & Nuxt 3/4 compatible, 11 built-in locales (`da`, `de`, `en`, `es`, `fi`, `fr`, `lv`, `no`, `ru`, `sv`, `tr`).
 
-![TactUI Components Gallery](./assets/components.png)
+![TactUI Components Gallery](https://raw.githubusercontent.com/davidaganov/tact-ui/main/assets/components.png)
 
 ## Installation
 
@@ -125,7 +125,7 @@ const { mode, isDark, toggleTheme, setAccent } = useTheme({
 
 - **Theme axes & defaults:** pass `defineUiKitConfig({ preset, accent, typography, motion, components })` to `TactProvider` (nested providers inherit and override locally).
 - **Existing Tailwind theme:** import `tact-ui/integration.css` instead of `tact-ui/theme.css` when the app already owns its typography, radius and color scales. It includes TactUI's component styles, tokens and animations, with utility aliases for TactUI-specific names. The `primary`, `secondary`, `background` and `border` colors and the `display` and `body` fonts are taken from your theme if it has them. If it has its own `primary`, pass the same color to `TactProvider` as `accent`: the color of the text on it depends on the accent.
-- **CSS tokens:** override `--ui-*` variables after `@import "tact-ui/theme.css";` — see [tokens.css](./src/styles/tokens.css).
+- **CSS tokens:** override `--ui-*` variables after `@import "tact-ui/theme.css";` — see [tokens.css](https://github.com/davidaganov/tact-ui/blob/main/src/styles/tokens.css).
 - **Per-part classes:** pass `:ui="{ root: '...', label: '...' }"` on supported components (`UiParts<"Button">`).
 
 ## Optional Addons & Tree-Shaking
@@ -155,7 +155,7 @@ Because each subpath and component is isolated, bundlers (Vite, Rollup, Rolldown
 
 ## Figma Export
 
-![TactUI Kit for Figma](./figma/assets/cover.png)
+![TactUI Kit for Figma](https://raw.githubusercontent.com/davidaganov/tact-ui/main/figma/assets/cover.png)
 
 Theme Studio includes a dedicated **Figma** workspace to generate a native Figma UI kit directly from your active theme configuration:
 
@@ -168,7 +168,7 @@ Theme Studio includes a dedicated **Figma** workspace to generate a native Figma
 ## Using with AI Agents
 
 - **As an installed dependency:** point your agent at `node_modules/tact-ui/llms.txt` and `llms-full.txt` for exact props, events, slots, and `ui` parts.
-- **As a stack-agnostic design reference:** read [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) and [tokens.json](./tokens.json), or load [skills/tact-ui/SKILL.md](./skills/tact-ui/SKILL.md).
+- **As a stack-agnostic design reference:** read [DESIGN_SYSTEM.md](https://github.com/davidaganov/tact-ui/blob/main/DESIGN_SYSTEM.md) and [tokens.json](https://github.com/davidaganov/tact-ui/blob/main/tokens.json), or load [skills/tact-ui/SKILL.md](https://github.com/davidaganov/tact-ui/blob/main/skills/tact-ui/SKILL.md).
 
 ## Development
 
@@ -183,8 +183,8 @@ pnpm check:size     # Brotli bundle size budgets
 pnpm check:ci       # full local mirror of GitHub Actions CI (also run on pre-push)
 ```
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for branching, hooks, and PR requirements.
+See [CONTRIBUTING.md](https://github.com/davidaganov/tact-ui/blob/main/CONTRIBUTING.md) for branching, hooks, and PR requirements.
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](https://github.com/davidaganov/tact-ui/blob/main/LICENSE)
