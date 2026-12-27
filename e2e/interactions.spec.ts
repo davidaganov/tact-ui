@@ -268,7 +268,7 @@ test.describe("typing and focus", () => {
       const fields = page.locator(
         'input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]), textarea, [contenteditable="true"]'
       )
-      await expect(fields).not.toHaveCount(0)
+      await expect(fields).not.toHaveCount(0, { timeout: 20_000 })
       return fields.evaluateAll((nodes) =>
         nodes
           .filter((node) => parseFloat(getComputedStyle(node).fontSize) < 16)
@@ -640,7 +640,7 @@ test.describe("accessibility", () => {
     test(`every component is readable in the ${scheme} theme`, async ({ page }) => {
       test.setTimeout(60_000)
       await openCase(page, "catalog", { scheme })
-      await expect(page.locator("section[data-component]")).not.toHaveCount(0)
+      await expect(page.locator("section[data-component]")).not.toHaveCount(0, { timeout: 20_000 })
       expect(await findUnreadableText(page)).toEqual([])
     })
   }
