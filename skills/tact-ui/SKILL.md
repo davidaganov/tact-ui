@@ -12,14 +12,14 @@ Determine which mode applies before writing code:
 1. Read `node_modules/tact-ui/llms.txt` first for the categorized component map.
 2. Read `node_modules/tact-ui/llms-full.txt` for exact prop types, defaults, events, slots, and `ui` part names before writing templates — never guess prop names.
 3. Wrap the app root in `<TactProvider>` and add `@import "tact-ui/theme.css";` once, after `@import "tailwindcss";` in the CSS entry.
-4. Compose existing `Ui*`, `Base*`, `TactAppShell`, `TactFormSection`, `TactDataToolbar`, and `TactMetricCard` components instead of hand-rolling raw HTML controls.
+4. Compose the existing `Tact*` components (`TactButton`, `TactInput`, `TactListItem`, `TactModal`, `TactAppShell`, `TactFormSection`, `TactDataToolbar`, `TactMetricCard`, …) instead of hand-rolling raw HTML controls.
 5. Customize slots/styles via the `:ui="{ ... }"` prop and semantic tokens (`bg-surface`, `text-fg-700`, `border-border-200`, `bg-primary`), never raw hex values or `!important`.
 6. Match `size` props (`xxs | xs | sm | md | lg`) across sibling controls in toolbars and forms so heights align pixel-for-pixel.
 
 ## Mode 2: Design-System Reference Only (another stack or project without installing `tact-ui`)
 
 1. Read `DESIGN_SYSTEM.md` from the `tact-ui` repository for the stack-agnostic mathematical laws.
-2. Read `tokens.json` to port any of the 8 presets (`minimal`, `soft`, `sharp`, `glass`, `paper`, `studio`, `terminal`, `bold`), semantic colors, radius scales, or control height tokens to the target stack (React, Svelte, Angular, CSS variables, Tailwind).
+2. Read `tokens.json` to port any of the 8 presets (`minimal`, `soft`, `glass`, `bold`, `paper`, `studio`, `terminal`, `native`), semantic colors, radius scales, or control height tokens to the target stack (React, Svelte, Angular, CSS variables, Tailwind).
 3. Enforce these non-negotiable invariants in the target codebase:
    - Unified control heights on a `4px` grid (`xxs / xs / sm / md / lg`), with `xs >= 24px` (WCAG 2.2 SC 2.5.8) and `md >= 32px`.
    - Split control horizontal padding into `inset` (`4px` for embedded swatches/pills/flags) vs `px` (`10–20px` for text).

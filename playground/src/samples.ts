@@ -290,15 +290,9 @@ export const snippet = (
     TactPopover: "<template #trigger><TactButton>Open popover</TactButton></template>" + content,
     TactMultiSelectPopover: "<template #trigger><TactButton>Choose teams</TactButton></template>",
     TactProvider: "<TactButton>Continue</TactButton>",
-    TactFilterBar:
-      '<TactSearchField v-model="query" placeholder="Search projects..." size="md" />\n  ' +
-      '<TactSelect v-model="team" label="Team" hide-label size="md" :options="teams" />\n  ' +
-      '<template #trailing><TactButton size="md">New project</TactButton></template>',
     TactAppShell:
       '<template #navigation><TactButton variant="soft">Projects</TactButton></template><TactButton>Continue</TactButton>',
-    TactSplitLayout: "<template #panel>Orbit Studio</template><TactButton>Continue</TactButton>",
     TactFormSection: '<TactInput label="Name" />',
-    TactSettingsRow: '<TactSwitch label="Enabled" />',
     TactRadioGroup:
       '<TactRadioOption value="design">Design</TactRadioOption><TactRadioOption value="dev">Engineering</TactRadioOption>',
     TactRadioOption: "Design"
@@ -315,14 +309,6 @@ export const snippet = (
   if (name === "TactDrawerHeader") imports.push('import { DialogRoot } from "reka-ui"')
   if (overlay || name === "TactCommandPaletteTrigger") {
     imports.push('import { ref } from "vue"', "const open = ref(false)")
-  }
-  if (name === "TactFilterBar") {
-    imports.push(
-      'import { ref } from "vue"',
-      'const query = ref("")',
-      'const team = ref("design")',
-      "const teams = " + JSON.stringify(options)
-    )
   }
   let template = body ? tag + ">" + body + "</" + name + ">" : tag + " />"
   if (overlay) template = '<TactButton @click="open = true">Open preview</TactButton>\n' + template

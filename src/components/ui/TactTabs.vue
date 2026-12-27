@@ -9,16 +9,28 @@ import type {
 } from "../../types"
 import TactTabStrip from "./TactTabStrip.vue"
 
-const props = defineProps<{
-  options: readonly T[]
-  defaultValue?: string
-  variant?: TabStripVariant
-  rounded?: TabStripRounded
-  size?: TabStripSize
-  ui?: UiParts<"TabStrip">
-  label?: string
-  keepMounted?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    options: readonly T[]
+    defaultValue?: string
+    variant?: TabStripVariant
+    rounded?: TabStripRounded
+    size?: TabStripSize
+    ui?: UiParts<"TabStrip">
+    label?: string
+    /** `false` removes the content of a panel while another tab is selected */
+    keepMounted?: boolean
+  }>(),
+  {
+    defaultValue: undefined,
+    variant: undefined,
+    rounded: undefined,
+    size: undefined,
+    ui: undefined,
+    label: undefined,
+    keepMounted: true
+  }
+)
 const model = defineModel<string>()
 const id = useId()
 const options = computed(() =>
@@ -35,7 +47,7 @@ const selected = computed(() => {
 </script>
 
 <template>
-  <div>
+  <div class="min-w-0">
     <tact-tab-strip
       v-if="selected !== undefined"
       :model-value="selected"
@@ -57,6 +69,7 @@ const selected = computed(() => {
       tabindex="0"
     >
       <slot
+        v-if="props.keepMounted || option.value === selected"
         name="panel"
         :item="option"
       />

@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { computed, provide, useId } from "vue"
 import { Info } from "@lucide/vue"
+import { FORM_FIELD_KEY } from "../../composables/useFieldError"
 import TactIcon from "./TactIcon.vue"
 import TactTooltip from "./TactTooltip.vue"
 
@@ -11,6 +13,18 @@ const props = defineProps<{
   forId?: string
   required?: boolean
 }>()
+
+const id = useId()
+const hintId = `${id}-hint`
+const errorId = `${id}-error`
+const invalid = computed(() => Boolean(props.error))
+const describedBy = computed(() => {
+  if (invalid.value) return errorId
+  return props.hint ? hintId : undefined
+})
+
+// The fields of the library read this themselves, any other control gets it from the slot
+provide(FORM_FIELD_KEY, { describedBy, invalid })
 </script>
 
 <template>
@@ -37,20 +51,29 @@ const props = defineProps<{
         v-if="props.tooltip"
         :content="props.tooltip"
       >
-        <tact-icon
-          :icon="Info"
-          :size="14"
-          class="text-fg-500 hover:text-fg cursor-help transition-colors"
-        />
+        <button
+          type="button"
+          class="text-fg-500 hover:text-fg focus-visible:ring-primary/40 flex cursor-help rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+          :aria-label="props.tooltip"
+        >
+          <tact-icon
+            :icon="Info"
+            :size="14"
+          />
+        </button>
       </tact-tooltip>
     </div>
 
     <div class="min-w-0">
-      <slot />
+      <slot
+        :described-by="describedBy"
+        :invalid="invalid"
+      />
     </div>
 
     <p
       v-if="props.hint && !props.error"
+      :id="hintId"
       class="text-fg-500 text-xs leading-snug"
     >
       {{ props.hint }}
@@ -64,17 +87,13 @@ const props = defineProps<{
       leave-from-class="opacity-100 translate-y-0"
       leave-to-class="opacity-0 -translate-y-1"
     >
-      <slot
+      <div
         v-if="props.error || $slots.error"
-        name="error"
+        :id="errorId"
+        :class="$slots.error ? 'empty:hidden' : 'text-danger-ink text-xs leading-snug'"
       >
-        <span
-          v-if="props.error"
-          class="text-danger-ink text-xs leading-snug"
-        >
-          {{ props.error }}
-        </span>
-      </slot>
+        <slot name="error">{{ props.error }}</slot>
+      </div>
     </transition>
   </div>
 </template>

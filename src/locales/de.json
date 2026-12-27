@@ -44,7 +44,8 @@
     "regenerate": "Neu generieren",
     "addItem": "Element hinzufügen",
     "newItem": "Neues Element",
-    "typeMessage": "Nachricht eingeben..."
+    "typeMessage": "Nachricht eingeben...",
+    "resize": "Größe ändern"
   },
   "avatar": {
     "change": "Profilbild ändern",

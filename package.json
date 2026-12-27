@@ -1,6 +1,6 @@
 {
   "name": "tact-ui",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Themeable Vue 3 + Reka UI + Tailwind CSS v4 component library for Vue and Nuxt apps",
   "author": "David Aganov <davidaganov21@gmail.com>",
   "license": "MIT",
@@ -97,7 +97,7 @@
     "test:a11y": "vitest run __tests__/a11y.spec.ts",
     "test:geometry": "playwright test",
     "test:watch": "vitest",
-    "check:pkg": "publint && node scripts/check-nuxt-components.mjs",
+    "check:pkg": "publint && node scripts/check-nuxt-components.mjs && node scripts/check-integration-styles.mjs",
     "check:size": "size-limit && node scripts/check-consumer-size.mjs",
     "i18n:sync": "polyglot-keeper sync",
     "i18n:serve": "polyglot-keeper serve"

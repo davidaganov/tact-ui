@@ -13,8 +13,10 @@ const variants: Record<CardVariant, string> = {
   elevated: "bg-(--ui-card-bg) shadow-(--ui-card-shadow)",
   tinted: "bg-(--soft)",
   pastel: "border border-[color-mix(in_srgb,var(--tone)_20%,transparent)] bg-(--soft) text-(--ink)",
+  // The far end moves away from the text color: it is darker under light text and lighter under dark
+  // text. A browser that cannot invert the color shows the card without the gradient.
   gradient:
-    "bg-(--tone) bg-[linear-gradient(135deg,var(--tone),color-mix(in_srgb,var(--tone)_76%,black))] text-(--on)",
+    "[--away:rgb(from_var(--on)_calc(255_-_r)_calc(255_-_g)_calc(255_-_b))] bg-(--tone) bg-[linear-gradient(135deg,var(--tone),color-mix(in_srgb,var(--tone)_76%,var(--away)))] text-(--on)",
   glass:
     "border border-(--ui-card-border) bg-(--ui-card-bg)/75 shadow-(--ui-card-shadow) backdrop-blur"
 }

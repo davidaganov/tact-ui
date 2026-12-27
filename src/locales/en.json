@@ -44,7 +44,8 @@
     "regenerate": "Regenerate",
     "addItem": "Add item",
     "newItem": "New item",
-    "typeMessage": "Type a message..."
+    "typeMessage": "Type a message...",
+    "resize": "Resize"
   },
   "avatar": {
     "change": "Change avatar",
