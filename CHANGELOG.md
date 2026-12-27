@@ -2,6 +2,13 @@
 
 All notable changes to **tact-ui** are documented in this file.
 
+## [1.2.2](https://github.com/davidaganov/tact-ui/compare/v1.2.1...v1.2.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* use absolute URLs in README and include README in package files ([#19](https://github.com/davidaganov/tact-ui/issues/19)) ([5e51a18](https://github.com/davidaganov/tact-ui/commit/5e51a18876add238f89ec0488d28b367a2d9a4f9))
+
 ## [1.2.1](https://github.com/davidaganov/tact-ui/compare/v1.2.0...v1.2.1) (2026-12-27)
 
 
