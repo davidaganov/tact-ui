@@ -181,7 +181,7 @@ export const buildCatalog = (options = {}) => {
 
       return {
         name,
-        group: addonGroup ?? (relPath.split("/")[2] ?? "ui"),
+        group: addonGroup ?? relPath.split("/")[2] ?? "ui",
         ...(pkg ? { pkg } : {}),
         source: "src/" + relPath.replace(/^\.\//, ""),
         props,

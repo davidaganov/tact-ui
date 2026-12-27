@@ -4,15 +4,7 @@ test("catalog samples fit a narrow viewport in all seven presets", async ({ page
   test.setTimeout(120_000)
   await page.setViewportSize({ width: 320, height: 680 })
 
-  for (const preset of [
-    "terminal",
-    "bold",
-    "minimal",
-    "soft",
-    "glass",
-    "studio",
-    "native"
-  ]) {
+  for (const preset of ["terminal", "bold", "minimal", "soft", "glass", "studio", "native"]) {
     await page.goto(`/e2e.html?case=catalog-width&preset=${preset}`)
     const samples = page.locator("section[data-component]")
     await expect(samples.first()).toBeVisible({ timeout: 20_000 })

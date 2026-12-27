@@ -1,15 +1,7 @@
 import { expect, type Page, test } from "@playwright/test"
 import axe from "axe-core"
 
-const PRESETS = [
-  "minimal",
-  "soft",
-  "glass",
-  "studio",
-  "terminal",
-  "bold",
-  "native"
-] as const
+const PRESETS = ["minimal", "soft", "glass", "studio", "terminal", "bold", "native"] as const
 
 const assertGeometry = async (page: Page, contextLabel: string) => {
   const metrics = await page.evaluate(() => {

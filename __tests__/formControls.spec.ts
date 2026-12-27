@@ -25,7 +25,7 @@ describe("Form controls", () => {
     expect(input.attributes("aria-describedby")).toBe("extra name-hint")
     await wrapper.setProps({ error: "Required" })
     expect(input.attributes("aria-invalid")).toBe("true")
-    expect(input.attributes("aria-describedby")).toBe("extra name-hint name-feedback")
+    expect(input.attributes("aria-describedby")).toBe("extra name-feedback")
     expect(wrapper.get("#name-feedback").text()).toBe("Required")
     await wrapper.setProps({ error: undefined })
     expect(input.attributes("aria-invalid")).toBeUndefined()

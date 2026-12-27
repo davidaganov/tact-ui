@@ -30,7 +30,12 @@
         height: 100%;
         background: var(--bg);
         color: var(--fg);
-        font: 12px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font:
+          12px/1.45 "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
         -webkit-font-smoothing: antialiased;
         overflow: hidden;
       }
@@ -110,7 +115,9 @@
         padding: 6px 10px;
         border-radius: 6px;
         cursor: pointer;
-        transition: background 120ms ease, color 120ms ease;
+        transition:
+          background 120ms ease,
+          color 120ms ease;
       }
 
       .seg-btn:hover {
@@ -144,7 +151,9 @@
         background: var(--bg-2);
         text-align: center;
         cursor: pointer;
-        transition: border-color 140ms ease, background 140ms ease;
+        transition:
+          border-color 140ms ease,
+          background 140ms ease;
       }
 
       .dropzone:hover,
@@ -193,7 +202,9 @@
         padding: 4px 10px;
         border-radius: 6px;
         cursor: pointer;
-        transition: background 120ms ease, border-color 120ms ease;
+        transition:
+          background 120ms ease,
+          border-color 120ms ease;
       }
 
       .chip-btn:hover {
@@ -223,7 +234,12 @@
         background: var(--bg-2);
         color: var(--fg);
         padding: 8px 10px;
-        font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font:
+          11px/1.45 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
         outline: none;
         transition: border-color 120ms ease;
       }
@@ -359,7 +375,9 @@
         justify-content: center;
         gap: 8px;
         cursor: pointer;
-        transition: background 120ms ease, opacity 120ms ease;
+        transition:
+          background 120ms ease,
+          opacity 120ms ease;
       }
 
       .primary:hover:not(:disabled) {
@@ -536,8 +554,9 @@
               <span
                 id="preview-mode"
                 class="badge"
-                >Light + Dark</span
               >
+                Light + Dark
+              </span>
             </div>
             <button
               id="clear-btn"
@@ -783,10 +802,7 @@
         busy = true
         setStatus("")
         syncUi()
-        parent.postMessage(
-          { pluginMessage: { ...parsedKit, updateTokens: updateTokensOnly } },
-          "*"
-        )
+        parent.postMessage({ pluginMessage: { ...parsedKit, updateTokens: updateTokensOnly } }, "*")
       }
 
       onmessage = (e) => {

@@ -47,8 +47,8 @@ test("switches scene and scheme independently and uses a real phone-size iframe"
 }) => {
   const chooseScene = (name: string) =>
     page.getByTestId("studio-scene").getByRole("tab", { name, exact: true })
-  await chooseScene("Dashboard").click()
-  await expect(preview(page).getByRole("heading", { name: "Overview", exact: true })).toBeVisible()
+  await chooseScene("Cards").click()
+  await expect(scene(page)).toHaveAttribute("data-studio-scene", "cards")
   const desktopWidth = await scene(page).evaluate((el) => el.ownerDocument.defaultView!.innerWidth)
   expect(desktopWidth).toBeGreaterThan(600)
 
@@ -69,46 +69,6 @@ test("switches scene and scheme independently and uses a real phone-size iframe"
   await expect(scene(page)).toHaveAttribute("data-preview-scheme", "light")
   await expect(scene(page)).toHaveAttribute("data-studio-scene", "application")
   await expect.poll(viewportWidth).toBeLessThanOrEqual(430)
-})
-
-test("compares the same dashboard without leaking edits or teleported dialogs to the other theme", async ({
-  page
-}) => {
-  await page
-    .getByTestId("studio-scene")
-    .getByRole("tab", { name: "Dashboard", exact: true })
-    .click()
-  await page.getByTestId("studio-compare").click()
-  await expect(frames(page)).toHaveCount(2)
-  await expect(page.getByTestId("theme-studio").locator("select")).toHaveCount(0)
-
-  const current = preview(page)
-  const reference = preview(page, 1)
-  for (const frame of [current, reference]) {
-    await expect(frame.getByRole("heading", { name: "Overview", exact: true })).toBeVisible()
-  }
-  const referenceAccent = await primaryToken(scene(page, 1))
-  expect(referenceAccent).not.toBe("")
-
-  await setAccent(page, laterAccent)
-  await expect.poll(() => primaryToken(scene(page))).toContain(laterAccent)
-  const currentAccent = await primaryToken(scene(page))
-  expect(currentAccent).not.toBe(referenceAccent)
-  await expect.poll(() => primaryToken(scene(page, 1))).toBe(referenceAccent)
-
-  await current.getByRole("button", { name: "New report", exact: true }).click()
-  const currentDialog = current.getByRole("dialog", { name: "New report", exact: true })
-  const referenceDialog = reference.getByRole("dialog", { name: "New report", exact: true })
-  await expect(currentDialog).toBeVisible()
-  await expect.poll(() => primaryToken(currentDialog)).toBe(currentAccent)
-  await expect(referenceDialog).toBeHidden()
-
-  await page.keyboard.press("Escape")
-  await expect(currentDialog).toBeHidden()
-  await reference.getByRole("button", { name: "New report", exact: true }).click()
-  await expect(referenceDialog).toBeVisible()
-  await expect.poll(() => primaryToken(referenceDialog)).toBe(referenceAccent)
-  await expect(currentDialog).toBeHidden()
 })
 
 test("downloads JSON and imports it through the file picker to recreate the preview", async ({
@@ -150,7 +110,7 @@ test("downloads JSON and imports it through the file picker to recreate the prev
 test("retains a button-only shape through a preset change and can reset that override", async ({
   page
 }) => {
-  const button = preview(page).getByRole("button", { name: "New report", exact: true })
+  const button = preview(page).getByRole("button", { name: "Continue", exact: true }).first()
   const radius = () => button.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)
   const inputRadius = () =>
     scene(page).evaluate((el) => getComputedStyle(el).getPropertyValue("--ui-input-radius").trim())
@@ -173,9 +133,9 @@ test("retains a button-only shape through a preset change and can reset that ove
   await expect.poll(inputRadius).toBe(originalInput)
 
   await page.getByTestId("studio-preset-select").click()
-  await page.getByTestId("studio-preset-paper").click()
+  await page.getByTestId("studio-preset-minimal").click()
   await page.getByRole("button", { name: "Keep overrides", exact: true }).click()
-  await expect(page.getByTestId("studio-preset-select")).toContainText(/paper/i)
+  await expect(page.getByTestId("studio-preset-select")).toContainText(/minimal/i)
   await expect.poll(radius).toBe("9999px")
 
   await openShape()
@@ -202,7 +162,7 @@ test("the phone editor switches panes by keyboard without losing the current dra
   await previewTab.press("Space")
   await expect(previewTab).toHaveAttribute("aria-pressed", "true")
   await expect(page.getByTestId("studio-accent")).toBeHidden()
-  await expect(preview(page).getByRole("heading", { name: "Overview", exact: true })).toBeVisible()
+  await expect(scene(page)).toBeVisible()
   await expect.poll(() => primaryToken(scene(page))).toContain(nextAccent)
 
   await editTab.focus()

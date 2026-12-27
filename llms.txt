@@ -144,7 +144,7 @@ import { TactProvider, TactButton, resolveUiTheme } from "tact-ui"
 - [TactOfflineBanner](./src/components/base/TactOfflineBanner.vue): Props: message.
 - [TactOptionPickerDialog](./src/components/base/dialog/TactOptionPickerDialog.vue): Props: items, excludedValues, selectedValue, title, hint, searchPlaceholder.
 - [TactPageHeader](./src/components/base/TactPageHeader.vue): Props: title, subtitle, tabs, activeTab, mobileMode, sheetOpen.
-- [TactPagination](./src/components/base/TactPagination.vue): Props: page, pageSize, total, disabled.
+- [TactPagination](./src/components/base/TactPagination.vue): Props: page, pageSize, total, totalPages, rangeStart, rangeEnd.
 - [TactPillSwitcher](./src/components/base/TactPillSwitcher.vue): Props: modelValue, items, variant, availableItems, publishedItems, modifiedItems.
 - [TactPromptDialog](./src/components/base/dialog/TactPromptDialog.vue): Props: modelValue, title, message, inputLabel, placeholder, defaultValue.
 - [TactResourceCard](./src/components/base/TactResourceCard.vue): Props: title, keyLabel, description, icon, iconBg, iconColor.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { auditUiTheme, resolveUiTheme, uiPresets } from "../src"
 import { CURATED_THEMES, resolveCuratedTheme } from "../playground/src/themeStudio/curatedThemes"
+import { auditUiTheme, resolveUiTheme, uiPresets } from "../src"
 
 describe("built-in and curated themes audit", () => {
   it("scores 100/100 with zero issues for every built-in preset", () => {

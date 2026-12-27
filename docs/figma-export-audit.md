@@ -23,4 +23,5 @@ The Desktop Bridge was unavailable, so inspection used the Figma UI. Individual 
 ## Issues
 
 ## Manual verification
+
 Import the latest plugin in Figma Desktop and generate this JSON. Inspect layout, fonts, states, clipping and variable modes. Structural validation cannot establish visual parity.

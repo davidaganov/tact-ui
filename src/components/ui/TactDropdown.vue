@@ -103,11 +103,6 @@ const showCheckColumn = computed(() => props.items.some((item) => item.checked !
 const hasSubCheckColumn = (children: UiDropdownItem[]) =>
   children.some((item) => item.checked !== undefined)
 
-// The check mark alone says nothing to a screen reader. The keys are added only when needed: an
-// explicit `undefined` would erase the role that Reka UI sets.
-const checkedAttrs = ({ checked }: UiDropdownItem) =>
-  checked === undefined ? {} : { role: "menuitemcheckbox", "aria-checked": checked }
-
 const itemClass = (color: UiDropdownItemColor | undefined) =>
   part(
     "item",
@@ -124,10 +119,13 @@ const handleSelect = (value: string) => {
 const selectionComponent = (item: UiDropdownItem) =>
   item.selection === "checkbox" ? DropdownMenuCheckboxItem : DropdownMenuItem
 
+// The check mark alone says nothing to a screen reader. The keys are added only when needed: an
+// explicit `undefined` would erase the role that Reka UI sets.
 const selectionAttrs = (item: UiDropdownItem) => {
   if (item.selection === "checkbox") return { modelValue: Boolean(item.checked) }
   if (item.selection === "radio")
     return { role: "menuitemradio", "aria-checked": Boolean(item.checked) }
+  if (item.checked !== undefined) return { role: "menuitemcheckbox", "aria-checked": item.checked }
   return {}
 }
 const handleItemSelect = (event: Event, item: UiDropdownItem) => {
@@ -263,10 +261,9 @@ const handleOpenChange = (isOpen: boolean) => {
                   <component
                     :is="selectionComponent(child)"
                     v-else
-                    v-bind="checkedAttrs(child)"
+                    v-bind="selectionAttrs(child)"
                     :class="itemClass(child.color)"
                     :disabled="child.disabled"
-                    v-bind="selectionAttrs(child)"
                     @select="(event) => handleItemSelect(event, child)"
                   >
                     <slot
@@ -301,10 +298,9 @@ const handleOpenChange = (isOpen: boolean) => {
           <component
             :is="selectionComponent(item)"
             v-else
-            v-bind="checkedAttrs(item)"
+            v-bind="selectionAttrs(item)"
             :class="itemClass(item.color)"
             :disabled="item.disabled"
-            v-bind="selectionAttrs(item)"
             @select="(event) => handleItemSelect(event, item)"
           >
             <slot

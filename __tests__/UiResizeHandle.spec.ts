@@ -8,7 +8,7 @@ it("resizes along the handle axis with the keyboard and ignores input while disa
   await handle.trigger("keydown", { key: "ArrowDown" })
   await handle.trigger("keydown", { key: "ArrowLeft" })
   await handle.trigger("keydown", { key: "ArrowRight", shiftKey: true })
-  expect(handle.emitted("resize")).toEqual([[-4], [24]])
+  expect(handle.emitted("resize")).toEqual([[-10], [50]])
   expect(handle.emitted("resizeStart")).toHaveLength(2)
   expect(handle.emitted("resizeEnd")).toHaveLength(2)
 

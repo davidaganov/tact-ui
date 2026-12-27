@@ -1087,6 +1087,10 @@ Props:
 - `page` (required): `number`
 - `pageSize` (required): `number`
 - `total` (required): `number`
+- `totalPages`: `number`
+- `rangeStart`: `number`
+- `rangeEnd`: `number`
+- `showPages`: `boolean` = true
 - `disabled`: `boolean` = false
 Events: `(e: "update:page", page: number): void`
 

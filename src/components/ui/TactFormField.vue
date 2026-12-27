@@ -11,6 +11,7 @@ import {
   watch
 } from "vue"
 import { Info } from "@lucide/vue"
+import { FORM_FIELD_KEY } from "../../composables/useFieldError"
 import { fieldKey, formKey } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import TactIcon from "./TactIcon.vue"
@@ -42,17 +43,16 @@ watch([serverError, () => form?.errors()], () => {
 const error = computed(
   () => props.error || (!edited.value && serverError.value) || localError.value
 )
-const attrs = computed(() => {
-  const invalid = Boolean(error.value || slots.error)
-  const ids = [props.hint && id.value + "-hint", invalid && id.value + "-feedback"]
-    .filter(Boolean)
-    .join(" ")
-  return {
-    ...(invalid && { "aria-invalid": true }),
-    ...(ids && { "aria-describedby": ids }),
-    ...(props.required && { "aria-required": true })
-  }
-})
+const invalid = computed(() => Boolean(error.value || slots.error))
+const describedBy = computed(() =>
+  invalid.value ? id.value + "-feedback" : props.hint ? id.value + "-hint" : undefined
+)
+const attrs = computed(() => ({
+  ...(invalid.value && { "aria-invalid": true }),
+  ...(describedBy.value && { "aria-describedby": describedBy.value }),
+  ...(props.required && { "aria-required": true })
+}))
+provide(FORM_FIELD_KEY, { describedBy, invalid })
 let control: { value: () => unknown; reset: () => void } | undefined
 const validate = () => {
   const value = control?.value()
@@ -132,11 +132,16 @@ onBeforeUnmount(() => unregister?.())
         v-if="props.tooltip"
         :content="props.tooltip"
       >
-        <tact-icon
-          :icon="Info"
-          :size="14"
-          class="text-fg-500 hover:text-fg cursor-help transition-colors"
-        />
+        <button
+          type="button"
+          class="text-fg-500 hover:text-fg focus-visible:ring-primary inline-flex cursor-help items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+          :aria-label="props.tooltip"
+        >
+          <tact-icon
+            :icon="Info"
+            :size="14"
+          />
+        </button>
       </tact-tooltip>
     </div>
 
@@ -147,11 +152,13 @@ onBeforeUnmount(() => unregister?.())
       <slot
         :id="id"
         :attrs="attrs"
+        :described-by="describedBy"
+        :invalid="invalid"
       />
     </div>
 
     <p
-      v-if="props.hint"
+      v-if="props.hint && !invalid"
       :id="id + '-hint'"
       class="text-fg-500 text-xs leading-snug"
     >
