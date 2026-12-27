@@ -1,5 +1,7 @@
 {
   "common": {
+    "saveFailed": "Änderungen konnten nicht gespeichert werden",
+    "required": "Pflichtfeld",
     "back": "Zurück",
     "close": "Schließen",
     "clear": "Leeren",

@@ -16,7 +16,7 @@ import {
 
 describe("imported theme configuration", () => {
   it("accepts an exported theme and rejects malformed nested options", () => {
-    expect(isUiThemeOptions(JSON.parse(JSON.stringify(resolveUiTheme({ preset: "paper" }))))).toBe(
+    expect(isUiThemeOptions(JSON.parse(JSON.stringify(resolveUiTheme({ preset: "soft" }))))).toBe(
       true
     )
     for (const input of [

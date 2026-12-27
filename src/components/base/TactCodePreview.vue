@@ -27,7 +27,7 @@ const part = useUiParts("CodePreview", props)
       :class="
         part(
           'content',
-          'border-border-200 bg-surface relative overflow-hidden rounded-sm border px-4 py-3',
+          'border-border-200 bg-surface relative min-w-0 overflow-hidden rounded-(--ui-card-radius) border p-(--ui-cell-padding)',
           !expanded && 'max-h-48'
         )
       "

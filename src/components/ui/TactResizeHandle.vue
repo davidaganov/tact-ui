@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type HTMLAttributes, onBeforeUnmount, onMounted } from "vue"
+import { type HTMLAttributes } from "vue"
 import { cn } from "../../lib/cn"
 
 const props = defineProps<{
@@ -14,62 +14,67 @@ const emit = defineEmits<{
   resizeEnd: []
 }>()
 
-let resizing = false
+let activePointer: number | undefined
 let startPos = 0
 
-const currentPosition = (event: MouseEvent) =>
+const currentPosition = (event: PointerEvent) =>
   props.orientation === "vertical" ? event.clientX : event.clientY
 
-const handleMove = (event: MouseEvent) => {
-  if (!resizing) return
-  event.preventDefault()
+const handleMove = (event: PointerEvent) => {
+  if (event.pointerId !== activePointer || props.disabled) return
   emit("resize", currentPosition(event) - startPos)
 }
 
-const handleEnd = () => {
-  if (!resizing) return
-  resizing = false
-  document.body.style.cursor = ""
-  document.body.style.userSelect = ""
+const handleEnd = (event: PointerEvent) => {
+  if (event.pointerId !== activePointer) return
+  activePointer = undefined
   emit("resizeEnd")
 }
 
-const handleStart = (event: MouseEvent) => {
-  if (props.disabled) return
-  event.preventDefault()
-  resizing = true
+const handleStart = (event: PointerEvent) => {
+  if (props.disabled || event.button !== 0 || activePointer !== undefined) return
+  if (!(event.currentTarget instanceof HTMLElement)) return
+
+  event.currentTarget.setPointerCapture(event.pointerId)
+  activePointer = event.pointerId
   startPos = currentPosition(event)
-  document.body.style.cursor = props.orientation === "vertical" ? "col-resize" : "row-resize"
-  document.body.style.userSelect = "none"
   emit("resizeStart")
 }
 
-onMounted(() => {
-  window.addEventListener("mousemove", handleMove, { passive: false })
-  window.addEventListener("mouseup", handleEnd)
-})
+const handleKeydown = (event: KeyboardEvent) => {
+  if (props.disabled || activePointer !== undefined) return
+  const [decrease, increase] =
+    props.orientation === "vertical" ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"]
+  if (event.key !== decrease && event.key !== increase) return
 
-onBeforeUnmount(() => {
-  window.removeEventListener("mousemove", handleMove)
-  window.removeEventListener("mouseup", handleEnd)
-  if (resizing) {
-    document.body.style.cursor = ""
-    document.body.style.userSelect = ""
-  }
-})
+  event.preventDefault()
+  const step = event.shiftKey ? 24 : 4
+  emit("resizeStart")
+  emit("resize", event.key === decrease ? -step : step)
+  emit("resizeEnd")
+}
 </script>
 
 <template>
   <div
+    role="separator"
+    :aria-orientation="props.orientation"
+    :aria-disabled="props.disabled || undefined"
+    :tabindex="props.disabled ? undefined : 0"
     :class="
       cn(
-        'group relative z-10 shrink-0 touch-none transition-colors',
+        'group relative z-10 shrink-0 touch-none select-none transition-colors duration-fast focus-visible:bg-primary focus-visible:outline-primary aria-disabled:cursor-not-allowed',
         props.orientation === 'vertical'
-          ? 'hover:bg-primary/40 -mr-0.5 h-full w-1 cursor-col-resize'
-          : 'hover:bg-primary/40 -mt-0.5 h-1 w-full cursor-row-resize',
+          ? 'hover:bg-primary/40 -mr-0.5 h-full w-1 cursor-col-resize pointer-coarse:w-4'
+          : 'hover:bg-primary/40 -mt-0.5 h-1 w-full cursor-row-resize pointer-coarse:h-4',
         props.class
       )
     "
-    @mousedown="handleStart"
+    @pointerdown="handleStart"
+    @pointermove="handleMove"
+    @pointerup="handleEnd"
+    @pointercancel="handleEnd"
+    @lostpointercapture="handleEnd"
+    @keydown="handleKeydown"
   />
 </template>

@@ -3,19 +3,32 @@ import axe from "axe-core"
 import { describe, expect, it } from "vitest"
 import { defineComponent } from "vue"
 import {
+  TactAccordion,
   TactAlert,
   TactButton,
+  TactCalendar,
   TactCard,
   TactCheckbox,
+  TactCheckboxGroup,
   TactColorPicker,
+  TactContextMenu,
+  TactDateField,
   TactDropdown,
+  TactEditable,
+  TactForm,
+  TactFormField,
   TactInput,
+  TactListbox,
+  TactNumberField,
+  TactPillGroup,
+  TactProgressBar,
   TactProvider,
   TactRadioGroup,
   TactRadioOption,
   TactRange,
   TactSelect,
   TactStatusBadge,
+  TactStepper,
   TactSwitch,
   TactTable,
   TactTableBody,
@@ -24,7 +37,11 @@ import {
   TactTableHeader,
   TactTableRow,
   TactTabStrip,
-  TactTextarea
+  TactTagGroup,
+  TactTagsInput,
+  TactTextarea,
+  TactTimeField,
+  TactTree
 } from "../src"
 
 const runAxe = async (element: HTMLElement) => {
@@ -49,9 +66,26 @@ describe("WAI-ARIA & WCAG 2.2 accessibility (axe-core)", () => {
       components: {
         TactProvider,
         TactAlert,
+        TactAccordion,
+        TactCalendar,
+        TactContextMenu,
+        TactDateField,
+        TactTimeField,
+        TactEditable,
+        TactListbox,
+        TactPillGroup,
+        TactStepper,
+        TactTree,
+        TactTagGroup,
         TactButton,
         TactCard,
         TactCheckbox,
+        TactCheckboxGroup,
+        TactForm,
+        TactFormField,
+        TactNumberField,
+        TactTagsInput,
+        TactProgressBar,
         TactColorPicker,
         TactDropdown,
         TactInput,
@@ -85,6 +119,23 @@ describe("WAI-ARIA & WCAG 2.2 accessibility (axe-core)", () => {
         <tact-provider>
           <main>
             <tact-card>
+              <tact-accordion :items="[{value:'note',label:'Note',content:'Content'}]"/>
+              <tact-calendar model-value="2026-08-12"/>
+              <tact-context-menu label="Actions" :items="[{value:'edit', label:'Edit'}]"/>
+              <tact-date-field label="Start date" model-value="2026-08-12"/>
+              <tact-time-field label="Start time" model-value="14:30"/>
+              <tact-editable label="Title" model-value="Studio"/>
+              <tact-listbox label="Teams" :options="[{value:'one',label:'One'}]"/>
+              <tact-pill-group aria-label="Options" :options="[{value:'one',label:'One'}]"/>
+              <tact-stepper label="Setup" :steps="[{label:'Account'},{label:'Team'}]"/>
+              <tact-tag-group label="Tags" :model-value="['One','Two']"/>
+              <tact-tree label="Files" :items="[{value:'file',label:'File'}]"/>
+              <tact-form>
+                <tact-form-field label="Seats" name="seats" hint="Available" error="Choose a number"><tact-number-field /></tact-form-field>
+                <tact-form-field label="Tags" name="tags"><tact-tags-input :model-value="['Design']" /></tact-form-field>
+                <tact-checkbox-group label="Teams" select-all-label="All" :options="[{value:'a',label:'A'}, {value:'b',label:'B'}]" :model-value="['a']"/>
+                <tact-progress-bar :value="65"/>
+              </tact-form>
               <tact-input v-model="text" label="Workspace name" />
               <tact-textarea v-model="notes" label="Notes" />
               <tact-select
@@ -140,5 +191,5 @@ describe("WAI-ARIA & WCAG 2.2 accessibility (axe-core)", () => {
       wrapper.unmount()
       container.remove()
     }
-  })
+  }, 15_000)
 })

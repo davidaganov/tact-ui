@@ -16,4 +16,5 @@ export interface TabStripOption {
   ariaLabel?: string
   panelId?: string
   id?: string
+  testId?: string
 }

@@ -144,7 +144,7 @@ watch(
         <span>{{ props.buttonLabel || messages.common.filters }}</span>
         <span
           v-if="activeFiltersCount > 0"
-          class="bg-primary inline-flex size-5 items-center justify-center rounded-full text-xs font-semibold text-(--ui-primary-on) tabular-nums"
+          class="bg-primary inline-flex size-5 items-center justify-center rounded-(--ui-badge-radius) text-xs font-semibold text-(--ui-primary-on) tabular-nums"
         >
           {{ activeFiltersCount }}
         </span>
@@ -162,7 +162,7 @@ watch(
       <popover-content
         side="bottom"
         align="start"
-        class="border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-(--ui-z-popover) max-h-[min(75vh,var(--reka-popover-content-available-height))] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border p-4 outline-none"
+        class="border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-(--ui-z-popover) max-h-[min(75vh,var(--reka-popover-content-available-height))] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-(--ui-dropdown-radius) border p-(--ui-card-padding) outline-none"
         :side-offset="8"
         :collision-padding="16"
         @close-auto-focus="preventPointerCloseAutoFocus"

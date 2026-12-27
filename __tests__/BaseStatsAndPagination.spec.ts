@@ -97,9 +97,32 @@ describe("TactPagination", () => {
     const pagination = wrapper.findComponent(TactPagination)
     const buttons = pagination.findAll("button")
     await buttons[0]!.trigger("click")
-    await buttons[1]!.trigger("click")
+    await buttons[buttons.length - 1]!.trigger("click")
 
     expect(pagination.emitted("update:page")).toEqual([[1], [3]])
+
+    const page3Button = buttons.find((b) => b.text().trim() === "3")
+    expect(page3Button).toBeDefined()
+    await page3Button!.trigger("click")
+    expect(pagination.emitted("update:page")?.[2]).toEqual([3])
+  })
+
+  it("renders ellipsis when there are many pages", () => {
+    const wrapper = mount(TactPagination, {
+      props: {
+        page: 5,
+        pageSize: 10,
+        total: 120
+      }
+    })
+
+    const pageLabels = wrapper.findAll("button").map((b) => b.text().trim())
+    expect(pageLabels).toContain("1")
+    expect(pageLabels).toContain("4")
+    expect(pageLabels).toContain("5")
+    expect(pageLabels).toContain("6")
+    expect(pageLabels).toContain("12")
+    expect(wrapper.text()).toContain("…")
   })
 
   it("shows localized empty message when total is zero", () => {
@@ -114,16 +137,18 @@ describe("TactPagination", () => {
     expect(wrapper.text()).toContain("No results")
     const buttons = wrapper.findAll("button")
     expect(buttons[0]!.attributes("disabled")).toBeDefined()
-    expect(buttons[1]!.attributes("disabled")).toBeDefined()
+    expect(buttons[buttons.length - 1]!.attributes("disabled")).toBeDefined()
   })
 
   it("leads back to the last page when the current one no longer exists", async () => {
     const wrapper = mount(TactPagination, { props: { page: 7, pageSize: 10, total: 25 } })
     expect(wrapper.text()).toContain("No results")
 
-    const [previous, next] = wrapper.findAll("button")
-    expect(next!.attributes("disabled")).toBeDefined()
-    await previous!.trigger("click")
+    const buttons = wrapper.findAll("button")
+    const previous = buttons[0]!
+    const next = buttons[buttons.length - 1]!
+    expect(next.attributes("disabled")).toBeDefined()
+    await previous.trigger("click")
     expect(wrapper.emitted("update:page")).toEqual([[3]])
   })
 })

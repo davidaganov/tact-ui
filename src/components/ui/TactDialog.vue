@@ -36,6 +36,7 @@ const props = withDefaults(
     zIndex?: string
     customClass?: string
     preventOpenAutoFocus?: boolean
+    critical?: boolean
     persistent?: boolean
     srTitle?: string
     srDescription?: string
@@ -88,6 +89,7 @@ const getContentAttrs = () => {
     "data-ui-modal": "",
     "aria-describedby": describedBy.value,
     ...contentAttrs,
+    ...(props.critical && { role: "alertdialog" }),
     "data-testid": props.testId ?? contentAttrs["data-testid"],
     style: [contentAttrs.style as StyleValue, layerStyle.value],
     class: part(
@@ -106,10 +108,18 @@ const handleDismiss = (event: Event) => {
 }
 
 const handleInteractOutside = (event: Event) => {
-  if (props.persistent || hasOpenPopup() || isToastInteraction(event)) event.preventDefault()
+  if (props.critical || props.persistent || hasOpenPopup() || isToastInteraction(event))
+    event.preventDefault()
 }
 
 const handleOpenAutoFocus = (event: Event) => {
+  if (props.critical) {
+    event.preventDefault()
+    const panel = contentElRef.value
+    const cancel = panel?.querySelector<HTMLElement>("[data-ui-cancel]:not(:disabled)")
+    ;(cancel ?? panel)?.focus()
+    return
+  }
   if (!props.preventOpenAutoFocus) return
   event.preventDefault()
   contentElRef.value?.focus()

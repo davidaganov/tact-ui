@@ -167,7 +167,7 @@ watch(open, (isOpen) => {
               <date-picker-input
                 v-else
                 v-bind="errorAttrs"
-                class="focus:bg-primary-50 focus:text-primary-500 rounded-xs px-0.5 tabular-nums outline-none"
+                class="focus:bg-primary-50 focus:text-fg rounded-xs px-0.5 tabular-nums outline-none"
                 :part="segment.part"
               >
                 {{ segment.value }}
@@ -181,7 +181,7 @@ watch(open, (isOpen) => {
           >
             <button
               type="button"
-              class="text-fg-400 flex size-7 shrink-0 items-center justify-center rounded-xs transition-colors"
+              class="text-fg-500 flex size-(--ui-control-h-xs) shrink-0 items-center justify-center rounded-xs transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none"
               :class="
                 isInteractive
                   ? 'hover:bg-surface-100 hover:text-fg cursor-pointer'
@@ -207,7 +207,7 @@ watch(open, (isOpen) => {
         :class="
           part(
             'content',
-            'border-border-200 bg-surface shadow-2 z-(--ui-z-popover) w-80 overflow-hidden rounded-(--ui-dropdown-radius) border p-3'
+            'border-border-200 bg-surface shadow-2 z-(--ui-z-popover) w-80 max-w-(--reka-popover-content-available-width) max-h-(--reka-popover-content-available-height) overflow-auto rounded-(--ui-dropdown-radius) border p-3'
           )
         "
         :side-offset="6"

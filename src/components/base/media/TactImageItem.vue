@@ -186,7 +186,7 @@ const handleConfirmRemove = () => {
 
 <template>
   <div
-    class="group border-border-200 bg-surface shadow-1 relative overflow-hidden rounded-md border"
+    class="group border-border-200 bg-surface shadow-1 relative min-w-0 max-w-full overflow-hidden rounded-md border"
     :class="[
       props.height == null ? 'h-30' : '',
       props.width == null ? 'w-full' : 'shrink-0',
@@ -226,7 +226,7 @@ const handleConfirmRemove = () => {
 
     <div
       v-if="uploadError"
-      class="bg-danger absolute inset-x-0 bottom-0 z-10 px-2 py-1 text-[10px] leading-tight text-white"
+      class="bg-danger absolute inset-x-0 bottom-0 z-10 px-2 py-1 text-[10px] leading-tight text-danger-on"
     >
       {{ uploadError }}
     </div>
@@ -235,7 +235,7 @@ const handleConfirmRemove = () => {
       v-if="
         !isUploading && !pendingRemoval && (resolvedUrl || (!props.readonly && !props.disabled))
       "
-      class="bg-surface/90 absolute top-1 right-1 z-10 flex items-center gap-0.5 rounded-xs p-0.5 shadow-sm transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100"
+      class="bg-surface/90 absolute top-1 right-1 z-10 flex items-center gap-0.5 rounded-xs p-0.5 shadow-(--ui-elevation-control) transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100"
     >
       <tact-button
         v-if="resolvedUrl"

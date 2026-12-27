@@ -1,0 +1,824 @@
+<script setup lang="ts">
+import StarterKit from "@tiptap/starter-kit"
+import { EditorContent, useEditor } from "@tiptap/vue-3"
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import {
+  Bold,
+  CheckSquare,
+  Code,
+  FileCode2,
+  Heading2,
+  Heading3,
+  Image as ImageIcon,
+  Info,
+  Italic,
+  Link2,
+  List,
+  ListOrdered,
+  Minus,
+  Quote,
+  Redo2,
+  Strikethrough,
+  Table2,
+  Underline,
+  Undo2
+} from "@lucide/vue"
+import TactButton from "../components/ui/TactButton.vue"
+import TactInput from "../components/ui/TactInput.vue"
+import TactTabStrip from "../components/ui/TactTabStrip.vue"
+import TactTextarea from "../components/ui/TactTextarea.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
+import EditorBubbleMenu from "./EditorBubbleMenu.vue"
+import {
+  CalloutNode,
+  ImageNode,
+  SimpleTableCellNode,
+  SimpleTableHeaderNode,
+  SimpleTableNode,
+  SimpleTableRowNode,
+  TaskItemNode,
+  TaskListNode
+} from "./editorExtensions"
+import { htmlToMarkdown, markdownToHtml } from "./editorMarkdown"
+import EditorSlashMenu, { type SlashCommandItem } from "./EditorSlashMenu.vue"
+
+const MODE_OPTIONS = [
+  { value: "rich", label: "Rich" },
+  { value: "markdown", label: "Markdown" },
+  { value: "preview", label: "Preview" }
+]
+
+const props = withDefaults(
+  defineProps<{
+    editable?: boolean
+    minHeight?: string
+    showModeSwitch?: boolean
+    showWordCount?: boolean
+    ariaLabel?: string
+  }>(),
+  {
+    editable: true,
+    minHeight: "200px",
+    showModeSwitch: true,
+    showWordCount: true,
+    ariaLabel: "Rich text editor"
+  }
+)
+
+const model = defineModel<string>({ default: "" })
+
+const { portalTarget } = useUiKitConfig()
+const surfaceRef = ref<HTMLElement | null>(null)
+const mode = ref<"rich" | "markdown" | "preview">("rich")
+const markdownSource = ref("")
+const bubblePos = ref<{ x: number; y: number } | null>(null)
+const slashState = ref<{
+  query: string
+  from: number
+  to: number
+  x: number
+  y: number
+  placement: "bottom" | "top"
+} | null>(null)
+const slashIndex = ref(0)
+const activeInsertBar = ref<"link" | "image" | null>(null)
+const insertUrl = ref("")
+const insertAlt = ref("")
+
+const insertTaskList = () => {
+  editor.value
+    ?.chain()
+    .focus()
+    .insertContent({
+      type: "taskList",
+      content: [
+        {
+          type: "taskItem",
+          attrs: { checked: false },
+          content: [{ type: "paragraph", content: [{ type: "text", text: "Checklist item" }] }]
+        }
+      ]
+    })
+    .run()
+}
+
+const insertCallout = () => {
+  editor.value
+    ?.chain()
+    .focus()
+    .insertContent({
+      type: "callout",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "Helpful note..." }] }]
+    })
+    .run()
+}
+
+const insertTable = () => {
+  editor.value
+    ?.chain()
+    .focus()
+    .insertContent({
+      type: "simpleTable",
+      content: [
+        {
+          type: "simpleTableRow",
+          content: [
+            { type: "simpleTableHeader", content: [{ type: "text", text: "Column A" }] },
+            { type: "simpleTableHeader", content: [{ type: "text", text: "Column B" }] }
+          ]
+        },
+        {
+          type: "simpleTableRow",
+          content: [
+            { type: "simpleTableCell", content: [{ type: "text", text: "Value 1" }] },
+            { type: "simpleTableCell", content: [{ type: "text", text: "Value 2" }] }
+          ]
+        }
+      ]
+    })
+    .run()
+}
+
+const openInsertBar = (kind: "link" | "image") => {
+  activeInsertBar.value = kind
+  insertUrl.value =
+    kind === "link" ? String(editor.value?.getAttributes("link").href ?? "https://") : ""
+  insertAlt.value = ""
+  bubblePos.value = null
+}
+
+const slashCommands = computed<SlashCommandItem[]>(() => [
+  {
+    id: "h2",
+    label: "Heading 2",
+    description: "Section heading",
+    icon: Heading2,
+    run: () => editor.value?.chain().focus().toggleHeading({ level: 2 }).run()
+  },
+  {
+    id: "h3",
+    label: "Heading 3",
+    description: "Subsection heading",
+    icon: Heading3,
+    run: () => editor.value?.chain().focus().toggleHeading({ level: 3 }).run()
+  },
+  {
+    id: "bullet",
+    label: "Bullet list",
+    description: "Unordered list",
+    icon: List,
+    run: () => editor.value?.chain().focus().toggleBulletList().run()
+  },
+  {
+    id: "ordered",
+    label: "Numbered list",
+    description: "Ordered steps",
+    icon: ListOrdered,
+    run: () => editor.value?.chain().focus().toggleOrderedList().run()
+  },
+  {
+    id: "tasks",
+    label: "Task list",
+    description: "Interactive checklist",
+    icon: CheckSquare,
+    run: insertTaskList
+  },
+  {
+    id: "callout",
+    label: "Callout",
+    description: "Highlighted note block",
+    icon: Info,
+    run: insertCallout
+  },
+  {
+    id: "quote",
+    label: "Blockquote",
+    description: "Quoted text",
+    icon: Quote,
+    run: () => editor.value?.chain().focus().toggleBlockquote().run()
+  },
+  {
+    id: "codeblock",
+    label: "Code block",
+    description: "Fenced code snippet",
+    icon: FileCode2,
+    run: () => editor.value?.chain().focus().toggleCodeBlock().run()
+  },
+  {
+    id: "table",
+    label: "Table",
+    description: "2x2 data table",
+    icon: Table2,
+    run: insertTable
+  },
+  {
+    id: "image",
+    label: "Image",
+    description: "Embed image by URL",
+    icon: ImageIcon,
+    run: () => openInsertBar("image")
+  },
+  {
+    id: "divider",
+    label: "Divider",
+    description: "Horizontal rule",
+    icon: Minus,
+    run: () => editor.value?.chain().focus().setHorizontalRule().run()
+  }
+])
+
+const filteredSlash = computed(() => {
+  const q = slashState.value?.query.trim().toLowerCase() ?? ""
+  if (!q) return slashCommands.value
+  return slashCommands.value.filter(
+    (item) => item.label.toLowerCase().includes(q) || item.id.includes(q)
+  )
+})
+
+const runSlashItem = (item: SlashCommandItem) => {
+  const state = slashState.value
+  slashState.value = null
+  if (state && editor.value) {
+    editor.value.chain().focus().deleteRange({ from: state.from, to: state.to }).run()
+  }
+  item.run()
+}
+
+const syncFloatingMenus = () => {
+  const inst = editor.value
+  const surface = surfaceRef.value
+  if (
+    !inst ||
+    !surface ||
+    !props.editable ||
+    mode.value !== "rich" ||
+    typeof window === "undefined"
+  ) {
+    bubblePos.value = null
+    slashState.value = null
+    return
+  }
+
+  const { from, to, empty } = inst.state.selection
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+
+  if (!empty) {
+    slashState.value = null
+    try {
+      const start = inst.view.coordsAtPos(from)
+      const end = inst.view.coordsAtPos(to)
+      const top = Math.min(start.top, end.top)
+      bubblePos.value = {
+        x: Math.max(112, Math.min(vw - 112, (start.left + end.right) / 2)),
+        y: Math.max(52, top - 8)
+      }
+    } catch {
+      bubblePos.value = null
+    }
+    return
+  }
+
+  bubblePos.value = null
+  const $from = inst.state.selection.$from
+  const textBefore = $from.parent.textBetween(0, $from.parentOffset, undefined, "\ufffc")
+  const match = textBefore.match(/(?:^|\s)\/([a-z0-9-]*)$/i)
+  if (!match) {
+    slashState.value = null
+    return
+  }
+  const query = match[1] ?? ""
+  const slashStart = from - query.length - 1
+  try {
+    const coords = inst.view.coordsAtPos(from)
+    const menuWidth = 248
+    const menuHeight = 264
+    const spaceBelow = vh - coords.bottom
+    const spaceAbove = coords.top
+    const openAbove = spaceBelow < menuHeight && spaceAbove > spaceBelow
+    const x = Math.max(8, Math.min(vw - menuWidth, coords.left))
+    const y = openAbove
+      ? Math.max(menuHeight + 8, coords.top - 6)
+      : Math.min(vh - 8, coords.bottom + 6)
+    slashState.value = {
+      query,
+      from: slashStart,
+      to: from,
+      x,
+      y,
+      placement: openAbove ? "top" : "bottom"
+    }
+    slashIndex.value = 0
+  } catch {
+    slashState.value = null
+  }
+}
+
+const handleViewportChange = () => {
+  if (bubblePos.value || slashState.value) syncFloatingMenus()
+}
+
+const editor = useEditor({
+  content: model.value,
+  editable: props.editable,
+  extensions: [
+    StarterKit.configure({
+      link: { openOnClick: false }
+    }),
+    TaskListNode,
+    TaskItemNode,
+    CalloutNode,
+    ImageNode,
+    SimpleTableNode,
+    SimpleTableRowNode,
+    SimpleTableHeaderNode,
+    SimpleTableCellNode
+  ],
+  editorProps: {
+    attributes: {
+      "aria-label": props.ariaLabel,
+      class: "tact-editor-prose outline-none"
+    },
+    handleKeyDown: (_view, event) => {
+      if (!slashState.value) return false
+      const list = filteredSlash.value
+      if (event.key === "ArrowDown") {
+        event.preventDefault()
+        slashIndex.value = list.length ? (slashIndex.value + 1) % list.length : 0
+        return true
+      }
+      if (event.key === "ArrowUp") {
+        event.preventDefault()
+        slashIndex.value = list.length ? (slashIndex.value - 1 + list.length) % list.length : 0
+        return true
+      }
+      if (event.key === "Enter" && list[slashIndex.value]) {
+        event.preventDefault()
+        runSlashItem(list[slashIndex.value]!)
+        return true
+      }
+      if (event.key === "Escape") {
+        event.preventDefault()
+        slashState.value = null
+        return true
+      }
+      return false
+    }
+  },
+  onUpdate: ({ editor: instance }) => {
+    const html = instance.getHTML()
+    if (html !== model.value) model.value = html
+    syncFloatingMenus()
+  },
+  onSelectionUpdate: () => {
+    syncFloatingMenus()
+  },
+  onBlur: () => {
+    bubblePos.value = null
+    slashState.value = null
+  }
+})
+
+const stats = computed(() => {
+  const raw =
+    mode.value === "markdown"
+      ? markdownSource.value
+      : (editor.value?.getText() ?? model.value.replace(/<[^>]+>/g, " "))
+  const trimmed = raw.trim()
+  const words = trimmed ? trimmed.split(/\s+/).length : 0
+  return { words, chars: trimmed.length }
+})
+
+const handleModeChange = (next: string) => {
+  if (next !== "rich" && next !== "markdown" && next !== "preview") return
+  if (mode.value === "markdown" && next !== "markdown") {
+    const html = markdownToHtml(markdownSource.value)
+    model.value = html
+    editor.value?.commands.setContent(html, { emitUpdate: false })
+  } else if (next === "markdown") {
+    markdownSource.value = htmlToMarkdown(model.value)
+  }
+  bubblePos.value = null
+  slashState.value = null
+  mode.value = next
+}
+
+const handleMarkdownInput = (value: string) => {
+  markdownSource.value = value
+  model.value = markdownToHtml(value)
+}
+
+const handleApplyInsert = () => {
+  const url = insertUrl.value.trim()
+  if (!url) return
+  if (activeInsertBar.value === "link") {
+    editor.value?.chain().focus().extendMarkRange("link").setLink({ href: url }).run()
+  } else if (activeInsertBar.value === "image") {
+    editor.value
+      ?.chain()
+      .focus()
+      .insertContent({ type: "image", attrs: { src: url, alt: insertAlt.value.trim() } })
+      .run()
+  }
+  activeInsertBar.value = null
+  insertUrl.value = ""
+  insertAlt.value = ""
+}
+
+const handleCancelInsert = () => {
+  activeInsertBar.value = null
+}
+
+const actions = [
+  {
+    key: "bold",
+    label: "Bold",
+    icon: Bold,
+    active: () => editor.value?.isActive("bold") ?? false,
+    run: () => editor.value?.chain().focus().toggleBold().run()
+  },
+  {
+    key: "italic",
+    label: "Italic",
+    icon: Italic,
+    active: () => editor.value?.isActive("italic") ?? false,
+    run: () => editor.value?.chain().focus().toggleItalic().run()
+  },
+  {
+    key: "underline",
+    label: "Underline",
+    icon: Underline,
+    active: () => editor.value?.isActive("underline") ?? false,
+    run: () => editor.value?.chain().focus().toggleUnderline().run()
+  },
+  {
+    key: "strike",
+    label: "Strikethrough",
+    icon: Strikethrough,
+    active: () => editor.value?.isActive("strike") ?? false,
+    run: () => editor.value?.chain().focus().toggleStrike().run()
+  },
+  {
+    key: "h2",
+    label: "Heading 2",
+    icon: Heading2,
+    active: () => editor.value?.isActive("heading", { level: 2 }) ?? false,
+    run: () => editor.value?.chain().focus().toggleHeading({ level: 2 }).run()
+  },
+  {
+    key: "bulletList",
+    label: "Bullet list",
+    icon: List,
+    active: () => editor.value?.isActive("bulletList") ?? false,
+    run: () => editor.value?.chain().focus().toggleBulletList().run()
+  },
+  {
+    key: "orderedList",
+    label: "Ordered list",
+    icon: ListOrdered,
+    active: () => editor.value?.isActive("orderedList") ?? false,
+    run: () => editor.value?.chain().focus().toggleOrderedList().run()
+  },
+  {
+    key: "taskList",
+    label: "Task list",
+    icon: CheckSquare,
+    active: () => editor.value?.isActive("taskList") ?? false,
+    run: insertTaskList
+  },
+  {
+    key: "blockquote",
+    label: "Blockquote",
+    icon: Quote,
+    active: () => editor.value?.isActive("blockquote") ?? false,
+    run: () => editor.value?.chain().focus().toggleBlockquote().run()
+  },
+  {
+    key: "callout",
+    label: "Callout",
+    icon: Info,
+    active: () => editor.value?.isActive("callout") ?? false,
+    run: insertCallout
+  },
+  {
+    key: "code",
+    label: "Inline code",
+    icon: Code,
+    active: () => editor.value?.isActive("code") ?? false,
+    run: () => editor.value?.chain().focus().toggleCode().run()
+  },
+  {
+    key: "link",
+    label: "Insert link",
+    icon: Link2,
+    active: () => editor.value?.isActive("link") ?? false,
+    run: () => openInsertBar("link")
+  },
+  {
+    key: "image",
+    label: "Insert image",
+    icon: ImageIcon,
+    active: () => false,
+    run: () => openInsertBar("image")
+  },
+  {
+    key: "table",
+    label: "Insert table",
+    icon: Table2,
+    active: () => editor.value?.isActive("simpleTable") ?? false,
+    run: insertTable
+  }
+]
+
+watch(model, (value) => {
+  if (!editor.value) return
+  if (editor.value.getHTML() !== value) {
+    editor.value.commands.setContent(value, { emitUpdate: false })
+  }
+})
+
+watch(
+  () => props.editable,
+  (editable) => {
+    editor.value?.setEditable(editable)
+  }
+)
+
+onMounted(() => {
+  if (typeof window === "undefined") return
+  window.addEventListener("scroll", handleViewportChange, true)
+  window.addEventListener("resize", handleViewportChange)
+})
+
+onBeforeUnmount(() => {
+  if (typeof window !== "undefined") {
+    window.removeEventListener("scroll", handleViewportChange, true)
+    window.removeEventListener("resize", handleViewportChange)
+  }
+  editor.value?.destroy()
+})
+</script>
+
+<template>
+  <div
+    class="border-border-200 bg-surface w-full min-w-0 overflow-hidden rounded-(--ui-card-radius) border"
+  >
+    <div
+      v-if="props.showModeSwitch"
+      class="border-border-100 bg-surface-50/70 flex items-center justify-between gap-2 border-b px-2.5 py-1.5"
+    >
+      <tact-tab-strip
+        size="sm"
+        :model-value="mode"
+        :options="MODE_OPTIONS"
+        @update:model-value="handleModeChange"
+      />
+      <span
+        v-if="props.showWordCount"
+        class="text-fg-500 hidden text-[11px] tabular-nums sm:inline"
+      >
+        {{ stats.words }} words
+      </span>
+    </div>
+
+    <div
+      v-if="props.editable && editor && mode === 'rich'"
+      role="toolbar"
+      aria-label="Formatting"
+      class="border-border-200 bg-surface-50 flex flex-wrap items-center gap-0.5 border-b px-2 py-1.5"
+    >
+      <tact-button
+        v-for="action in actions"
+        :key="action.key"
+        size="xs"
+        :icon="action.icon"
+        :aria-label="action.label"
+        :title="action.label"
+        :aria-pressed="action.active()"
+        :color="action.active() ? 'primary' : 'neutral'"
+        :variant="action.active() ? 'soft' : 'ghost'"
+        @click="action.run"
+      />
+      <span
+        class="bg-border-200 mx-1 h-4 w-px"
+        aria-hidden="true"
+      />
+      <tact-button
+        size="xs"
+        color="neutral"
+        variant="ghost"
+        :icon="Undo2"
+        aria-label="Undo"
+        title="Undo"
+        :disabled="!editor.can().undo()"
+        @click="editor.chain().focus().undo().run()"
+      />
+      <tact-button
+        size="xs"
+        color="neutral"
+        variant="ghost"
+        :icon="Redo2"
+        aria-label="Redo"
+        title="Redo"
+        :disabled="!editor.can().redo()"
+        @click="editor.chain().focus().redo().run()"
+      />
+    </div>
+
+    <form
+      v-if="activeInsertBar"
+      class="border-border-200 bg-surface-50/70 flex flex-wrap items-center gap-2 border-b px-3 py-2"
+      @submit.prevent="handleApplyInsert"
+    >
+      <tact-input
+        v-model="insertUrl"
+        size="sm"
+        class="min-w-44 flex-1"
+        :placeholder="activeInsertBar === 'link' ? 'https://example.com' : 'Image URL'"
+      />
+      <tact-input
+        v-if="activeInsertBar === 'image'"
+        v-model="insertAlt"
+        size="sm"
+        class="w-36"
+        placeholder="Alt text"
+      />
+      <tact-button
+        type="submit"
+        size="xs"
+      >
+        Apply
+      </tact-button>
+      <tact-button
+        type="button"
+        size="xs"
+        color="neutral"
+        variant="ghost"
+        @click="handleCancelInsert"
+      >
+        Cancel
+      </tact-button>
+    </form>
+
+    <div
+      ref="surfaceRef"
+      class="tact-editor-prose relative p-4 text-sm text-fg"
+      :style="{ minHeight: props.minHeight }"
+    >
+      <teleport :to="portalTarget || 'body'">
+        <editor-bubble-menu
+          v-if="bubblePos && editor && mode === 'rich'"
+          :editor="editor"
+          :x="bubblePos.x"
+          :y="bubblePos.y"
+          @open-link="() => openInsertBar('link')"
+        />
+
+        <editor-slash-menu
+          v-if="slashState && mode === 'rich'"
+          :items="filteredSlash"
+          :active-index="slashIndex"
+          :x="slashState.x"
+          :y="slashState.y"
+          :placement="slashState.placement"
+          @select="runSlashItem"
+        />
+      </teleport>
+
+      <editor-content
+        v-if="mode === 'rich'"
+        :editor="editor"
+      />
+
+      <tact-textarea
+        v-else-if="mode === 'markdown'"
+        :model-value="markdownSource"
+        :rows="8"
+        placeholder="Write Markdown..."
+        @update:model-value="handleMarkdownInput"
+      />
+
+      <div
+        v-else
+        class="tact-editor-prose"
+        v-html="model"
+      />
+    </div>
+
+    <div
+      v-if="props.showWordCount"
+      class="border-border-100 bg-surface-50/60 text-fg-500 flex items-center justify-between gap-2 border-t px-3 py-1.5 text-[11px]"
+    >
+      <span>
+        {{ mode === "rich" ? "Type / for commands · Select text for bubble menu" : mode }}
+      </span>
+      <span class="tabular-nums">{{ stats.words }} words · {{ stats.chars }} chars</span>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.tact-editor-prose :deep(h2) {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 0.5rem;
+  color: var(--ui-fg-900);
+}
+.tact-editor-prose :deep(h3) {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-bottom: 0.4rem;
+  color: var(--ui-fg-900);
+}
+.tact-editor-prose :deep(p) {
+  margin-bottom: 0.5rem;
+  line-height: 1.6;
+}
+.tact-editor-prose :deep(ul),
+.tact-editor-prose :deep(ol) {
+  padding-inline-start: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+.tact-editor-prose :deep(ul) {
+  list-style-type: disc;
+}
+.tact-editor-prose :deep(ol) {
+  list-style-type: decimal;
+}
+.tact-editor-prose :deep(ul[data-type="taskList"]) {
+  list-style: none;
+  padding-inline-start: 0;
+}
+.tact-editor-prose :deep(li[data-type="taskItem"]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+.tact-editor-prose :deep(li[data-type="taskItem"][data-checked="true"] .tact-task-content) {
+  text-decoration: line-through;
+  color: var(--ui-fg-500);
+}
+.tact-editor-prose :deep(.tact-task-checkbox input) {
+  margin-top: 0.25rem;
+  accent-color: var(--ui-primary);
+}
+.tact-editor-prose :deep(blockquote) {
+  border-inline-start: 2px solid var(--ui-border-200);
+  padding-inline-start: 0.75rem;
+  color: var(--ui-fg-500);
+  margin: 0.5rem 0;
+}
+.tact-editor-prose :deep(div[data-type="callout"]) {
+  border-inline-start: 3px solid var(--ui-primary);
+  background: color-mix(in srgb, var(--ui-primary-50) 70%, transparent);
+  border-radius: var(--ui-radius-sm);
+  padding: 0.5rem 0.75rem;
+  margin: 0.5rem 0;
+}
+.tact-editor-prose :deep(a) {
+  color: var(--ui-primary);
+  text-decoration: underline;
+}
+.tact-editor-prose :deep(code) {
+  background: var(--ui-surface-100);
+  border-radius: var(--ui-radius-xs);
+  padding: 0.125rem 0.375rem;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.85em;
+}
+.tact-editor-prose :deep(pre) {
+  background: var(--ui-surface-100);
+  border-radius: var(--ui-radius-sm);
+  padding: 0.75rem;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+.tact-editor-prose :deep(pre code) {
+  background: transparent;
+  padding: 0;
+}
+.tact-editor-prose :deep(.tact-editor-image) {
+  max-width: 100%;
+  border-radius: var(--ui-radius-md);
+  margin: 0.5rem 0;
+}
+.tact-editor-prose :deep(.tact-editor-table) {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+  font-size: 0.8125rem;
+}
+.tact-editor-prose :deep(.tact-editor-table th),
+.tact-editor-prose :deep(.tact-editor-table td) {
+  border: 1px solid var(--ui-border-200);
+  padding: 0.375rem 0.625rem;
+  text-align: start;
+}
+.tact-editor-prose :deep(.tact-editor-table th) {
+  background: var(--ui-surface-50);
+  font-weight: 600;
+}
+</style>

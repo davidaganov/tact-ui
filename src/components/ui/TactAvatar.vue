@@ -155,10 +155,10 @@ watch(
       <span
         v-if="isInteractive"
         aria-hidden="true"
-        class="bg-primary/70 absolute inset-0 z-10 flex items-center justify-center rounded-(--ui-avatar-radius) opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+        class="bg-primary absolute inset-0 z-10 flex items-center justify-center rounded-(--ui-avatar-radius) opacity-0 transition-opacity duration-fast group-hover:opacity-100 group-focus-visible:opacity-100"
       >
         <tact-icon
-          class="text-white"
+          class="text-(--ui-primary-on)"
           :icon="hoverIcon"
           :size="props.hoverIconSize"
           :stroke-width="2"
@@ -170,7 +170,7 @@ watch(
       :is="isInteractive ? 'button' : 'div'"
       v-else
       :type="isInteractive ? 'button' : undefined"
-      class="group bg-primary relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-(--ui-avatar-radius) text-xs font-bold text-(--ui-primary-on) transition-colors outline-none"
+      class="group bg-primary relative flex size-(--ui-control-h-sm) shrink-0 items-center justify-center overflow-hidden rounded-(--ui-avatar-radius) text-xs font-bold text-(--ui-primary-on) transition-colors outline-none"
       :class="
         isInteractive &&
         'focus-visible:ring-primary cursor-pointer hover:opacity-90 focus-visible:ring-2 focus-visible:ring-offset-2'
@@ -182,10 +182,10 @@ watch(
       <avatar-root class="flex size-full items-center justify-center">
         <div
           v-if="props.isUploading"
-          class="bg-primary/90 absolute inset-0 z-20 flex items-center justify-center rounded-(--ui-avatar-radius)"
+          class="bg-primary absolute inset-0 z-20 flex items-center justify-center rounded-(--ui-avatar-radius)"
         >
           <tact-icon
-            class="animate-spin text-white"
+            class="animate-spin text-(--ui-primary-on)"
             :icon="Loader2"
             :size="14"
           />
@@ -210,10 +210,10 @@ watch(
       <span
         v-if="isInteractive"
         aria-hidden="true"
-        class="bg-primary/70 absolute inset-0 z-10 flex items-center justify-center rounded-(--ui-avatar-radius) opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+        class="bg-primary absolute inset-0 z-10 flex items-center justify-center rounded-(--ui-avatar-radius) opacity-0 transition-opacity duration-fast group-hover:opacity-100 group-focus-visible:opacity-100"
       >
         <tact-icon
-          class="text-white"
+          class="text-(--ui-primary-on)"
           :icon="hoverIcon"
           :size="14"
           :stroke-width="2"

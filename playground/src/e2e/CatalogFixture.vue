@@ -5,7 +5,7 @@ import ComponentPreview from "../components/ComponentPreview.vue"
 import { choices, initialValues, isOverlay, isViewportIsolated, slotText } from "../samples"
 
 // Every component of the playground with every option of its props, for the contrast check
-defineProps<{ theme: UiTheme; dark: boolean }>()
+const props = defineProps<{ theme: UiTheme; dark: boolean; defaultsOnly?: boolean }>()
 
 const TEXT_PROPS = [
   "confirmText",
@@ -30,13 +30,14 @@ const isUnion = (type: string) =>
 
 const entries = catalog.filter(({ name }) => !isOverlay(name) && !isViewportIsolated(name))
 
-const variants = ({ name, props, ...entry }: Entry) => {
-  const values = initialValues({ name, props, ...entry })
-  const texts = props.filter((field) => TEXT_PROPS.includes(field.name)).map((field) => field.name)
+const variants = ({ name, props: fields, ...entry }: Entry) => {
+  const values = initialValues({ name, props: fields, ...entry })
+  if (props.defaultsOnly) return [values]
+  const texts = fields.filter((field) => TEXT_PROPS.includes(field.name)).map((field) => field.name)
   return [
     values,
     { ...Object.fromEntries(texts.map((text) => [text, "Example"])), ...values },
-    ...props
+    ...fields
       .filter(({ type }) => isUnion(type))
       .flatMap((field) => choices(field).map((choice) => ({ ...values, [field.name]: choice })))
   ]

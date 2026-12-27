@@ -95,4 +95,14 @@ describe("TactPhoneInput.vue", () => {
     expect(document.body.textContent).not.toContain("+90 (Turkey)")
     wrapper.unmount()
   })
+
+  it("defaults dial code to the first available option when code is not provided", () => {
+    const wrapper = mount(TactPhoneInput, {
+      props: { options }
+    })
+
+    expect(wrapper.find("button").text()).toContain("+90")
+    expect(wrapper.emitted("update:code")?.[0]).toEqual([options[0]])
+    wrapper.unmount()
+  })
 })

@@ -10,7 +10,9 @@ const props = defineProps<{
 </script>
 
 <template>
-  <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
+  <div
+    class="flex min-w-0 flex-col items-center justify-center px-(--ui-card-padding) py-16 text-center wrap-anywhere"
+  >
     <div
       v-if="props.icon"
       class="bg-surface-300 text-fg-500 mb-4 flex size-12 items-center justify-center rounded-xl"

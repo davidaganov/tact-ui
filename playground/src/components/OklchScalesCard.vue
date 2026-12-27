@@ -5,7 +5,6 @@ import {
   colorScale,
   colorSteps,
   semanticColors,
-  TactCard,
   TactScrollBlock,
   type UiTheme,
   useToast
@@ -50,7 +49,7 @@ const copy = async (value: string) => {
 </script>
 
 <template>
-  <tact-card class="space-y-4">
+  <div class="space-y-4">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
       <h2 class="text-h5 text-fg-900 font-semibold">{{ t.themes.stage.oklchScales }}</h2>
       <p class="text-fg-500 text-xs">{{ t.themes.stage.oklchHint }}</p>
@@ -91,5 +90,5 @@ const copy = async (value: string) => {
         </div>
       </div>
     </tact-scroll-block>
-  </tact-card>
+  </div>
 </template>

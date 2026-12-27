@@ -12,6 +12,7 @@ const open = defineModel<boolean>({ default: false })
 
 const props = withDefaults(
   defineProps<{
+    critical?: boolean
     title: string
     subtitle?: string
     confirmText?: string
@@ -43,7 +44,9 @@ const { messages } = useUiKitConfig()
 const confirmLabel = computed(() => props.confirmText ?? messages.value.common.confirm)
 const cancelLabel = computed(() => props.cancelText ?? messages.value.common.cancel)
 const iconBadgeClass = computed(() =>
-  props.confirmColor === "danger" ? "bg-danger-light text-danger" : "bg-primary-50 text-primary-500"
+  props.confirmColor === "danger"
+    ? "bg-danger-light text-danger-ink"
+    : "bg-primary-50 text-primary-500"
 )
 
 const handleConfirm = () => {
@@ -55,11 +58,12 @@ const handleConfirm = () => {
 <template>
   <tact-dialog
     v-model="open"
+    :critical="props.critical"
     :max-width="props.maxWidth"
   >
     <div class="flex flex-col items-center text-center">
       <div
-        class="mb-4 flex size-12 items-center justify-center rounded-full"
+        class="mb-4 flex size-12 items-center justify-center rounded-xl"
         :class="iconBadgeClass"
       >
         <tact-icon
@@ -95,6 +99,7 @@ const handleConfirm = () => {
       <div class="mt-6 flex w-full flex-col-reverse gap-2.5 sm:flex-row sm:justify-center">
         <dialog-close as-child>
           <tact-button
+            data-ui-cancel
             variant="outline"
             size="md"
             class="w-full shrink-0 sm:w-auto sm:min-w-40"

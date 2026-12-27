@@ -59,7 +59,7 @@ useSpotlight(root, spotlight)
     :style="customTone"
     :class="
       cn(
-        'shrink-0 overflow-hidden rounded-(--ui-card-radius)',
+        'min-w-0 max-w-full shrink-0 overflow-hidden rounded-(--ui-card-radius)',
         toneClass,
         variant ? variants[variant] : 'ui-panel',
         padded && 'p-(--ui-card-padding) sm:p-(--ui-card-padding-wide)',

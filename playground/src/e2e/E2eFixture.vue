@@ -8,11 +8,14 @@ import {
   resolveUiTheme,
   type SortValue,
   TactAlert,
+  TactAutocomplete,
   TactButton,
   TactCollapse,
   TactColorPicker,
   TactConfirmDialog,
+  TactDataTable,
   TactDatePicker,
+  TactDateRangeField,
   TactDateRangePicker,
   TactDialog,
   TactDrawer,
@@ -20,6 +23,7 @@ import {
   TactFilterMenu,
   TactImagesPanel,
   TactInput,
+  TactMonthRangePicker,
   TactPhoneInput,
   TactPillGroup,
   TactPinInput,
@@ -41,6 +45,7 @@ import {
   uiPresets,
   useToast
 } from "../../../src"
+import { en, ru } from "../../../src/locales"
 import PlaygroundCommandPalette from "../components/PlaygroundCommandPalette.vue"
 
 const CatalogFixture = defineAsyncComponent(() => import("./CatalogFixture.vue"))
@@ -83,6 +88,10 @@ const pictures = ["a", "b"].map((name) => ({ name: `${name}.svg`, url: picture }
 
 const open = ref(scenario !== "page")
 const selected = ref("v1")
+const selectedValues = ref<string[]>([])
+const manyOptions = computed(() =>
+  Array.from({ length: 10000 }, (_, index) => ({ label: "Record " + index, value: String(index) }))
+)
 const text = ref("")
 const color = ref("#7251b5")
 const date = ref("2026-08-12")
@@ -96,6 +105,40 @@ const scrollBlock = ref<InstanceType<typeof TactScrollBlock> | null>(null)
 const events = ref<string[]>([])
 const nestedDrawer = ref(false)
 const nestedDialog = ref(false)
+const reportLocale = ref<"en" | "ru">("en")
+const reportLocaleObj = computed(() => (reportLocale.value === "ru" ? ru : en))
+const reportPeriod = ref<{ start: string; end: string }>({ start: "2025-12", end: "2026-02" })
+const reportDates = ref<{ start: string; end: string }>({ start: "2026-02-10", end: "2026-01-15" })
+const autocompleteValue = ref("")
+const autocompleteQuery = ref("")
+const mobileDrawerOpen = ref(false)
+const mobileDrawerHeight = ref<"half" | "tall">("half")
+const virtualTotal = ref(10000)
+const virtualHeight = ref("12rem")
+const benchCase = ref<string | null>(null)
+const benchRows = Array.from({ length: 100 }, (_, i) => ({
+  id: String(i),
+  name: `Project ${i + 1}`,
+  owner: `Owner ${(i % 8) + 1}`,
+  status: i % 2 === 0 ? "Active" : "Paused"
+}))
+const benchColumns = [
+  { key: "name", label: "Project" },
+  { key: "owner", label: "Owner" },
+  { key: "status", label: "Status" }
+]
+const benchManyOptions = Array.from({ length: 5000 }, (_, i) => ({
+  value: String(i),
+  label: `Option ${i + 1}`
+}))
+
+if (typeof window !== "undefined") {
+  ;(window as Window & { __tactBench?: { setCase: (name: string | null) => void } }).__tactBench = {
+    setCase: (name: string | null) => {
+      benchCase.value = name
+    }
+  }
+}
 
 const liveError = computed(() =>
   text.value && text.value.length < 5 ? "Enter at least 5 characters" : ""
@@ -107,6 +150,9 @@ const report = (event: string) => {
 }
 
 const toast = useToast()
+const showTimedToast = () => {
+  toast.success("Report exported", { timeout: 900, showProgress: true })
+}
 onMounted(() => {
   if (scenario !== "toasts") return
   toast.success("Saved", { timeout: 0 })
@@ -120,6 +166,7 @@ onMounted(() => {
   <tact-provider
     :preset="preset"
     :scheme="scheme"
+    :locale="scenario === 'report-filters' ? reportLocaleObj : undefined"
   >
     <main class="bg-background text-fg min-h-screen p-6">
       <output data-testid="events">{{ events.join(",") }}</output>
@@ -299,9 +346,10 @@ onMounted(() => {
       />
 
       <catalog-fixture
-        v-else-if="scenario === 'catalog'"
+        v-else-if="scenario === 'catalog' || scenario === 'catalog-width'"
         :theme="resolveUiTheme({ preset })"
         :dark="scheme === 'dark'"
+        :defaults-only="scenario === 'catalog-width'"
       />
 
       <div
@@ -446,6 +494,199 @@ onMounted(() => {
       >
         <tact-input label="Name" />
       </tact-drawer>
+
+      <div
+        v-else-if="scenario === 'virtual-scroll'"
+        class="space-y-3"
+      >
+        <div class="flex gap-2">
+          <tact-button @click="virtualTotal = virtualTotal === 10000 ? 12 : 10000">
+            Toggle filter
+          </tact-button>
+          <tact-button @click="virtualHeight = virtualHeight === '12rem' ? '24rem' : '12rem'">
+            Toggle height
+          </tact-button>
+        </div>
+        <tact-scroll-block
+          :height="virtualHeight"
+          :virtual-count="virtualTotal"
+        >
+          <template #row="{ index }">
+            <p class="text-sm text-fg">Record {{ index + 1 }}</p>
+          </template>
+        </tact-scroll-block>
+      </div>
+      <div
+        v-else-if="scenario === 'report-filters'"
+        class="max-w-lg space-y-4"
+      >
+        <div class="flex gap-2">
+          <tact-button @click="reportLocale = reportLocale === 'en' ? 'ru' : 'en'">
+            Switch locale
+          </tact-button>
+          <tact-button @click="reportPeriod = { start: '2025-12', end: '' }">
+            Partial range
+          </tact-button>
+        </div>
+        <tact-month-range-picker v-model:period="reportPeriod" />
+        <output data-testid="report-period">
+          {{ reportPeriod.start }}..{{ reportPeriod.end }}
+        </output>
+        <tact-date-range-field
+          v-model="reportDates"
+          label="Report dates"
+          start-label="From"
+          end-label="To"
+          order-error="Start date must be before end date"
+        />
+      </div>
+      <div
+        v-else-if="scenario === 'autocomplete'"
+        class="max-w-sm space-y-3"
+      >
+        <tact-autocomplete
+          v-model="autocompleteValue"
+          v-model:query="autocompleteQuery"
+          label="City"
+          :suggestions="['Berlin', 'Madrid', 'Tokyo']"
+        />
+        <output data-testid="autocomplete-value">{{ autocompleteValue }}</output>
+      </div>
+      <div
+        v-else-if="scenario === 'mobile-drawer'"
+        class="space-y-3"
+      >
+        <div class="flex gap-2">
+          <tact-button
+            @click="
+              () => {
+                mobileDrawerHeight = 'half'
+                mobileDrawerOpen = true
+              }
+            "
+          >
+            Open half
+          </tact-button>
+          <tact-button
+            @click="
+              () => {
+                mobileDrawerHeight = 'tall'
+                mobileDrawerOpen = true
+              }
+            "
+          >
+            Open tall
+          </tact-button>
+        </div>
+        <tact-drawer
+          v-model="mobileDrawerOpen"
+          title="Mobile details"
+          :mobile-height="mobileDrawerHeight"
+          data-testid="mobile-drawer"
+        >
+          <div class="space-y-3">
+            <tact-input label="Quick note" />
+            <p
+              v-for="row in 40"
+              :key="row"
+              class="text-sm text-fg"
+            >
+              Drawer line {{ row }}
+            </p>
+          </div>
+          <template #footer>
+            <tact-button @click="mobileDrawerOpen = false">Done</tact-button>
+          </template>
+        </tact-drawer>
+      </div>
+      <div
+        v-else-if="scenario === 'toast-focus'"
+        class="space-y-3"
+      >
+        <tact-button @click="showTimedToast">Show toast</tact-button>
+        <tact-toast-container />
+      </div>
+      <div
+        v-else-if="scenario === 'bench'"
+        data-testid="bench-root"
+      >
+        <div
+          v-if="benchCase === 'buttons-100'"
+          class="flex flex-wrap gap-1"
+        >
+          <tact-button
+            v-for="i in 100"
+            :key="i"
+            size="sm"
+          >
+            Action {{ i }}
+          </tact-button>
+        </div>
+        <div
+          v-else-if="benchCase === 'inputs-50'"
+          class="grid grid-cols-2 gap-2"
+        >
+          <tact-input
+            v-for="i in 50"
+            :key="i"
+            :label="`Field ${i}`"
+            placeholder="Value"
+          />
+        </div>
+        <div
+          v-else-if="benchCase === 'selects-30'"
+          class="grid grid-cols-3 gap-2"
+        >
+          <tact-select
+            v-for="i in 30"
+            :key="i"
+            :label="`Select ${i}`"
+            :options="options"
+          />
+        </div>
+        <tact-data-table
+          v-else-if="benchCase === 'datatable-100'"
+          :rows="benchRows"
+          :columns="benchColumns"
+        />
+        <tact-scroll-block
+          v-else-if="benchCase === 'virtual-scroll-5000'"
+          height="16rem"
+          :virtual-count="5000"
+        >
+          <template #row="{ index }">
+            <p class="text-fg text-sm">Row {{ index + 1 }}</p>
+          </template>
+        </tact-scroll-block>
+        <tact-search-select
+          v-else-if="benchCase === 'search-select-5000'"
+          label="Records"
+          :options="benchManyOptions"
+        />
+      </div>
+      <template v-else-if="scenario === 'many-options'">
+        <tact-search-select
+          v-model:selected-values="selectedValues"
+          label="Records"
+          :options="manyOptions"
+        />
+        <output data-testid="selected-values">{{ selectedValues.join(",") }}</output>
+      </template>
+      <template v-else-if="scenario === 'critical'">
+        <tact-drawer
+          v-model="open"
+          title="Project"
+        >
+          <tact-button @click="nestedDialog = true">Delete</tact-button>
+        </tact-drawer>
+        <tact-confirm-dialog
+          v-model="nestedDialog"
+          critical
+          title="Delete the project?"
+          subtitle="This cannot be undone."
+          cancel-text="Cancel"
+        />
+      </template>
 
       <template v-else-if="scenario === 'nested'">
         <!-- Declared before the dialog that opens them: the order in the document must not matter -->

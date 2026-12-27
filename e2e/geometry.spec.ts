@@ -5,7 +5,6 @@ const PRESETS = [
   "minimal",
   "soft",
   "glass",
-  "paper",
   "studio",
   "terminal",
   "bold",
@@ -32,7 +31,7 @@ const assertGeometry = async (page: Page, contextLabel: string) => {
 
     const headerActionHeights: number[] = []
     const mainH1 = document.querySelector("main h1")
-    const headerBar = mainH1?.closest(".border-b")
+    const headerBar = document.querySelector(".studio-actions") ?? mainH1?.closest(".border-b")
     if (headerBar) {
       for (const btn of headerBar.querySelectorAll<HTMLElement>("button")) {
         const h = Math.round(btn.getBoundingClientRect().height)
@@ -64,35 +63,62 @@ test.describe("Playground real-browser geometry & layout audit (all presets × m
     const pageErrors: string[] = []
     page.on("pageerror", (err) => pageErrors.push(err.message))
 
-    await page.goto("/#/themes", { waitUntil: "networkidle" })
-    await page.waitForSelector('[role="tablist"]')
-
-    const applyToSiteBtn = page
-      .locator("main")
-      .getByRole("button", { name: /^Apply$|^Применить$/i })
-      .first()
-    const themeToggleBtn = page
-      .locator("header")
-      .getByRole("button", { name: /Dark theme|Light theme|Тёмная тема|Светлая тема/i })
-    const mobileToggleBtn = page
-      .locator('main button[aria-label*="Mobile"], main button[aria-label*="Мобильный"]')
-      .first()
+    await page.goto("/#/themes")
+    const studio = page.getByTestId("theme-studio")
+    const frame = studio.getByTestId("studio-preview").locator("iframe").contentFrame()
+    const scene = frame.locator("main[data-studio-scene]")
+    await expect(studio).toBeVisible()
+    await expect(scene.getByText("Monthly revenue")).toBeVisible()
+    const site = page.locator("header").first()
+    const themeToggle = site.getByRole("button", { name: /Dark theme|Light theme/ })
+    const mobileToggle = studio.getByTestId("studio-viewport")
+    const readPrimary = (locator: typeof scene) =>
+      locator.evaluate((el) => getComputedStyle(el).getPropertyValue("--ui-primary").trim())
+    const assertFrameFits = async (label: string, mobile: boolean) => {
+      const metrics = await scene.evaluate((el) => {
+        const doc = el.ownerDocument.documentElement
+        return { width: doc.clientWidth, overflow: doc.scrollWidth - doc.clientWidth }
+      })
+      expect(metrics.overflow, label + ": iframe horizontal overflow").toBeLessThanOrEqual(1)
+      if (mobile) expect(metrics.width, label + ": real phone width").toBeLessThanOrEqual(390)
+      else expect(metrics.width, label + ": real desktop width").toBeGreaterThan(600)
+    }
 
     for (const preset of PRESETS) {
-      const presetBtn = page.locator("button", { hasText: new RegExp(`^${preset}$`, "i") }).first()
-      await presetBtn.click()
-      await applyToSiteBtn.click()
+      const presetPicker = studio.getByTestId("studio-preset-select")
+      await presetPicker.click()
+      await page.getByTestId("studio-preset-" + preset).click()
+      await expect(presetPicker).toContainText(new RegExp(preset, "i"))
+      await studio.getByRole("button", { name: "More", exact: true }).click()
+      await page.getByRole("menuitem", { name: "Apply to site", exact: true }).click()
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => JSON.parse(localStorage.getItem("tact-ui:site-theme:v1") ?? "{}").preset
+          )
+        )
+        .toBe(preset)
+      const previewPrimary = await readPrimary(scene)
+      expect(previewPrimary).not.toBe("")
+      await expect.poll(() => readPrimary(site)).toBe(previewPrimary)
 
-      await assertGeometry(page, `${preset} / desktop / light`)
+      await assertGeometry(page, preset + " / desktop / light")
+      await assertFrameFits(preset + " / desktop / light", false)
 
-      await themeToggleBtn.click()
-      await assertGeometry(page, `${preset} / desktop / dark`)
+      await themeToggle.click()
+      await studio.getByTestId("studio-dark").click()
+      await expect(scene).toHaveAttribute("data-preview-scheme", "dark")
+      await assertGeometry(page, preset + " / desktop / dark")
+      await assertFrameFits(preset + " / desktop / dark", false)
 
-      await mobileToggleBtn.click()
-      await assertGeometry(page, `${preset} / mobile / dark`)
+      await mobileToggle.click()
+      await assertGeometry(page, preset + " / mobile / dark")
+      await assertFrameFits(preset + " / mobile / dark", true)
 
-      await mobileToggleBtn.click()
-      await themeToggleBtn.click()
+      await mobileToggle.click()
+      await studio.getByTestId("studio-light").click()
+      await expect(scene).toHaveAttribute("data-preview-scheme", "light")
+      await themeToggle.click()
     }
 
     expect(pageErrors).toEqual([])
@@ -183,11 +209,15 @@ test("Playground fits a 375px viewport and keeps controls usable", async ({ page
 
 test("dashboard preview has readable text in both color schemes", async ({ page }) => {
   await page.goto("/#/themes")
-  const preview = page.locator("main [class*='@container/sample']").first()
+  const iframe = page.getByTestId("studio-preview").locator("iframe")
+  const preview = iframe.contentFrame().locator("main[data-studio-scene]")
   await expect(preview).toBeVisible()
-  await page.addScriptTag({ content: axe.source })
+  const frame = await (await iframe.elementHandle())!.contentFrame()
+  expect(frame).not.toBeNull()
+  await frame!.addScriptTag({ content: axe.source })
   for (const scheme of ["light", "dark"]) {
-    await expect(preview.locator("..")).toHaveAttribute("data-theme", scheme)
+    await page.getByTestId("studio-" + scheme).click()
+    await expect(preview).toHaveAttribute("data-preview-scheme", scheme)
     const violations = await preview.evaluate(async (element) => {
       const engine = (window as Window & { axe: typeof axe }).axe
       const result = await engine.run(element, { runOnly: ["color-contrast"] })
@@ -196,29 +226,27 @@ test("dashboard preview has readable text in both color schemes", async ({ page 
       )
     })
     expect(violations, scheme).toEqual([])
-    if (scheme === "light") await page.locator("header button").last().click()
   }
 })
 
 test("invalid imports leave the current theme usable", async ({ page }) => {
   await page.goto("/#/themes")
-  const file = page.locator('input[type="file"]').first()
+  const file = page.getByTestId("studio-import")
   const upload = (theme: Record<string, unknown>) =>
     file.setInputFiles({
       name: "theme.json",
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(theme))
     })
-  await expect(page.getByRole("button", { name: "soft", exact: true })).toBeVisible()
-  await upload({ preset: "paper", accent: "#9345a2", density: "typo" })
-  await expect(page.getByText("Invalid JSON or ui.config.ts file")).toBeVisible()
-  await expect(page.getByRole("button", { name: "soft", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true"
-  )
-  await upload({ preset: "paper", accent: "#9345a2", density: "compact" })
-  await expect(page.getByRole("button", { name: "paper", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true"
-  )
+  const preset = page.getByTestId("studio-preset-select")
+  const accent = page.getByTestId("studio-accent")
+  await expect(preset).toContainText(/soft/i)
+  const previousAccent = await accent.inputValue()
+  await upload({ preset: "studio", accent: "#9345a2", density: "typo" })
+  await expect(page.getByText("Invalid or unsupported theme file")).toBeVisible()
+  await expect(preset).toContainText(/soft/i)
+  await expect(accent).toHaveValue(previousAccent)
+  await upload({ preset: "studio", accent: "#9345a2", density: "compact" })
+  await expect(preset).toContainText(/studio/i)
+  await expect(accent).toHaveValue("#9345a2")
 })

@@ -10,7 +10,18 @@ export interface UseThemeOptions {
 }
 
 export type UiPreset =
-  "minimal" | "soft" | "glass" | "bold" | "paper" | "studio" | "terminal" | "native"
+  | "minimal"
+  | "soft"
+  | "glass"
+  | "bold"
+  | "studio"
+  | "terminal"
+  | "native"
+  | "luxury"
+  | "cockpit"
+  | "win95"
+  | "web3"
+  | "neuroslop"
 export type UiDensity = "compact" | "normal" | "comfortable"
 export type UiRadius = "none" | "sm" | "md" | "lg" | "xl" | "full"
 export type UiNeutral = "gray" | "zinc" | "slate" | "stone" | "sand" | "midnight"

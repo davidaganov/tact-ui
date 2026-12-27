@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --bg: var(--figma-color-bg, #2c2c2c);
+        --bg-2: var(--figma-color-bg-secondary, #383838);
+        --bg-hover: var(--figma-color-bg-hover, #444444);
+        --brand: var(--figma-color-bg-brand, #0d99ff);
+        --brand-hover: var(--figma-color-bg-brand-hover, #007be5);
+        --on-brand: var(--figma-color-text-onbrand, #ffffff);
+        --fg: var(--figma-color-text, #ffffff);
+        --fg-2: var(--figma-color-text-secondary, #b3b3b3);
+        --fg-3: var(--figma-color-text-tertiary, #808080);
+        --border: var(--figma-color-border, #444444);
+        --border-strong: var(--figma-color-border-strong, #666666);
+        --danger: var(--figma-color-text-danger, #f24822);
+        --danger-bg: var(--figma-color-bg-danger-tertiary, rgba(242, 72, 34, 0.14));
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--fg);
+        font: 12px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+
+      .app {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 14px 16px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .brand-icon {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        display: grid;
+        place-items: center;
+        color: var(--fg);
+        flex: none;
+      }
+
+      .brand-title {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .brand-sub {
+        font-size: 11px;
+        color: var(--fg-2);
+      }
+
+      .body {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px 16px;
+        overflow-y: auto;
+      }
+
+      .segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 8px;
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+      }
+
+      .seg-btn {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--fg-2);
+        font: inherit;
+        font-size: 11.5px;
+        font-weight: 500;
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 120ms ease, color 120ms ease;
+      }
+
+      .seg-btn:hover {
+        color: var(--fg);
+      }
+
+      .seg-btn[aria-pressed="true"] {
+        background: var(--bg);
+        color: var(--fg);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+      }
+
+      .hint {
+        margin: 0;
+        font-size: 11.5px;
+        color: var(--fg-2);
+        line-height: 1.45;
+      }
+
+      .dropzone {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 20px 16px;
+        border-radius: 10px;
+        border: 1.5px dashed var(--border-strong);
+        background: var(--bg-2);
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 140ms ease, background 140ms ease;
+      }
+
+      .dropzone:hover,
+      .dropzone.drag {
+        border-color: var(--brand);
+        background: color-mix(in srgb, var(--brand) 9%, var(--bg-2));
+      }
+
+      .drop-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        display: grid;
+        place-items: center;
+        color: var(--fg-2);
+      }
+
+      .drop-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--fg);
+      }
+
+      .drop-sub {
+        font-size: 11px;
+        color: var(--fg-2);
+      }
+
+      .drop-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 2px;
+      }
+
+      .chip-btn {
+        appearance: none;
+        border: 1px solid var(--border-strong);
+        background: var(--bg);
+        color: var(--fg);
+        font: inherit;
+        font-size: 11px;
+        font-weight: 500;
+        padding: 4px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 120ms ease, border-color 120ms ease;
+      }
+
+      .chip-btn:hover {
+        background: var(--bg-hover);
+      }
+
+      .paste-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .paste-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11px;
+        color: var(--fg-2);
+      }
+
+      textarea {
+        width: 100%;
+        height: 76px;
+        resize: none;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg-2);
+        color: var(--fg);
+        padding: 8px 10px;
+        font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        outline: none;
+        transition: border-color 120ms ease;
+      }
+
+      textarea::placeholder {
+        color: var(--fg-3);
+      }
+
+      textarea:focus {
+        border-color: var(--brand);
+      }
+
+      .preview-card {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg-2);
+      }
+
+      .preview-card.visible {
+        display: flex;
+      }
+
+      .preview-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .preview-name {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-transform: capitalize;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 500;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--fg-2);
+        text-transform: none;
+      }
+
+      .icon-btn {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--fg-2);
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+
+      .icon-btn:hover {
+        background: var(--bg-hover);
+        color: var(--fg);
+      }
+
+      .swatches {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .swatch {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        border: 1px solid rgba(128, 128, 128, 0.35);
+      }
+
+      .preview-meta {
+        font-size: 11px;
+        color: var(--fg-2);
+      }
+
+      .status {
+        display: none;
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-size: 11.5px;
+        line-height: 1.4;
+      }
+
+      .status.error {
+        display: block;
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+
+      .status.info {
+        display: block;
+        background: var(--bg-2);
+        color: var(--fg-2);
+      }
+
+      .footer {
+        padding: 12px 16px 14px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .primary {
+        appearance: none;
+        width: 100%;
+        height: 36px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--brand);
+        color: var(--on-brand);
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: background 120ms ease, opacity 120ms ease;
+      }
+
+      .primary:hover:not(:disabled) {
+        background: var(--brand-hover);
+      }
+
+      .primary:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+      }
+
+      .spinner {
+        width: 13px;
+        height: 13px;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 999px;
+        animation: spin 0.65s linear infinite;
+        display: none;
+      }
+
+      .primary.loading .spinner {
+        display: inline-block;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      input[type="file"] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div class="brand">
+          <div
+            class="brand-icon"
+            aria-hidden="true"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <rect
+                x="2.5"
+                y="2.5"
+                width="19"
+                height="19"
+                rx="5"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <rect
+                x="6.5"
+                y="6.5"
+                width="11"
+                height="11"
+                rx="3"
+                stroke="currentColor"
+                stroke-width="1.6"
+                opacity="0.45"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="2.25"
+                fill="currentColor"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">TactUI Kit</div>
+            <div class="brand-sub">Theme Studio → Figma</div>
+          </div>
+        </div>
+      </header>
+
+      <main class="body">
+        <div
+          class="segmented"
+          role="group"
+          aria-label="Action mode"
+        >
+          <button
+            id="mode-generate"
+            class="seg-btn"
+            type="button"
+            aria-pressed="true"
+          >
+            Generate kit
+          </button>
+          <button
+            id="mode-sync"
+            class="seg-btn"
+            type="button"
+            aria-pressed="false"
+          >
+            Update tokens
+          </button>
+        </div>
+
+        <p
+          id="mode-hint"
+          class="hint"
+        >
+          Creates variables, styles, and native Figma components from your Theme Studio export.
+        </p>
+
+        <input
+          id="file-input"
+          type="file"
+          accept=".json,application/json"
+          aria-label="Theme file"
+        />
+
+        <div
+          id="dropzone"
+          class="dropzone"
+          role="button"
+          tabindex="0"
+          aria-label="Choose JSON file"
+        >
+          <div
+            class="drop-icon"
+            aria-hidden="true"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line
+                x1="12"
+                x2="12"
+                y1="3"
+                y2="15"
+              />
+            </svg>
+          </div>
+          <div class="drop-title">Drop tact-figma.json here</div>
+          <div class="drop-sub">or choose a file · Ctrl+V to paste anywhere</div>
+          <div class="drop-actions">
+            <button
+              id="browse-btn"
+              class="chip-btn"
+              type="button"
+            >
+              Choose file
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="preview-card"
+          class="preview-card"
+        >
+          <div class="preview-top">
+            <div class="preview-name">
+              <span id="preview-preset">Theme</span>
+              <span
+                id="preview-mode"
+                class="badge"
+                >Light + Dark</span
+              >
+            </div>
+            <button
+              id="clear-btn"
+              class="icon-btn"
+              type="button"
+              aria-label="Clear configuration"
+              title="Clear"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
+          <div
+            id="preview-swatches"
+            class="swatches"
+          ></div>
+          <div
+            id="preview-meta"
+            class="preview-meta"
+          ></div>
+        </div>
+
+        <div
+          id="paste-wrap"
+          class="paste-wrap"
+        >
+          <div class="paste-label">
+            <span>Or paste configuration JSON</span>
+          </div>
+          <textarea
+            id="paste-area"
+            aria-label="Configuration"
+            placeholder='{"version":2,"preset":"soft",...}'
+          ></textarea>
+        </div>
+
+        <div
+          id="status"
+          class="status"
+          role="status"
+        ></div>
+      </main>
+
+      <footer class="footer">
+        <button
+          id="submit-btn"
+          class="primary"
+          type="button"
+          disabled
+        >
+          <span
+            class="spinner"
+            aria-hidden="true"
+          ></span>
+          <span id="submit-label">Generate kit</span>
+        </button>
+      </footer>
+    </div>
+
+    <script>
+      const fileInput = document.getElementById("file-input")
+      const dropzone = document.getElementById("dropzone")
+      const browseBtn = document.getElementById("browse-btn")
+      const pasteWrap = document.getElementById("paste-wrap")
+      const pasteArea = document.getElementById("paste-area")
+      const previewCard = document.getElementById("preview-card")
+      const previewPreset = document.getElementById("preview-preset")
+      const previewMode = document.getElementById("preview-mode")
+      const previewSwatches = document.getElementById("preview-swatches")
+      const previewMeta = document.getElementById("preview-meta")
+      const clearBtn = document.getElementById("clear-btn")
+      const statusBox = document.getElementById("status")
+      const submitBtn = document.getElementById("submit-btn")
+      const submitLabel = document.getElementById("submit-label")
+      const modeGenerate = document.getElementById("mode-generate")
+      const modeSync = document.getElementById("mode-sync")
+      const modeHint = document.getElementById("mode-hint")
+
+      let parsedKit = null
+      let sourceLabel = ""
+      let updateTokensOnly = false
+      let busy = false
+
+      const toCss = (c) =>
+        `rgba(${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)}, ${c.a})`
+
+      const setStatus = (msg, kind = "") => {
+        statusBox.textContent = msg
+        statusBox.className = "status" + (msg && kind ? " " + kind : "")
+      }
+
+      const syncUi = () => {
+        modeGenerate.setAttribute("aria-pressed", String(!updateTokensOnly))
+        modeSync.setAttribute("aria-pressed", String(updateTokensOnly))
+        modeHint.textContent = updateTokensOnly
+          ? "Select an existing TactUI section in Figma to update its color and number variables in place."
+          : "Creates variables, styles, and native Figma components from your Theme Studio export."
+        submitLabel.textContent = busy
+          ? updateTokensOnly
+            ? "Updating tokens…"
+            : "Generating kit…"
+          : updateTokensOnly
+            ? "Update tokens"
+            : "Generate kit"
+        submitBtn.classList.toggle("loading", busy)
+        submitBtn.disabled = busy || !parsedKit
+      }
+
+      const loadJsonText = (raw, label) => {
+        const trimmed = raw.trim()
+        if (!trimmed) {
+          clearKit()
+          return
+        }
+        if (trimmed.length > 20000000) {
+          parsedKit = null
+          setStatus("File is too large (max 20 MB).", "error")
+          syncUi()
+          return
+        }
+        try {
+          const kit = JSON.parse(trimmed)
+          if (!kit || typeof kit !== "object" || !kit.colors || !kit.preset) {
+            throw Error("Not a valid TactUI configuration JSON.")
+          }
+          parsedKit = kit
+          sourceLabel = label
+          setStatus("")
+          renderPreview(kit)
+        } catch (err) {
+          parsedKit = null
+          previewCard.classList.remove("visible")
+          dropzone.style.display = ""
+          pasteWrap.style.display = ""
+          setStatus(err.message || "Invalid JSON.", "error")
+        }
+        syncUi()
+      }
+
+      const renderPreview = (kit) => {
+        previewPreset.textContent = kit.preset || "TactUI"
+        const mode = kit.plan?.mode || "Both"
+        previewMode.textContent = mode === "Both" ? "Light + Dark" : mode
+        previewSwatches.innerHTML = ""
+        for (const key of ["primary", "secondary", "bg", "surface", "fg"]) {
+          const pair = kit.colors?.[key]
+          if (!pair?.[0]) continue
+          const dot = document.createElement("span")
+          dot.className = "swatch"
+          dot.style.background = toCss(pair[0])
+          dot.title = key
+          previewSwatches.appendChild(dot)
+        }
+        const count = kit.plan?.groups ? Object.keys(kit.plan.groups).length : 0
+        const parts = []
+        if (count) parts.push(`${count} component${count === 1 ? "" : "s"}`)
+        if (kit.fonts?.display) parts.push(kit.fonts.display)
+        if (sourceLabel) parts.push(sourceLabel)
+        previewMeta.textContent = parts.join(" · ")
+        previewCard.classList.add("visible")
+        dropzone.style.display = "none"
+        pasteWrap.style.display = "none"
+      }
+
+      const clearKit = () => {
+        parsedKit = null
+        sourceLabel = ""
+        fileInput.value = ""
+        pasteArea.value = ""
+        previewCard.classList.remove("visible")
+        dropzone.style.display = ""
+        pasteWrap.style.display = ""
+        setStatus("")
+        syncUi()
+      }
+
+      const readFile = async (file) => {
+        if (!file) return
+        const text = await file.text()
+        loadJsonText(text, file.name)
+      }
+
+      modeGenerate.onclick = () => {
+        updateTokensOnly = false
+        syncUi()
+      }
+      modeSync.onclick = () => {
+        updateTokensOnly = true
+        syncUi()
+      }
+
+      browseBtn.onclick = (e) => {
+        e.stopPropagation()
+        fileInput.click()
+      }
+      dropzone.onclick = () => fileInput.click()
+      dropzone.onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          fileInput.click()
+        }
+      }
+
+      fileInput.onchange = () => readFile(fileInput.files[0])
+
+      dropzone.ondragover = (e) => {
+        e.preventDefault()
+        dropzone.classList.add("drag")
+      }
+      dropzone.ondragleave = () => dropzone.classList.remove("drag")
+      dropzone.ondrop = (e) => {
+        e.preventDefault()
+        dropzone.classList.remove("drag")
+        const file = e.dataTransfer?.files?.[0]
+        if (file) readFile(file)
+      }
+
+      pasteArea.oninput = () => loadJsonText(pasteArea.value, "Pasted JSON")
+
+      window.addEventListener("paste", (e) => {
+        if (document.activeElement === pasteArea) return
+        const text = e.clipboardData?.getData("text")
+        if (text && text.trim().startsWith("{")) {
+          e.preventDefault()
+          loadJsonText(text, "Clipboard")
+        }
+      })
+
+      clearBtn.onclick = clearKit
+
+      submitBtn.onclick = () => {
+        if (!parsedKit || busy) return
+        busy = true
+        setStatus("")
+        syncUi()
+        parent.postMessage(
+          { pluginMessage: { ...parsedKit, updateTokens: updateTokensOnly } },
+          "*"
+        )
+      }
+
+      onmessage = (e) => {
+        const msg = e.data?.pluginMessage
+        if (msg) {
+          busy = false
+          setStatus(String(msg), "error")
+          syncUi()
+        }
+      }
+
+      syncUi()
+    </script>
+  </body>
+</html>

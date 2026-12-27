@@ -57,7 +57,7 @@ watch(open, (isOpen) => {
         :collision-padding="8"
         :class="
           cn(
-            'border-border-200 bg-surface text-fg shadow-3 z-(--ui-z-popover) rounded-(--ui-dropdown-radius) border p-2 outline-none',
+            'border-border-200 bg-surface text-fg shadow-3 z-(--ui-z-popover) max-w-(--reka-popover-content-available-width) max-h-(--reka-popover-content-available-height) overflow-auto rounded-(--ui-dropdown-radius) border p-2 outline-none',
             props.width,
             props.contentClass
           )

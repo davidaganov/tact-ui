@@ -262,7 +262,7 @@ defineExpose({ syncFromProps })
     >
       <div class="relative">
         <range-calendar-prev
-          class="text-fg hover:bg-surface-100 absolute top-0 left-0 z-10 inline-flex size-7 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-30"
+          class="text-fg hover:bg-surface-100 absolute top-0 left-0 z-10 inline-flex size-(--ui-control-h-xs) cursor-pointer items-center justify-center rounded-(--ui-button-radius) transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-30"
           :aria-label="messages.common.previous"
           :data-testid="props.testId ? props.testId + '-previous' : undefined"
         >
@@ -273,7 +273,7 @@ defineExpose({ syncFromProps })
         </range-calendar-prev>
 
         <range-calendar-next
-          class="text-fg hover:bg-surface-100 absolute top-0 right-0 z-10 inline-flex size-7 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-30"
+          class="text-fg hover:bg-surface-100 absolute top-0 right-0 z-10 inline-flex size-(--ui-control-h-xs) cursor-pointer items-center justify-center rounded-(--ui-button-radius) transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-30"
           :aria-label="messages.common.next"
           :data-testid="props.testId ? props.testId + '-next' : undefined"
         >
@@ -292,8 +292,10 @@ defineExpose({ syncFromProps })
             :key="month.value.toString()"
             class="min-w-0"
           >
-            <div class="mb-2 flex h-7 items-center justify-center px-7">
-              <span class="text-fg text-sm font-semibold">
+            <div
+              class="mb-2 flex min-h-(--ui-control-h-xs) items-center justify-center px-(--ui-control-h-xs)"
+            >
+              <span class="text-fg text-center text-sm font-semibold wrap-anywhere">
                 {{ formatMonthHeading(month.value, resolvedLocale, timeZone) }}
               </span>
             </div>
@@ -326,12 +328,12 @@ defineExpose({ syncFromProps })
                     <span
                       v-if="day.month !== month.value.month"
                       aria-hidden="true"
-                      class="block size-8.5"
+                      class="block h-(--ui-control-h-sm)"
                     />
                     <range-calendar-cell-trigger
                       v-else
                       v-slot="cell"
-                      class="relative flex h-8.5 w-full items-center justify-center p-0 outline-none focus-visible:z-20"
+                      class="relative flex h-(--ui-control-h-sm) w-full items-center justify-center rounded-(--ui-radius-control) p-0 focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                       :day="day"
                       :month="month.value"
                       :data-today="isToday(day) ? '' : undefined"

@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test"
 import axe from "axe-core"
 
-const PRESETS = ["minimal", "soft", "glass", "paper", "studio", "terminal", "bold", "native"]
+const PRESETS = ["minimal", "soft", "glass", "studio", "terminal", "bold", "native"]
 const POPUPS = [
   "TactSelect",
   "TactSearchSelect",
@@ -62,6 +62,23 @@ test.describe("overlays", () => {
       await expect(popper(page), popup).toBeHidden()
       await expect(page.getByTestId("dialog"), popup).toBeVisible()
     }
+  })
+
+  test("critical confirmation protects against outside clicks and restores drawer focus", async ({
+    page
+  }) => {
+    await openCase(page, "critical")
+    const trigger = page.getByRole("button", { name: "Delete", exact: true })
+    await trigger.click()
+    const panel = page.getByRole("alertdialog")
+    await expect(panel).toHaveAccessibleName("Delete the project?")
+    await expect(panel).toHaveAccessibleDescription("This cannot be undone.")
+    await expect(panel.getByRole("button", { name: "Cancel" })).toBeFocused()
+    await page.mouse.click(10, 10)
+    await expect(panel).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(panel).toBeHidden()
+    await expect(trigger).toBeFocused()
   })
 
   test("a modal opened from another one is above it", async ({ page }) => {

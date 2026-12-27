@@ -71,6 +71,8 @@ export const useUiKitConfig = (): UiKitConfigContext => {
 
   return {
     locale: computed(() => DEFAULT_LOCALE),
+    dir: computed(() => DEFAULT_LOCALE.dir),
+    nonce: computed(() => undefined),
     messages: computed(() => DEFAULT_LOCALE.messages),
     linkComponent: computed(() => "a"),
     resolveMediaUrl: computed(() => undefined),

@@ -13,6 +13,7 @@ import { Primitive } from "reka-ui"
 import { X } from "@lucide/vue"
 import { useAssignedProp } from "../../composables/useAssignedProp"
 import { useFieldError } from "../../composables/useFieldError"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -75,7 +76,8 @@ const generatedId = useId()
 const inputRef = ref<HTMLInputElement | ComponentPublicInstance | null>(null)
 const inputFocused = ref(false)
 
-const resolvedId = computed(() => props.id ?? generatedId)
+const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
+const resolvedId = computed(() => controlId.value ?? generatedId)
 const labelPosition = computed(
   () => props.labelPosition ?? components.value.Input?.labelPosition ?? "above"
 )
@@ -85,7 +87,7 @@ const isFloated = computed(() => floatingLabel.value && (inputFocused.value || h
 const { errorId, errorAttrs } = useFieldError(
   resolvedId,
   () => props.error,
-  () => attrs["aria-describedby"]
+  () => fieldAttrs.value["aria-describedby"]
 )
 const isAssigned = useAssignedProp()
 
@@ -218,7 +220,7 @@ defineExpose({
       >
         <primitive
           ref="inputRef"
-          v-bind="{ ...passthroughAttrs, ...errorAttrs }"
+          v-bind="{ ...passthroughAttrs, ...fieldAttrs, ...errorAttrs }"
           :id="resolvedId"
           :as="props.as"
           :as-child="props.asChild"
@@ -257,7 +259,7 @@ defineExpose({
       <primitive
         v-else
         ref="inputRef"
-        v-bind="{ ...passthroughAttrs, ...errorAttrs }"
+        v-bind="{ ...passthroughAttrs, ...fieldAttrs, ...errorAttrs }"
         :id="resolvedId"
         :as="props.as"
         :as-child="props.asChild"
@@ -301,8 +303,8 @@ defineExpose({
   <primitive
     v-else
     ref="inputRef"
-    v-bind="passthroughAttrs"
-    :id="props.id"
+    v-bind="{ ...passthroughAttrs, ...fieldAttrs, ...errorAttrs }"
+    :id="controlId"
     :as="props.as"
     :as-child="props.asChild"
     :type="props.type"

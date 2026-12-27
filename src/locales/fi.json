@@ -1,5 +1,7 @@
 {
   "common": {
+    "saveFailed": "Muutosten tallennus epäonnistui",
+    "required": "Pakollinen",
     "back": "Takaisin",
     "close": "Sulje",
     "clear": "Tyhjennä",

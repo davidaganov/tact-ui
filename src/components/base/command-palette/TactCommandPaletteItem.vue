@@ -58,7 +58,7 @@ const handleHover = () => {
         >
           <mark
             v-if="part.highlight"
-            class="bg-transparent font-semibold text-primary-500"
+            class="bg-transparent font-semibold text-fg"
           >
             {{ part.text }}
           </mark>
@@ -88,7 +88,7 @@ const handleHover = () => {
     <div class="flex shrink-0 items-center gap-2">
       <span
         v-if="Number(props.item.badge) > 0"
-        class="rounded-full bg-surface-200 px-1.5 py-0.5 text-[11px] font-medium leading-none text-fg-700"
+        class="rounded-(--ui-badge-radius) bg-surface-200 px-1.5 py-0.5 text-[11px] font-medium leading-none text-fg-700"
       >
         {{ props.item.badge }}
       </span>

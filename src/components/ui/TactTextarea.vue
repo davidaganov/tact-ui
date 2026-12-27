@@ -15,6 +15,7 @@ import {
 import { Primitive } from "reka-ui"
 import { useAssignedProp } from "../../composables/useAssignedProp"
 import { useFieldError } from "../../composables/useFieldError"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -83,11 +84,12 @@ const focus = () => {
   getTextareaElement()?.focus()
 }
 
-const resolvedId = computed(() => props.id ?? generatedId)
+const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
+const resolvedId = computed(() => controlId.value ?? generatedId)
 const { errorId, errorAttrs } = useFieldError(
   resolvedId,
   () => props.error,
-  () => attrs["aria-describedby"]
+  () => fieldAttrs.value["aria-describedby"]
 )
 const isAssigned = useAssignedProp()
 
@@ -108,7 +110,7 @@ const resizeClasses = computed(() => ({
 
 const standaloneClasses = computed(() => {
   return cn(
-    "w-full rounded-(--ui-radius-field) border border-(--ui-field-border) bg-(--ui-field-bg) px-3 py-2.5 text-sm ios-field-text text-fg outline-none transition-colors duration-fast placeholder:text-fg-500 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
+    "w-full rounded-[min(var(--ui-radius-field),var(--ui-radius-lg))] border border-(--ui-field-border) bg-(--ui-field-bg) px-3 py-2.5 text-sm ios-field-text text-fg outline-none transition-colors duration-fast placeholder:text-fg-500 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
     resizeClasses.value,
     props.class,
     attrs.class
@@ -160,7 +162,7 @@ defineExpose({
     </label>
 
     <div
-      class="group bg-(--ui-field-bg) duration-fast focus-within:border-primary focus-within:ring-primary/20 flex items-start gap-2 rounded-(--ui-radius-field) border px-3 py-3 transition-[border-color,box-shadow] focus-within:ring-2"
+      class="group bg-(--ui-field-bg) duration-fast focus-within:border-primary focus-within:ring-primary/20 flex items-start gap-2 rounded-[min(var(--ui-radius-field),var(--ui-radius-lg))] border px-3 py-3 transition-[border-color,box-shadow] focus-within:ring-2"
       :class="
         cn(
           hasError
@@ -183,7 +185,7 @@ defineExpose({
 
       <primitive
         ref="textareaRef"
-        v-bind="{ ...passthroughAttrs, ...errorAttrs }"
+        v-bind="{ ...passthroughAttrs, ...fieldAttrs, ...errorAttrs }"
         :id="resolvedId"
         :as="props.as"
         :as-child="props.asChild"
@@ -212,8 +214,8 @@ defineExpose({
   <primitive
     v-else
     ref="textareaRef"
-    v-bind="passthroughAttrs"
-    :id="props.id"
+    v-bind="{ ...passthroughAttrs, ...fieldAttrs, ...errorAttrs }"
+    :id="controlId"
     :as="props.as"
     :as-child="props.asChild"
     :rows="props.rows ?? components.Textarea?.rows ?? 4"

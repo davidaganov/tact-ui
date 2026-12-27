@@ -6,10 +6,11 @@ Themeable Vue 3 & Nuxt component library built on **Reka UI** and **Tailwind CSS
 
 ## Features
 
-- **120 components** — primitives (`TactButton`, `TactInput`, `TactSelect`, …), compositions (`TactModal`, `TactDrawer`, `TactActionSheet`, `TactListGroup`, …), layouts (`TactAppShell`), blocks (`TactMetricCard`, `TactDataToolbar`, `TactFormSection`, `TactAuthForm`, `TactPricingCard`, `TactChatComposer`, …), and skeletons.
-- **OKLCH theme engine** — 8 presets (`minimal`, `soft`, `glass`, `bold`, `paper`, `studio`, `terminal`, `native`), 6 neutral palettes (`gray`, `zinc`, `slate`, `stone`, `sand`, `midnight`), 3 densities, 6 radius scales, 3 elevations, and custom named colors.
+- **187 components** — core primitives (`TactButton`, `TactInput`, `TactSelect`, `TactDatePicker`, `TactColorPicker`, `TactNumberField`, …), compositions (`TactModal`, `TactDrawer`, `TactActionSheet`, `TactCommandPalette`, …), layouts & blocks (`TactAppShell`, `TactMetricCard`, `TactAuthForm`, `TactPricingCard`, `TactChatComposer`, …), plus 9 tree-shakeable optional addon entrypoints.
+- **OKLCH theme engine & Theme Studio** — 8 presets (`minimal`, `soft`, `glass`, `bold`, `paper`, `studio`, `terminal`, `native`), 6 neutral palettes (`gray`, `zinc`, `slate`, `stone`, `sand`, `midnight`), 3 densities, 6 radius scales, 3 elevations, and custom named colors.
+- **Native Figma export** — export any theme and subset of components (including addons) from Theme Studio into Figma via the **TactUI Kit** plugin with Light/Dark Variables, styles, and in-place token sync.
 - **Verified design contracts** — automated WCAG 2.2 AA + APCA contrast, 4 px control grid, concentric radii, axe-core accessibility, and Playwright browser geometry tests.
-- **SSR & i18n ready** — ESM-only, Vue 3 (Vite) & Nuxt 3/4 compatible, 11 built-in locales (`da`, `de`, `en`, `es`, `fi`, `fr`, `lv`, `no`, `ru`, `sv`, `tr`).
+- **SSR & i18n ready** — ESM-only, `"sideEffects": ["**/*.css"]`, Vue 3 (Vite) & Nuxt 3/4 compatible, 11 built-in locales (`da`, `de`, `en`, `es`, `fi`, `fr`, `lv`, `no`, `ru`, `sv`, `tr`).
 - **AI-native docs** — ships `llms.txt`, `llms-full.txt`, `tokens.json`, `DESIGN_SYSTEM.md`, and a portable Agent Skill (`skills/tact-ui/SKILL.md`).
 
 ## Installation
@@ -104,6 +105,41 @@ const { mode, isDark, toggleTheme, setAccent } = useTheme({
 - **Existing Tailwind theme:** import `tact-ui/integration.css` instead of `tact-ui/theme.css` when the app already owns its typography, radius and color scales. It includes TactUI's component styles, tokens and animations, with utility aliases for TactUI-specific names.
 - **CSS tokens:** override `--ui-*` variables after `@import "tact-ui/theme.css";` — see [tokens.css](./src/styles/tokens.css).
 - **Per-part classes:** pass `:ui="{ root: '...', label: '...' }"` on supported components (`UiParts<"Button">`).
+
+## Optional Addons & Tree-Shaking
+
+TactUI is ESM-only with `"sideEffects": ["**/*.css"]` and emits every component as its own module. Importing from `"tact-ui"` never pulls in optional addon code or their third-party libraries — heavy integrations live in dedicated subpath exports with optional peer dependencies:
+
+| Subpath | Components | Optional peer dependencies |
+| --- | --- | --- |
+| `tact-ui/charts` | `TactAreaChart`, `TactBarChart`, `TactLineChart`, `TactDonutChart`, `TactSparkline`, `TactHeatmapChart`, `TactGaugeChart`, `TactRadarChart`, `TactFunnelChart` | `echarts` |
+| `tact-ui/code` | `TactCodeBlock`, `TactCodeDiff`, `TactTerminalBlock` | `shiki` |
+| `tact-ui/editor` | `TactRichEditor` | `@tiptap/vue-3`, `@tiptap/starter-kit` |
+| `tact-ui/table` | `TactDataGrid` | `@tanstack/vue-table` |
+| `tact-ui/forms` | `TactSchemaForm`, `TactFormWizard`, `TactFieldArray`, `TactAutoForm` | `vee-validate`, `zod` |
+| `tact-ui/kanban` | `TactKanbanBoard` | — |
+| `tact-ui/maps` | `TactMap` | `maplibre-gl` |
+| `tact-ui/motion` | `TactMotionTabs`, `TactMotionCard`, `TactMotionExpandCard`, `TactMotionReorder`, `TactMotionCounter`, `TactMotionMarquee`, `TactMotionTextReveal`, `TactMotionScrollProgress`, `TactMotionDrawerStack`, `TactMotionPresence`, `TactStaggerList`, `TactMotionScrollReveal` | `motion-v` |
+| `tact-ui/dates-adv` | `TactScheduler` | — |
+
+Install only the peer dependencies for the subpaths you actually use, then import directly from the subpath:
+
+```ts
+import { TactAreaChart } from "tact-ui/charts"
+import { TactKanbanBoard } from "tact-ui/kanban"
+```
+
+Because each subpath and component is isolated, bundlers (Vite, Rollup, Rolldown, Webpack) tree-shake unused components cleanly and keep the core `tact-ui` bundle within its strict size budget (`pnpm check:size`). For Vite auto-imports without Nuxt, `tact-ui/resolver` provides a resolver for `unplugin-vue-components`.
+
+## Figma Export
+
+Theme Studio includes a dedicated **Figma** workspace to generate a native Figma UI kit directly from your active theme configuration:
+
+1. Open [Theme Studio](https://tact.aganov.dev/#/themes), tune your preset, accent, neutral palette, radius, density, elevation, and typography, then switch to the **Figma** tab.
+2. Pick a component preset (`All`, `Core only`, `Addons`, `Essentials`, `Inputs`, `Navigation`, `Overlays`) or select individual core and addon components. Open any component's inspector to filter specific variant axes (sizes, states, variants) or copy a single component.
+3. Choose the color mode (`Light`, `Dark`, or `Both`) and file options (foundations, descriptions, instances, pages by category), then **Copy** or **Download** the JSON configuration.
+4. Run the **TactUI Kit** plugin in Figma, paste or drop the JSON, and click **Generate kit**. The plugin creates a Figma Variable collection (`Light` and `Dark` modes for all color and number tokens), text and effect styles, Lucide vector icons, and native Figma Component Sets.
+5. **Update tokens in place:** after tweaking a theme in Theme Studio, select an existing generated TactUI section in Figma, switch the plugin to **Update tokens**, and apply the new JSON to update all bound color and number variables across your file without recreating components.
 
 ## Using with AI Agents
 

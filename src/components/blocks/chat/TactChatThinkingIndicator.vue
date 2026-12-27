@@ -19,9 +19,9 @@ const props = withDefaults(
       class="chat-dot-wave inline-flex items-center gap-1"
       aria-hidden="true"
     >
-      <span class="bg-primary size-1.5 rounded-full" />
-      <span class="bg-primary size-1.5 rounded-full" />
-      <span class="bg-primary size-1.5 rounded-full" />
+      <span class="bg-primary size-1.5 rounded-xs" />
+      <span class="bg-primary size-1.5 rounded-xs" />
+      <span class="bg-primary size-1.5 rounded-xs" />
     </span>
     <span v-if="props.label">{{ props.label }}</span>
   </div>

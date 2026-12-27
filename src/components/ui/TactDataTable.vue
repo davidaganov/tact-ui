@@ -264,13 +264,13 @@ const handleSort = (col: TableColumn) => {
           class="space-y-3 p-4"
         >
           <div class="flex items-center gap-3">
-            <tact-skeleton-line class="size-9 shrink-0 rounded-full" />
+            <tact-skeleton-line class="size-9 shrink-0 rounded-(--ui-avatar-radius)" />
             <div class="flex flex-1 flex-col gap-1.5">
               <tact-skeleton-line class="h-4 w-1/3" />
               <tact-skeleton-line class="h-3 w-1/2" />
             </div>
           </div>
-          <tact-skeleton-line class="h-10 w-full rounded" />
+          <tact-skeleton-line class="h-10 w-full rounded-xs" />
         </div>
       </div>
 
@@ -296,7 +296,7 @@ const handleSort = (col: TableColumn) => {
           :class="
             part(
               'mobileRow',
-              'hover:bg-surface-50 active:bg-surface-100 focus-visible:outline-primary cursor-pointer p-4 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2'
+              'hover:bg-surface-50 active:bg-surface-100 focus-visible:outline-primary cursor-pointer p-(--ui-cell-padding) transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2'
             )
           "
           :tabindex="rowTabindex()"
@@ -312,9 +312,9 @@ const handleSort = (col: TableColumn) => {
                 v-for="col in props.columns"
                 v-show="col.key !== 'actions'"
                 :key="col.key"
-                class="text-body-sm flex items-start justify-between"
+                class="text-body-sm grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-(--ui-gap) wrap-anywhere"
               >
-                <span class="text-fg-500 mr-4 font-medium">{{ col.label }}</span>
+                <span class="text-fg-500 font-medium">{{ col.label }}</span>
                 <span :class="{ 'text-right': col.align === 'right' || !col.align }">
                   <slot
                     :name="`cell-${col.key}`"

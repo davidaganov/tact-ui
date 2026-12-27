@@ -1,0 +1,118 @@
+<script setup lang="ts">
+import type { EChartsCoreOption } from "echarts/core"
+import { graphic } from "echarts/core"
+import { computed, ref } from "vue"
+import TactChartCanvas from "./TactChartCanvas.vue"
+import type { ChartColorRole, ChartRenderer } from "./types"
+import { hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
+
+const props = withDefaults(
+  defineProps<{
+    data: readonly number[]
+    type?: "area" | "line" | "bar"
+    color?: ChartColorRole | string
+    height?: string
+    smooth?: boolean | number
+    showTooltip?: boolean
+    loading?: boolean
+    renderer?: ChartRenderer
+    ariaLabel?: string
+  }>(),
+  {
+    type: "area",
+    color: "primary",
+    height: "48px",
+    smooth: 0.4,
+    showTooltip: true,
+    loading: false,
+    renderer: "svg",
+    ariaLabel: "Sparkline"
+  }
+)
+
+const rootRef = ref<HTMLElement | null>(null)
+const { palette } = useChartTheme(rootRef)
+
+const option = computed<EChartsCoreOption>(() => {
+  const p = palette.value
+  const color = resolveSeriesColor(props.color, 0, p)
+
+  return {
+    animationDuration: 320,
+    grid: { top: 4, right: 2, bottom: 4, left: 2 },
+    tooltip: props.showTooltip
+      ? {
+          trigger: "axis",
+          confine: true,
+          backgroundColor: p.surface,
+          borderColor: p.border,
+          borderWidth: 1,
+          padding: [4, 8],
+          textStyle: { color: p.fg, fontFamily: p.fontFamily, fontSize: 11 },
+          formatter: (params: unknown) => {
+            const first = Array.isArray(params) ? params[0] : params
+            const val = (first as { value?: number })?.value
+            return val == null ? "" : String(val)
+          }
+        }
+      : { show: false },
+    xAxis: {
+      type: "category",
+      show: false,
+      boundaryGap: props.type === "bar",
+      data: props.data.map((_, idx) => idx)
+    },
+    yAxis: {
+      type: "value",
+      show: false,
+      min: (value: { min: number }) => (props.type === "bar" ? 0 : value.min * 0.92)
+    },
+    series: [
+      props.type === "bar"
+        ? {
+            type: "bar",
+            data: [...props.data],
+            barMaxWidth: 10,
+            itemStyle: {
+              color,
+              borderRadius: [3, 3, 0, 0]
+            }
+          }
+        : {
+            type: "line",
+            data: [...props.data],
+            smooth: props.smooth,
+            showSymbol: false,
+            lineStyle: { width: 2, color },
+            itemStyle: { color },
+            areaStyle:
+              props.type === "area"
+                ? {
+                    color: new graphic.LinearGradient(0, 0, 0, 1, [
+                      { offset: 0, color: hexWithAlpha(color, 0.35) },
+                      { offset: 1, color: hexWithAlpha(color, 0.02) }
+                    ])
+                  }
+                : undefined
+          }
+    ]
+  }
+})
+</script>
+
+<template>
+  <div
+    ref="rootRef"
+    class="w-full min-w-0"
+  >
+    <tact-chart-canvas
+      :option="option"
+      :height="props.height"
+      :renderer="props.renderer"
+      :loading="props.loading"
+      skeleton-type="sparkline"
+      :empty="!props.data.length"
+      :aria-label="props.ariaLabel"
+    />
+  </div>
+</template>

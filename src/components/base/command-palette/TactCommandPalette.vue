@@ -174,7 +174,7 @@ if (typeof window !== "undefined") {
           :class="
             part(
               'panel',
-              'fixed left-1/2 top-4 sm:top-[14%] md:top-[16%] z-[max(var(--ui-z-preview),var(--ui-z-layer,0))] flex max-h-[calc(100dvh-2rem)] sm:max-h-[calc(86dvh-1rem)] md:max-h-[calc(84dvh-1rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-border-200 bg-surface shadow-4 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[state=open]:duration-150 data-[state=closed]:duration-150'
+              'fixed left-1/2 top-4 sm:top-[14%] md:top-[16%] z-[max(var(--ui-z-preview),var(--ui-z-layer,0))] flex max-h-[calc(100dvh-2rem)] sm:max-h-[calc(86dvh-1rem)] md:max-h-[calc(84dvh-1rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-col overflow-hidden rounded-(--ui-dialog-radius) border border-border-200 bg-surface shadow-4 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[state=open]:duration-150 data-[state=closed]:duration-150'
             )
           "
           :style="layerStyle"
@@ -211,7 +211,7 @@ if (typeof window !== "undefined") {
               :class="
                 part(
                   'input',
-                  'h-7 w-full bg-transparent text-sm ios-field-text text-fg placeholder:text-fg-500 focus:outline-none'
+                  'h-(--ui-control-h-xs) w-full bg-transparent text-sm ios-field-text text-fg placeholder:text-fg-500 focus:outline-none'
                 )
               "
               role="combobox"
@@ -233,7 +233,7 @@ if (typeof window !== "undefined") {
             <button
               v-if="query"
               type="button"
-              class="flex size-5 cursor-pointer items-center justify-center rounded text-fg-400 transition-colors hover:bg-surface-100 hover:text-fg"
+              class="flex size-(--ui-control-h-xxs) cursor-pointer items-center justify-center rounded-(--ui-button-radius) text-fg-500 transition-colors hover:bg-surface-100 hover:text-fg focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
               :aria-label="props.labels.clear"
               :title="props.labels.clear"
               @click="clearQuery"
@@ -245,7 +245,7 @@ if (typeof window !== "undefined") {
             </button>
 
             <kbd
-              class="rounded border border-border-200 bg-surface-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-fg-500"
+              class="rounded-xs border border-border-200 bg-surface-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-fg-500"
             >
               Esc
             </kbd>
@@ -326,12 +326,12 @@ if (typeof window !== "undefined") {
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span class="flex items-center gap-1">
                 <kbd
-                  class="rounded border border-border-200 bg-surface px-1 py-0.5 font-mono text-[10px]"
+                  class="rounded-xs border border-border-200 bg-surface px-1 py-0.5 font-mono text-[10px]"
                 >
                   ↑
                 </kbd>
                 <kbd
-                  class="rounded border border-border-200 bg-surface px-1 py-0.5 font-mono text-[10px]"
+                  class="rounded-xs border border-border-200 bg-surface px-1 py-0.5 font-mono text-[10px]"
                 >
                   ↓
                 </kbd>
@@ -339,7 +339,7 @@ if (typeof window !== "undefined") {
               </span>
               <span class="flex items-center gap-1">
                 <kbd
-                  class="rounded border border-border-200 bg-surface px-1 py-0.5 font-mono text-[10px]"
+                  class="rounded-xs border border-border-200 bg-surface px-1 py-0.5 font-mono text-[10px]"
                 >
                   ↵
                 </kbd>
@@ -347,7 +347,7 @@ if (typeof window !== "undefined") {
               </span>
               <span class="flex items-center gap-1">
                 <kbd
-                  class="rounded border border-border-200 bg-surface px-1 py-0.5 font-mono text-[10px]"
+                  class="rounded-xs border border-border-200 bg-surface px-1 py-0.5 font-mono text-[10px]"
                 >
                   esc
                 </kbd>

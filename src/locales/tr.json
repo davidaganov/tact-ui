@@ -1,5 +1,7 @@
 {
   "common": {
+    "saveFailed": "Değişiklikler kaydedilemedi",
+    "required": "Zorunlu alan",
     "back": "Geri",
     "close": "Kapat",
     "clear": "Temizle",

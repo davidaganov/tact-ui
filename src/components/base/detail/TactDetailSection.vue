@@ -31,7 +31,7 @@ const props = withDefaults(
     >
       <tact-icon
         v-if="props.icon"
-        class="text-primary-500"
+        class="text-fg-700"
         :icon="props.icon"
         :size="16"
       />

@@ -14,6 +14,7 @@ export interface UiDropdownItem {
   disabled?: boolean
   separatorBefore?: boolean
   type?: "item" | "label"
+  selection?: "checkbox" | "radio"
   checked?: boolean
   children?: UiDropdownItem[]
 }

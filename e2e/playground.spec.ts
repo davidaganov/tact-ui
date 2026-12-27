@@ -24,6 +24,69 @@ test("every component page opens without errors", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
+test("the gallery renders an open dialog and a fullscreen sample in isolated previews", async ({
+  page
+}) => {
+  await page.goto("/#/components")
+  const search = page.getByRole("main").getByRole("textbox", { name: "Filter components" })
+  await search.fill("TactConfirmDialog")
+  const dialog = page
+    .frameLocator('iframe[title="TactConfirmDialog preview"]')
+    .locator('[role="alertdialog"], [role="dialog"]')
+  await expect(dialog.first()).toBeVisible()
+  const lightSurface = await dialog.first().evaluate((el) => getComputedStyle(el).backgroundColor)
+  await page.getByRole("button", { name: "Dark theme" }).click()
+  await expect
+    .poll(() => dialog.first().evaluate((el) => getComputedStyle(el).backgroundColor))
+    .not.toBe(lightSurface)
+
+  await search.fill("TactLoadingScreen")
+  const loading = page.frameLocator('iframe[title="TactLoadingScreen preview"]')
+  await expect(loading.locator(".animate-spin").first()).toBeVisible()
+})
+
+test("the form demo validates and resets composite fields", async ({ page }) => {
+  await page.goto("/#/component/TactForm")
+  const form = page
+    .locator("form")
+    .filter({ has: page.getByRole("spinbutton", { name: "Seats" }) })
+    .first()
+  const quantity = form.getByRole("spinbutton")
+  const save = form.getByRole("button", { name: "Save", exact: true })
+  await save.click()
+  await expect(quantity).toBeFocused()
+  await quantity.fill("12")
+  await save.click()
+  await expect(form.getByRole("alert")).toHaveText("Only 10 seats are available.")
+  await quantity.fill("5")
+  const tags = form.getByRole("textbox", { name: "Labels" })
+  const controlHeight = (input: typeof tags) =>
+    input.evaluate((el) => el.parentElement?.getBoundingClientRect().height)
+  const height = await save.evaluate((el) => el.getBoundingClientRect().height)
+  expect(await controlHeight(quantity)).toBe(height)
+  expect(await controlHeight(tags)).toBe(height)
+  await tags.fill("Engineering")
+  await tags.press("Enter")
+  await expect(form.getByRole("alert")).toHaveCount(0)
+  await expect(form.getByRole("button", { name: /Clear Engineering/ })).toBeVisible()
+  expect(await controlHeight(tags)).toBe(height)
+  await tags.press("Backspace")
+  await tags.press("Backspace")
+  await expect(form.getByRole("button", { name: /Clear Engineering/ })).toHaveCount(0)
+  await tags.fill("Engineering")
+  await tags.press("Enter")
+  await tags.fill("Uncommitted")
+  const all = form.getByRole("checkbox", { name: "All teams" })
+  await all.focus()
+  await all.press("Space")
+  await expect(form.getByRole("checkbox", { name: "Design" })).toBeChecked()
+  await form.getByRole("button", { name: "Reset", exact: true }).click()
+  await expect(tags).toHaveValue("")
+  await expect(all).not.toBeChecked()
+  await expect(quantity).toHaveValue("")
+  await expect(form.getByRole("button", { name: /Clear Engineering/ })).toHaveCount(0)
+})
+
 test("the phone demo keeps the selected dial code visible on mobile", async ({ page }) => {
   await page.goto("/#/component/TactPhoneInput")
   await page.getByRole("button", { name: "Mobile", exact: true }).click()
@@ -87,5 +150,6 @@ test("the pages of the playground are readable and free of errors", async ({ pag
       .poll(() => findUnreadableText(page), { message: route, timeout: 15_000 })
       .toEqual([])
   }
+  await expect(page.getByRole("button", { name: "StackBlitz" })).toBeVisible()
   expect(problems).toEqual([])
 })

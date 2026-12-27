@@ -46,7 +46,7 @@ watch(
   <img
     v-if="props.src && !hasError"
     alt=""
-    class="ring-border-200 shrink-0 rounded-full object-cover ring-1"
+    class="ring-border-200 shrink-0 rounded-(--ui-avatar-radius) object-cover ring-1"
     :class="sizeStyles.img"
     :src="props.src"
     @error="handleError"
@@ -54,7 +54,7 @@ watch(
   <div
     v-else
     aria-hidden="true"
-    class="bg-primary-50 text-primary-500 ring-primary-100 flex shrink-0 items-center justify-center rounded-full font-bold ring-1"
+    class="bg-primary-50 text-fg ring-primary-100 flex shrink-0 items-center justify-center rounded-(--ui-avatar-radius) font-bold ring-1"
     :class="sizeStyles.fallback"
   >
     {{ initial }}

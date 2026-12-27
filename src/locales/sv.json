@@ -1,5 +1,7 @@
 {
   "common": {
+    "saveFailed": "Det gick inte att spara ändringarna",
+    "required": "Obligatoriskt",
     "back": "Tillbaka",
     "close": "Stäng",
     "clear": "Rensa",

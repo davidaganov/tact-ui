@@ -8,6 +8,7 @@ const props = withDefaults(defineProps<{ name?: "fade" | "slide-up" | "scale" }>
 const root = ref<HTMLElement>()
 const shown = ref(true)
 let observer: IntersectionObserver | undefined
+let frame = 0
 onMounted(() => {
   if (
     !root.value ||
@@ -18,19 +19,24 @@ onMounted(() => {
   shown.value = false
   observer = new IntersectionObserver((entries) => {
     if (entries.some((entry) => entry.isIntersecting)) {
-      shown.value = true
+      frame = requestAnimationFrame(() => {
+        shown.value = true
+      })
       observer?.disconnect()
     }
   })
   observer.observe(root.value)
 })
-onBeforeUnmount(() => observer?.disconnect())
+onBeforeUnmount(() => {
+  cancelAnimationFrame(frame)
+  observer?.disconnect()
+})
 </script>
 <template>
   <div ref="root">
     <tact-transition
       :name="props.name"
-      :appear="false"
+      appear
     >
       <div v-show="shown"><slot /></div>
     </tact-transition>

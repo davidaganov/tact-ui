@@ -8,11 +8,16 @@ export interface CatalogField {
 export interface CatalogEntry {
   name: string
   group: string
+  pkg?: string
   source: string
   props: CatalogField[]
   slots: string[]
   events: string[]
+  methods: string[]
+  dataAttributes: string[]
+  cssTokens: string[]
   parts: string[]
 }
 
-export const buildCatalog: () => CatalogEntry[]
+export const buildCatalog: (options?: { includeAddons?: boolean }) => CatalogEntry[]
+export const buildPlaygroundCatalog: () => CatalogEntry[]

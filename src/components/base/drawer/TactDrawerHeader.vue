@@ -73,7 +73,7 @@ const handleSwipeStart = (event: PointerEvent) => {
     class="flex cursor-grab touch-none justify-center pt-2.5 pb-1 select-none active:cursor-grabbing sm:hidden"
     @pointerdown="handleSwipeStart"
   >
-    <div class="bg-border-400/50 h-1 w-10 rounded-full" />
+    <div class="bg-border-400/50 h-1 w-10 rounded-(--ui-radius-xs)" />
   </div>
 
   <div
@@ -90,7 +90,7 @@ const handleSwipeStart = (event: PointerEvent) => {
       <button
         v-if="props.showBack || (props.fullScreen && props.isMobile)"
         type="button"
-        class="text-fg-500 hover:bg-surface-hover hover:text-fg focus-visible:ring-primary/40 -ml-1.5 flex h-(--ui-control-h-sm) w-(--ui-control-h-sm) shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+        class="text-fg-500 hover:bg-surface-hover hover:text-fg focus-visible:ring-primary -ml-1.5 flex h-(--ui-control-h-sm) w-(--ui-control-h-sm) shrink-0 cursor-pointer items-center justify-center rounded-(--ui-radius-xs) transition-colors focus-visible:ring-2 focus-visible:outline-none"
         :aria-label="props.showBack ? messages.common.back : messages.common.close"
         @click="handleHeaderBack"
       >
@@ -131,7 +131,7 @@ const handleSwipeStart = (event: PointerEvent) => {
       <slot name="actions" />
       <dialog-close
         v-if="!(props.fullScreen && props.isMobile)"
-        class="bg-surface-100 text-fg-500 hover:bg-surface-200 hover:text-fg focus-visible:ring-primary/40 flex h-(--ui-control-h-sm) w-(--ui-control-h-sm) shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+        class="bg-surface-100 text-fg-500 hover:bg-surface-200 hover:text-fg focus-visible:ring-primary flex h-(--ui-control-h-sm) w-(--ui-control-h-sm) shrink-0 cursor-pointer items-center justify-center rounded-(--ui-radius-xs) transition-colors focus-visible:ring-2 focus-visible:outline-none"
         :aria-label="messages.common.close"
         @click.prevent="handleRequestClose"
       >

@@ -1,0 +1,657 @@
+<script setup lang="ts" generic="TData extends Record<string, unknown>">
+import {
+  type ColumnDef,
+  columnFilteringFeature,
+  FlexRender,
+  globalFilteringFeature,
+  type RowData,
+  rowPaginationFeature,
+  rowSortingFeature,
+  type TableFeatures,
+  tableFeatures,
+  useTable
+} from "@tanstack/vue-table"
+import { computed, onBeforeUnmount, ref } from "vue"
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronDown,
+  ChevronRight,
+  Columns3,
+  Download,
+  Pin,
+  PinOff,
+  X
+} from "@lucide/vue"
+import TactSearchField from "../components/base/filter/TactSearchField.vue"
+import TactPagination from "../components/base/TactPagination.vue"
+import TactButton from "../components/ui/TactButton.vue"
+import TactCheckbox from "../components/ui/TactCheckbox.vue"
+import TactPopover from "../components/ui/TactPopover.vue"
+import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
+import { buildCsv, downloadCsv } from "./csvExport"
+
+const props = withDefaults(
+  defineProps<{
+    data: readonly TData[]
+    columns: readonly ColumnDef<TableFeatures, TData, unknown>[]
+    pageSize?: number
+    searchable?: boolean
+    searchPlaceholder?: string
+    emptyText?: string
+    selectable?: boolean
+    expandable?: boolean
+    resizable?: boolean
+    pinnable?: boolean
+    exportable?: boolean
+    exportFilename?: string
+    virtual?: boolean
+    rowHeight?: number
+    virtualHeight?: string
+  }>(),
+  {
+    pageSize: 10,
+    searchable: true,
+    searchPlaceholder: "Search...",
+    emptyText: "No results.",
+    selectable: true,
+    expandable: false,
+    resizable: true,
+    pinnable: true,
+    exportable: true,
+    exportFilename: "table-export.csv",
+    virtual: false,
+    rowHeight: 42,
+    virtualHeight: "340px"
+  }
+)
+
+const emit = defineEmits<{
+  "selection-change": [rows: TData[]]
+  "export-csv": [csv: string]
+}>()
+
+const features = tableFeatures({
+  columnFilteringFeature,
+  globalFilteringFeature,
+  rowSortingFeature,
+  rowPaginationFeature
+})
+
+const globalFilter = ref("")
+const pagination = ref({ pageIndex: 0, pageSize: props.pageSize })
+const selectedIds = ref<Record<string, boolean>>({})
+const expandedIds = ref<Record<string, boolean>>({})
+const hiddenColumns = ref<Record<string, boolean>>({})
+const pinnedColumns = ref<Record<string, "left" | "right">>({})
+const columnWidths = ref<Record<string, number>>({})
+const scrollTop = ref(0)
+const scrollContainerRef = ref<HTMLElement | null>(null)
+let resizeCleanup: (() => void) | null = null
+
+const table = useTable({
+  features,
+  data: computed(() => props.data as readonly RowData[]),
+  columns: computed(() => props.columns as readonly ColumnDef<typeof features, RowData, unknown>[]),
+  state: {
+    get globalFilter() {
+      return globalFilter.value
+    },
+    get pagination() {
+      return pagination.value
+    }
+  },
+  onGlobalFilterChange: (updater: string | ((old: string) => string)) => {
+    globalFilter.value = typeof updater === "function" ? updater(globalFilter.value) : updater
+    pagination.value = { ...pagination.value, pageIndex: 0 }
+  },
+  onPaginationChange: (
+    updater:
+      | { pageIndex: number; pageSize: number }
+      | ((old: { pageIndex: number; pageSize: number }) => { pageIndex: number; pageSize: number })
+  ) => {
+    pagination.value = typeof updater === "function" ? updater(pagination.value) : updater
+  }
+})
+
+const allColumns = computed(() => table.getAllColumns())
+
+const visibleColumnIds = computed(() => {
+  const ids = allColumns.value.map((col) => col.id).filter((id) => !hiddenColumns.value[id])
+  const left = ids.filter((id) => pinnedColumns.value[id] === "left")
+  const center = ids.filter((id) => !pinnedColumns.value[id])
+  const right = ids.filter((id) => pinnedColumns.value[id] === "right")
+  return [...left, ...center, ...right]
+})
+
+const visibleColumnSet = computed(() => new Set(visibleColumnIds.value))
+
+const orderedHeaders = computed(() => {
+  const headerMap = new Map(
+    (table.getHeaderGroups()[0]?.headers ?? []).map((h) => [h.column.id, h])
+  )
+  return visibleColumnIds.value
+    .map((id) => headerMap.get(id))
+    .filter((h): h is NonNullable<typeof h> => Boolean(h))
+})
+
+const filteredRows = computed(() => {
+  const q = globalFilter.value.trim().toLowerCase()
+  const rows = table.getRowModel().rows
+  if (!q) return rows
+  return rows.filter((row) =>
+    row.getAllCells().some((cell) =>
+      String(cell.getValue() ?? "")
+        .toLowerCase()
+        .includes(q)
+    )
+  )
+})
+
+const totalFiltered = computed(() => filteredRows.value.length)
+const currentPage = computed(() => pagination.value.pageIndex + 1)
+
+const pagedRows = computed(() => {
+  if (props.virtual) return filteredRows.value
+  const start = pagination.value.pageIndex * pagination.value.pageSize
+  return filteredRows.value.slice(start, start + pagination.value.pageSize)
+})
+
+const virtualSlice = computed(() => {
+  if (!props.virtual) {
+    return { rows: pagedRows.value, topPad: 0, bottomPad: 0 }
+  }
+  const viewportHeight = Number.parseInt(props.virtualHeight, 10) || 340
+  const overscan = 5
+  const total = pagedRows.value.length
+  const startIndex = Math.max(0, Math.floor(scrollTop.value / props.rowHeight) - overscan)
+  const visibleCount = Math.ceil(viewportHeight / props.rowHeight) + overscan * 2
+  const endIndex = Math.min(total, startIndex + visibleCount)
+  return {
+    rows: pagedRows.value.slice(startIndex, endIndex),
+    topPad: startIndex * props.rowHeight,
+    bottomPad: Math.max(0, (total - endIndex) * props.rowHeight)
+  }
+})
+
+const displayRows = computed(() => virtualSlice.value.rows)
+
+const selectedRows = computed<TData[]>(() =>
+  filteredRows.value.filter((row) => selectedIds.value[row.id]).map((row) => row.original as TData)
+)
+
+const allVisibleSelected = computed(
+  () => displayRows.value.length > 0 && displayRows.value.every((row) => selectedIds.value[row.id])
+)
+
+const someVisibleSelected = computed(
+  () =>
+    !allVisibleSelected.value && displayRows.value.some((row) => Boolean(selectedIds.value[row.id]))
+)
+
+const totalColspan = computed(
+  () => visibleColumnIds.value.length + (props.selectable ? 1 : 0) + (props.expandable ? 1 : 0)
+)
+
+const orderedCells = (row: (typeof displayRows.value)[number]) => {
+  const byCol = new Map(row.getAllCells().map((cell) => [cell.column.id, cell]))
+  return visibleColumnIds.value
+    .map((id) => byCol.get(id))
+    .filter((cell): cell is NonNullable<typeof cell> => Boolean(cell))
+}
+
+const columnLabel = (colId: string) => {
+  const col = allColumns.value.find((c) => c.id === colId)
+  const header = col?.columnDef.header
+  return typeof header === "string" ? header : colId
+}
+
+const pinStyle = (colId: string) => {
+  const width = columnWidths.value[colId]
+  const style: Record<string, string> = {}
+  if (width) {
+    style.width = `${width}px`
+    style.minWidth = `${width}px`
+  }
+  const side = pinnedColumns.value[colId]
+  if (side === "left") {
+    style.position = "sticky"
+    style.left = "0px"
+    style.zIndex = "2"
+  } else if (side === "right") {
+    style.position = "sticky"
+    style.right = "0px"
+    style.zIndex = "2"
+  }
+  return style
+}
+
+const emitSelection = () => {
+  emit("selection-change", selectedRows.value)
+}
+
+const handleToggleAll = (checked: boolean) => {
+  const next = { ...selectedIds.value }
+  for (const row of displayRows.value) {
+    if (checked) next[row.id] = true
+    else delete next[row.id]
+  }
+  selectedIds.value = next
+  emitSelection()
+}
+
+const handleToggleRow = (rowId: string, checked: boolean) => {
+  const next = { ...selectedIds.value }
+  if (checked) next[rowId] = true
+  else delete next[rowId]
+  selectedIds.value = next
+  emitSelection()
+}
+
+const handleClearSelection = () => {
+  selectedIds.value = {}
+  emitSelection()
+}
+
+const handleToggleExpand = (rowId: string) => {
+  expandedIds.value = { ...expandedIds.value, [rowId]: !expandedIds.value[rowId] }
+}
+
+const handleToggleColumn = (colId: string, visible: boolean) => {
+  if (!visible && visibleColumnIds.value.length <= 1) return
+  const next = { ...hiddenColumns.value }
+  if (visible) delete next[colId]
+  else next[colId] = true
+  hiddenColumns.value = next
+}
+
+const handleTogglePin = (colId: string) => {
+  const current = pinnedColumns.value[colId]
+  const next = { ...pinnedColumns.value }
+  if (!current) next[colId] = "left"
+  else if (current === "left") next[colId] = "right"
+  else delete next[colId]
+  pinnedColumns.value = next
+}
+
+const handleStartResize = (event: PointerEvent, colId: string) => {
+  const th = (event.currentTarget as HTMLElement | null)?.parentElement
+  if (!th) return
+  const startX = event.clientX
+  const startWidth = th.getBoundingClientRect().width
+
+  const onMove = (e: PointerEvent) => {
+    const nextWidth = Math.max(84, Math.round(startWidth + (e.clientX - startX)))
+    columnWidths.value = { ...columnWidths.value, [colId]: nextWidth }
+  }
+  const onUp = () => {
+    window.removeEventListener("pointermove", onMove)
+    window.removeEventListener("pointerup", onUp)
+    resizeCleanup = null
+  }
+  resizeCleanup?.()
+  window.addEventListener("pointermove", onMove)
+  window.addEventListener("pointerup", onUp)
+  resizeCleanup = onUp
+}
+
+const handleVirtualScroll = (event: Event) => {
+  const el = event.target as HTMLElement | null
+  if (el) scrollTop.value = el.scrollTop
+}
+
+const handleExportCsv = () => {
+  const cols = visibleColumnIds.value
+  const headers = cols.map(columnLabel)
+  const sourceRows =
+    selectedRows.value.length > 0
+      ? filteredRows.value.filter((row) => selectedIds.value[row.id])
+      : filteredRows.value
+  const matrix = sourceRows.map((row) =>
+    cols.map((colId) => {
+      const cell = row.getAllCells().find((c) => c.column.id === colId)
+      return cell ? cell.getValue() : ""
+    })
+  )
+  const csv = buildCsv(headers, matrix)
+  emit("export-csv", csv)
+  downloadCsv(csv, props.exportFilename)
+}
+
+const handlePageChange = (page: number) => {
+  pagination.value = { ...pagination.value, pageIndex: page - 1 }
+}
+
+onBeforeUnmount(() => {
+  resizeCleanup?.()
+})
+</script>
+
+<template>
+  <div class="w-full min-w-0 space-y-2.5">
+    <div
+      v-if="props.searchable || props.pinnable || props.exportable"
+      class="flex flex-wrap items-center justify-between gap-2"
+    >
+      <div
+        v-if="props.searchable"
+        class="w-full max-w-xs"
+      >
+        <tact-search-field
+          v-model="globalFilter"
+          size="sm"
+          :placeholder="props.searchPlaceholder"
+        />
+      </div>
+
+      <div class="ms-auto flex items-center gap-1.5">
+        <tact-popover v-if="props.pinnable">
+          <template #trigger>
+            <tact-button
+              size="sm"
+              color="neutral"
+              variant="outline"
+              :prepend-icon="Columns3"
+            >
+              Columns
+            </tact-button>
+          </template>
+
+          <div class="w-56 space-y-1 p-1">
+            <div
+              v-for="col in allColumns"
+              :key="col.id"
+              class="flex items-center justify-between gap-2 rounded-(--ui-radius-sm) px-1.5 py-1 hover:bg-surface-50"
+            >
+              <tact-checkbox
+                :model-value="visibleColumnSet.has(col.id)"
+                :label="columnLabel(col.id)"
+                @update:model-value="(val) => handleToggleColumn(col.id, Boolean(val))"
+              />
+              <tact-button
+                size="xs"
+                :color="pinnedColumns[col.id] ? 'primary' : 'neutral'"
+                :variant="pinnedColumns[col.id] ? 'soft' : 'ghost'"
+                :icon="pinnedColumns[col.id] ? Pin : PinOff"
+                :aria-label="`Pin ${columnLabel(col.id)}`"
+                :title="
+                  pinnedColumns[col.id]
+                    ? `Pinned ${pinnedColumns[col.id]}`
+                    : `Pin ${columnLabel(col.id)}`
+                "
+                @click="() => handleTogglePin(col.id)"
+              />
+            </div>
+          </div>
+        </tact-popover>
+
+        <tact-button
+          v-if="props.exportable"
+          size="sm"
+          color="neutral"
+          variant="outline"
+          :prepend-icon="Download"
+          @click="handleExportCsv"
+        >
+          CSV
+        </tact-button>
+      </div>
+    </div>
+
+    <div
+      v-if="props.selectable && selectedRows.length > 0"
+      role="status"
+      class="border-primary/30 bg-primary-50/70 flex flex-wrap items-center justify-between gap-2 rounded-(--ui-radius-md) border px-3 py-1.5"
+    >
+      <div class="flex items-center gap-2">
+        <tact-status-badge
+          size="xs"
+          color="primary"
+          variant="solid"
+          :label="`${selectedRows.length} selected`"
+        />
+        <slot
+          name="bulk-actions"
+          :selected="selectedRows"
+          :clear="handleClearSelection"
+        />
+      </div>
+
+      <div class="flex items-center gap-1">
+        <tact-button
+          v-if="props.exportable"
+          size="xs"
+          color="neutral"
+          variant="outline"
+          :prepend-icon="Download"
+          @click="handleExportCsv"
+        >
+          Export selected
+        </tact-button>
+        <tact-button
+          size="xs"
+          color="neutral"
+          variant="ghost"
+          :icon="X"
+          aria-label="Clear selection"
+          title="Clear selection"
+          @click="handleClearSelection"
+        />
+      </div>
+    </div>
+
+    <div
+      ref="scrollContainerRef"
+      class="border-border-200 bg-surface overflow-auto rounded-(--ui-card-radius) border"
+      :style="props.virtual ? { maxHeight: props.virtualHeight } : undefined"
+      @scroll="handleVirtualScroll"
+    >
+      <table class="w-full border-collapse text-start text-sm">
+        <thead class="border-border-200 bg-surface-50 sticky top-0 z-10 border-b">
+          <tr>
+            <th
+              v-if="props.expandable"
+              class="w-9 px-2 py-2.5"
+              aria-label="Expand"
+            />
+            <th
+              v-if="props.selectable"
+              class="w-10 px-3 py-2.5"
+            >
+              <tact-checkbox
+                :model-value="allVisibleSelected"
+                :indeterminate="someVisibleSelected"
+                aria-label="Select all rows"
+                @update:model-value="(val) => handleToggleAll(Boolean(val))"
+              />
+            </th>
+            <th
+              v-for="header in orderedHeaders"
+              :key="header.id"
+              :style="pinStyle(header.column.id)"
+              class="text-fg-700 bg-surface-50 relative px-4 py-2.5 text-start text-xs font-semibold whitespace-nowrap"
+              :class="
+                pinnedColumns[header.column.id] === 'left'
+                  ? 'border-border-200 border-e'
+                  : pinnedColumns[header.column.id] === 'right'
+                    ? 'border-border-200 border-s'
+                    : ''
+              "
+            >
+              <div class="flex items-center gap-1.5">
+                <button
+                  v-if="header.column.getCanSort()"
+                  type="button"
+                  class="hover:text-fg-900 inline-flex cursor-pointer items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
+                  @click="header.column.getToggleSortingHandler()?.($event)"
+                >
+                  <flex-render
+                    :render="header.column.columnDef.header"
+                    :props="header.getContext()"
+                  />
+                  <arrow-up
+                    v-if="header.column.getIsSorted() === 'asc'"
+                    class="size-3.5"
+                    aria-hidden="true"
+                  />
+                  <arrow-down
+                    v-else-if="header.column.getIsSorted() === 'desc'"
+                    class="size-3.5"
+                    aria-hidden="true"
+                  />
+                  <arrow-up-down
+                    v-else
+                    class="text-fg-400 size-3.5"
+                    aria-hidden="true"
+                  />
+                </button>
+                <flex-render
+                  v-else-if="!header.isPlaceholder"
+                  :render="header.column.columnDef.header"
+                  :props="header.getContext()"
+                />
+                <pin
+                  v-if="pinnedColumns[header.column.id]"
+                  class="text-primary size-3 shrink-0"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <span
+                v-if="props.resizable"
+                aria-hidden="true"
+                class="hover:bg-primary/50 absolute top-1 bottom-1 end-0 w-1 cursor-col-resize rounded-full transition-colors"
+                @pointerdown.stop.prevent="(event) => handleStartResize(event, header.column.id)"
+              />
+            </th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-border-100 divide-y">
+          <tr
+            v-if="virtualSlice.topPad > 0"
+            aria-hidden="true"
+          >
+            <td
+              :colspan="totalColspan"
+              :style="{ height: `${virtualSlice.topPad}px`, padding: 0 }"
+            />
+          </tr>
+
+          <template
+            v-for="row in displayRows"
+            :key="row.id"
+          >
+            <tr
+              class="hover:bg-surface-50/80 transition-colors"
+              :class="selectedIds[row.id] ? 'bg-primary-50/35' : ''"
+              :style="props.virtual ? { height: `${props.rowHeight}px` } : undefined"
+            >
+              <td
+                v-if="props.expandable"
+                class="px-2 py-2"
+              >
+                <tact-button
+                  size="xs"
+                  color="neutral"
+                  variant="ghost"
+                  :icon="expandedIds[row.id] ? ChevronDown : ChevronRight"
+                  :aria-expanded="Boolean(expandedIds[row.id])"
+                  aria-label="Toggle row details"
+                  title="Toggle row details"
+                  @click="() => handleToggleExpand(row.id)"
+                />
+              </td>
+              <td
+                v-if="props.selectable"
+                class="px-3 py-2"
+              >
+                <tact-checkbox
+                  :model-value="Boolean(selectedIds[row.id])"
+                  :aria-label="`Select row ${row.index + 1}`"
+                  @update:model-value="(val) => handleToggleRow(row.id, Boolean(val))"
+                />
+              </td>
+              <td
+                v-for="cell in orderedCells(row)"
+                :key="cell.id"
+                :style="pinStyle(cell.column.id)"
+                class="text-fg bg-surface px-4 py-2.5 whitespace-nowrap"
+                :class="
+                  pinnedColumns[cell.column.id] === 'left'
+                    ? 'border-border-100 border-e'
+                    : pinnedColumns[cell.column.id] === 'right'
+                      ? 'border-border-100 border-s'
+                      : ''
+                "
+              >
+                <flex-render
+                  :render="cell.column.columnDef.cell"
+                  :props="cell.getContext()"
+                />
+              </td>
+            </tr>
+
+            <tr
+              v-if="props.expandable && expandedIds[row.id]"
+              class="bg-surface-50/70"
+            >
+              <td
+                :colspan="totalColspan"
+                class="px-4 py-3 text-xs"
+              >
+                <slot
+                  name="expanded"
+                  :row="row.original as TData"
+                >
+                  <dl class="flex flex-wrap gap-x-6 gap-y-1.5">
+                    <div
+                      v-for="[key, val] in Object.entries(row.original as Record<string, unknown>)"
+                      :key="key"
+                      class="flex items-center gap-1.5"
+                    >
+                      <dt class="text-fg-500 font-medium capitalize">{{ key }}:</dt>
+                      <dd class="text-fg">{{ String(val ?? "—") }}</dd>
+                    </div>
+                  </dl>
+                </slot>
+              </td>
+            </tr>
+          </template>
+
+          <tr
+            v-if="virtualSlice.bottomPad > 0"
+            aria-hidden="true"
+          >
+            <td
+              :colspan="totalColspan"
+              :style="{ height: `${virtualSlice.bottomPad}px`, padding: 0 }"
+            />
+          </tr>
+
+          <tr v-if="!displayRows.length">
+            <td
+              :colspan="totalColspan"
+              class="text-fg-500 px-4 py-8 text-center text-sm"
+            >
+              {{ props.emptyText }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div
+      v-if="!props.virtual && totalFiltered > pagination.pageSize"
+      class="flex justify-center pt-1"
+    >
+      <tact-pagination
+        :page="currentPage"
+        :page-size="pagination.pageSize"
+        :total="totalFiltered"
+        @update:page="handlePageChange"
+      />
+    </div>
+  </div>
+</template>

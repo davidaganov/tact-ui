@@ -67,6 +67,9 @@ const tokens = computed(() =>
 const wrapperStyle = computed(() => tokens.value ?? { display: "contents" })
 const portalTarget = computed(() => portal.value ?? parent.portalTarget.value)
 const resolvedLocale = computed(() => props.locale ?? parent.locale.value)
+const resolvedDir = computed(() => props.dir ?? props.locale?.dir ?? parent.dir.value)
+const resolvedNonce = computed(() => props.nonce ?? parent.nonce.value)
+const hasExplicitDir = computed(() => props.dir !== undefined || props.locale?.dir !== undefined)
 const delay = computed(() => props.tooltipDelayDuration ?? parent.tooltipDelayDuration.value)
 const skipDelay = computed(
   () => props.tooltipSkipDelayDuration ?? parent.tooltipSkipDelayDuration.value
@@ -100,6 +103,8 @@ provide(UI_KIT_CONFIG_KEY, {
   scheme,
   portalTarget,
   locale: resolvedLocale,
+  dir: resolvedDir,
+  nonce: resolvedNonce,
   messages: computed(() =>
     deepMergeMessages(props.locale?.messages ?? parent.messages.value, props.messages)
   ),
@@ -119,7 +124,8 @@ onMounted(() => {
   <config-provider
     :teleport-to="portalTarget"
     :locale="resolvedLocale.code"
-    :dir="resolvedLocale.dir"
+    :dir="resolvedDir"
+    :nonce="resolvedNonce"
     :scroll-body="false"
   >
     <tooltip-provider
@@ -128,6 +134,7 @@ onMounted(() => {
       :ignore-non-keyboard-focus="true"
     >
       <div
+        :dir="hasExplicitDir ? resolvedDir : undefined"
         :data-ui-scope="scoped ? '' : undefined"
         :data-theme="scoped ? scheme : undefined"
         :style="wrapperStyle"
@@ -141,6 +148,7 @@ onMounted(() => {
         <div
           ref="portal"
           data-ui-scope
+          :dir="hasExplicitDir ? resolvedDir : undefined"
           :data-theme="scheme"
           :style="tokens"
         />

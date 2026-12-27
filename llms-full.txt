@@ -2,6 +2,18 @@
 
 > Auto-generated from `src/index.ts` and component SFCs via `pnpm build:ai`.
 
+## TactAccordion
+Source: `src/components/ui/TactAccordion.vue` | Group: `ui`
+Props:
+- `items` (required): `readonly { value: string; label: string; content?: string; disabled?: boolean }[]`
+- `multiple`: `boolean`
+- `disabled`: `boolean`
+- `ui`: `UiParts<"Accordion">`
+- `modelValue`: `string | string[]`
+Events: `update:modelValue`
+Slots: `heading`, `default`
+UI parts: `root`, `item`, `trigger`, `content`
+
 ## TactActionSheet
 Source: `src/components/base/dialog/TactActionSheet.vue` | Group: `base`
 Props:
@@ -56,6 +68,15 @@ Props:
 Slots: `header`, `navigation`, `default`, `aside`, `footer`
 UI parts: `root`, `header`, `navigation`, `main`, `aside`, `footer`
 
+## TactAspectRatio
+Source: `src/components/ui/TactAspectRatio.vue` | Group: `ui`
+Props:
+- `ratio`: `number` = 16 / 9
+- `fit`: `keyof typeof FIT_CLASSES` = "cover"
+- `rounded`: `boolean` = true
+- `class`: `HTMLAttributes["class"]`
+Slots: `default`, `fallback`
+
 ## TactAttachmentPreview
 Source: `src/components/base/media/TactAttachmentPreview.vue` | Group: `base`
 Props:
@@ -79,6 +100,17 @@ Props:
 Events: `submit: [credentials: { email: string; password: string }]`
 Slots: `header`, `default`, `footer`
 UI parts: `root`, `fields`, `submit`
+
+## TactAutocomplete
+Source: `src/components/ui/TactAutocomplete.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `suggestions` (required): `readonly string[]`
+- `placeholder`: `string`
+- `disabled`: `boolean`
+- `modelValue`: `string`
+- `query`: `string`
+Events: `update:modelValue`, `update:query`
 
 ## TactAvatar
 Source: `src/components/ui/TactAvatar.vue` | Group: `ui`
@@ -118,6 +150,7 @@ Props:
 Source: `src/components/ui/TactButton.vue` | Group: `ui`
 Props:
 - `ui`: `UiParts<"Button">`
+- `pressed`: `boolean`
 - `type`: `"button" | "submit" | "reset"` = "button"
 - `color`: `| "secondary" | (string & Record<never, never>) | "primary" | "neutral" | "success" | "warning" | "danger" | "info"`
 - `variant`: `"solid" | "soft" | "outline" | "ghost" | "link"`
@@ -133,9 +166,22 @@ Props:
 - `title`: `string`
 - `tooltipDelayDuration`: `number`
 - `ariaLabel`: `string`
-Events: `(e: "click", event: MouseEvent): void`
+Events: `(e: "update:pressed", value: boolean): void`, `(e: "click", event: MouseEvent): void`
 Slots: `default`, `icon-left`, `icon-right`
 UI parts: `root`, `icon`, `label`
+
+## TactCalendar
+Source: `src/components/ui/TactCalendar.vue` | Group: `ui`
+Props:
+- `locale`: `string`
+- `min`: `string`
+- `max`: `string`
+- `disabled`: `boolean`
+- `readonly`: `boolean`
+- `ui`: `UiParts<"Calendar">`
+- `modelValue`: `string`
+Events: `update:modelValue`
+UI parts: `root`, `grid`
 
 ## TactCard
 Source: `src/components/ui/TactCard.vue` | Group: `ui`
@@ -148,6 +194,19 @@ Props:
 - `class`: `string`
 Slots: `header`, `default`, `footer`
 UI parts: `root`, `header`, `body`, `footer`
+
+## TactCarousel
+Source: `src/components/ui/TactCarousel.vue` | Group: `ui`
+Props:
+- `items` (required): `readonly T[]`
+- `label` (required): `string`
+- `loop`: `boolean` = false
+- `showArrows`: `boolean` = true
+- `showDots`: `boolean` = true
+- `class`: `HTMLAttributes["class"]`
+- `modelValue`: `number`
+Events: `update:modelValue`
+Slots: `slide`
 
 ## TactChatComposer
 Source: `src/components/blocks/chat/TactChatComposer.vue` | Group: `blocks`
@@ -189,12 +248,26 @@ Props:
 - `id`: `string`
 - `label`: `string`
 - `description`: `string`
+- `indeterminate`: `boolean`
 - `disabled`: `boolean` = false
 - `class`: `string`
 - `modelValue`: `boolean`
 Events: `update:modelValue`
 Slots: `default`
 UI parts: `indicator`, `root`
+
+## TactCheckboxGroup
+Source: `src/components/ui/TactCheckboxGroup.vue` | Group: `ui`
+Props:
+- `id`: `string`
+- `label`: `string`
+- `selectAllLabel`: `string`
+- `options` (required): `readonly { value: string; label: string; disabled?: boolean }[]`
+- `disabled`: `boolean`
+- `ui`: `UiParts<"CheckboxGroup">`
+- `modelValue`: `string[]`
+Events: `update:modelValue`
+UI parts: `root`, `option`
 
 ## TactCodePreview
 Source: `src/components/base/TactCodePreview.vue` | Group: `base`
@@ -217,6 +290,27 @@ Events: `update:modelValue`
 Slots: `default`
 UI parts: `root`, `trigger`, `icon`, `content`
 
+## TactColorArea
+Source: `src/components/ui/TactColorArea.vue` | Group: `ui`
+Props:
+- `label`: `string`
+- `colorSpace`: `"hsb" | "hsl" | "rgb"` = "hsb"
+- `xChannel`: `ColorChannel` = "saturation"
+- `yChannel`: `ColorChannel` = "brightness"
+- `disabled`: `boolean` = false
+- `class`: `HTMLAttributes["class"]`
+- `modelValue`: `string`
+Events: `update:modelValue`
+
+## TactColorField
+Source: `src/components/ui/TactColorField.vue` | Group: `ui`
+Props:
+- `label`: `string`
+- `id`: `string`
+- `disabled`: `boolean`
+- `modelValue`: `string`
+Events: `update:modelValue`
+
 ## TactColorPicker
 Source: `src/components/ui/TactColorPicker.vue` | Group: `ui`
 Props:
@@ -233,6 +327,33 @@ Props:
 Events: `update:modelValue`
 Slots: `trigger`
 UI parts: `label`, `trigger`, `content`
+
+## TactColorSlider
+Source: `src/components/ui/TactColorSlider.vue` | Group: `ui`
+Props:
+- `label`: `string`
+- `colorSpace`: `"hsb" | "hsl" | "rgb"` = "hsb"
+- `channel`: `ColorChannel` = "hue"
+- `orientation`: `"horizontal" | "vertical"` = "horizontal"
+- `disabled`: `boolean` = false
+- `class`: `HTMLAttributes["class"]`
+- `modelValue`: `string`
+Events: `update:modelValue`
+
+## TactColorSwatch
+Source: `src/components/ui/TactColorSwatch.vue` | Group: `ui`
+Props:
+- `color` (required): `string`
+- `label`: `string`
+
+## TactColorSwatchPicker
+Source: `src/components/ui/TactColorSwatchPicker.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `options` (required): `readonly { value: string; label: string; disabled?: boolean }[]`
+- `disabled`: `boolean`
+- `modelValue`: `string`
+Events: `update:modelValue`
 
 ## TactCommandPalette
 Source: `src/components/base/command-palette/TactCommandPalette.vue` | Group: `base`
@@ -265,6 +386,7 @@ Events: `open: []`
 Source: `src/components/base/dialog/TactConfirmDialog.vue` | Group: `base`
 Props:
 - `modelValue`: `boolean`
+- `critical`: `boolean`
 - `title` (required): `string`
 - `subtitle`: `string`
 - `confirmText`: `string`
@@ -284,6 +406,17 @@ Props:
 - `padded`: `boolean` = false
 - `class`: `HTMLAttributes["class"]`
 Slots: `default`
+
+## TactContextMenu
+Source: `src/components/ui/TactContextMenu.vue` | Group: `ui`
+Props:
+- `items` (required): `UiDropdownItem[]`
+- `label` (required): `string`
+- `disabled`: `boolean`
+- `ui`: `UiParts<"ContextMenu">`
+Events: `select: [value: string]`
+Slots: `default`
+UI parts: `root`, `trigger`, `content`, `item`
 
 ## TactCopyButton
 Source: `src/components/ui/TactCopyButton.vue` | Group: `ui`
@@ -341,6 +474,23 @@ Events: `update:modelValue`
 Slots: `leading`, `default`
 UI parts: `root`, `search`, `actions`
 
+## TactDateField
+Source: `src/components/ui/TactDateField.vue` | Group: `ui`
+Props:
+- `id`: `string`
+- `label` (required): `string`
+- `invalid`: `boolean`
+- `min`: `string`
+- `max`: `string`
+- `locale`: `string`
+- `size`: `"sm" | "md" | "lg"`
+- `disabled`: `boolean`
+- `readonly`: `boolean`
+- `ui`: `UiParts<"DateField">`
+- `modelValue`: `string`
+Events: `update:modelValue`
+UI parts: `root`, `segment`
+
 ## TactDatePicker
 Source: `src/components/ui/TactDatePicker.vue` | Group: `ui`
 Props:
@@ -374,6 +524,17 @@ Props:
 - `numberOfMonths`: `number`
 - `autoApply`: `boolean` = true
 Events: `(e: "update:from", value: string): void`, `(e: "update:to", value: string): void`, `(e: "apply", from: string, to: string): void`, `(e: "select-complete", from: string, to: string): void`
+
+## TactDateRangeField
+Source: `src/components/ui/TactDateRangeField.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `startLabel` (required): `string`
+- `endLabel` (required): `string`
+- `orderError` (required): `string`
+- `disabled`: `boolean`
+- `modelValue`: `{ start: string; end: string }`
+Events: `update:modelValue`
 
 ## TactDateRangePicker
 Source: `src/components/ui/TactDateRangePicker.vue` | Group: `ui`
@@ -425,6 +586,7 @@ Props:
 - `zIndex`: `string` = "z-[max(var(--ui-z-modal),var(--ui-z-layer,0))]"
 - `customClass`: `string` = ""
 - `preventOpenAutoFocus`: `boolean` = false
+- `critical`: `boolean`
 - `persistent`: `boolean` = false
 - `srTitle`: `string`
 - `srDescription`: `string`
@@ -451,6 +613,7 @@ Props:
 - `showBack`: `boolean` = false
 - `closeConfirm`: `boolean` = false
 - `closeConfirmText`: `string` = ""
+- `mobileHeight`: `"half" | "tall"`
 - `fullScreen`: `boolean` = false
 - `variant`: `"floating" | "flush"`
 - `size`: `keyof typeof DRAWER_SIZE_MAP` = "md"
@@ -506,6 +669,19 @@ Events: `update:open`, `select: [value: string]`
 Slots: `trigger`, `item-icon`
 UI parts: `trigger`, `content`, `item`, `label`, `separator`
 
+## TactEditable
+Source: `src/components/ui/TactEditable.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `disabled`: `boolean`
+- `placeholder`: `string`
+- `save`: `(value: string) => void | Promise<void>`
+- `errorMessage`: `string`
+- `ui`: `UiParts<"Editable">`
+- `modelValue`: `string`
+Events: `update:modelValue`, `commit: [value: string];`, `cancel: [];`, `error: [reason: unknown]`
+UI parts: `root`, `input`, `actions`
+
 ## TactEmptyState
 Source: `src/components/base/TactEmptyState.vue` | Group: `base`
 Props:
@@ -541,9 +717,19 @@ Props:
 - `draftValues` (required): `Record<string, string>`
 Events: `(e: "update-draft", key: string, value: string): void`, `(e: "field-search", key: string, query: string): void`
 
+## TactForm
+Source: `src/components/ui/TactForm.vue` | Group: `ui`
+Props:
+- `errors`: `Record<string, string | undefined>`
+- `validationMode`: `"onSubmit" | "onChange" | "onBlur"` = "onSubmit"
+Events: `submit: [values: Record<string, unknown>, event: SubmitEvent]`, `reset: []`
+Slots: `default`
+
 ## TactFormField
 Source: `src/components/ui/TactFormField.vue` | Group: `ui`
 Props:
+- `name`: `string`
+- `validate`: `(value: unknown) => string | undefined`
 - `label`: `string`
 - `tooltip`: `string`
 - `error`: `string`
@@ -569,6 +755,12 @@ Props:
 - `description`: `string`
 Slots: `eyebrow`, `default`, `media`
 UI parts: `root`, `title`, `description`, `actions`, `media`
+
+## TactHoverCard
+Source: `src/components/ui/TactHoverCard.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+Slots: `default`
 
 ## TactIcon
 Source: `src/components/ui/TactIcon.vue` | Group: `ui`
@@ -684,6 +876,19 @@ Props:
 - `class`: `HTMLAttributes["class"]`
 Slots: `default`
 
+## TactListbox
+Source: `src/components/ui/TactListbox.vue` | Group: `ui`
+Props:
+- `options` (required): `readonly { label: string; value: string; disabled?: boolean }[]`
+- `label` (required): `string`
+- `disabled`: `boolean`
+- `multiple`: `boolean`
+- `ui`: `UiParts<"Listbox">`
+- `modelValue`: `string | string[]`
+Events: `update:modelValue`
+Slots: `default`
+UI parts: `root`, `item`
+
 ## TactListGroup
 Source: `src/components/base/TactListGroup.vue` | Group: `base`
 Props:
@@ -721,32 +926,6 @@ Props:
 - `spinnerSize`: `number` = 64
 Slots: `logo`
 
-## TactLocaleButton
-Source: `src/components/ui/TactLocaleButton.vue` | Group: `ui`
-Props:
-- `locales` (required): `readonly T[]`
-- `selectedLocale`: `string` = ""
-- `label`: `string`
-- `color`: `| "secondary" | (string & Record<never, never>) | "primary" | "neutral" | "success" | "warning" | "danger" | "info"`
-- `variant`: `"solid" | "soft" | "outline" | "ghost" | "link"` = "ghost"
-- `size`: `"xxs" | "xs" | "sm" | "md" | "lg"` = "sm"
-- `title`: `string`
-- `ariaLabel`: `string`
-- `dialogTitle`: `string`
-- `dialogHint`: `string`
-- `dialogVariant`: `"simple" | "detailed"` = "simple"
-- `showFlags`: `boolean` = false
-- `excludedLocales`: `readonly string[]` = () => []
-- `groupBy`: `(items: readonly T[], search: string) => OptionPickerGroup<T>[]`
-- `modelValue`: `boolean`
-Events: `update:modelValue`, `select: [locale: T]`
-
-## TactLocaleFlag
-Source: `src/components/ui/TactLocaleFlag.vue` | Group: `ui`
-Props:
-- `code`: `string | number | null` = ""
-- `size`: `"sm" | "md"` = "md"
-
 ## TactLogo
 Source: `src/components/base/TactLogo.vue` | Group: `base`
 Props:
@@ -759,6 +938,15 @@ Props:
 - `class`: `string`
 - `width`: `number | string`
 - `height`: `number | string`
+
+## TactMenubar
+Source: `src/components/ui/TactMenubar.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `menus` (required): `readonly TactMenubarMenu[]`
+- `loop`: `boolean` = true
+- `class`: `HTMLAttributes["class"]`
+Events: `select: [value: string]`
 
 ## TactMetricCard
 Source: `src/components/blocks/TactMetricCard.vue` | Group: `blocks`
@@ -792,6 +980,16 @@ Props:
 Events: `update:modelValue`
 Slots: `header-actions`, `default`, `footer`
 
+## TactMonthPicker
+Source: `src/components/ui/TactMonthPicker.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `minYear`: `number` = 2000
+- `maxYear`: `number` = 2100
+- `disabled`: `boolean`
+- `modelValue`: `string`
+Events: `update:modelValue`
+
 ## TactMonthRangePicker
 Source: `src/components/ui/TactMonthRangePicker.vue` | Group: `ui`
 Props:
@@ -802,7 +1000,8 @@ Props:
 - `triggerClass`: `string`
 - `startMonth`: `number`
 - `endMonth`: `number`
-Events: `update:startMonth`, `update:endMonth`, `change: [range: { startMonth: number; endMonth: number }]`
+- `period`: `{ start: string; end: string }`
+Events: `update:startMonth`, `update:endMonth`, `change: [range: { startMonth: number; endMonth: number }]`, `update:period`
 
 ## TactMultiSelectPopover
 Source: `src/components/ui/TactMultiSelectPopover.vue` | Group: `ui`
@@ -822,6 +1021,31 @@ Props:
 - `open`: `boolean`
 Events: `update:modelValue`, `update:open`, `toggle: [value: string]`, `create: [label: string]`
 Slots: `trigger`
+
+## TactNavigationMenu
+Source: `src/components/ui/TactNavigationMenu.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `groups` (required): `readonly { label: string; links: { label: string; href: string }[] }[]`
+
+## TactNumberField
+Source: `src/components/ui/TactNumberField.vue` | Group: `ui`
+Props:
+- `id`: `string`
+- `name`: `string`
+- `min`: `number`
+- `max`: `number`
+- `step`: `number` = 1
+- `locale`: `string`
+- `formatOptions`: `Intl.NumberFormatOptions`
+- `size`: `"sm" | "md" | "lg"` = "md"
+- `disabled`: `boolean`
+- `readonly`: `boolean`
+- `class`: `HTMLAttributes["class"]`
+- `ui`: `UiParts<"NumberField">`
+- `modelValue`: `number | null`
+Events: `update:modelValue`
+UI parts: `root`, `input`, `button`
 
 ## TactOfflineBanner
 Source: `src/components/base/TactOfflineBanner.vue` | Group: `base`
@@ -898,7 +1122,7 @@ Props:
 - `selectedValues`: `readonly string[]`
 - `disabledValues`: `readonly string[]` = () => []
 - `mutedValues`: `readonly string[]` = () => []
-Events: `(e: "update:modelValue", value: string): void`, `(e: "toggle", value: string): void`
+Events: `(e: "update:modelValue", value: string): void`, `(e: "update:selectedValues", values: string[]): void`, `(e: "toggle", value: string): void`
 Slots: `prefix`, `suffix`
 
 ## TactPillSwitcher
@@ -926,6 +1150,7 @@ Events: `"update:modelValue": [value: string]`, `"update:selectedItems": [value:
 Source: `src/components/ui/TactPinInput.vue` | Group: `ui`
 Props:
 - `modelValue`: `string` = ""
+- `alphanumeric`: `boolean`
 - `length`: `number` = DEFAULT_LENGTH
 - `disabled`: `boolean` = false
 - `error`: `boolean` = false
@@ -960,6 +1185,8 @@ UI parts: `root`, `price`, `features`, `footer`
 Source: `src/components/ui/TactProgressBar.vue` | Group: `ui`
 Props:
 - `class`: `string` = ""
+- `value`: `number | null` = null
+- `max`: `number` = 100
 - `height`: `string` = "h-0.5"
 - `ariaLabel`: `string`
 
@@ -995,6 +1222,8 @@ Props:
 - `tokens`: `Record<string, string>`
 - `components`: `UiComponentDefaults`
 - `locale`: `UiKitLocale`
+- `dir`: `"ltr" | "rtl"`
+- `nonce`: `string`
 - `messages`: `DeepPartial<UiKitMessages>`
 - `linkComponent`: `UiKitLinkComponent`
 - `resolveMediaUrl`: `UiKitMediaUrlResolver`
@@ -1009,7 +1238,7 @@ Props:
 - `colors`: `Record<string, string>`
 - `darkColors`: `Record<string, string>`
 - `saturation`: `number`
-- `preset`: `"minimal" | "soft" | "glass" | "bold" | "paper" | "studio" | "terminal" | "native"`
+- `preset`: `| "minimal" | "soft" | "glass" | "bold" | "studio" | "terminal" | "native" | "luxury" | "cockpit" | "win95" | "web3" | "neuroslop"`
 - `density`: `"compact" | "normal" | "comfortable"`
 - `radius`: `"none" | "sm" | "md" | "lg" | "xl" | "full"`
 - `neutral`: `"gray" | "zinc" | "slate" | "stone" | "sand" | "midnight"`
@@ -1058,6 +1287,19 @@ Props:
 Events: `valueCommit: [value: number | [number, number]]`, `update:modelValue`
 UI parts: `thumb`, `root`, `track`, `range`
 
+## TactRating
+Source: `src/components/ui/TactRating.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `max`: `number` = 5
+- `readonly`: `boolean` = false
+- `disabled`: `boolean` = false
+- `clearable`: `boolean` = true
+- `size`: `keyof typeof SIZE_MAP` = "md"
+- `class`: `HTMLAttributes["class"]`
+- `modelValue`: `number`
+Events: `update:modelValue`
+
 ## TactResizeHandle
 Source: `src/components/ui/TactResizeHandle.vue` | Group: `ui`
 Props:
@@ -1093,6 +1335,8 @@ Slots: `default`
 Source: `src/components/ui/TactScrollBlock.vue` | Group: `ui`
 Props:
 - `ui`: `UiParts<"ScrollBlock">`
+- `virtualCount`: `number`
+- `virtualRowHeight`: `number` = 32
 - `edgeFade`: `boolean`
 - `type`: `"auto" | "always" | "scroll" | "hover"` = "hover"
 - `orientation`: `"vertical" | "horizontal" | "both"` = "vertical"
@@ -1103,7 +1347,7 @@ Props:
 - `offsetY`: `number` = 0
 - `class`: `HTMLAttributes["class"]`
 - `viewportClass`: `HTMLAttributes["class"]`
-Slots: `default`
+Slots: `row`, `default`
 UI parts: `root`, `viewport`, `thumb`
 
 ## TactSearchField
@@ -1134,8 +1378,9 @@ Props:
 - `testId`: `string`
 - `portalTarget`: `HTMLElement`
 - `clearable`: `boolean` = true
+- `selectedValues`: `string[]`
 - `modelValue`: `string`
-Events: `update:modelValue`, `select: [option: SearchSelectOption]`, `search: [query: string]`, `clear: []`
+Events: `update:selectedValues`, `update:modelValue`, `select: [option: SearchSelectOption]`, `search: [query: string]`, `clear: []`
 UI parts: `root`, `label`, `error`
 
 ## TactSectionHeader
@@ -1218,6 +1463,23 @@ Props:
 - `class`: `string` = ""
 - `rounded`: `string` = "rounded-md"
 
+## TactSliderArea
+Source: `src/components/ui/TactSliderArea.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `xLabel`: `string` = "X"
+- `yLabel`: `string` = "Y"
+- `minX`: `number` = 0
+- `maxX`: `number` = 100
+- `stepX`: `number` = 1
+- `minY`: `number` = 0
+- `maxY`: `number` = 100
+- `stepY`: `number` = 1
+- `disabled`: `boolean` = false
+- `class`: `HTMLAttributes["class"]`
+- `modelValue`: `SliderAreaValue`
+Events: `update:modelValue`
+
 ## TactSortingMenu
 Source: `src/components/base/filter/TactSortingMenu.vue` | Group: `base`
 Props:
@@ -1235,6 +1497,21 @@ Props:
 - `size`: `number` = 64
 - `class`: `string`
 - `ariaLabel`: `string`
+
+## TactSplitter
+Source: `src/components/ui/TactSplitter.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `direction`: `"horizontal" | "vertical"` = "horizontal"
+- `defaultSize`: `number` = 35
+- `min`: `number` = 15
+- `max`: `number` = 85
+- `collapsible`: `boolean`
+- `disabled`: `boolean`
+- `ui`: `UiParts<"Splitter">`
+Events: `layout: [sizes: number[]]`
+Slots: `first`, `second`
+UI parts: `root`, `panel`, `handle`
 
 ## TactStatGroup
 Source: `src/components/base/stat/TactStatGroup.vue` | Group: `base`
@@ -1286,6 +1563,18 @@ Props:
 - `activeBorder`: `string` = "var(--ui-border-200)"
 - `colSpanFull`: `boolean` = false
 Events: `(e: "click"): void`
+
+## TactStepper
+Source: `src/components/ui/TactStepper.vue` | Group: `ui`
+Props:
+- `steps` (required): `readonly { label: string; disabled?: boolean; error?: string }[]`
+- `label` (required): `string`
+- `vertical`: `boolean` = false
+- `linear`: `boolean` = true
+- `ui`: `UiParts<"Stepper">`
+- `modelValue`: `number`
+Events: `update:modelValue`
+UI parts: `root`, `item`, `trigger`
 
 ## TactSwitch
 Source: `src/components/ui/TactSwitch.vue` | Group: `ui`
@@ -1375,6 +1664,33 @@ Props:
 Events: `"update:modelValue": [value: string]`
 UI parts: `root`, `indicator`, `tab`
 
+## TactTagGroup
+Source: `src/components/ui/TactTagGroup.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `disabled`: `boolean`
+- `ui`: `UiParts<"TagGroup">`
+- `modelValue`: `string[]`
+Events: `update:modelValue`, `remove: [tags: string[]]`
+UI parts: `root`, `item`, `remove`
+
+## TactTagsInput
+Source: `src/components/ui/TactTagsInput.vue` | Group: `ui`
+Props:
+- `id`: `string`
+- `name`: `string`
+- `placeholder`: `string`
+- `delimiter`: `string | RegExp`
+- `max`: `number`
+- `disabled`: `boolean`
+- `addOnBlur`: `boolean`
+- `size`: `"sm" | "md" | "lg"` = "md"
+- `class`: `HTMLAttributes["class"]`
+- `ui`: `UiParts<"TagsInput">`
+- `modelValue`: `string[]`
+Events: `update:modelValue`, `invalid: [value: string]`
+UI parts: `root`, `input`, `item`, `remove`
+
 ## TactTextarea
 Source: `src/components/ui/TactTextarea.vue` | Group: `ui`
 Props:
@@ -1410,6 +1726,23 @@ Props:
 Events: `"update:accent": [hex: string, event?: MouseEvent]`, `resetAccent: [event?: MouseEvent]`
 Slots: `before`, `after`
 
+## TactTimeField
+Source: `src/components/ui/TactTimeField.vue` | Group: `ui`
+Props:
+- `id`: `string`
+- `label` (required): `string`
+- `invalid`: `boolean`
+- `min`: `string`
+- `max`: `string`
+- `locale`: `string`
+- `size`: `"sm" | "md" | "lg"`
+- `disabled`: `boolean`
+- `readonly`: `boolean`
+- `ui`: `UiParts<"TimeField">`
+- `modelValue`: `string`
+Events: `update:modelValue`
+UI parts: `root`, `segment`
+
 ## TactTimePicker
 Source: `src/components/ui/TactTimePicker.vue` | Group: `ui`
 Props:
@@ -1432,6 +1765,18 @@ Props:
 Events: `update:modelValue`, `update:open`
 UI parts: `label`, `error`, `root`, `trigger`
 
+## TactTimeRangeField
+Source: `src/components/ui/TactTimeRangeField.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `startLabel` (required): `string`
+- `endLabel` (required): `string`
+- `orderError` (required): `string`
+- `disabled`: `boolean`
+- `allowOvernight`: `boolean`
+- `modelValue`: `{ start: string; end: string }`
+Events: `update:modelValue`
+
 ## TactToastContainer
 Source: `src/components/base/toast/TactToastContainer.vue` | Group: `base`
 
@@ -1440,6 +1785,13 @@ Source: `src/components/base/toast/TactToastItem.vue` | Group: `base`
 Props:
 - `toast` (required): `ToastItem`
 Events: `(e: "close", id: string): void`
+
+## TactToolbar
+Source: `src/components/ui/TactToolbar.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `items` (required): `readonly { value: string; label: string; disabled?: boolean }[]`
+Events: `select: [value: string]`
 
 ## TactTooltip
 Source: `src/components/ui/TactTooltip.vue` | Group: `ui`
@@ -1464,6 +1816,19 @@ Props:
 - `name`: `"fade" | "slide-up" | "scale"` = "fade"
 - `appear`: `boolean` = true
 Slots: `default`
+
+## TactTree
+Source: `src/components/ui/TactTree.vue` | Group: `ui`
+Props:
+- `items` (required): `TreeNode[]`
+- `label` (required): `string`
+- `disabled`: `boolean`
+- `ui`: `UiParts<"Tree">`
+- `modelValue`: `string`
+- `expanded`: `string[]`
+Events: `update:modelValue`, `update:expanded`
+Slots: `default`
+UI parts: `root`, `item`
 
 ## TactUnsavedChangesDialog
 Source: `src/components/base/dialog/TactUnsavedChangesDialog.vue` | Group: `base`
@@ -1495,3 +1860,34 @@ Props:
 - `addAriaLabel`: `string`
 Events: `add: []`, `dragenter: [event: DragEvent]`, `dragleave: [event: DragEvent]`, `dragover: [event: DragEvent]`, `drop: [event: DragEvent]`
 Slots: `default`, `after`, `footer`
+
+## TactVisuallyHidden
+Source: `src/components/ui/TactVisuallyHidden.vue` | Group: `ui`
+Props:
+- `as`: `string` = "span"
+- `asChild`: `boolean` = false
+- `feature`: `"focusable" | "fully-hidden"` = "focusable"
+Slots: `default`
+
+## TactYearPicker
+Source: `src/components/ui/TactYearPicker.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `minYear`: `number` = 2000
+- `maxYear`: `number` = 2100
+- `disabled`: `boolean`
+- `modelValue`: `string`
+Events: `update:modelValue`
+
+## TactYearRangePicker
+Source: `src/components/ui/TactYearRangePicker.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `startLabel`: `string`
+- `endLabel`: `string`
+- `minYear`: `number` = 2000
+- `maxYear`: `number` = 2100
+- `orderError`: `string`
+- `disabled`: `boolean` = false
+- `modelValue`: `{ start: string; end: string }`
+Events: `update:modelValue`

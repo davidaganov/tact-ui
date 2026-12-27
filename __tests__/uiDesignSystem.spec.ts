@@ -67,7 +67,7 @@ describe("UI Design System Audit (100% contract)", () => {
                 )
             }
     expect(failures.slice(0, 12), `${failures.length} failed combinations`).toEqual([])
-  })
+  }, 15_000)
 
   describe("regression guards catch design-system violations", () => {
     it("checks the emitted soft contrast pair", () => {

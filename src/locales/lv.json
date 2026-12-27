@@ -1,5 +1,7 @@
 {
   "common": {
+    "saveFailed": "Neizdevās saglabāt izmaiņas",
+    "required": "Obligāts lauks",
     "back": "Atpakaļ",
     "close": "Aizvērt",
     "clear": "Notīrīt",

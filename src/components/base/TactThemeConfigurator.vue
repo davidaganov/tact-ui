@@ -73,7 +73,7 @@ const handleReset = (event: MouseEvent) => {
           v-for="hex in props.presets"
           :key="hex"
           type="button"
-          class="size-6 cursor-pointer rounded-full border transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+          class="size-(--ui-control-h-xs) cursor-pointer rounded-(--ui-button-radius) border transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
           :class="isAccentActive(hex) ? 'border-surface ring-fg/60 ring-2' : 'border-border-200'"
           :style="{ backgroundColor: hex }"
           :title="hex"
@@ -84,7 +84,7 @@ const handleReset = (event: MouseEvent) => {
 
         <label
           v-if="props.showCustomAccent"
-          class="border-border-400 hover:border-primary relative size-6 cursor-pointer overflow-hidden rounded-full border border-dashed transition-colors"
+          class="border-border-400 hover:border-primary relative size-(--ui-control-h-xs) cursor-pointer overflow-hidden rounded-(--ui-button-radius) border border-dashed transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary"
           :title="props.customLabel"
         >
           <span

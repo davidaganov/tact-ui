@@ -24,10 +24,79 @@ const defaults: Record<UiPreset, [UiTypography, UiMotion]> = {
   soft: ["friendly", "smooth"],
   glass: ["geometric", "smooth"],
   bold: ["technical", "spring"],
-  paper: ["editorial", "smooth"],
   studio: ["modern", "expressive"],
   terminal: ["technical", "instant"],
-  native: ["expressive", "spring"]
+  native: ["expressive", "spring"],
+  luxury: ["editorial", "smooth"],
+  cockpit: ["clean", "snappy"],
+  win95: ["system", "instant"],
+  web3: ["expressive", "expressive"],
+  neuroslop: ["technical", "expressive"]
+}
+
+const presetDesign: Partial<Record<UiPreset, UiThemeOptions>> = {
+  studio: { motion: { hover: "lift" }, background: { style: "glow" } },
+  terminal: { background: { style: "grid" } },
+  bold: { surface: { borderWidth: 2 } },
+  glass: { surface: { blur: 22, opacity: 0.58 }, background: { style: "glow", intensity: 0.28 } },
+  native: {
+    typography: { tabular: true },
+    motion: { dialog: "slide" },
+    background: { style: "gradient" }
+  },
+  luxury: {
+    typography: { headingWeight: 600, tracking: 0.01, lineHeight: 1.55 },
+    motion: { speed: 0.8 },
+    background: { style: "gradient", intensity: 0.1 },
+    icons: { strokeWidth: 1.4 },
+    saturation: 0.8
+  },
+  cockpit: {
+    typography: { headingWeight: 600, tabular: true },
+    surface: { style: "outlined" },
+    icons: { strokeWidth: 1.75 },
+    saturation: 0.85
+  },
+  win95: {
+    typography: { tracking: 0 },
+    surface: { borderWidth: 1 },
+    icons: { strokeWidth: 2 },
+    colors: { secondary: "#008080" },
+    darkColors: { secondary: "#2dd4bf" },
+    saturation: 0.9
+  },
+  web3: {
+    typography: { headingWeight: 800, tracking: -0.02, tabular: true },
+    motion: { hover: "lift", page: "slide" },
+    surface: { style: "outlined" },
+    background: { style: "grid", intensity: 0.34 },
+    icons: { style: "duotone", strokeWidth: 2, scale: 1.05 },
+    colors: { secondary: "#6d28d9", success: "#047857", info: "#0369a1" },
+    darkColors: { secondary: "#d8b4fe", success: "#4ade80", info: "#22d3ee" },
+    saturation: 1.5
+  },
+  neuroslop: {
+    typography: { headingWeight: 800, tracking: -0.03 },
+    motion: { hover: "scale", dropdown: "scale", page: "slide" },
+    surface: { blur: 24, opacity: 0.62 },
+    background: { style: "glow", intensity: 0.42 },
+    icons: { style: "duotone", strokeWidth: 2, scale: 1.1 },
+    colors: {
+      secondary: "#a21caf",
+      success: "#047857",
+      warning: "#b45309",
+      danger: "#dc2626",
+      info: "#0369a1"
+    },
+    darkColors: {
+      secondary: "#f0abfc",
+      success: "#34d399",
+      warning: "#fbbf24",
+      danger: "#fda4af",
+      info: "#38bdf8"
+    },
+    saturation: 1.35
+  }
 }
 export const validHex = (value: unknown): value is string =>
   typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)
@@ -51,7 +120,8 @@ export const definedValues = <T extends object>(values: T | undefined) =>
   ) as Partial<T>
 export const resolveDesign = (preset: UiPreset, options: UiThemeOptions): UiDesign => {
   const [type, movement] = defaults[preset]
-  const colors = palette(options.colors)
+  const base = presetDesign[preset]
+  const colors = palette({ ...base?.colors, ...options.colors })
   delete colors.primary
   return {
     typography: {
@@ -62,47 +132,48 @@ export const resolveDesign = (preset: UiPreset, options: UiThemeOptions): UiDesi
       bodyWeight: 400,
       tracking: -0.02,
       lineHeight: 1.5,
-      tabular: preset === "native",
+      tabular: false,
+      ...base?.typography,
       ...definedValues(options.typography)
     },
     motion: {
       preset: movement,
       speed: 1,
-      hover: preset === "studio" ? "lift" : "none",
+      hover: "none",
       press: "scale",
-      dialog: preset === "native" ? "slide" : "scale",
+      dialog: "scale",
       dropdown: "slide",
       page: "fade",
+      ...base?.motion,
       ...definedValues(options.motion)
     },
     surface: {
       style: "auto",
       contrast: "subtle",
-      borderWidth: preset === "bold" ? 2 : 1,
+      borderWidth: 1,
       borderStyle: "solid",
       blur: 18,
       opacity: 0.68,
+      ...base?.surface,
       ...definedValues(options.surface)
     },
     background: {
-      style:
-        preset === "paper"
-          ? "noise"
-          : preset === "terminal"
-            ? "grid"
-            : preset === "studio"
-              ? "glow"
-              : preset === "native"
-                ? "gradient"
-                : "solid",
+      style: "solid",
       intensity: 0.12,
+      ...base?.background,
       ...definedValues(options.background)
     },
-    icons: { strokeWidth: 1.8, scale: 1, style: "outline", ...definedValues(options.icons) },
-    shape: { ...options.shape },
+    icons: {
+      strokeWidth: 1.8,
+      scale: 1,
+      style: "outline",
+      ...base?.icons,
+      ...definedValues(options.icons)
+    },
+    shape: { ...base?.shape, ...options.shape },
     colors,
-    darkColors: palette(options.darkColors),
-    saturation: clamp(options.saturation ?? 1, 0, 2)
+    darkColors: palette({ ...base?.darkColors, ...options.darkColors }),
+    saturation: clamp(options.saturation ?? base?.saturation ?? 1, 0, 2)
   }
 }
 
@@ -220,10 +291,34 @@ export const designTokens = (theme: UiTheme, foreground: (hex: string) => string
   const intensity = clamp(b.intensity, 0, 1)
   const wash =
     "color-mix(in srgb,var(--ui-primary) " + Math.round(intensity * 100) + "%,transparent)"
+  const secondaryWash =
+    "color-mix(in srgb,var(--ui-secondary) " + Math.round(intensity * 85) + "%,transparent)"
+  const infoWash =
+    "color-mix(in srgb,var(--ui-info) " + Math.round(intensity * 70) + "%,transparent)"
+  const slop = theme.preset === "neuroslop"
+  const glass = s.style === "glass" || (s.style === "auto" && (theme.preset === "glass" || slop))
   const backgrounds = {
     solid: "none",
-    gradient: "linear-gradient(145deg," + wash + ",transparent 72%)",
-    glow: "radial-gradient(ellipse at 60% 0%," + wash + ",transparent 65%)",
+    gradient: slop
+      ? "linear-gradient(135deg," + wash + "," + secondaryWash + " 52%," + infoWash + ")"
+      : "linear-gradient(145deg," + wash + ",transparent 72%)",
+    glow: slop
+      ? "radial-gradient(ellipse 68% 58% at 10% 6%," +
+        wash +
+        ",transparent 64%),radial-gradient(ellipse 58% 54% at 90% 14%," +
+        secondaryWash +
+        ",transparent 62%),radial-gradient(ellipse 64% 58% at 50% 98%," +
+        infoWash +
+        ",transparent 66%)"
+      : glass
+        ? "radial-gradient(ellipse 65% 55% at 12% 8%," +
+          wash +
+          ",transparent 68%),radial-gradient(ellipse 55% 50% at 88% 18%," +
+          secondaryWash +
+          ",transparent 65%),radial-gradient(ellipse 60% 55% at 50% 96%," +
+          infoWash +
+          ",transparent 70%)"
+        : "radial-gradient(ellipse at 60% 0%," + wash + ",transparent 65%)",
     dots: "radial-gradient(" + wash + " 1px,transparent 1.3px)",
     grid:
       "linear-gradient(" +
@@ -236,18 +331,22 @@ export const designTokens = (theme: UiTheme, foreground: (hex: string) => string
       intensity +
       "' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E\")"
   }
-  const glass = s.style === "glass" || (s.style === "auto" && theme.preset === "glass")
   const outlined =
     s.style === "outlined" ||
     s.style === "contrast" ||
     glass ||
-    (s.style === "auto" && (theme.elevation === "flat" || theme.preset === "bold"))
+    (s.style === "auto" &&
+      (theme.elevation === "flat" || theme.preset === "bold" || theme.preset === "win95"))
   const border =
     s.style === "contrast" || theme.preset === "bold"
       ? "var(--ui-fg)"
-      : s.contrast === "strong"
-        ? "var(--ui-border-400)"
-        : "var(--ui-card-border)"
+      : slop
+        ? "light-dark(rgb(124 58 237 / 0.28), rgb(192 132 252 / 0.32))"
+        : glass
+          ? "light-dark(rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.14))"
+          : s.contrast === "strong"
+            ? "var(--ui-border-400)"
+            : "var(--ui-card-border)"
   const transition = (name: string) =>
     name === "none"
       ? "none"
@@ -283,7 +382,7 @@ export const designTokens = (theme: UiTheme, foreground: (hex: string) => string
         : s.style === "layered"
           ? "var(--ui-surface-100)"
           : "var(--ui-card-bg)",
-    "--ui-panel-filter": glass ? "blur(" + clamp(s.blur, 0, 50) + "px) saturate(150%)" : "none",
+    "--ui-panel-filter": glass ? "blur(" + clamp(s.blur, 0, 50) + "px) saturate(185%)" : "none",
     "--ui-panel-border": outlined
       ? clamp(s.borderWidth, 0, 5) +
         "px " +
@@ -292,7 +391,11 @@ export const designTokens = (theme: UiTheme, foreground: (hex: string) => string
         border
       : "0 solid transparent",
     "--ui-panel-shadow":
-      s.style === "borderless" || s.style === "outlined" ? "none" : "var(--ui-card-shadow)",
+      s.style === "borderless" || s.style === "outlined"
+        ? "none"
+        : glass
+          ? "inset 0 1px 0 light-dark(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.14)), var(--ui-card-shadow)"
+          : "var(--ui-card-shadow)",
     "--ui-dur": duration + "ms",
     "--ui-dur-fast": Math.round(duration * 0.65) + "ms",
     "--ui-dur-slow": Math.round(duration * 1.5) + "ms",

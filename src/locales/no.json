@@ -1,5 +1,7 @@
 {
   "common": {
+    "saveFailed": "Kunne ikke lagre endringene",
+    "required": "Påkrevd",
     "back": "Tilbake",
     "close": "Lukk",
     "clear": "Tøm",
