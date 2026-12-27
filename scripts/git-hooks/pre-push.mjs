@@ -25,7 +25,5 @@ if (
 }
 
 if (pushes.some(({ isDeletion }) => !isDeletion)) {
-  for (const script of ["type-check", "test"]) {
-    execFileSync(process.execPath, ["--run", script], { stdio: "inherit" })
-  }
+  execFileSync(process.execPath, ["scripts/verify-ci.mjs"], { stdio: "inherit" })
 }

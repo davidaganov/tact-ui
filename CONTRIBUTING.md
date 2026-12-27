@@ -11,17 +11,25 @@ Thanks for contributing to **tact-ui**. Follow this workflow so every change sta
   - `refactor/<name>` — internal cleanup without behavior changes
   - `docs/<name>` / `chore/<name>` — documentation, tooling, or maintenance
 - Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`).
-- Open a Pull Request targeting `main`. All PRs require green CI checks and review approval from `@davidaganov` (see `.github/CODEOWNERS`).
+- Open a Pull Request targeting `main`. All PRs require green CI checks.
 
 ## Automated Checks (Local vs CI)
 
 Git hooks in `.githooks/` are installed automatically on `pnpm install` (`core.hooksPath = .githooks`).
 
-| Stage             | What runs                                                                                                                                                                                           | Goal                                                                  |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `pre-commit`      | ESLint `--fix` and Prettier `--write` on **staged files only** (a file staged in part is left alone), plus `pnpm test:ui` and `pnpm test:a11y` when `src/` or `__tests__/` changed                  | Fast (~2–5s) formatting, lint, design-system, and accessibility guard |
-| `pre-push`        | Blocks direct pushes to `main`, runs `pnpm type-check` and `pnpm test`                                                                                                                              | Catch type errors and unit test regressions before opening a PR       |
-| GitHub Actions CI | `type-check`, `lint`, `format:check`, `test`, `build`, `build:playground`, `llms.txt` / `tokens.json` freshness check, `publint`, `size-limit`, and Playwright browser tests (`pnpm test:geometry`) | Full end-to-end verification in a clean environment                   |
+| Stage             | What runs                                                                                                                                                                                          | Goal                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `pre-commit`      | ESLint `--fix` and Prettier `--write` on **staged files only** (a file staged in part is left alone), plus `pnpm test:ui` and `pnpm test:a11y` when `src/` or `__tests__/` changed                 | Fast (~2–5s) formatting, lint, design-system, and accessibility guard         |
+| `pre-push`        | Blocks direct pushes to `main`, runs `pnpm check:ci` (`scripts/verify-ci.mjs`: types, lint, format, unit tests, build, generated docs freshness, playground build, `check:pkg`, `check:size`, e2e) | Catch every CI issue locally before pushing or opening a PR                   |
+| GitHub Actions CI | Same full verification suite in a clean Linux environment                                                                                                                                          | Final gate on PRs to `main` (and before `release-please` publishes a release) |
+
+## Releasing
+
+`release-please` manages releases directly from `main` — no `dev` branch is needed:
+
+1. Merge feature and fix PRs into `main` using Conventional Commits (`feat:`, `fix:`, `feat!:`). Nothing is published to npm yet.
+2. `release-please` maintains a single open release PR (`chore(main): release X.Y.Z`) and updates its version and `CHANGELOG.md` automatically.
+3. Whenever you want to publish, merge that release PR. `.github/workflows/release.yml` creates the tag, verifies it matches `package.json`, builds, runs `check:pkg`, and publishes to npm.
 
 ## Updating Public Component APIs or Tokens
 
