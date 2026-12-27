@@ -1,17 +1,37 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/logo-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/logo-light.svg" />
+  <img src="./assets/logo-light.svg" alt="TactUI" width="88" />
+</picture>
+
 # TactUI
 
-Themeable Vue 3 & Nuxt component library built on **Reka UI** and **Tailwind CSS v4** with an OKLCH theme engine, WCAG 2.2 + APCA contrast contracts, and concentric radii.
+[![npm version](https://img.shields.io/npm/v/tact-ui?color=blue)](https://www.npmjs.com/package/tact-ui)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Vue 3 & Nuxt](https://img.shields.io/badge/Vue%203%20%26%20Nuxt-3%2F4-brightgreen)](https://vuejs.org/)
+[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind%20CSS-v4-38bdf8)](https://tailwindcss.com/)
+[![CI](https://github.com/davidaganov/tact-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/davidaganov/tact-ui/actions/workflows/ci.yml)
 
-[Live Playground](https://tact.aganov.dev) · [Design System](./DESIGN_SYSTEM.md) · [AI Reference (`llms.txt`)](./llms.txt) · [Contributing](./CONTRIBUTING.md)
+[Live Playground](https://tact.aganov.dev) · [Figma Plugin](https://www.figma.com/community/plugin/1719113350022940889) · [Design System](./DESIGN_SYSTEM.md) · [AI Reference (`llms.txt`)](./llms.txt) · [Contributing](./CONTRIBUTING.md)
+
+</div>
+
+Ready-to-ship Vue 3 & Nuxt component library built on **Reka UI** and **Tailwind CSS v4** — stop spending engineering time and AI tokens styling headless primitives or aligning radii, heights, and spacing by hand. Focus on product features instead.
+
+![TactUI Theme Studio](./assets/theme-studio.png)
 
 ## Features
 
-- **187 components** — core primitives (`TactButton`, `TactInput`, `TactSelect`, `TactDatePicker`, `TactColorPicker`, `TactNumberField`, …), compositions (`TactModal`, `TactDrawer`, `TactActionSheet`, `TactCommandPalette`, …), layouts & blocks (`TactAppShell`, `TactMetricCard`, `TactAuthForm`, `TactPricingCard`, `TactChatComposer`, …), plus 9 tree-shakeable optional addon entrypoints.
-- **OKLCH theme engine & Theme Studio** — 12 presets (`minimal`, `soft`, `glass`, `bold`, `studio`, `terminal`, `native`, `neuroslop`, `win95`, `luxury`, `web3`, `cockpit`), 6 neutral palettes (`gray`, `zinc`, `slate`, `stone`, `sand`, `midnight`), 3 densities, 6 radius scales, 3 elevations, and custom named colors.
-- **Native Figma export** — export any theme and subset of components (including addons) from Theme Studio into Figma via the **TactUI Kit** plugin with Light/Dark Variables, styles, and in-place token sync.
-- **Verified design contracts** — automated WCAG 2.2 AA + APCA contrast, 4 px control grid, concentric radii, axe-core accessibility, and Playwright browser geometry tests.
+- **187 ready-to-use components** — drop-in primitives (`TactButton`, `TactInput`, `TactSelect`, `TactDatePicker`, `TactColorPicker`, `TactNumberField`, …), overlays (`TactModal`, `TactDrawer`, `TactActionSheet`, `TactCommandPalette`, …), layouts & blocks (`TactAppShell`, `TactMetricCard`, `TactAuthForm`, `TactPricingCard`, `TactChatComposer`, …), plus 9 tree-shakeable optional addons — no styling boilerplate on top of Reka UI.
+- **Aligned out of the box** — unified 4 px control heights, concentric radii, dark mode, and WCAG 2.2 + APCA contrast are verified by automated tests so sibling controls always line up without manual pixel-tweaking.
+- **Built to save AI tokens & dev time** — ships `llms.txt`, `llms-full.txt`, `tokens.json`, `DESIGN_SYSTEM.md`, and a portable Agent Skill (`skills/tact-ui/SKILL.md`) so coding agents compose ready components instead of burning tokens on custom CSS.
+- **Theme Studio & 12 presets** — 12 presets (`minimal`, `soft`, `glass`, `bold`, `studio`, `terminal`, `native`, `neuroslop`, `win95`, `luxury`, `web3`, `cockpit`), 6 neutral palettes (`gray`, `zinc`, `slate`, `stone`, `sand`, `midnight`), 3 densities, 6 radius scales, 3 elevations, and custom named colors.
+- **Native Figma export** — export your exact theme and component subset (including addons) from Theme Studio into Figma via the [**TactUI Kit**](https://www.figma.com/community/plugin/1719113350022940889) plugin with Light/Dark Variables, styles, and in-place token sync.
 - **SSR & i18n ready** — ESM-only, `"sideEffects": ["**/*.css"]`, Vue 3 (Vite) & Nuxt 3/4 compatible, 11 built-in locales (`da`, `de`, `en`, `es`, `fi`, `fr`, `lv`, `no`, `ru`, `sv`, `tr`).
-- **AI-native docs** — ships `llms.txt`, `llms-full.txt`, `tokens.json`, `DESIGN_SYSTEM.md`, and a portable Agent Skill (`skills/tact-ui/SKILL.md`).
+
+![TactUI Components Gallery](./assets/components.png)
 
 ## Installation
 
@@ -135,12 +155,14 @@ Because each subpath and component is isolated, bundlers (Vite, Rollup, Rolldown
 
 ## Figma Export
 
+![TactUI Kit for Figma](./figma/assets/cover.png)
+
 Theme Studio includes a dedicated **Figma** workspace to generate a native Figma UI kit directly from your active theme configuration:
 
 1. Open [Theme Studio](https://tact.aganov.dev/#/themes), tune your preset, accent, neutral palette, radius, density, elevation, and typography, then switch to the **Figma** tab.
 2. Pick a component preset (`All`, `Core only`, `Addons`, `Essentials`, `Inputs`, `Navigation`, `Overlays`) or select individual core and addon components. Open any component's inspector to filter specific variant axes (sizes, states, variants) or copy a single component.
 3. Choose the color mode (`Light`, `Dark`, or `Both`) and file options (foundations, descriptions, instances, pages by category), then **Copy** or **Download** the JSON configuration.
-4. Run the **TactUI Kit** plugin in Figma, paste or drop the JSON, and click **Generate kit**. The plugin creates a Figma Variable collection (`Light` and `Dark` modes for all color and number tokens), text and effect styles, Lucide vector icons, and native Figma Component Sets.
+4. Run the [**TactUI Kit**](https://www.figma.com/community/plugin/1719113350022940889) plugin in Figma, paste or drop the JSON, and click **Generate kit**. The plugin creates a Figma Variable collection (`Light` and `Dark` modes for all color and number tokens), text and effect styles, Lucide vector icons, and native Figma Component Sets.
 5. **Update tokens in place:** after tweaking a theme in Theme Studio, select an existing generated TactUI section in Figma, switch the plugin to **Update tokens**, and apply the new JSON to update all bound color and number variables across your file without recreating components.
 
 ## Using with AI Agents
@@ -158,6 +180,7 @@ pnpm test:geometry  # Playwright browser tests
 pnpm build          # library + styles + types + AI docs
 pnpm check:pkg      # publint package export check, component files for Nuxt
 pnpm check:size     # Brotli bundle size budgets
+pnpm check:ci       # full local mirror of GitHub Actions CI (also run on pre-push)
 ```
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for branching, hooks, and PR requirements.

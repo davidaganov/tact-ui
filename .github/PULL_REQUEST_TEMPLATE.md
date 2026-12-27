@@ -18,4 +18,4 @@
 - [ ] Branch created from `main` (`feature/<name>`, `fix/<name>`, `chore/<name>`)
 - [ ] Added or updated tests for the change
 - [ ] Ran `pnpm build:ai` if component props, events, slots, or tokens changed
-- [ ] Local checks pass (`pnpm type-check`, `pnpm lint`, `pnpm format:check`, `pnpm test`)
+- [ ] Local checks pass (`pnpm check:ci`, also enforced by the `pre-push` hook)

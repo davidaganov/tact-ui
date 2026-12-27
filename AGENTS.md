@@ -7,6 +7,9 @@ Instructions for AI coding agents working inside the `tact-ui` repository.
 - `src/components/ui/` — core primitives (Reka UI + Tailwind CSS v4 + CVA).
 - `src/components/base/` — composite patterns (dialogs, drawers, filters, sidebars, media, command palette, toasts).
 - `src/components/blocks/` & `src/components/layouts/` — higher-level UI blocks and page shells.
+- `src/charts/`, `src/code/`, `src/editor/`, `src/table/`, `src/forms/`, `src/kanban/`, `src/maps/`, `src/motion/`, `src/dates-adv/` — optional tree-shakeable addon entrypoints with optional peer dependencies.
+- `src/resolver/` — `unplugin-vue-components` resolver for Vite auto-imports (`tact-ui/resolver`).
+- `figma/` — TactUI Kit Figma plugin (`main.ts`, `ui.html`, `icons.ts`, `recipes.ts`, `schema.ts`).
 - `src/lib/theme.ts` & `src/lib/design.ts` — OKLCH palette generator, `radiusScales`, density scales (`--ui-control-h-*`, `--ui-control-inset-*`, `--ui-control-px-*`), `autoDarkTone`, and CSS token emitters.
 - `src/lib/themeAudit.ts` — live design-system contract checker (WCAG 2.2, APCA, concentricity, Safe Area, 4px spacing grid, typography, surfaces).
 - `src/lib/focusModality.ts` — global pointer/keyboard modality tracker (`preventPointerCloseAutoFocus`).
@@ -26,14 +29,15 @@ Instructions for AI coding agents working inside the `tact-ui` repository.
 
 Run the relevant checks after changes (and all of them before a release):
 
+- `pnpm check:ci` — full local mirror of GitHub Actions CI (`scripts/verify-ci.mjs`, also run by `pre-push`)
 - `pnpm test` — unit & component tests (Vitest + happy-dom)
-- `pnpm test:ui` — 217-case design-system contract matrix (all 8 presets × radii × densities × neutrals × elevations must score 100/100)
+- `pnpm test:ui` — 336-case design-system contract matrix (all 12 presets × radii × densities × neutrals × elevations must score 100/100)
 - `pnpm test:a11y` — WAI-ARIA / WCAG 2.2 accessibility suite (`axe-core`)
-- `pnpm test:geometry` — real Chromium Playwright checks: layout across all 8 presets (light, dark, mobile), plus overlay, focus, keyboard, touch, axe and contrast scenarios on the `playground/e2e.html` fixture and every component page of the playground
-- `pnpm check:pkg` — `publint` package exports verification, component files used by `tact-ui/nuxt`, and the classes that `integration.css` has to share with `theme.css`
+- `pnpm test:geometry` — real Chromium Playwright checks: layout across presets (light, dark, mobile), overlay, focus, keyboard, touch, axe, contrast, Theme Studio, and Figma export scenarios
+- `pnpm check:pkg` — package verification (`scripts/check-pkg.mjs`: `publint`, Nuxt component files, `resolver`, tarball unpack, source maps, `attw`)
 - `pnpm check:size` — `size-limit` bundle budget verification
 - `pnpm build:playground` — production build of the playground
 - `pnpm build:ai` — regenerate `llms.txt`, `llms-full.txt`, and `tokens.json` after changing components or tokens
-- `pnpm type-check` and `pnpm lint` — TypeScript and ESLint validation
+- `pnpm type-check` and `pnpm lint` — TypeScript (`vue-tsc` + `tsc -p figma`) and ESLint validation
 
 CI (`.github/workflows/ci.yml`) runs them on every pull request and also fails when the generated docs are not committed.
