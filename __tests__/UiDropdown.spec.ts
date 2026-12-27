@@ -1,4 +1,4 @@
-import { mount } from "@vue/test-utils"
+import { flushPromises, mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { nextTick } from "vue"
 import { Trash2 } from "@lucide/vue"
@@ -42,6 +42,38 @@ describe("TactDropdown", () => {
     await nextTick()
 
     expect(wrapper.emitted("select")?.[0]).toEqual(["remove"])
+    wrapper.unmount()
+  })
+
+  it("tells a screen reader which items are checked", async () => {
+    const view = [
+      { value: "grid", label: "Grid", checked: true },
+      { value: "list", label: "List", checked: false }
+    ]
+    const wrapper = mount(TactDropdown, {
+      props: { items: [...view, { value: "sort", label: "Sort", children: view }] },
+      attachTo: document.body
+    })
+    const getItems = (menu: Element) =>
+      Array.from(menu.querySelectorAll('[role^="menuitem"]')).map((item) => [
+        item.textContent?.trim(),
+        item.getAttribute("role"),
+        item.getAttribute("aria-checked")
+      ])
+    const checked = [
+      ["Grid", "menuitemcheckbox", "true"],
+      ["List", "menuitemcheckbox", "false"]
+    ]
+
+    await wrapper.get("button").trigger("click")
+    await nextTick()
+    const menu = document.querySelector('[role="menu"]')!
+    expect(getItems(menu)).toEqual([...checked, ["Sort", "menuitem", null]])
+
+    const submenuTrigger = menu.querySelector('[aria-haspopup="menu"]')!
+    submenuTrigger.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }))
+    await flushPromises()
+    expect(getItems(document.querySelectorAll('[role="menu"]')[1]!)).toEqual(checked)
     wrapper.unmount()
   })
 })

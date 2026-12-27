@@ -1,0 +1,21 @@
+{
+  "name": "tact-ui-example-nuxt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "prepare": "nuxt prepare"
+  },
+  "dependencies": {
+    "@internationalized/date": "^3.12.0",
+    "@lucide/vue": "^1.75.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "@vueuse/core": "^14.0.0",
+    "nuxt": "^4.0.0",
+    "reka-ui": "^2.10.0",
+    "tact-ui": "file:../..",
+    "tailwindcss": "^4.0.0",
+    "vue": "^3.5.0"
+  }
+}

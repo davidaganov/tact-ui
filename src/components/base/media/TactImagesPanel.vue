@@ -170,7 +170,7 @@ const handleDrop = (event: DragEvent) => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-2">
+  <div class="flex w-full min-w-0 max-w-full flex-col gap-2">
     <tact-upload-dropzone
       v-if="props.layout === 'row'"
       :is-dragging="props.isDragging"
@@ -211,7 +211,7 @@ const handleDrop = (event: DragEvent) => {
 
     <template v-else>
       <div
-        class="w-full rounded-md transition-colors duration-200"
+        class="w-full min-w-0 rounded-(--ui-card-radius) transition-colors duration-fast"
         :class="[
           containerLayoutClass,
           props.isDragging && props.items.length > 0 ? 'bg-primary-50/30' : ''

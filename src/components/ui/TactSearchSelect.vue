@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, useId } from "vue"
+import { computed, provide, ref, useId } from "vue"
 import { PopoverAnchor, PopoverRoot, PopoverTrigger } from "reka-ui"
 import { ChevronDown, Loader2, X } from "@lucide/vue"
 import { useFieldError } from "../../composables/useFieldError"
+import { fieldKey, useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -48,6 +49,10 @@ const props = withDefaults(
 )
 const part = useUiParts("SearchSelect", props)
 
+// The popup's search query must not replace the selected value of a surrounding field.
+provide(fieldKey, null)
+const selectedValues = defineModel<string[]>("selectedValues")
+const multiple = computed(() => selectedValues.value !== undefined)
 const model = defineModel<string>({ default: "" })
 
 const emit = defineEmits<{
@@ -61,25 +66,54 @@ const generatedId = useId()
 const isOpen = ref(false)
 const triggerRef = ref<HTMLButtonElement | null>(null)
 
-const resolvedId = computed(() => props.id ?? generatedId)
-const { errorId, errorAttrs } = useFieldError(resolvedId, () => props.error)
+const fieldValue = computed<string | string[]>({
+  get: () => selectedValues.value ?? model.value,
+  set: (value) => {
+    if (Array.isArray(value)) selectedValues.value = value
+    else model.value = value
+  }
+})
+const { controlId, fieldAttrs } = useFormControl(fieldValue, () => props.id)
+const resolvedId = computed(() => controlId.value ?? generatedId)
+const { errorId, errorAttrs } = useFieldError(
+  resolvedId,
+  () => props.error,
+  () => fieldAttrs.value["aria-describedby"]
+)
 const selectedOption = computed(() => props.options.find((opt) => opt.value === model.value))
 
+const labels = computed(() => new Map(props.options.map((option) => [option.value, option.label])))
 const displayValue = computed(() => {
   if (props.selectedLabel) return props.selectedLabel
+  if (selectedValues.value) {
+    return selectedValues.value.map((value) => labels.value.get(value) ?? value).join(", ")
+  }
   if (selectedOption.value) return selectedOption.value.label
   return model.value || ""
 })
 
 const resolvedPlaceholder = computed(() => props.placeholder ?? messages.value.common.select)
 
-const isClearable = computed(() => Boolean(model.value) && !props.disabled && props.clearable)
+const isClearable = computed(
+  () =>
+    (multiple.value ? Boolean(selectedValues.value?.length) : Boolean(model.value)) &&
+    !props.disabled &&
+    props.clearable
+)
 
 const handleArrowOpen = () => {
   isOpen.value = true
 }
 
 const handleSelect = (opt: SearchSelectOption) => {
+  if (selectedValues.value) {
+    const selected = new Set(selectedValues.value)
+    if (selected.has(opt.value)) selected.delete(opt.value)
+    else selected.add(opt.value)
+    selectedValues.value = [...selected]
+    emit("select", opt)
+    return
+  }
   model.value = opt.value
   emit("select", opt)
   isOpen.value = false
@@ -88,9 +122,7 @@ const handleSelect = (opt: SearchSelectOption) => {
 const handleCustomInput = (customValue: string) => {
   if (!props.allowCustom) return
   const normalized = customValue.trim()
-  model.value = normalized
-  emit("select", { value: normalized, label: normalized })
-  isOpen.value = false
+  handleSelect({ value: normalized, label: normalized })
 }
 
 const handleSearch = (query: string) => {
@@ -98,7 +130,8 @@ const handleSearch = (query: string) => {
 }
 
 const handleClear = () => {
-  model.value = ""
+  if (multiple.value) selectedValues.value = []
+  else model.value = ""
   emit("clear")
   // The clear button disappears, so its focus has to go somewhere useful
   triggerRef.value?.focus()
@@ -134,12 +167,12 @@ const handleClear = () => {
         >
           <popover-trigger as-child>
             <button
-              v-bind="errorAttrs"
+              v-bind="{ ...fieldAttrs, ...errorAttrs }"
               :id="resolvedId"
               ref="triggerRef"
               type="button"
               role="combobox"
-              class="flex h-full w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[inherit] px-3 text-left outline-none disabled:cursor-not-allowed"
+              class="flex h-full w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[inherit] px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset disabled:cursor-not-allowed"
               :aria-label="props.label ? undefined : resolvedPlaceholder"
               :disabled="props.disabled"
               @keydown.down.prevent="handleArrowOpen"
@@ -151,7 +184,7 @@ const handleClear = () => {
               >
                 <span
                   v-if="selectedOption?.swatchHex"
-                  class="border-border-200 size-3.5 shrink-0 rounded-full border"
+                  class="border-border-200 size-3.5 shrink-0 rounded-xs border"
                   :style="{ backgroundColor: selectedOption.swatchHex }"
                 />
                 <span
@@ -185,7 +218,7 @@ const handleClear = () => {
           <button
             v-if="isClearable"
             type="button"
-            class="text-fg-400 hover:bg-surface-200 hover:text-fg absolute right-8.5 inline-flex size-5 cursor-pointer items-center justify-center rounded-full transition-colors"
+            class="text-fg-500 hover:bg-surface-200 hover:text-fg absolute end-8 inline-flex size-(--ui-control-h-xxs) cursor-pointer items-center justify-center rounded-(--ui-button-radius) transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
             :aria-label="messages.common.clear"
             @click="handleClear"
           >
@@ -199,6 +232,7 @@ const handleClear = () => {
 
       <tact-search-select-dropdown
         :model-value="model"
+        :selected-values="selectedValues"
         :is-open="isOpen"
         :label="props.label ?? resolvedPlaceholder"
         :options="props.options"

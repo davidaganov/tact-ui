@@ -122,7 +122,7 @@ const handleDrop = (event: DragEvent) => {
       </span>
       <span
         v-if="props.items.length > 0"
-        class="bg-primary inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold text-(--ui-primary-on)"
+        class="bg-primary inline-flex h-5 min-w-5 items-center justify-center rounded-(--ui-badge-radius) px-1.5 text-[11px] font-semibold text-(--ui-primary-on)"
       >
         {{ props.items.length }}
       </span>

@@ -32,6 +32,7 @@ const props = withDefaults(
     showBack?: boolean
     closeConfirm?: boolean
     closeConfirmText?: string
+    mobileHeight?: "half" | "tall"
     fullScreen?: boolean
     variant?: "floating" | "flush"
     size?: keyof typeof DRAWER_SIZE_MAP
@@ -45,6 +46,7 @@ const props = withDefaults(
     showBack: false,
     closeConfirm: false,
     closeConfirmText: "",
+    mobileHeight: undefined,
     fullScreen: false,
     size: "md",
     maxWidth: undefined
@@ -196,6 +198,8 @@ watch(open, (isOpen) => {
                 ],
             mobileSlideClass,
             part('panel'),
+            !props.fullScreen && props.mobileHeight === 'half' && 'max-sm:h-[50dvh]',
+            !props.fullScreen && props.mobileHeight === 'tall' && 'max-sm:h-[80dvh]',
             { 'animate-none touch-none transition-none': isSwiping }
           ]"
           :style="[cardStyle, layerStyle]"
@@ -237,7 +241,12 @@ watch(open, (isOpen) => {
 
           <div
             v-if="$slots.footer"
-            :class="part('footer', 'border-border-200 border-t px-6 py-4')"
+            :class="
+              part(
+                'footer',
+                'border-border-200 border-t px-6 py-4 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]'
+              )
+            "
           >
             <slot name="footer" />
           </div>

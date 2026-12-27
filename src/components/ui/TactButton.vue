@@ -19,11 +19,12 @@ import TactTooltip from "./TactTooltip.vue"
 defineOptions({ inheritAttrs: false })
 
 const buttonVariants = cva(
-  "inline-flex items-center cursor-pointer justify-center whitespace-nowrap rounded-(--ui-button-radius) text-sm font-[number:var(--ui-button-weight,600)] transition-[color,background-color,border-color,box-shadow,filter,translate,scale] duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 shrink-0",
+  "inline-flex items-center cursor-pointer justify-center whitespace-nowrap rounded-(--ui-button-radius) text-sm font-[number:var(--ui-button-weight,600)] transition-[color,background-color,border-color,box-shadow,filter,translate,scale] duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50 shrink-0",
   {
     variants: {
       variant: {
-        solid: "bg-(--tone) text-(--on) shadow-(--ui-button-shadow) hover:brightness-90",
+        solid:
+          "bg-(--tone) text-(--on) shadow-(--ui-button-shadow) hover:brightness-90 focus-visible:ring-(--on)",
         soft: "bg-(--soft) text-(--ink) hover:bg-(--tone)/20",
         outline:
           "border border-(--outline-border,color-mix(in_srgb,var(--tone)_40%,transparent)) bg-transparent text-(--ink) hover:bg-(--soft)",
@@ -48,6 +49,7 @@ const buttonVariants = cva(
 const props = withDefaults(
   defineProps<{
     ui?: UiParts<"Button">
+    pressed?: boolean
     type?: ButtonType
     color?: UiColor
     variant?: ButtonVariant
@@ -69,6 +71,7 @@ const props = withDefaults(
     color: undefined,
     variant: undefined,
     size: undefined,
+    pressed: undefined,
     type: "button",
     disabled: false,
     loading: false,
@@ -86,6 +89,7 @@ const props = withDefaults(
 const part = useUiParts("Button", props)
 
 const emit = defineEmits<{
+  (e: "update:pressed", value: boolean): void
   (e: "click", event: MouseEvent): void
 }>()
 
@@ -110,7 +114,13 @@ const buttonClasses = computed(() => {
   return cn(
     colorClasses[props.color ?? components.value.Button?.color ?? "primary"],
     buttonVariants({
-      variant: props.variant ?? components.value.Button?.variant,
+      variant:
+        props.variant ??
+        (props.pressed === undefined
+          ? components.value.Button?.variant
+          : props.pressed
+            ? "solid"
+            : "outline"),
       size: props.size ?? components.value.Button?.size
     }),
     isIconOnly.value && "p-0 aspect-square justify-center",
@@ -131,6 +141,7 @@ const rootAttrs = computed(() => {
 
   const elementAttrs: Record<string, unknown> = {
     ...rest,
+    ...(props.pressed !== undefined && { "aria-pressed": props.pressed }),
     class: buttonClasses.value,
     style: [toneStyle(props.color ?? components.value.Button?.color ?? "primary"), attrs.style],
     "data-ui-button": "",
@@ -163,6 +174,7 @@ const handleClick = (event: MouseEvent) => {
     return
   }
 
+  if (props.pressed !== undefined) emit("update:pressed", !props.pressed)
   emit("click", event)
 }
 

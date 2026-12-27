@@ -25,7 +25,7 @@ const part = useUiParts("AuthForm", props)
 </script>
 <template>
   <form
-    :class="part('root', 'space-y-4')"
+    :class="part('root', 'min-w-0 space-y-(--ui-gap)')"
     @submit.prevent="submit"
   >
     <slot name="header" />

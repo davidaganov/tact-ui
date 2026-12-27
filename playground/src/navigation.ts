@@ -1,18 +1,28 @@
 import catalog from "virtual:pure-catalog"
 import { type Component as VueComponent } from "vue"
 import {
+  BarChart3,
   Boxes,
+  CalendarDays,
+  CalendarRange,
+  ClipboardCheck,
+  Code2,
+  Columns3,
   Component,
   Database,
+  FileEdit,
   Filter,
   FormInput,
   Layers,
   LayoutGrid,
+  MapPin,
   Navigation,
   Palette,
   PanelsTopLeft,
   Play,
+  Sparkles,
   SwatchBook,
+  Table2,
   Type
 } from "@lucide/vue"
 
@@ -51,20 +61,55 @@ const COMPONENT_CATEGORIES: {
     names: [
       "TactButton",
       "TactInput",
-      "TactTextarea",
       "TactSelect",
-      "TactSearchSelect",
       "TactCheckbox",
       "TactSwitch",
       "TactRadioGroup",
-      "TactRange",
-      "TactPinInput",
+      "TactTextarea",
+      "TactNumberField",
       "TactPhoneInput",
-      "TactColorPicker",
+      "TactPinInput",
+      "TactTagsInput",
+      "TactAutocomplete",
+      "TactSearchSelect",
+      "TactListbox",
+      "TactCheckboxGroup",
+      "TactEditable",
+      "TactRange",
+      "TactSliderArea",
+      "TactRating",
+      "TactForm",
+      "TactFormField"
+    ]
+  },
+  {
+    group: "Date & Time",
+    icon: CalendarDays,
+    names: [
+      "TactCalendar",
       "TactDatePicker",
       "TactDateRangePicker",
+      "TactDateField",
+      "TactDateRangeField",
+      "TactTimePicker",
+      "TactTimeField",
+      "TactTimeRangeField",
+      "TactMonthPicker",
       "TactMonthRangePicker",
-      "TactTimePicker"
+      "TactYearPicker",
+      "TactYearRangePicker"
+    ]
+  },
+  {
+    group: "Color",
+    icon: Palette,
+    names: [
+      "TactColorPicker",
+      "TactColorField",
+      "TactColorArea",
+      "TactColorSlider",
+      "TactColorSwatch",
+      "TactColorSwatchPicker"
     ]
   },
   {
@@ -80,8 +125,11 @@ const COMPONENT_CATEGORIES: {
       "TactTopNav",
       "TactMobileTabBar",
       "TactCommandPalette",
+      "TactStepper",
       "TactDropdown",
-      "TactLocaleButton"
+      "TactMenubar",
+      "TactNavigationMenu",
+      "TactToolbar"
     ]
   },
   {
@@ -100,6 +148,9 @@ const COMPONENT_CATEGORIES: {
       "TactStatGroup",
       "TactResourceCard",
       "TactEmptyState",
+      "TactAccordion",
+      "TactTagGroup",
+      "TactTree",
       "TactCollapse",
       "TactStatusPage",
       "TactLoadingScreen",
@@ -108,7 +159,8 @@ const COMPONENT_CATEGORIES: {
       "TactAnimatedNumber",
       "TactCopyButton",
       "TactReveal",
-      "TactTransition"
+      "TactTransition",
+      "TactVisuallyHidden"
     ]
   },
   {
@@ -128,6 +180,7 @@ const COMPONENT_CATEGORIES: {
     group: "Overlays",
     icon: Layers,
     names: [
+      "TactContextMenu",
       "TactDialog",
       "TactConfirmDialog",
       "TactUnsavedChangesDialog",
@@ -135,6 +188,7 @@ const COMPONENT_CATEGORIES: {
       "TactDrawer",
       "TactModal",
       "TactActionSheet",
+      "TactHoverCard",
       "TactPopover",
       "TactTooltip",
       "TactToastContainer"
@@ -148,6 +202,8 @@ const COMPONENT_CATEGORIES: {
       "TactMultiSelectPopover",
       "TactSortingMenu",
       "TactImagesPanel",
+      "TactCarousel",
+      "TactAspectRatio",
       "TactAttachmentPreview"
     ]
   },
@@ -160,6 +216,7 @@ const COMPONENT_CATEGORIES: {
       "TactMetricCard",
       "TactActivityFeed",
       "TactDataToolbar",
+      "TactSplitter",
       "TactFormSection",
       "TactAuthForm",
       "TactPricingCard",
@@ -190,12 +247,117 @@ export const RELATED_SUBCOMPONENTS: Record<string, string[]> = {
     "TactUploadDropzone"
   ],
   TactCommandPalette: ["TactCommandPaletteTrigger"],
-  TactLocaleButton: ["TactLocaleFlag"],
-  TactDateRangePicker: ["TactDateRangeCalendar"]
+  TactDateRangePicker: ["TactDateRangeCalendar"],
+  TactAreaChart: ["TactChartCanvas"]
 }
 
-export const catalogCategories = COMPONENT_CATEGORIES.map((category) => ({
+const ADDON_CATEGORIES: {
+  group: string
+  addon: string
+  icon: VueComponent
+  names: string[]
+}[] = [
+  {
+    group: "Charts",
+    addon: "tact-ui/charts",
+    icon: BarChart3,
+    names: [
+      "TactAreaChart",
+      "TactBarChart",
+      "TactLineChart",
+      "TactDonutChart",
+      "TactSparkline",
+      "TactHeatmapChart",
+      "TactGaugeChart",
+      "TactRadarChart",
+      "TactFunnelChart"
+    ]
+  },
+  {
+    group: "Code",
+    addon: "tact-ui/code",
+    icon: Code2,
+    names: ["TactCodeBlock", "TactCodeDiff", "TactTerminalBlock"]
+  },
+  {
+    group: "Editor",
+    addon: "tact-ui/editor",
+    icon: FileEdit,
+    names: ["TactRichEditor"]
+  },
+  {
+    group: "Table Advanced",
+    addon: "tact-ui/table",
+    icon: Table2,
+    names: ["TactDataGrid"]
+  },
+  {
+    group: "Form Advanced",
+    addon: "tact-ui/forms",
+    icon: ClipboardCheck,
+    names: ["TactSchemaForm", "TactFormWizard", "TactFieldArray", "TactAutoForm"]
+  },
+  {
+    group: "Kanban",
+    addon: "tact-ui/kanban",
+    icon: Columns3,
+    names: ["TactKanbanBoard"]
+  },
+  {
+    group: "Maps",
+    addon: "tact-ui/maps",
+    icon: MapPin,
+    names: ["TactMap"]
+  },
+  {
+    group: "Motion",
+    addon: "tact-ui/motion",
+    icon: Sparkles,
+    names: [
+      "TactMotionTabs",
+      "TactMotionCard",
+      "TactMotionExpandCard",
+      "TactMotionReorder",
+      "TactMotionCounter",
+      "TactMotionMarquee",
+      "TactMotionTextReveal",
+      "TactMotionScrollProgress",
+      "TactMotionDrawerStack",
+      "TactMotionPresence",
+      "TactStaggerList",
+      "TactMotionScrollReveal"
+    ]
+  },
+  {
+    group: "Scheduler",
+    addon: "tact-ui/dates-adv",
+    icon: CalendarRange,
+    names: ["TactScheduler"]
+  }
+]
+
+const groupedNames = new Set([
+  ...COMPONENT_CATEGORIES.flatMap((category) => category.names),
+  ...ADDON_CATEGORIES.flatMap((category) => category.names)
+])
+const nestedNames = new Set(Object.values(RELATED_SUBCOMPONENTS).flat())
+const remaining = catalog.filter(({ name }) => !groupedNames.has(name) && !nestedNames.has(name))
+COMPONENT_CATEGORIES.push({
+  group: "Utilities",
+  icon: Component,
+  names: remaining.map(({ name }) => name).sort()
+})
+
+const ALL_CATEGORIES: {
+  group: string
+  addon?: string
+  icon: VueComponent
+  names: string[]
+}[] = [...COMPONENT_CATEGORIES, ...ADDON_CATEGORIES]
+
+export const catalogCategories = ALL_CATEGORIES.map((category) => ({
   group: category.group,
+  addon: category.addon,
   icon: category.icon,
   names: category.names.filter((name) => catalogSet.has(name))
 })).filter((category) => category.names.length > 0)
@@ -203,6 +365,7 @@ export const catalogCategories = COMPONENT_CATEGORIES.map((category) => ({
 export const componentSections = [
   {
     group: "Getting started",
+    addon: undefined as string | undefined,
     items: [
       {
         id: "components",
@@ -212,8 +375,9 @@ export const componentSections = [
       }
     ]
   },
-  ...COMPONENT_CATEGORIES.map((category) => ({
+  ...ALL_CATEGORIES.map((category) => ({
     group: category.group,
+    addon: category.addon,
     items: category.names
       .filter((name) => catalogSet.has(name))
       .map((name) => ({

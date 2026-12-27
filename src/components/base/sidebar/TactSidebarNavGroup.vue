@@ -59,7 +59,7 @@ const handleShowMore = () => {
       <span class="flex-1 truncate text-left">{{ props.label }}</span>
 
       <span
-        class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold transition-colors"
+        class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-(--ui-badge-radius) px-1.5 text-[11px] leading-none font-semibold transition-colors"
         :class="open ? 'bg-primary text-(--ui-primary-on)' : 'bg-primary-100 text-fg-700'"
       >
         <tact-spinner
@@ -85,7 +85,7 @@ const handleShowMore = () => {
             v-if="props.showFilter && (!props.loading || props.count > 0)"
             v-model="filter"
             class="mb-1"
-            input-class="h-8 text-xs"
+            input-class="text-xs"
             :placeholder="props.filterPlaceholder ?? messages.common.filter"
           />
 
@@ -96,7 +96,7 @@ const handleShowMore = () => {
             <tact-skeleton-line
               v-for="s in 3"
               :key="s"
-              class="h-7 w-full rounded-md"
+              class="h-(--ui-control-h-xs) w-full rounded-(--ui-button-radius)"
             />
           </div>
 

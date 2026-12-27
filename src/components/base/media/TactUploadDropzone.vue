@@ -84,9 +84,9 @@ const handleDrop = (event: DragEvent) => {
 </script>
 
 <template>
-  <div :class="cn('flex flex-col', props.containerClass)">
+  <div :class="cn('flex min-w-0 max-w-full flex-col', props.containerClass)">
     <div
-      class="relative w-full overflow-auto rounded-md transition-colors duration-200"
+      class="relative w-full min-w-0 overflow-auto rounded-(--ui-card-radius) transition-colors duration-fast"
       :class="dragContainerClasses"
       @dragenter="handleDragEnter"
       @dragleave="handleDragLeave"
@@ -95,9 +95,10 @@ const handleDrop = (event: DragEvent) => {
     >
       <tact-scroll-block
         width="100%"
+        orientation="horizontal"
         :offset-y="props.scrollOffsetY"
       >
-        <div :class="cn('flex items-center', props.rowClass)">
+        <div :class="cn('flex w-max min-w-full items-center px-1', props.rowClass)">
           <button
             v-if="props.canAddMore"
             type="button"

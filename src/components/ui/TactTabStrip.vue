@@ -63,8 +63,8 @@ const part = useUiParts("TabStrip", props)
 const resolvedVariant = computed<TabStripVariant>(
   () => props.variant ?? components.value.TabStrip?.variant ?? "pill"
 )
-const resolvedRounded = computed<TabStripRounded>(
-  () => props.rounded ?? components.value.TabStrip?.rounded ?? "full"
+const resolvedRounded = computed<TabStripRounded | undefined>(
+  () => props.rounded ?? components.value.TabStrip?.rounded
 )
 const resolvedSize = computed<TabStripSize>(
   () => props.size ?? components.value.TabStrip?.size ?? "sm"
@@ -76,7 +76,11 @@ const tabRefs = ref<HTMLElement[]>([])
 // selected tab has the same background itself, otherwise its light text would be unreadable.
 const pillStyle = ref<{ left: string; width: string } | null>(null)
 
-const roundedConfig = computed(() => ROUNDED_MAP[resolvedRounded.value])
+const roundedConfig = computed(() =>
+  resolvedRounded.value
+    ? ROUNDED_MAP[resolvedRounded.value]
+    : { container: "rounded-(--ui-radius-control)", outerVar: "var(--ui-radius-control)" }
+)
 const sizeConfig = computed(() => SIZE_MAP[resolvedSize.value])
 const isUnderline = computed(() => resolvedVariant.value === "underline")
 // Snap the shared inset once so opposite edges don't round in different directions.
@@ -96,14 +100,18 @@ const innerRadius = computed(() =>
     ? "9999px"
     : resolvedRounded.value === "full"
       ? "9999px"
-      : roundedConfig.value.outerVar
+      : resolvedRounded.value
+        ? roundedConfig.value.outerVar
+        : "max(0px, calc(var(--ui-radius-control) - var(--tab-inset)))"
 )
 const outerRadius = computed(() =>
   isUnderline.value
     ? "0px"
     : resolvedRounded.value === "full"
       ? "9999px"
-      : `min(calc(${roundedConfig.value.outerVar} * 9999), calc(${roundedConfig.value.outerVar} + var(--tab-inset)))`
+      : resolvedRounded.value
+        ? `min(calc(${roundedConfig.value.outerVar} * 9999), calc(${roundedConfig.value.outerVar} + var(--tab-inset)))`
+        : "var(--ui-radius-control)"
 )
 
 const containerVariantClasses = computed(() => {
@@ -123,14 +131,14 @@ const containerVariantClasses = computed(() => {
 const indicatorVariantClasses = computed(() => {
   switch (resolvedVariant.value) {
     case "segmented":
-      return "inset-y-(--tab-inset) border-border-200 bg-surface shadow-1 border"
+      return "inset-y-(--tab-inset) border-border-200 bg-surface border"
     case "underline":
       return "bottom-0 h-0.5 bg-primary"
     case "subtle":
       return "inset-y-(--tab-inset) bg-surface-hover"
     case "pill":
     default:
-      return "inset-y-(--tab-inset) bg-primary shadow-1"
+      return "inset-y-(--tab-inset) bg-primary"
   }
 })
 
@@ -140,7 +148,7 @@ const activeTabClasses = computed(() => {
       return "font-medium text-fg"
     case "underline":
     case "subtle":
-      return "font-medium text-primary-500"
+      return "font-medium text-fg"
     case "pill":
     default:
       return "font-medium text-(--ui-primary-on)"
@@ -169,13 +177,14 @@ const updatePill = () => {
   }
   const elRect = el.getBoundingClientRect()
   if (elRect.width > 0) {
-    // Absolute offsets start at the padding edge. Keep fractional pixels at browser zoom.
-    const origin =
-      container.getBoundingClientRect().left +
-      parseFloat(getComputedStyle(container).borderLeftWidth)
+    // Absolute offsets start at the padding edge and scroll with the tabs. Divide by any ancestor
+    // CSS transform scale (e.g. dialog zoom-in animation) while keeping fractional pixels at zoom.
+    const containerRect = container.getBoundingClientRect()
+    const scale = container.offsetWidth > 0 ? containerRect.width / container.offsetWidth : 1
+    const borderLeft = parseFloat(getComputedStyle(container).borderLeftWidth) || 0
     pillStyle.value = {
-      left: `${elRect.left - origin}px`,
-      width: `${elRect.width}px`
+      left: `${(elRect.left - containerRect.left) / scale - borderLeft + container.scrollLeft}px`,
+      width: `${elRect.width / scale}px`
     }
     return
   }
@@ -183,6 +192,27 @@ const updatePill = () => {
   pillStyle.value = el.offsetWidth
     ? { left: `${el.offsetLeft}px`, width: `${el.offsetWidth}px` }
     : null
+}
+
+// `scrollWidth` is of no use here: the highlight can stick out while it moves to its new place
+const tabsFit = (container: HTMLElement) => {
+  const edges = tabRefs.value.flatMap((tab) => {
+    const { left, right } = tab.getBoundingClientRect()
+    return [left, right]
+  })
+  const { paddingLeft, paddingRight } = getComputedStyle(container)
+  const room = container.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)
+  return Math.max(...edges) - Math.min(...edges) <= room + 1
+}
+
+// Tabs that do not fit scroll inside the strip. `scrollIntoView` would move the page as well.
+const revealActiveTab = (behavior: "auto" | "instant" = "auto") => {
+  const container = containerRef.value
+  const tab = activeTabEl.value?.getBoundingClientRect()
+  if (!container || !tab || tabsFit(container)) return
+  const strip = container.getBoundingClientRect()
+  const distance = (tab.left + tab.right - strip.left - strip.right) / 2
+  container.scrollTo({ left: container.scrollLeft + distance, behavior })
 }
 
 const handleSelect = (value: string) => {
@@ -232,11 +262,17 @@ watch(
   { flush: "post" }
 )
 
+watch(activeIndex, () => revealActiveTab(), { flush: "post" })
+
 onMounted(() => {
   schedulePillUpdate()
 })
 
-useResizeObserver(containerRef, () => updatePill())
+// Also called once at the start
+useResizeObserver(containerRef, () => {
+  updatePill()
+  revealActiveTab("instant")
+})
 useResizeObserver(activeTabEl, () => updatePill())
 </script>
 
@@ -247,10 +283,9 @@ useResizeObserver(activeTabEl, () => updatePill())
     :class="
       part(
         'root',
-        'relative isolate items-center p-(--tab-inset)',
+        'relative isolate max-w-full min-w-0 items-center gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain p-(--tab-inset) [scrollbar-width:none] motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden',
         sizeConfig.container,
         containerVariantClasses,
-        !isUnderline && 'overflow-hidden',
         !isUnderline && roundedConfig.container,
         props.fullWidth ? 'flex w-full' : 'inline-flex w-fit'
       )
@@ -263,7 +298,7 @@ useResizeObserver(activeTabEl, () => updatePill())
       :class="
         part(
           'indicator',
-          'absolute z-0 transition-[left,width] duration-200 ease-out',
+          'absolute z-0 transition-[left,width] duration-fast ease-out',
           indicatorVariantClasses
         )
       "
@@ -278,6 +313,7 @@ useResizeObserver(activeTabEl, () => updatePill())
       role="tab"
       :title="option.title"
       :id="option.id"
+      :data-testid="option.testId"
       :aria-controls="option.panelId"
       :aria-label="option.ariaLabel ?? (!option.label ? option.title : undefined)"
       :aria-selected="props.modelValue === option.value"
@@ -285,22 +321,25 @@ useResizeObserver(activeTabEl, () => updatePill())
       :class="
         part(
           'tab',
-          'relative z-10 flex h-full cursor-pointer items-center gap-1.5 whitespace-nowrap transition-colors duration-200',
+          'relative z-10 flex h-full min-w-0 cursor-pointer items-center gap-1.5 whitespace-nowrap transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none',
           sizeConfig.tab,
-          props.fullWidth && 'min-w-0 flex-auto justify-center px-2.5',
+          // Without an inset the strip would cut the outline off
+          isUnderline && 'focus-visible:-outline-offset-2',
+          // The tabs share the free width, so this is only the least distance between the labels
+          props.fullWidth && 'flex-auto justify-center px-1',
           props.modelValue === option.value
             ? [
                 activeTabClasses,
                 !pillStyle &&
                   (resolvedVariant === 'segmented'
-                    ? 'ring-border-200 bg-surface shadow-1 ring-1 ring-inset'
+                    ? 'ring-border-200 bg-surface ring-1 ring-inset'
                     : resolvedVariant === 'subtle'
                       ? 'bg-primary-100'
                       : resolvedVariant === 'pill'
-                        ? 'bg-primary shadow-1'
+                        ? 'bg-primary'
                         : '')
               ]
-            : 'text-fg-700 hover:text-fg font-medium'
+            : 'text-fg-700 hover:text-fg hover:bg-surface-hover font-medium'
         )
       "
       :style="{ borderRadius: innerRadius }"
@@ -312,7 +351,12 @@ useResizeObserver(activeTabEl, () => updatePill())
         :icon="option.icon"
         :size="14"
       />
-      <span v-if="option.label">{{ option.label }}</span>
+      <span
+        v-if="option.label"
+        class="truncate"
+      >
+        {{ option.label }}
+      </span>
       <span
         v-if="option.badge !== undefined && option.badge !== ''"
         class="font-mono text-[10px] leading-none tabular-nums opacity-80"
@@ -321,7 +365,7 @@ useResizeObserver(activeTabEl, () => updatePill())
       </span>
       <span
         v-if="option.dot"
-        class="bg-warning size-1.5 shrink-0 rounded-full"
+        class="bg-warning size-1.5 shrink-0 rounded-xs"
       />
     </button>
   </div>

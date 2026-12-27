@@ -15,7 +15,7 @@ const props = defineProps<{
 const part = useUiParts("PricingCard", props)
 </script>
 <template>
-  <tact-card :class="part('root', 'space-y-4')">
+  <tact-card :class="part('root', 'min-w-0 space-y-(--ui-gap) wrap-anywhere')">
     <h3 class="font-semibold">{{ props.title }}</h3>
     <div :class="part('price', 'text-h2')">
       {{ props.price }}
@@ -25,12 +25,12 @@ const part = useUiParts("PricingCard", props)
       <li
         v-for="feature in props.features"
         :key="feature"
-        class="flex items-center gap-2"
+        class="flex items-start gap-2"
       >
         <tact-icon
           :icon="Check"
           :size="16"
-          class="text-success"
+          class="text-success shrink-0"
         />
         {{ feature }}
       </li>

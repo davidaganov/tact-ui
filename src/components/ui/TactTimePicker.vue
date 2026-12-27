@@ -183,7 +183,7 @@ const handleSelectMinute = (minute: number) => {
               <time-field-input
                 v-else
                 v-bind="{ ...(props.invalid && { 'aria-invalid': true }), ...errorAttrs }"
-                class="focus:bg-primary-50 focus:text-primary-500 rounded-xs px-0.5 tabular-nums outline-none"
+                class="focus:bg-primary-50 focus:text-fg rounded-xs px-0.5 tabular-nums outline-none"
                 :part="item.part"
               >
                 {{ item.value }}

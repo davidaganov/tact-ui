@@ -9,7 +9,7 @@ const props = defineProps<{
 
 <template>
   <td
-    :class="cn('text-body-md px-4 py-[var(--ui-cell-padding,12px)]', props.class)"
+    :class="cn('text-body-md p-(--ui-cell-padding) wrap-anywhere', props.class)"
     :colspan="props.colspan"
   >
     <slot />

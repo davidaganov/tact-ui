@@ -19,11 +19,11 @@ const part = useUiParts("ActivityFeed", props)
       >
         <span
           :class="
-            part('marker', 'mt-1.5 size-2 shrink-0 rounded-full bg-primary ring-4 ring-primary-50')
+            part('marker', 'mt-1.5 size-2 shrink-0 rounded-xs bg-primary ring-4 ring-primary-50')
           "
         />
       </slot>
-      <div :class="part('body', 'min-w-0 flex-1 text-sm')">
+      <div :class="part('body', 'min-w-0 flex-1 text-sm wrap-anywhere')">
         <slot :item="item">
           <div class="flex flex-wrap justify-between gap-1">
             <span class="font-medium">{{ item.title }}</span>

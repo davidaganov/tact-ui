@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useSlots } from "vue"
 import { CheckboxIndicator, CheckboxRoot } from "reka-ui"
-import { Check } from "@lucide/vue"
+import { Check, Minus } from "@lucide/vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
 import type { UiParts } from "../../types"
@@ -12,6 +13,7 @@ const props = withDefaults(
     id?: string
     label?: string
     description?: string
+    indeterminate?: boolean
     disabled?: boolean
     class?: string
   }>(),
@@ -29,6 +31,10 @@ const slots = useSlots()
 
 const model = defineModel<boolean>({ default: false })
 
+const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
+const handleChange = (value: boolean | "indeterminate") => {
+  model.value = value === true
+}
 const hasLabel = () => Boolean(props.label || props.description || slots.default)
 </script>
 
@@ -39,19 +45,21 @@ const hasLabel = () => Boolean(props.label || props.description || slots.default
       cn(
         'inline-flex gap-2 text-left text-sm text-fg select-none',
         props.description ? 'items-start' : 'items-center',
-        props.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+        props.disabled ? 'cursor-not-allowed text-fg-500' : 'cursor-pointer',
         props.class
       )
     "
   >
     <checkbox-root
-      v-model="model"
-      :id="props.id"
+      :model-value="props.indeterminate ? 'indeterminate' : model"
+      @update:model-value="handleChange"
+      v-bind="fieldAttrs"
+      :id="controlId"
       :disabled="props.disabled"
       :class="
         part(
           'root',
-          'border-border-200 bg-surface focus-visible:ring-primary/40 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=unchecked]:border-border-200 data-[state=unchecked]:bg-surface inline-flex size-4.5 shrink-0 cursor-pointer items-center justify-center rounded-xs border-[1.5px] transition-[background,border-color] duration-180 focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+          'border-border-200 bg-surface focus-visible:ring-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=unchecked]:border-border-200 data-[state=unchecked]:bg-surface inline-flex size-4.5 shrink-0 cursor-pointer items-center justify-center rounded-xs border-[1.5px] transition-[background,border-color] duration-fast focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
           props.description && 'mt-0.5'
         )
       "
@@ -64,7 +72,8 @@ const hasLabel = () => Boolean(props.label || props.description || slots.default
           )
         "
       >
-        <check
+        <component
+          :is="props.indeterminate ? Minus : Check"
           :size="12"
           :stroke-width="3"
         />
@@ -83,13 +92,15 @@ const hasLabel = () => Boolean(props.label || props.description || slots.default
 
   <checkbox-root
     v-else
-    v-model="model"
-    :id="props.id"
+    :model-value="props.indeterminate ? 'indeterminate' : model"
+    @update:model-value="handleChange"
+    v-bind="fieldAttrs"
+    :id="controlId"
     :disabled="props.disabled"
     :class="
       part(
         'root',
-        'border-border-200 bg-surface focus-visible:ring-primary/40 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=unchecked]:border-border-200 data-[state=unchecked]:bg-surface inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-xs border-[1.5px] transition-[background,border-color] duration-180 focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+        'border-border-200 bg-surface focus-visible:ring-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=unchecked]:border-border-200 data-[state=unchecked]:bg-surface inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-xs border-[1.5px] transition-[background,border-color] duration-fast focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
         props.class
       )
     "
@@ -102,7 +113,8 @@ const hasLabel = () => Boolean(props.label || props.description || slots.default
         )
       "
     >
-      <check
+      <component
+        :is="props.indeterminate ? Minus : Check"
         :size="12"
         :stroke-width="3"
       />

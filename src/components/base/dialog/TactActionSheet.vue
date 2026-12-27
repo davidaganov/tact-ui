@@ -147,7 +147,7 @@ const handleInteractOutside = (event: Event) => {
           "
           @pointerdown="handleDragStart"
         >
-          <div class="bg-border-400/50 mx-auto mb-3 h-1 w-10 rounded-full" />
+          <div class="bg-border-400/50 mx-auto mb-3 h-1 w-10 rounded-(--ui-radius-xs)" />
           <slot name="header">
             <div
               v-if="props.title || props.showClose"
@@ -168,7 +168,7 @@ const handleInteractOutside = (event: Event) => {
               <button
                 v-if="props.showClose"
                 type="button"
-                class="bg-surface-100 text-fg-500 hover:bg-surface-200 hover:text-fg focus-visible:ring-primary/40 grid h-(--ui-control-h-sm) w-(--ui-control-h-sm) shrink-0 cursor-pointer place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                class="bg-surface-100 text-fg-500 hover:bg-surface-200 hover:text-fg focus-visible:ring-primary grid h-(--ui-control-h-sm) w-(--ui-control-h-sm) shrink-0 cursor-pointer place-items-center rounded-(--ui-radius-xs) transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 :aria-label="messages.common.close"
                 :disabled="props.locked"
                 @click="handleClose"

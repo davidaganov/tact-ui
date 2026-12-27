@@ -1,0 +1,111 @@
+<script setup lang="ts">
+import type { EChartsCoreOption } from "echarts/core"
+import { computed, ref } from "vue"
+import TactChartCanvas from "./TactChartCanvas.vue"
+import type { ChartColorRole, ChartRenderer } from "./types"
+import { hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
+
+const props = withDefaults(
+  defineProps<{
+    value: number
+    min?: number
+    max?: number
+    unit?: string
+    label?: string
+    color?: ChartColorRole | string
+    height?: string
+    loading?: boolean
+    exportable?: boolean
+    renderer?: ChartRenderer
+    ariaLabel?: string
+  }>(),
+  {
+    min: 0,
+    max: 100,
+    unit: "%",
+    label: undefined,
+    color: "primary",
+    height: "220px",
+    loading: false,
+    exportable: false,
+    renderer: "svg",
+    ariaLabel: "Gauge chart"
+  }
+)
+
+const rootRef = ref<HTMLElement | null>(null)
+const { palette } = useChartTheme(rootRef)
+
+const option = computed<EChartsCoreOption>(() => {
+  const p = palette.value
+  const accent = resolveSeriesColor(props.color, 0, p)
+
+  return {
+    animationDuration: 520,
+    series: [
+      {
+        type: "gauge",
+        startAngle: 210,
+        endAngle: -30,
+        min: props.min,
+        max: props.max,
+        center: ["50%", "58%"],
+        radius: "88%",
+        progress: {
+          show: true,
+          roundCap: true,
+          width: 14,
+          itemStyle: { color: accent }
+        },
+        pointer: { show: false },
+        axisLine: {
+          roundCap: true,
+          lineStyle: {
+            width: 14,
+            color: [[1, hexWithAlpha(p.border, 0.55)]]
+          }
+        },
+        axisTick: { show: false },
+        splitLine: { show: false },
+        axisLabel: { show: false },
+        title: {
+          show: Boolean(props.label),
+          offsetCenter: [0, "26%"],
+          color: p.muted,
+          fontFamily: p.fontFamily,
+          fontSize: 12,
+          fontWeight: 500
+        },
+        detail: {
+          valueAnimation: true,
+          offsetCenter: [0, "-4%"],
+          fontSize: 28,
+          fontWeight: 700,
+          fontFamily: p.fontFamily,
+          color: p.fg,
+          formatter: (val: number) => `${Math.round(val * 10) / 10}${props.unit}`
+        },
+        data: [{ value: props.value, name: props.label ?? "" }]
+      }
+    ]
+  }
+})
+</script>
+
+<template>
+  <div
+    ref="rootRef"
+    class="w-full min-w-0"
+  >
+    <tact-chart-canvas
+      :option="option"
+      :height="props.height"
+      :renderer="props.renderer"
+      :loading="props.loading"
+      skeleton-type="gauge"
+      :exportable="props.exportable"
+      export-filename="gauge-chart"
+      :aria-label="props.ariaLabel"
+    />
+  </div>
+</template>

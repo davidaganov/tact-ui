@@ -8,6 +8,8 @@ const handlePointerDown = () => {
 const handleKeyDown = (event: KeyboardEvent) => {
   if (event.metaKey || event.ctrlKey || event.altKey) return
   if (
+    event.key === "ContextMenu" ||
+    (event.shiftKey && event.key === "F10") ||
     event.key === "Tab" ||
     event.key === "Enter" ||
     event.key === " " ||

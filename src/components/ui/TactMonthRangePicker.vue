@@ -5,6 +5,7 @@ import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { cn } from "../../lib/cn"
 import TactButton from "./TactButton.vue"
 import TactIcon from "./TactIcon.vue"
+import TactMonthPicker from "./TactMonthPicker.vue"
 import TactPopover from "./TactPopover.vue"
 
 interface MonthPreset {
@@ -38,7 +39,7 @@ const emit = defineEmits<{
   change: [range: { startMonth: number; endMonth: number }]
 }>()
 
-const { locale } = useUiKitConfig()
+const { locale, messages } = useUiKitConfig()
 const open = ref(false)
 const selectingEnd = ref(false)
 const draftStart = ref(startMonth.value)
@@ -128,10 +129,38 @@ watch(open, (isOpen) => {
     selectingEnd.value = false
   }
 })
+const period = defineModel<{ start: string; end: string }>("period")
+const updatePeriod = (key: "start" | "end", value: string) => {
+  if (!period.value) return
+  const next = { ...period.value, [key]: value }
+  if (next.start && next.end && next.start > next.end) {
+    if (key === "start") next.end = value
+    else next.start = value
+  }
+  period.value = next
+}
 </script>
 
 <template>
+  <div
+    v-if="period"
+    class="flex flex-wrap gap-2"
+  >
+    <tact-month-picker
+      :disabled="props.disabled"
+      :label="messages.common.min"
+      :model-value="period.start"
+      @update:model-value="(value) => updatePeriod('start', value)"
+    />
+    <tact-month-picker
+      :disabled="props.disabled"
+      :label="messages.common.max"
+      :model-value="period.end"
+      @update:model-value="(value) => updatePeriod('end', value)"
+    />
+  </div>
   <tact-popover
+    v-else
     v-model:open="open"
     :side="props.side"
     :align="props.align"
@@ -174,7 +203,7 @@ watch(open, (isOpen) => {
           class="border-border-200 text-fg-500 hover:bg-surface-hover hover:text-fg cursor-pointer rounded-xs border px-2 py-0.5 font-mono text-[11px] transition-colors"
           :class="
             normalizedDraft.start === preset.start && normalizedDraft.end === preset.end
-              ? 'border-primary/40 bg-primary-100 text-primary-500 font-semibold'
+              ? 'border-primary/40 bg-primary-100 text-fg font-semibold'
               : ''
           "
           :aria-pressed="
@@ -196,7 +225,7 @@ watch(open, (isOpen) => {
             idx + 1 === normalizedDraft.start || idx + 1 === normalizedDraft.end
               ? 'bg-primary text-(--ui-primary-on) font-semibold'
               : idx + 1 > normalizedDraft.start && idx + 1 < normalizedDraft.end
-                ? 'ring-primary/35 bg-primary-100 text-primary-500 font-medium ring-1 ring-inset'
+                ? 'ring-primary/35 bg-primary-100 text-fg font-medium ring-1 ring-inset'
                 : 'text-fg-700 hover:bg-surface-hover hover:text-fg'
           "
           :aria-pressed="idx + 1 >= normalizedDraft.start && idx + 1 <= normalizedDraft.end"

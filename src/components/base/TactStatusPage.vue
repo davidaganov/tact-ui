@@ -85,7 +85,7 @@ const handleAction = () => {
       >
         <div class="text-fg-700 flex items-center gap-2 font-mono text-xs font-medium tabular-nums">
           <span
-            class="size-2 shrink-0 rounded-full"
+            class="size-2 shrink-0 rounded-xs"
             :class="toneStyles.dot"
           />
           <span>{{ props.code }}</span>
@@ -100,7 +100,7 @@ const handleAction = () => {
 
         <span
           v-if="props.path"
-          class="bg-surface text-fg-500 ring-border-100 max-w-44 truncate rounded px-2 py-0.5 font-mono text-[11px] ring-1 sm:max-w-60"
+          class="bg-surface text-fg-500 ring-border-100 max-w-44 truncate rounded-xs px-2 py-0.5 font-mono text-[11px] ring-1 sm:max-w-60"
           :title="props.path"
         >
           {{ props.path }}

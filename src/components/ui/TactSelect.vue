@@ -12,6 +12,7 @@ import {
 } from "reka-ui"
 import { Check, ChevronDown, Search, X } from "@lucide/vue"
 import { useFieldError } from "../../composables/useFieldError"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -92,11 +93,12 @@ const isOpen = defineModel<boolean>("open", { default: false })
 
 const attrs = useAttrs()
 const generatedId = useId()
-const resolvedId = computed(() => props.id ?? generatedId)
+const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
+const resolvedId = computed(() => controlId.value ?? generatedId)
 const { errorId, errorAttrs } = useFieldError(
   resolvedId,
   () => props.error,
-  () => attrs["aria-describedby"]
+  () => fieldAttrs.value["aria-describedby"]
 )
 const { messages } = useUiKitConfig()
 const searchQuery = ref("")
@@ -248,7 +250,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
       @update:open="handleOpenChange"
     >
       <select-trigger
-        v-bind="{ ...triggerAttrs, ...errorAttrs }"
+        v-bind="{ ...triggerAttrs, ...fieldAttrs, ...errorAttrs }"
         :id="resolvedId"
         :aria-haspopup="props.searchable ? 'dialog' : undefined"
         :class="triggerClasses"
@@ -267,7 +269,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
           <img
             v-if="selectedOption?.avatarUrl"
             alt=""
-            class="size-4 shrink-0 rounded-full object-cover"
+            class="size-4 shrink-0 rounded-(--ui-avatar-radius) object-cover"
             :src="selectedOption.avatarUrl"
           />
           <span class="min-w-0 truncate">{{ currentLabel }}</span>
@@ -299,7 +301,9 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                 'border-border-200 bg-surface text-fg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-(--ui-z-popover) max-h-[min(18rem,var(--reka-select-content-available-height))] overflow-hidden rounded-(--ui-dropdown-radius) border shadow-3'
               )
             "
-            :style="{ minWidth: `max(var(--reka-select-trigger-width), ${props.minWidth})` }"
+            :style="{
+              minWidth: `min(max(var(--reka-select-trigger-width), ${props.minWidth}), var(--reka-select-content-available-width, calc(100dvw - 1.5rem)))`
+            }"
             :data-testid="props.testId"
           >
             <div
@@ -316,7 +320,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                   ref="searchInputRef"
                   v-model="searchQuery"
                   type="text"
-                  class="ios-field-text border-border-200 bg-surface-50 text-fg placeholder:text-fg-500 focus:border-primary focus:bg-surface focus:ring-primary/20 h-7.5 w-full rounded border pr-6 pl-7 text-xs focus:ring-1 focus:outline-none"
+                  class="ios-field-text border-border-200 bg-surface-50 text-fg placeholder:text-fg-500 focus:border-primary focus:bg-surface focus:ring-primary h-(--ui-control-h-xs) w-full rounded-(--ui-input-radius) border pr-6 pl-7 text-xs focus:ring-1 focus:outline-none"
                   :aria-label="resolvedSearchPlaceholder"
                   :placeholder="resolvedSearchPlaceholder"
                   @pointerdown.stop
@@ -325,7 +329,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                 <button
                   v-if="searchQuery"
                   type="button"
-                  class="text-fg-400 hover:bg-surface-200 hover:text-fg absolute right-1.5 flex h-4 w-4 cursor-pointer items-center justify-center rounded"
+                  class="text-fg-500 hover:bg-surface-200 hover:text-fg absolute end-1 flex size-(--ui-control-h-xxs) cursor-pointer items-center justify-center rounded-xs focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                   :aria-label="messages.common.clear"
                   @click="handleClearSearch"
                 >
@@ -351,19 +355,19 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                   :class="
                     part(
                       'option',
-                      'text-body-md focus:bg-surface-hover focus:text-fg relative flex w-full cursor-pointer items-center rounded-[max(2px,calc(var(--ui-dropdown-radius)-4px))] py-2 pr-8 pl-2.5 outline-none select-none data-[state=checked]:font-semibold data-[state=checked]:bg-surface-100 data-[state=checked]:text-fg data-[highlighted]:bg-surface-hover hover:bg-surface-hover data-disabled:pointer-events-none data-disabled:opacity-50'
+                      'text-body-md focus:bg-surface-hover focus:text-fg focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset relative flex w-full cursor-pointer items-center rounded-[max(0px,calc(var(--ui-dropdown-radius)-4px))] py-2 pr-8 pl-2.5 outline-none select-none data-[state=checked]:font-semibold data-[state=checked]:bg-surface-100 data-[state=checked]:text-fg data-[highlighted]:bg-surface-hover hover:bg-surface-hover data-disabled:pointer-events-none data-disabled:opacity-50'
                     )
                   "
                   :value="toItemValue(opt.value)"
                   :data-testid="opt.testId"
                   @pointermove="handleOptionPointerMove"
                 >
-                  <select-item-text>
-                    <span class="flex items-center gap-2 truncate">
+                  <select-item-text class="min-w-0">
+                    <span class="flex min-w-0 items-center gap-2">
                       <img
                         v-if="opt.avatarUrl"
                         alt=""
-                        class="size-4 shrink-0 rounded-full object-cover"
+                        class="size-4 shrink-0 rounded-(--ui-avatar-radius) object-cover"
                         :src="opt.avatarUrl"
                       />
                       <span class="truncate">{{ opt.label }}</span>

@@ -49,7 +49,7 @@ const size = computed<StatusBadgeSize>(
   >
     <span
       v-if="variant === 'dot'"
-      :class="part('dot', 'size-1.5 shrink-0 rounded-full bg-(--tone)')"
+      :class="part('dot', 'size-1.5 shrink-0 rounded-xs bg-(--tone)')"
     />
     {{ props.label }}
   </span>

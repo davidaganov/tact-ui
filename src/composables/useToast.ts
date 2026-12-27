@@ -20,6 +20,8 @@ export interface UseToastReturn {
   warning: (message: string, options?: ToastOptions) => string
   info: (message: string, options?: ToastOptions) => string
   update: (id: string, updates: ToastUpdate) => void
+  pause: (id: string) => void
+  resume: (id: string) => void
   close: (id: string) => void
   closeAll: () => void
   updateDefaults: (options: ToastDefaults) => void
@@ -35,9 +37,12 @@ export const createToast = () => {
   const defaultVariant = ref<ToastVariant>("solid")
   const maxStack = ref(5)
   const timers = new Map<string, ReturnType<typeof setTimeout>>()
+  const remaining = new Map<string, number>()
+  const deadlines = new Map<string, number>()
   const progressIntervals = new Map<string, ReturnType<typeof setInterval>>()
 
   const clearTimer = (id: string) => {
+    deadlines.delete(id)
     const timerId = timers.get(id)
     if (timerId !== undefined) {
       clearTimeout(timerId)
@@ -58,18 +63,19 @@ export const createToast = () => {
     if (index === -1) return
 
     const target = items.value[index]
+    remaining.delete(id)
     clearTimer(id)
     clearProgressInterval(id)
     items.value.splice(index, 1)
     target?.onClose?.(id)
   }
 
-  const startTimer = (id: string, timeout: number) => {
+  const startTimer = (id: string, timeout: number, duration = timeout) => {
     const toast = items.value.find((item) => item.id === id)
     if (!toast) return
 
     if (toast.showProgress) {
-      const startedAt = toast.timestamp ?? Date.now()
+      const startedAt = Date.now() - (duration - timeout)
       const intervalId = setInterval(() => {
         const liveToast = items.value.find((item) => item.id === id)
         if (!liveToast) {
@@ -78,7 +84,7 @@ export const createToast = () => {
         }
 
         const elapsed = Date.now() - startedAt
-        const progress = Math.max(0, Math.min(100, (elapsed / timeout) * 100))
+        const progress = Math.max(0, Math.min(100, (elapsed / duration) * 100))
         liveToast.progress = progress
 
         if (progress >= 100) {
@@ -89,8 +95,24 @@ export const createToast = () => {
       progressIntervals.set(id, intervalId)
     }
 
+    deadlines.set(id, Date.now() + timeout)
     const timerId = setTimeout(() => close(id), timeout)
     timers.set(id, timerId)
+  }
+
+  const pause = (id: string) => {
+    const deadline = deadlines.get(id)
+    if (deadline === undefined) return
+    remaining.set(id, Math.max(0, deadline - Date.now()))
+    clearTimer(id)
+    clearProgressInterval(id)
+  }
+  const resume = (id: string) => {
+    const left = remaining.get(id)
+    const duration = items.value.find((item) => item.id === id)?.timeout
+    if (left === undefined || !duration) return
+    remaining.delete(id)
+    startTimer(id, left, duration)
   }
 
   const notify = (options: ToastInput): string => {
@@ -110,6 +132,7 @@ export const createToast = () => {
     while (items.value.length >= maxStack.value) {
       const oldest = items.value.shift()
       if (oldest) {
+        remaining.delete(oldest.id)
         clearTimer(oldest.id)
         clearProgressInterval(oldest.id)
         oldest.onClose?.(oldest.id)
@@ -154,6 +177,7 @@ export const createToast = () => {
     items.value[index] = merged
 
     if (updates.timeout !== undefined) {
+      const paused = remaining.delete(id)
       clearTimer(id)
       clearProgressInterval(id)
       if (updates.timeout > 0) {
@@ -162,7 +186,8 @@ export const createToast = () => {
           timestamp: Date.now(),
           progress: 0
         }
-        startTimer(id, updates.timeout)
+        if (paused) remaining.set(id, updates.timeout)
+        else startTimer(id, updates.timeout)
       }
     }
   }
@@ -171,6 +196,7 @@ export const createToast = () => {
     const closed = items.value
     items.value = []
     for (const item of closed) {
+      remaining.delete(item.id)
       clearTimer(item.id)
       clearProgressInterval(item.id)
       item.onClose?.(item.id)
@@ -207,6 +233,8 @@ export const createToast = () => {
     warning,
     info,
     update,
+    pause,
+    resume,
     close,
     closeAll,
     updateDefaults,

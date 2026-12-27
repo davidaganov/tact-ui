@@ -16,7 +16,7 @@ const { messages } = useUiKitConfig()
 <template>
   <nav
     :aria-label="messages.common.breadcrumb"
-    class="border-border-200 bg-surface text-body-sm shadow-1 inline-flex max-w-full flex-wrap items-center gap-1 rounded-lg border px-3 py-1.5"
+    class="border-border-200 bg-surface text-body-sm shadow-1 inline-flex max-w-full flex-wrap items-center gap-1 rounded-(--ui-card-radius) border px-3 py-1.5"
     :data-testid="props.testId"
   >
     <template

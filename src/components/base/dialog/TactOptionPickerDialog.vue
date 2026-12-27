@@ -177,7 +177,7 @@ watch(open, (isOpen) => {
                   :selected="isSelected(item.value)"
                 >
                   <span
-                    class="bg-primary-100 text-primary-500 inline-flex shrink-0 items-center justify-center rounded-md px-2 py-1 text-[10px] leading-none font-bold tracking-tight uppercase"
+                    class="bg-primary-100 text-fg inline-flex shrink-0 items-center justify-center rounded-md px-2 py-1 text-[10px] leading-none font-bold tracking-tight uppercase"
                   >
                     {{ badgeLabel(item) }}
                   </span>
@@ -215,7 +215,7 @@ watch(open, (isOpen) => {
               :selected="isSelected(item.value)"
             >
               <span
-                class="bg-primary-100 text-primary-500 inline-flex shrink-0 items-center justify-center rounded-md px-2 py-1 text-[10px] leading-none font-bold tracking-tight uppercase"
+                class="bg-primary-100 text-fg inline-flex shrink-0 items-center justify-center rounded-md px-2 py-1 text-[10px] leading-none font-bold tracking-tight uppercase"
               >
                 {{ badgeLabel(item) }}
               </span>

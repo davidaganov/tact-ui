@@ -26,7 +26,7 @@ const props = withDefaults(
   <div class="flex flex-wrap items-center gap-2.5">
     <div
       v-if="props.icon || $slots.icon"
-      class="flex size-7 items-center justify-center rounded-md"
+      class="flex size-(--ui-control-h-xs) shrink-0 items-center justify-center rounded-md"
       :class="props.iconBg"
     >
       <slot name="icon">
@@ -42,7 +42,7 @@ const props = withDefaults(
     <slot name="title">
       <h2
         v-if="props.title"
-        class="text-body-md text-fg font-bold"
+        class="min-w-0 text-body-md text-fg font-bold wrap-anywhere"
       >
         {{ props.title }}
       </h2>
@@ -50,7 +50,7 @@ const props = withDefaults(
 
     <div
       v-if="$slots.actions"
-      class="flex items-center gap-2"
+      class="flex flex-wrap items-center gap-2"
     >
       <slot name="actions" />
     </div>

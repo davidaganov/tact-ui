@@ -75,7 +75,7 @@ const handleToggle = (event: Event) => {
       class="group duration-fast flex h-10 w-full items-center gap-2 rounded-md pr-1.5 pl-4 text-sm font-semibold transition-all"
       :class="
         isActive
-          ? 'bg-primary-50 text-primary-500 hover:bg-primary-100 font-semibold'
+          ? 'bg-primary-50 text-fg hover:bg-primary-100 font-semibold'
           : 'text-fg-500 hover:bg-surface-100 hover:text-fg bg-transparent'
       "
     >
@@ -99,7 +99,7 @@ const handleToggle = (event: Event) => {
 
         <span
           v-if="props.item.loading && !props.item.badge"
-          class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold transition-colors"
+          class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-(--ui-badge-radius) px-1.5 text-[11px] leading-none font-semibold transition-colors"
           role="status"
           :class="isActive ? 'bg-primary text-(--ui-primary-on)' : 'bg-primary-100 text-fg-700'"
           :aria-label="messages.common.loading"
@@ -114,7 +114,7 @@ const handleToggle = (event: Event) => {
         </span>
         <span
           v-else-if="props.item.badge && props.item.badge > 0"
-          class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold transition-colors"
+          class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-(--ui-badge-radius) px-1.5 text-[11px] leading-none font-semibold transition-colors"
           :class="isActive ? 'bg-primary text-(--ui-primary-on)' : 'bg-primary-100 text-fg-700'"
         >
           {{ props.item.badge }}
@@ -123,7 +123,7 @@ const handleToggle = (event: Event) => {
 
       <button
         type="button"
-        class="text-fg-400 hover:text-fg flex size-7 shrink-0 cursor-pointer items-center justify-center rounded transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+        class="text-fg-500 hover:text-fg flex size-(--ui-control-h-xs) shrink-0 cursor-pointer items-center justify-center rounded-(--ui-button-radius) transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none"
         :aria-label="props.toggleLabel ?? messages.common.toggleSubmenu"
         :aria-expanded="isExpanded"
         @click="handleToggle"
@@ -154,7 +154,7 @@ const handleToggle = (event: Event) => {
 
       <span
         v-if="props.item.loading && !props.item.badge"
-        class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold transition-colors"
+        class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-(--ui-badge-radius) px-1.5 text-[11px] leading-none font-semibold transition-colors"
         role="status"
         :class="isActive ? 'bg-primary text-(--ui-primary-on)' : 'bg-primary-100 text-fg-700'"
         :aria-label="messages.common.loading"
@@ -169,7 +169,7 @@ const handleToggle = (event: Event) => {
       </span>
       <span
         v-else-if="props.item.badge && props.item.badge > 0"
-        class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold transition-colors"
+        class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-(--ui-badge-radius) px-1.5 text-[11px] leading-none font-semibold transition-colors"
         :class="isActive ? 'bg-primary text-(--ui-primary-on)' : 'bg-primary-100 text-fg-700'"
       >
         {{ props.item.badge }}
@@ -201,7 +201,7 @@ const handleToggle = (event: Event) => {
 
             <span
               v-if="child.badge && child.badge > 0"
-              class="flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold transition-colors"
+              class="flex h-4 min-w-4 shrink-0 items-center justify-center rounded-(--ui-badge-radius) px-1 text-[10px] leading-none font-semibold transition-colors"
               :class="
                 child.active ? 'bg-primary text-(--ui-primary-on)' : 'bg-primary-100 text-fg-700'
               "

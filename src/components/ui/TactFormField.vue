@@ -1,11 +1,25 @@
 <script setup lang="ts">
-import { computed, provide, useId } from "vue"
+import {
+  computed,
+  inject,
+  nextTick,
+  onBeforeUnmount,
+  provide,
+  ref,
+  useId,
+  useSlots,
+  watch
+} from "vue"
 import { Info } from "@lucide/vue"
 import { FORM_FIELD_KEY } from "../../composables/useFieldError"
+import { fieldKey, formKey } from "../../composables/useFormControl"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import TactIcon from "./TactIcon.vue"
 import TactTooltip from "./TactTooltip.vue"
 
 const props = defineProps<{
+  name?: string
+  validate?: (value: unknown) => string | undefined
   label?: string
   tooltip?: string
   error?: string
@@ -13,18 +27,85 @@ const props = defineProps<{
   forId?: string
   required?: boolean
 }>()
-
-const id = useId()
-const hintId = `${id}-hint`
-const errorId = `${id}-error`
-const invalid = computed(() => Boolean(props.error))
-const describedBy = computed(() => {
-  if (invalid.value) return errorId
-  return props.hint ? hintId : undefined
+const { messages } = useUiKitConfig()
+const form = inject(formKey, null)
+const slots = useSlots()
+const generated = useId()
+const id = computed(() => props.forId ?? generated)
+const localError = ref<string>()
+const edited = ref(false)
+let resetting = false
+const submitted = ref(false)
+const serverError = computed(() => (props.name ? form?.errors()?.[props.name] : undefined))
+watch([serverError, () => form?.errors()], () => {
+  edited.value = false
 })
-
-// The fields of the library read this themselves, any other control gets it from the slot
+const error = computed(
+  () => props.error || (!edited.value && serverError.value) || localError.value
+)
+const invalid = computed(() => Boolean(error.value || slots.error))
+const describedBy = computed(() =>
+  invalid.value ? id.value + "-feedback" : props.hint ? id.value + "-hint" : undefined
+)
+const attrs = computed(() => ({
+  ...(invalid.value && { "aria-invalid": true }),
+  ...(describedBy.value && { "aria-describedby": describedBy.value }),
+  ...(props.required && { "aria-required": true })
+}))
 provide(FORM_FIELD_KEY, { describedBy, invalid })
+let control: { value: () => unknown; reset: () => void } | undefined
+const validate = () => {
+  const value = control?.value()
+  const empty =
+    value == null || value === false || value === "" || (Array.isArray(value) && !value.length)
+  localError.value =
+    props.validate?.(value) ||
+    (props.required && empty ? messages.value.common.required : undefined)
+  return !error.value
+}
+const handleBlur = (event: FocusEvent) => {
+  if (
+    event.currentTarget instanceof Element &&
+    event.relatedTarget instanceof Node &&
+    event.currentTarget.contains(event.relatedTarget)
+  )
+    return
+  if (form?.mode() === "onBlur") validate()
+}
+provide(fieldKey, {
+  id,
+  attrs,
+  connect: (current) => {
+    control = current
+    return () => {
+      if (control === current) control = undefined
+    }
+  },
+  change: () => {
+    if (resetting) return
+    edited.value = true
+    if (form?.mode() === "onChange" || (submitted.value && form?.mode() === "onSubmit")) validate()
+  }
+})
+const unregister = form?.register({
+  name: () => props.name,
+  value: () => control?.value(),
+  validate: () => {
+    submitted.value = true
+    return validate()
+  },
+  reset: () => {
+    submitted.value = false
+    edited.value = true
+    localError.value = undefined
+    resetting = true
+    control?.reset()
+    void nextTick(() => {
+      resetting = false
+    })
+  }
+})
+onBeforeUnmount(() => unregister?.())
 </script>
 
 <template>
@@ -35,7 +116,7 @@ provide(FORM_FIELD_KEY, { describedBy, invalid })
     >
       <label
         class="text-fg-500 text-xs font-medium tracking-wide"
-        :for="props.forId"
+        :for="id"
       >
         <slot name="label">
           {{ props.label }}
@@ -53,7 +134,7 @@ provide(FORM_FIELD_KEY, { describedBy, invalid })
       >
         <button
           type="button"
-          class="text-fg-500 hover:text-fg focus-visible:ring-primary/40 flex cursor-help rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+          class="text-fg-500 hover:text-fg focus-visible:ring-primary inline-flex cursor-help items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
           :aria-label="props.tooltip"
         >
           <tact-icon
@@ -64,16 +145,21 @@ provide(FORM_FIELD_KEY, { describedBy, invalid })
       </tact-tooltip>
     </div>
 
-    <div class="min-w-0">
+    <div
+      class="min-w-0"
+      @focusout="handleBlur"
+    >
       <slot
+        :id="id"
+        :attrs="attrs"
         :described-by="describedBy"
         :invalid="invalid"
       />
     </div>
 
     <p
-      v-if="props.hint && !props.error"
-      :id="hintId"
+      v-if="props.hint && !invalid"
+      :id="id + '-hint'"
       class="text-fg-500 text-xs leading-snug"
     >
       {{ props.hint }}
@@ -88,11 +174,21 @@ provide(FORM_FIELD_KEY, { describedBy, invalid })
       leave-to-class="opacity-0 -translate-y-1"
     >
       <div
-        v-if="props.error || $slots.error"
-        :id="errorId"
-        :class="$slots.error ? 'empty:hidden' : 'text-danger-ink text-xs leading-snug'"
+        v-if="error || $slots.error"
+        :id="id + '-feedback'"
+        role="alert"
       >
-        <slot name="error">{{ props.error }}</slot>
+        <slot
+          name="error"
+          :error="error"
+        >
+          <span
+            v-if="error"
+            class="text-danger-ink text-xs leading-snug"
+          >
+            {{ error }}
+          </span>
+        </slot>
       </div>
     </transition>
   </div>

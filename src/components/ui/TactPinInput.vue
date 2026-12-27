@@ -9,6 +9,7 @@ const DEFAULT_LENGTH = 6
 const props = withDefaults(
   defineProps<{
     modelValue?: string
+    alphanumeric?: boolean
     length?: number
     disabled?: boolean
     error?: boolean
@@ -33,6 +34,7 @@ const emit = defineEmits<{
 
 const { messages } = useUiKitConfig()
 
+const sanitize = (value: string) => value.replace(props.alphanumeric ? /[^a-z0-9]/gi : /\D/g, "")
 const digits = ref<string[]>(Array(props.length).fill(""))
 const inputRefs = ref<(HTMLInputElement | null)[]>([])
 
@@ -46,7 +48,7 @@ const focusInput = (index: number) => inputRefs.value[index]?.focus()
 const selectInput = (index: number) => inputRefs.value[index]?.select()
 
 const syncDigitsFromValue = (value?: string) => {
-  const sanitized = (value || "").replace(/\D/g, "").slice(0, props.length)
+  const sanitized = sanitize(value || "").slice(0, props.length)
   const next = Array(props.length).fill("")
   for (let index = 0; index < sanitized.length; index++) {
     next[index] = sanitized[index] || ""
@@ -70,7 +72,7 @@ const handleFocus = (index: number) => {
 const handleInput = (event: Event, index: number) => {
   if (!(event.target instanceof HTMLInputElement)) return
   // One digit when typing, the whole code when the browser fills it in from an SMS
-  let entered = event.target.value.replace(/\D/g, "").slice(0, props.length - index)
+  let entered = sanitize(event.target.value).slice(0, props.length - index)
   // A digit typed next to the old one replaces it
   if (entered.length === 2) entered = entered.replace(digits.value[index] ?? "", "")
 
@@ -108,7 +110,7 @@ const handleBackspace = (index: number) => {
 const handlePaste = (event: ClipboardEvent) => {
   event.preventDefault()
   const pasteData = event.clipboardData?.getData("text") || ""
-  const cleanDigits = pasteData.replace(/\D/g, "").slice(0, props.length)
+  const cleanDigits = sanitize(pasteData).slice(0, props.length)
 
   if (cleanDigits.length === 0) return
 
@@ -128,7 +130,7 @@ const handlePaste = (event: ClipboardEvent) => {
 watch(
   () => props.modelValue,
   (newVal) => {
-    const cleanProp = (newVal || "").replace(/\D/g, "").slice(0, props.length)
+    const cleanProp = sanitize(newVal || "").slice(0, props.length)
     if (cleanProp !== fullCode.value) {
       syncDigitsFromValue(cleanProp)
     }
@@ -167,8 +169,8 @@ onMounted(() => {
       :autocomplete="index === 0 ? 'one-time-code' : 'off'"
       :maxlength="index === 0 ? props.length : 1"
       type="tel"
-      pattern="[0-9]*"
-      inputmode="numeric"
+      :pattern="props.alphanumeric ? '[a-zA-Z0-9]*' : '[0-9]*'"
+      :inputmode="props.alphanumeric ? 'text' : 'numeric'"
       :aria-invalid="props.error"
       :aria-label="formatMessage(messages.common.digit, { index: index + 1, count: props.length })"
       :class="

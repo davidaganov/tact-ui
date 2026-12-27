@@ -1,5 +1,7 @@
 {
   "common": {
+    "saveFailed": "Impossible d’enregistrer les modifications",
+    "required": "Champ obligatoire",
     "back": "Retour",
     "close": "Fermer",
     "clear": "Effacer",

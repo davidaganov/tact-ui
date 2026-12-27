@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { type ComponentPublicInstance, computed, onMounted, onUpdated, ref } from "vue"
 import {
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -91,7 +92,8 @@ const isTriggerNamed = ref(Boolean(slots.trigger))
 const detectTriggerName = () => {
   const trigger = unrefElement(triggerRef)
   isTriggerNamed.value = Boolean(
-    trigger?.textContent?.trim() || trigger?.querySelector('[aria-label], img[alt]:not([alt=""])')
+    trigger?.textContent?.trim() ||
+    (trigger instanceof Element && trigger.querySelector('[aria-label], img[alt]:not([alt=""])'))
   )
 }
 onMounted(detectTriggerName)
@@ -104,7 +106,7 @@ const hasSubCheckColumn = (children: UiDropdownItem[]) =>
 const itemClass = (color: UiDropdownItemColor | undefined) =>
   part(
     "item",
-    "flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-body-sm outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
+    "flex cursor-pointer items-center gap-2 rounded-[max(0px,calc(var(--ui-dropdown-radius)-4px))] px-2.5 py-2 text-body-sm outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
     color === "danger"
       ? "text-danger-ink data-highlighted:bg-danger-light"
       : "text-fg data-highlighted:bg-surface-200"
@@ -114,6 +116,22 @@ const handleSelect = (value: string) => {
   emit("select", value)
 }
 
+const selectionComponent = (item: UiDropdownItem) =>
+  item.selection === "checkbox" ? DropdownMenuCheckboxItem : DropdownMenuItem
+
+// The check mark alone says nothing to a screen reader. The keys are added only when needed: an
+// explicit `undefined` would erase the role that Reka UI sets.
+const selectionAttrs = (item: UiDropdownItem) => {
+  if (item.selection === "checkbox") return { modelValue: Boolean(item.checked) }
+  if (item.selection === "radio")
+    return { role: "menuitemradio", "aria-checked": Boolean(item.checked) }
+  if (item.checked !== undefined) return { role: "menuitemcheckbox", "aria-checked": item.checked }
+  return {}
+}
+const handleItemSelect = (event: Event, item: UiDropdownItem) => {
+  if (item.selection === "checkbox") event.preventDefault()
+  handleSelect(item.value)
+}
 const handleOpenChange = (isOpen: boolean) => {
   if (isOpen) initFocusModality()
 }
@@ -148,7 +166,7 @@ const handleOpenChange = (isOpen: boolean) => {
         :class="
           part(
             'content',
-            'border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-(--ui-z-dropdown) overflow-hidden rounded-(--ui-dropdown-radius) border p-1 data-[state=closed]:duration-150 data-[state=open]:duration-150',
+            'border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-(--ui-z-dropdown) max-h-(--reka-popper-available-height) overflow-auto rounded-(--ui-dropdown-radius) border p-1 data-[state=closed]:duration-150 data-[state=open]:duration-150',
             props.minWidthClass,
             props.contentClass
           )
@@ -197,7 +215,7 @@ const handleOpenChange = (isOpen: boolean) => {
                   :size="14"
                 />
               </slot>
-              <span class="flex-1">{{ item.label }}</span>
+              <span class="min-w-0 flex-1 wrap-anywhere">{{ item.label }}</span>
               <tact-icon
                 :icon="ChevronRight"
                 :size="14"
@@ -212,7 +230,7 @@ const handleOpenChange = (isOpen: boolean) => {
                 :class="
                   part(
                     'content',
-                    'border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-(--ui-z-dropdown) overflow-hidden rounded-(--ui-dropdown-radius) border p-1 data-[state=closed]:duration-150 data-[state=open]:duration-150',
+                    'border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-(--ui-z-dropdown) max-h-(--reka-popper-available-height) overflow-auto rounded-(--ui-dropdown-radius) border p-1 data-[state=closed]:duration-150 data-[state=open]:duration-150',
                     props.minWidthClass,
                     props.contentClass
                   )
@@ -240,11 +258,13 @@ const handleOpenChange = (isOpen: boolean) => {
                     {{ child.label }}
                   </dropdown-menu-label>
 
-                  <dropdown-menu-item
+                  <component
+                    :is="selectionComponent(child)"
                     v-else
+                    v-bind="selectionAttrs(child)"
                     :class="itemClass(child.color)"
                     :disabled="child.disabled"
-                    @select="() => handleSelect(child.value)"
+                    @select="(event) => handleItemSelect(event, child)"
                   >
                     <slot
                       name="item-icon"
@@ -262,24 +282,26 @@ const handleOpenChange = (isOpen: boolean) => {
                         :size="14"
                       />
                     </slot>
-                    <span class="flex-1">{{ child.label }}</span>
+                    <span class="min-w-0 flex-1 wrap-anywhere">{{ child.label }}</span>
                     <tact-icon
                       v-if="child.checked && (child.icon || $slots['item-icon'])"
                       :icon="Check"
                       :size="14"
                       class="text-primary-500 ml-auto"
                     />
-                  </dropdown-menu-item>
+                  </component>
                 </template>
               </dropdown-menu-sub-content>
             </dropdown-menu-portal>
           </dropdown-menu-sub>
 
-          <dropdown-menu-item
+          <component
+            :is="selectionComponent(item)"
             v-else
+            v-bind="selectionAttrs(item)"
             :class="itemClass(item.color)"
             :disabled="item.disabled"
-            @select="() => handleSelect(item.value)"
+            @select="(event) => handleItemSelect(event, item)"
           >
             <slot
               name="item-icon"
@@ -297,14 +319,14 @@ const handleOpenChange = (isOpen: boolean) => {
                 :size="14"
               />
             </slot>
-            <span class="flex-1">{{ item.label }}</span>
+            <span class="min-w-0 flex-1 wrap-anywhere">{{ item.label }}</span>
             <tact-icon
               v-if="item.checked && (item.icon || $slots['item-icon'])"
               :icon="Check"
               :size="14"
               class="text-primary-500 ml-auto"
             />
-          </dropdown-menu-item>
+          </component>
         </template>
       </dropdown-menu-content>
     </dropdown-menu-portal>

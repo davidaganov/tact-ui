@@ -1,23 +1,25 @@
 <script setup lang="ts">
 import type catalog from "virtual:pure-catalog"
 import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef } from "vue"
-import { Menu, Moon, Sun } from "@lucide/vue"
+import { Globe, Menu, Moon, Sun } from "@lucide/vue"
 import {
   isUiThemeOptions,
-  type OptionPickerItem,
   resolveUiTheme,
   TactButton,
   TactCommandPaletteTrigger,
+  TactDropdown,
   TactIcon,
-  TactLocaleButton,
   TactProvider,
   TactToastContainer,
+  type UiDropdownItem,
+  type UiPreset,
   type UiTheme,
   useTheme
 } from "../../src"
 import { type PlaygroundLang, usePlaygroundI18n } from "./i18n"
 import { THEME_TABS, type ThemeTab, TOP_NAV, type TopSection } from "./navigation"
-import ThemesHub from "./sections/ThemesHub.vue"
+import ThemeStudio from "./sections/ThemeStudio.vue"
+import { type CuratedTheme, resolveCuratedTheme } from "./themeStudio/curatedThemes"
 import uiConfig from "./ui.config"
 
 const PlaygroundCommandPalette = defineAsyncComponent(
@@ -27,10 +29,10 @@ const PlaygroundSidebar = defineAsyncComponent(() => import("./components/Playgr
 const ComponentsOverview = defineAsyncComponent(() => import("./sections/ComponentsOverview.vue"))
 const Explorer = defineAsyncComponent(() => import("./sections/Explorer.vue"))
 
-const LOCALE_OPTIONS: OptionPickerItem[] = [
-  { value: "ru", label: "Русский", badge: "RU", group: "Languages" },
-  { value: "en", label: "English", badge: "EN", group: "Languages" }
-]
+const LOCALE_OPTIONS = computed<UiDropdownItem[]>(() => [
+  { value: "ru", label: "Русский", checked: lang.value === "ru" },
+  { value: "en", label: "English", checked: lang.value === "en" }
+])
 
 const SITE_THEME_KEY = "tact-ui:site-theme:v1"
 const DEFAULT_SITE_THEME = resolveUiTheme({
@@ -57,6 +59,27 @@ const mobileSidebarOpen = ref(false)
 const commandPaletteOpen = ref(false)
 const siteTheme = ref<UiTheme>(loadSiteTheme())
 const theme = ref(resolveUiTheme({ preset: "soft" }))
+const activeCuratedId = ref("")
+const pendingPreset = ref<UiPreset | null>(null)
+const pendingCurated = ref<CuratedTheme | null>(null)
+
+const handleSelectPreviewPreset = (preset: UiPreset) => {
+  activeCuratedId.value = ""
+  if (topSection.value === "themes") {
+    pendingPreset.value = preset
+  } else {
+    theme.value = resolveUiTheme({ preset })
+  }
+}
+
+const handleSelectPreviewCurated = (entry: CuratedTheme) => {
+  activeCuratedId.value = entry.id
+  if (topSection.value === "themes") {
+    pendingCurated.value = entry
+  } else {
+    theme.value = resolveCuratedTheme(entry)
+  }
+}
 const config = computed(() => ({
   ...uiConfig,
   ...resolveUiTheme(siteTheme.value),
@@ -153,10 +176,9 @@ const handleNavigate = (id: string) => {
   mobileSidebarOpen.value = false
 }
 
-const handleSelectLocale = (item: OptionPickerItem) => {
-  const next = String(item.value)
-  if (next === "ru" || next === "en") {
-    setLang(next as PlaygroundLang)
+const handleSelectLocale = (value: string) => {
+  if (value === "ru" || value === "en") {
+    setLang(value as PlaygroundLang)
   }
 }
 
@@ -194,7 +216,10 @@ onUnmounted(() => {
 
 <template>
   <tact-provider v-bind="config">
-    <div class="ui-background bg-background text-fg-900 min-h-screen">
+    <div
+      class="ui-background bg-background text-fg-900"
+      :class="topSection === 'themes' ? 'min-h-dvh' : 'min-h-screen'"
+    >
       <header
         class="border-border-200 bg-surface fixed top-0 right-0 left-0 z-40 isolate flex h-14 items-center justify-between gap-1 border-b px-2 sm:gap-4 sm:px-4"
       >
@@ -263,7 +288,6 @@ onUnmounted(() => {
               :variant="topSection === item.id ? 'soft' : 'ghost'"
               :aria-current="topSection === item.id ? 'page' : undefined"
               :aria-label="navLabel(item.id)"
-              :title="navLabel(item.id)"
               @click.prevent="() => handleNavigate(item.id)"
             >
               <tact-icon
@@ -283,14 +307,25 @@ onUnmounted(() => {
             :mobile-label="t.nav.search"
             @open="handleOpenCommandPalette"
           />
-          <tact-locale-button
-            variant="outline"
+          <tact-dropdown
+            :items="LOCALE_OPTIONS"
+            align="end"
             size="sm"
-            :label="lang.toUpperCase()"
-            :locales="LOCALE_OPTIONS"
-            :selected-locale="lang"
+            trigger-as-child
             @select="handleSelectLocale"
-          />
+          >
+            <template #trigger>
+              <tact-button
+                variant="outline"
+                color="neutral"
+                size="sm"
+                :prepend-icon="Globe"
+                :aria-label="lang.toUpperCase()"
+              >
+                {{ lang.toUpperCase() }}
+              </tact-button>
+            </template>
+          </tact-dropdown>
           <tact-button
             variant="outline"
             size="sm"
@@ -328,8 +363,14 @@ onUnmounted(() => {
         v-if="topSection === 'components'"
         :open="mobileSidebarOpen"
         :active-section="route"
+        :preset="theme.preset"
+        :active-curated-id="activeCuratedId"
         @close="handleCloseMobileSidebar"
         @navigate="handleNavigate"
+        @select-preset="handleSelectPreviewPreset"
+        @select-curated="handleSelectPreviewCurated"
+        @apply-site-theme="() => handleApplySiteTheme(theme)"
+        @reset-site-theme="handleResetSiteTheme"
       />
 
       <playground-command-palette
@@ -341,19 +382,24 @@ onUnmounted(() => {
       <div
         id="top"
         class="min-w-0 pt-14"
-        :class="topSection === 'components' ? 'lg:pl-64' : ''"
+        :class="topSection === 'components' ? 'lg:pl-80' : ''"
       >
         <main
-          class="mx-auto space-y-6 px-5 py-6 sm:px-8"
-          :class="topSection === 'themes' ? 'max-w-[1680px]' : 'max-w-[1440px]'"
+          :class="
+            topSection === 'themes'
+              ? 'w-full min-w-0'
+              : 'mx-auto max-w-[1440px] space-y-6 px-5 py-6 sm:px-8'
+          "
         >
-          <themes-hub
+          <theme-studio
             v-if="topSection === 'themes'"
             v-model="theme"
             v-model:tab="activeThemeTab"
-            :dark="isDark"
+            v-model:preset-request="pendingPreset"
+            v-model:curated="pendingCurated"
             @apply-site-theme="handleApplySiteTheme"
             @reset-site-theme="handleResetSiteTheme"
+            @open-component="(name) => handleNavigate('component/Tact' + name)"
           />
 
           <template v-else>
@@ -365,18 +411,12 @@ onUnmounted(() => {
               :dark="isDark"
               @navigate="handleNavigate"
             />
-            <tact-provider
+            <components-overview
               v-else
-              v-bind="theme"
-              :locale="kitLocale"
-              :scheme="isDark ? 'dark' : 'light'"
-            >
-              <components-overview
-                :theme="theme"
-                :dark="isDark"
-                @navigate="handleNavigate"
-              />
-            </tact-provider>
+              :theme="theme"
+              :dark="isDark"
+              @navigate="handleNavigate"
+            />
           </template>
         </main>
       </div>

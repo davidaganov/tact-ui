@@ -2,7 +2,7 @@
 import { computed } from "vue"
 import type { DrawerActionLayout } from "../../../types"
 
-const BASE_CLASSES = "drawer-actions bg-surface"
+const BASE_CLASSES = "drawer-actions bg-surface min-w-0"
 
 const LAYOUT_CLASSES: Record<DrawerActionLayout, string> = {
   "narrow-end": "md:ml-auto md:pt-6 md:mt-auto md:w-min md:min-w-[163px]",
@@ -26,7 +26,7 @@ const props = withDefaults(
 
 const mobileBar = computed(() => {
   return props.stickyMobile
-    ? "max-md:sticky max-md:bottom-0 max-md:z-10 max-md:w-full max-md:border-t max-md:border-border-200 max-md:bg-surface max-md:pt-3 max-md:pb-4"
+    ? "max-md:sticky max-md:bottom-0 max-md:z-10 max-md:w-full max-md:border-t max-md:border-border-200 max-md:bg-surface max-md:pt-3 max-md:pb-[max(var(--ui-cell-padding),env(safe-area-inset-bottom))]"
     : ""
 })
 

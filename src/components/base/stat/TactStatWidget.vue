@@ -43,7 +43,7 @@ const activeStyle = computed(() => {
 const rootClass = computed(() => [
   props.colSpanFull ? "col-span-2 sm:col-span-1" : "",
   !props.static
-    ? "group hover:border-border-300 hover:shadow-2 focus-visible:ring-primary cursor-pointer transition-all duration-150 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+    ? "group hover:border-border-300 hover:shadow-2 focus-visible:ring-primary cursor-pointer transition-all duration-150 motion-safe:hover:translate-y-(--ui-hover-lift) focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
     : "cursor-text select-text"
 ])
 
@@ -56,7 +56,7 @@ const handleClick = () => {
 <template>
   <component
     :is="props.static ? 'div' : 'button'"
-    class="border-border-200 bg-surface/95 shadow-1 flex min-w-36 shrink-0 items-center gap-3 rounded-xl border px-3.5 py-3 text-left sm:min-w-0 sm:shrink"
+    class="border-border-200 bg-surface/95 shadow-1 flex min-w-36 shrink-0 items-center gap-3 rounded-(--ui-card-radius) border p-(--ui-cell-padding) text-left sm:min-w-0 sm:shrink"
     :type="props.static ? undefined : 'button'"
     :class="rootClass"
     :style="activeStyle"

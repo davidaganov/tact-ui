@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends { value: string; display: string }">
-import { computed, nextTick, onBeforeUnmount, ref, useId } from "vue"
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from "vue"
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui"
 import { Check, ChevronDown, Loader2, Search, X } from "@lucide/vue"
 import { useFieldError } from "../../composables/useFieldError"
@@ -72,11 +72,23 @@ const resolvedId = computed(() => props.id ?? generatedId)
 const resolvedError = computed(() => props.numberError || props.codeError || "")
 const { errorId, errorAttrs } = useFieldError(resolvedId, resolvedError)
 
+const resolvedCode = computed<T | null>(() => code.value ?? props.options[0] ?? null)
+
+watch(
+  () => props.options,
+  (opts) => {
+    if (!code.value && opts.length > 0) {
+      code.value = opts[0]!
+    }
+  },
+  { immediate: true }
+)
+
 const dialCodeText = computed(() => {
-  const display = code.value?.display.trim() ?? ""
+  const display = resolvedCode.value?.display.trim() ?? ""
   const displayCode = display.match(/\+\d+/)?.[0]
   if (displayCode) return displayCode
-  const valueCode = code.value?.value.trim().match(/^\+?(\d+)(?:_|$)/)?.[1]
+  const valueCode = resolvedCode.value?.value.trim().match(/^\+?(\d+)(?:_|$)/)?.[1]
   return valueCode ? `+${valueCode}` : display.split(/\s+/)[0] || "+"
 })
 
@@ -181,7 +193,7 @@ onBeforeUnmount(() => {
           <popover-trigger as-child>
             <button
               type="button"
-              class="flex h-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-s-[max(0px,calc(var(--ui-input-radius)-1px))] border-e border-border-200 px-(--ui-control-px-md) text-sm leading-none font-medium text-fg transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset disabled:cursor-not-allowed"
+              class="flex h-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-s-[max(0px,calc(var(--ui-input-radius)-1px))] border-e border-border-200 px-(--ui-control-px-md) text-sm leading-none font-medium text-fg transition-colors hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset disabled:cursor-not-allowed"
               :disabled="props.disabled"
               :title="code?.display || messages.common.select"
               :data-testid="props.codeTestId"
@@ -228,7 +240,7 @@ onBeforeUnmount(() => {
           :class="
             part(
               'content',
-              'z-(--ui-z-popover) w-(--reka-popover-trigger-width) max-w-(--reka-popover-content-available-width) overflow-hidden rounded-(--ui-input-radius) border border-border-200 bg-surface shadow-3 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95'
+              'z-(--ui-z-popover) w-(--reka-popover-trigger-width) max-w-(--reka-popover-content-available-width) overflow-hidden rounded-(--ui-dropdown-radius) border border-border-200 bg-surface shadow-3 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95'
             )
           "
           :side-offset="4"
@@ -253,7 +265,7 @@ onBeforeUnmount(() => {
             <button
               v-if="searchQuery"
               type="button"
-              class="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-xs text-fg-400 hover:bg-surface-100 hover:text-fg"
+              class="flex size-(--ui-control-h-xxs) shrink-0 cursor-pointer items-center justify-center rounded-xs text-fg-500 hover:bg-surface-100 hover:text-fg focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
               :aria-label="messages.common.clear"
               @click="clearSearch"
             >
@@ -274,8 +286,8 @@ onBeforeUnmount(() => {
                 type="button"
                 class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xs px-2.5 py-2 text-left text-sm transition-colors hover:bg-primary-50"
                 :class="
-                  opt.value === code?.value
-                    ? 'bg-primary-50 font-semibold text-primary-500'
+                  opt.value === resolvedCode?.value
+                    ? 'bg-primary-50 font-semibold text-fg'
                     : 'text-fg'
                 "
                 :key="opt.value"
@@ -283,7 +295,7 @@ onBeforeUnmount(() => {
               >
                 <span class="truncate">{{ opt.display }}</span>
                 <tact-icon
-                  v-if="opt.value === code?.value"
+                  v-if="opt.value === resolvedCode?.value"
                   class="shrink-0 text-primary"
                   :icon="Check"
                   :size="14"

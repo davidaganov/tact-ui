@@ -123,7 +123,7 @@ const handleDeleteItem = (value: string) => {
     <template #prefix="{ option, selected }">
       <span
         v-if="props.variant === 'editor' && hasItem(option.value)"
-        class="size-1.5 rounded-full"
+        class="size-1.5 rounded-xs"
         :class="itemDotClass(option.value, selected)"
       />
     </template>
@@ -136,12 +136,12 @@ const handleDeleteItem = (value: string) => {
           option.value !== props.lockedItem
         "
         type="button"
-        class="inline-flex h-6.25 cursor-pointer items-center border-l px-1.5 py-1 transition-colors"
+        class="inline-flex h-full min-h-(--ui-control-h-xs) cursor-pointer items-center border-l px-1.5 py-1 transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current focus-visible:outline-none disabled:cursor-not-allowed"
         :aria-label="isMutedItem(option.value) ? resolvedEnableLabel : resolvedDisableLabel"
         :class="
           selected
-            ? 'border-white/25 text-white/90 hover:bg-white/10'
-            : 'border-border-200 text-fg-400 hover:bg-surface-100 hover:text-fg'
+            ? 'border-current/25 hover:bg-current/10'
+            : 'border-border-200 text-fg-500 hover:bg-surface-100 hover:text-fg'
         "
         :disabled="props.toggleBusy"
         :title="isMutedItem(option.value) ? resolvedEnableLabel : resolvedDisableLabel"
@@ -160,12 +160,12 @@ const handleDeleteItem = (value: string) => {
           isMutedItem(option.value)
         "
         type="button"
-        class="inline-flex h-6.25 cursor-pointer items-center border-l px-1.5 py-1 transition-colors"
+        class="inline-flex h-full min-h-(--ui-control-h-xs) cursor-pointer items-center border-l px-1.5 py-1 transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current focus-visible:outline-none disabled:cursor-not-allowed"
         :aria-label="resolvedDeleteLabel"
         :class="
           selected
-            ? 'border-white/25 text-white/90 hover:bg-white/10'
-            : 'border-border-200 text-fg-400 hover:bg-danger-light hover:text-danger'
+            ? 'border-current/25 hover:bg-current/10'
+            : 'border-border-200 text-fg-500 hover:bg-danger-light hover:text-danger-ink'
         "
         :disabled="props.toggleBusy"
         :title="resolvedDeleteLabel"
@@ -179,12 +179,12 @@ const handleDeleteItem = (value: string) => {
       <button
         v-if="props.selectionMode"
         type="button"
-        class="inline-flex h-6.25 items-center border-l px-1.5 py-1 transition-colors"
+        class="inline-flex h-full min-h-(--ui-control-h-xs) items-center border-l px-1.5 py-1 transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current focus-visible:outline-none disabled:cursor-not-allowed"
         :aria-label="option.label.toUpperCase()"
         :class="
           selected
-            ? 'border-white/25 text-white/90 hover:bg-white/10'
-            : 'border-border-200 text-fg-400 hover:bg-surface-100 hover:text-fg'
+            ? 'border-current/25 hover:bg-current/10'
+            : 'border-border-200 text-fg-500 hover:bg-surface-100 hover:text-fg'
         "
         :title="option.label.toUpperCase()"
         @click="handleActivateItem(option.value)"

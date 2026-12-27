@@ -1,14 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
 import {
-  ColorAreaArea,
-  ColorAreaRoot,
-  ColorAreaThumb,
   ColorFieldInput,
   ColorFieldRoot,
-  ColorSliderRoot,
-  ColorSliderThumb,
-  ColorSliderTrack,
   ColorSwatch,
   ColorSwatchPickerItem,
   ColorSwatchPickerItemSwatch,
@@ -23,6 +17,8 @@ import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
 import type { InputSize, UiParts } from "../../types"
+import TactColorArea from "./TactColorArea.vue"
+import TactColorSlider from "./TactColorSlider.vue"
 import TactIcon from "./TactIcon.vue"
 
 const SIZE_CLASSES: Record<InputSize, string> = {
@@ -129,7 +125,7 @@ const handleUpdateColor = (value: unknown) => {
           :class="
             part(
               'content',
-              'border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-(--ui-z-popover) w-64 rounded-xl border p-3.5 outline-none'
+              'border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-(--ui-z-popover) w-64 max-h-(--reka-popover-content-available-height) overflow-auto rounded-(--ui-dropdown-radius) border p-(--ui-cell-padding) outline-none'
             )
           "
           :side="props.side"
@@ -139,41 +135,17 @@ const handleUpdateColor = (value: unknown) => {
           @close-auto-focus="preventPointerCloseAutoFocus"
         >
           <div class="flex flex-col gap-3">
-            <color-area-root
-              v-slot="{ style }"
-              color-space="hsb"
-              x-channel="saturation"
-              y-channel="brightness"
+            <tact-color-area
               :model-value="normalizedHex"
               :disabled="props.disabled"
               @update:model-value="handleUpdateColor"
-            >
-              <color-area-area
-                class="border-border-200 relative h-36 w-full cursor-crosshair overflow-hidden rounded-lg border data-disabled:cursor-not-allowed"
-                :style="style"
-              >
-                <color-area-thumb
-                  class="block size-4 cursor-grab rounded-full border-2 border-white shadow-md ring-1 ring-black/25 active:cursor-grabbing data-disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
-                  :style="{ backgroundColor: normalizedHex }"
-                />
-              </color-area-area>
-            </color-area-root>
+            />
 
-            <color-slider-root
-              class="relative flex h-4 w-full touch-none items-center select-none"
-              color-space="hsb"
-              channel="hue"
+            <tact-color-slider
               :model-value="normalizedHex"
               :disabled="props.disabled"
               @update:model-value="handleUpdateColor"
-            >
-              <color-slider-track
-                class="border-border-200 relative h-2.5 w-full cursor-pointer rounded-full border data-disabled:cursor-not-allowed"
-              />
-              <color-slider-thumb
-                class="block size-4 cursor-grab rounded-full border-2 border-white shadow-md ring-1 ring-black/25 active:cursor-grabbing data-disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
-              />
-            </color-slider-root>
+            />
 
             <div class="flex items-center gap-2">
               <color-swatch
@@ -187,7 +159,7 @@ const handleUpdateColor = (value: unknown) => {
                 @update:model-value="handleUpdateColor"
               >
                 <color-field-input
-                  class="border-border-200 bg-surface-50 text-fg ios-field-text focus:border-primary h-8 w-full rounded-md border px-2.5 font-mono text-xs uppercase outline-none"
+                  class="border-border-200 bg-surface-50 text-fg ios-field-text focus:border-primary focus:ring-1 focus:ring-primary h-(--ui-control-h-sm) w-full rounded-(--ui-input-radius) border px-2.5 font-mono text-xs uppercase outline-none"
                   :aria-label="messages.common.hexColor"
                 />
               </color-field-root>
@@ -208,7 +180,7 @@ const handleUpdateColor = (value: unknown) => {
               >
                 <label class="flex flex-col items-center gap-1">
                   <color-field-input
-                    class="border-border-200 bg-surface-50 text-fg ios-field-text focus:border-primary h-7 w-full rounded-md border px-1.5 text-center font-mono text-xs tabular-nums outline-none"
+                    class="border-border-200 bg-surface-50 text-fg ios-field-text focus:border-primary focus:ring-1 focus:ring-primary h-(--ui-control-h-xs) w-full rounded-(--ui-input-radius) border px-1.5 text-center font-mono text-xs tabular-nums outline-none"
                   />
                   <span class="text-fg-500 text-[10px] font-semibold uppercase">
                     {{ channel[0] }}
@@ -227,14 +199,14 @@ const handleUpdateColor = (value: unknown) => {
                 v-for="preset in props.presets"
                 :key="preset"
                 :value="preset"
-                class="focus-visible:ring-primary relative flex size-6 cursor-pointer items-center justify-center rounded-md transition-transform hover:scale-110 data-disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:outline-none"
+                class="focus-visible:ring-primary relative flex size-(--ui-control-h-xs) cursor-pointer items-center justify-center rounded-md transition-colors hover:border-primary data-disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:outline-none"
               >
                 <color-swatch-picker-item-swatch
                   class="border-border-200 size-full rounded-md border bg-(--reka-color-swatch-color)"
                 />
                 <tact-icon
                   v-if="normalizedHex.toLowerCase() === preset.toLowerCase()"
-                  class="pointer-events-none absolute text-white drop-shadow"
+                  class="pointer-events-none absolute rounded-xs bg-surface p-0.5 text-fg"
                   :icon="Check"
                   :size="12"
                 />

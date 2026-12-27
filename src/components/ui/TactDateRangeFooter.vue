@@ -43,9 +43,9 @@ const handleApply = () => {
         :aria-pressed="props.isPresetSelected(preset.days)"
         :class="
           cn(
-            'cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-all',
+            'min-h-(--ui-control-h-xs) cursor-pointer rounded-(--ui-button-radius) border px-(--ui-control-px-sm) text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none',
             props.isPresetSelected(preset.days)
-              ? 'border-primary bg-primary-50 text-primary-500 ring-primary/30 ring-1'
+              ? 'border-primary bg-primary-50 text-fg hover:bg-primary-100'
               : 'border-border-200 bg-surface text-fg-700 hover:border-fg-400 hover:bg-surface-50'
           )
         "
@@ -68,7 +68,7 @@ const handleApply = () => {
         type="button"
         variant="solid"
         size="xs"
-        class="rounded-full px-3.5 font-medium"
+        class="font-medium"
         :disabled="!props.canApply"
         :data-testid="props.testId ? props.testId + '-apply' : undefined"
         @click="handleApply"

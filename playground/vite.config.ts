@@ -7,6 +7,9 @@ import { catalogPlugin } from "./catalog.ts"
 export default defineConfig({
   root: resolve(import.meta.dirname),
   plugins: [catalogPlugin(), vue(), tailwindcss()],
+  optimizeDeps: {
+    exclude: ["maplibre-gl"]
+  },
   server: {
     port: 5176,
     strictPort: true

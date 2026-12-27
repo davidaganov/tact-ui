@@ -73,7 +73,7 @@ const handleClick = (event: MouseEvent) => {
   <div
     ref="surface"
     :data-ui-spotlight="props.spotlight ? '' : undefined"
-    class="resource-card group border-border-200 bg-surface shadow-1 hover:border-border-300 hover:shadow-2 relative flex h-full flex-col gap-2.5 rounded-xl border p-4 transition-all duration-150"
+    class="resource-card group border-border-200 bg-surface shadow-(--ui-elevation-control) hover:border-border-300 relative flex h-full min-w-0 flex-col gap-(--ui-gap) rounded-(--ui-card-radius) border p-(--ui-card-padding) transition-colors duration-fast"
     :data-testid="props.dataTestid"
   >
     <div class="flex items-center gap-2.5">
@@ -101,7 +101,7 @@ const handleClick = (event: MouseEvent) => {
           v-bind="actionAttrs"
           :is="actionTag"
           v-if="isInteractive"
-          class="resource-card__action group-hover:text-primary-500 focus-visible:after:ring-primary block w-full cursor-pointer truncate text-left outline-none after:absolute after:-inset-px after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-offset-2"
+          class="resource-card__action focus-visible:after:ring-primary block w-full cursor-pointer truncate text-left outline-none after:absolute after:inset-0 after:rounded-(--ui-card-radius) focus-visible:after:ring-2 focus-visible:after:ring-inset"
           @click="handleClick"
         >
           <slot name="title">{{ props.title }}</slot>
@@ -121,7 +121,7 @@ const handleClick = (event: MouseEvent) => {
         <slot name="headerRight">
           <tact-icon
             v-if="hasRoute"
-            class="text-fg-300 group-hover:text-primary-500 transition-transform group-hover:translate-x-0.5"
+            class="text-fg-500 transition-colors group-hover:text-fg"
             :icon="ChevronRight"
             :size="16"
           />
@@ -132,7 +132,7 @@ const handleClick = (event: MouseEvent) => {
     <slot name="key">
       <div
         v-if="props.keyLabel"
-        class="text-primary-500 truncate font-mono text-xs"
+        class="text-fg-700 truncate font-mono text-xs"
       >
         {{ props.keyLabel }}
       </div>

@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test"
 import axe from "axe-core"
 
-const PRESETS = ["minimal", "soft", "glass", "paper", "studio", "terminal", "bold", "native"]
+const PRESETS = ["minimal", "soft", "glass", "studio", "terminal", "bold", "native"]
 const POPUPS = [
   "TactSelect",
   "TactSearchSelect",
@@ -62,6 +62,23 @@ test.describe("overlays", () => {
       await expect(popper(page), popup).toBeHidden()
       await expect(page.getByTestId("dialog"), popup).toBeVisible()
     }
+  })
+
+  test("critical confirmation protects against outside clicks and restores drawer focus", async ({
+    page
+  }) => {
+    await openCase(page, "critical")
+    const trigger = page.getByRole("button", { name: "Delete", exact: true })
+    await trigger.click()
+    const panel = page.getByRole("alertdialog")
+    await expect(panel).toHaveAccessibleName("Delete the project?")
+    await expect(panel).toHaveAccessibleDescription("This cannot be undone.")
+    await expect(panel.getByRole("button", { name: "Cancel" })).toBeFocused()
+    await page.mouse.click(10, 10)
+    await expect(panel).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(panel).toBeHidden()
+    await expect(trigger).toBeFocused()
   })
 
   test("a modal opened from another one is above it", async ({ page }) => {
@@ -251,7 +268,7 @@ test.describe("typing and focus", () => {
       const fields = page.locator(
         'input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]), textarea, [contenteditable="true"]'
       )
-      await expect(fields).not.toHaveCount(0)
+      await expect(fields).not.toHaveCount(0, { timeout: 20_000 })
       return fields.evaluateAll((nodes) =>
         nodes
           .filter((node) => parseFloat(getComputedStyle(node).fontSize) < 16)
@@ -424,19 +441,25 @@ const finishAnimations = (page: Page) =>
       )
   )
 
-const runAxe = async (page: Page, options: axe.RunOptions) => {
+const runAxe = async (page: Page, options: axe.RunOptions, exclude: string[] = []) => {
   await finishAnimations(page)
   await page.addScriptTag({ content: axe.source })
-  return page.evaluate(async (runOptions) => {
-    const engine = (window as Window & { axe?: typeof axe }).axe!
-    const { violations, incomplete } = await engine.run(document, runOptions)
-    const [failed, skipped] = [violations, incomplete].map((results) =>
-      results.flatMap(({ id, nodes }) =>
-        nodes.map(({ html, any }) => `${id}: ${any[0]?.data?.contrastRatio ?? ""} ${html}`)
+  return page.evaluate(
+    async ({ runOptions, excludeSelectors }) => {
+      const engine = (window as Window & { axe?: typeof axe }).axe!
+      const context = excludeSelectors.length
+        ? { include: [document.documentElement], exclude: excludeSelectors.map((s) => [s]) }
+        : document
+      const { violations, incomplete } = await engine.run(context, runOptions)
+      const [failed, skipped] = [violations, incomplete].map((results) =>
+        results.flatMap(({ id, nodes }) =>
+          nodes.map(({ html, any }) => `${id}: ${any[0]?.data?.contrastRatio ?? ""} ${html}`)
+        )
       )
-    )
-    return { failed: failed!, skipped: skipped! }
-  }, options)
+      return { failed: failed!, skipped: skipped! }
+    },
+    { runOptions: options, excludeSelectors: exclude }
+  )
 }
 
 const findViolations = async (page: Page, options: axe.RunOptions) =>
@@ -447,9 +470,53 @@ const findUnreadableText = async (page: Page) => {
   await page.addStyleTag({
     content: ".ui-background, [data-ui-gradient] { background-image: none !important }"
   })
-  const { failed, skipped } = await runAxe(page, { runOnly: ["color-contrast"] })
+  // SVG <text> inside ECharts canvases uses SVG fill rather than CSS color, which axe cannot resolve
+  const { failed, skipped } = await runAxe(page, { runOnly: ["color-contrast"] }, [
+    '[role="img"] svg'
+  ])
   return [...failed, ...skipped]
 }
+
+test("tabs that do not fit scroll inside their strip", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 })
+  await openCase(page, "tabs", { selected: "v7" })
+  const strips = await page.getByRole("tablist").all()
+  expect(strips).toHaveLength(6)
+
+  const expectSelected = async (name: string) => {
+    for (const strip of strips) {
+      const variant = (await strip.getAttribute("aria-label"))!
+      const tab = strip.getByRole("tab", { selected: true })
+      await expect(tab, variant).toHaveText(name)
+      await expect(tab, variant).toBeInViewport({ ratio: 0.99 })
+      // The highlight stays behind its tab while the strip scrolls
+      const distance = () =>
+        strip.evaluate((node) => {
+          const [pill, selected] = [":scope > span", '[aria-selected="true"]'].map((selector) =>
+            node.querySelector(selector)!.getBoundingClientRect()
+          ) as [DOMRect, DOMRect]
+          return Math.abs(pill.left - selected.left) + Math.abs(pill.right - selected.right)
+        })
+      await expect.poll(distance, variant).toBeLessThan(0.5)
+    }
+    expect(
+      await page.evaluate(() => {
+        const { scrollWidth, clientWidth } = document.documentElement
+        return scrollWidth - clientWidth
+      })
+    ).toBeLessThanOrEqual(0)
+  }
+
+  // The selected tab is in view from the start
+  await expectSelected("Option 7")
+  await strips[0]!.getByRole("tab", { selected: true }).focus()
+  await page.keyboard.press("End")
+  await expectSelected("Option 11")
+  await page.keyboard.press("Home")
+  await expectSelected("Option 0")
+  await strips[0]!.getByRole("tab", { name: "Option 2", exact: true }).click()
+  await expectSelected("Option 2")
+})
 
 test.describe("resize handle", () => {
   test.use({ hasTouch: true })
@@ -573,7 +640,7 @@ test.describe("accessibility", () => {
     test(`every component is readable in the ${scheme} theme`, async ({ page }) => {
       test.setTimeout(60_000)
       await openCase(page, "catalog", { scheme })
-      await expect(page.locator("section[data-component]")).not.toHaveCount(0)
+      await expect(page.locator("section[data-component]")).not.toHaveCount(0, { timeout: 20_000 })
       expect(await findUnreadableText(page)).toEqual([])
     })
   }

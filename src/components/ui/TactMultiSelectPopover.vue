@@ -100,11 +100,12 @@ const handleCreate = () => {
           color="neutral"
           variant="outline"
           size="sm"
+          class="max-w-full min-w-0"
         >
-          <span>{{ props.title ?? messages.common.select }}</span>
+          <span class="truncate">{{ props.title ?? messages.common.select }}</span>
           <span
             v-if="selected.length > 0"
-            class="text-primary font-mono text-xs tabular-nums"
+            class="text-fg-700 font-mono text-xs tabular-nums"
           >
             {{ selected.length }}
           </span>
@@ -114,7 +115,7 @@ const handleCreate = () => {
 
     <div
       v-if="props.title"
-      class="text-fg-500 px-2 py-1 text-xs font-medium"
+      class="text-fg-500 wrap-anywhere px-2 py-1 text-xs font-medium"
     >
       {{ props.title }}
     </div>
@@ -138,7 +139,7 @@ const handleCreate = () => {
       <div
         v-for="opt in filteredOptions"
         :key="opt.value"
-        class="hover:bg-surface-hover flex items-center rounded-sm px-2 py-1.5 transition-colors"
+        class="hover:bg-surface-hover focus-within:bg-surface-hover flex min-w-0 items-center wrap-anywhere rounded-sm px-2 py-1.5 transition-colors"
       >
         <tact-checkbox
           class="w-full text-xs"
@@ -151,7 +152,7 @@ const handleCreate = () => {
 
     <p
       v-else-if="props.emptyText"
-      class="text-fg-500 px-2 py-3 text-center text-xs"
+      class="text-fg-500 wrap-anywhere px-2 py-3 text-center text-xs"
     >
       {{ props.emptyText }}
     </p>
@@ -164,7 +165,7 @@ const handleCreate = () => {
       <tact-input
         v-model="newItemLabel"
         size="sm"
-        class="flex-1 text-xs"
+        class="min-w-0 flex-1 text-xs"
         :placeholder="resolvedCreatePlaceholder"
       />
       <tact-button

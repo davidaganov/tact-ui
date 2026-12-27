@@ -1,5 +1,7 @@
 {
   "common": {
+    "saveFailed": "Could not save changes",
+    "required": "Required",
     "back": "Back",
     "close": "Close",
     "clear": "Clear",
