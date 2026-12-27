@@ -2,6 +2,27 @@
 
 All notable changes to **tact-ui** are documented in this file.
 
+## [1.2.0](https://github.com/davidaganov/tact-ui/compare/v1.1.1...v1.2.0) (2026-12-27)
+
+
+### Features
+
+* add optional addons, Theme Studio, and Figma export ([7d824cf](https://github.com/davidaganov/tact-ui/commit/7d824cfb18f4da7cc10f90ae8c7c0b1d189a51a0))
+* add optional addons, Theme Studio, and Figma export ([773d882](https://github.com/davidaganov/tact-ui/commit/773d882ae6fd31bafc4110e9c41d57d355182f43))
+* release 1.2.0 — optional addons, Theme Studio, and Figma export ([cd18b8c](https://github.com/davidaganov/tact-ui/commit/cd18b8cfa471d212cd5d10af6631f2df420d47e5))
+
+
+### Bug Fixes
+
+* **dropdown:** tell screen readers which items are checked ([4c79c54](https://github.com/davidaganov/tact-ui/commit/4c79c54b0bbcedb143a68e74ae851cae9f425753))
+* increase catalog mount timeout in E2E accessibility checks ([52aca20](https://github.com/davidaganov/tact-ui/commit/52aca20fe36024bfc8113f17bfde60997e6e07b1))
+* **nuxt:** auto-import runThemeTransition ([1d0f4c8](https://github.com/davidaganov/tact-ui/commit/1d0f4c83476e63ee0464b046a61aa1eb98bac673))
+* resolve browser a11y contrast, layout width, and E2E checks ([bf27984](https://github.com/davidaganov/tact-ui/commit/bf279844d71b076e440bc4e975f556b0b7b96f37))
+* resolve merge conflicts, update docs, and align tests ([9e717f0](https://github.com/davidaganov/tact-ui/commit/9e717f039e6d70112c4a43142540c6b32c1b6d97))
+* scroll tabs that do not fit and announce checked menu items ([b8c2034](https://github.com/davidaganov/tact-ui/commit/b8c20343f13357a1ac81327a4cf0c2caf99829ab))
+* **tab-strip:** scroll tabs that do not fit ([5f098a7](https://github.com/davidaganov/tact-ui/commit/5f098a7e329847c660868f2fc96d1c83a4cec360))
+* wrap TactSchemaForm preview action buttons on narrow viewports ([52d7fe4](https://github.com/davidaganov/tact-ui/commit/52d7fe421f5d225a0cbd3f8abd8542b31882f7c4))
+
 ## [1.1.1](https://github.com/davidaganov/tact-ui/compare/v1.1.0...v1.1.1) (2026-12-26)
 
 
