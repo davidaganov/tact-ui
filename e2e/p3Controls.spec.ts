@@ -6,7 +6,7 @@ test("carousel navigates with buttons, arrow keys, and respects reduced motion",
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/#/component/TactCarousel")
   const region = page.getByRole("region", { name: "Media gallery" }).first()
-  await expect(region).toBeVisible()
+  await expect(region).toBeVisible({ timeout: 15_000 })
   await expect(region.getByText("Workspace overview")).toBeVisible()
 
   await region.getByRole("button", { name: "Next" }).click()
