@@ -58,7 +58,8 @@ try {
     } else {
       const tarball = join(temp, tgzName)
       mkdirSync(unpacked, { recursive: true })
-      run("unpack tarball", "tar", ["-xzf", tarball, "-C", unpacked])
+      // Use relative paths from `temp` so GNU tar under Git Bash does not parse `C:` as a host.
+      run("unpack tarball", "tar", ["-xzf", tgzName, "-C", "unpacked"], temp)
 
       const pkgDir = join(unpacked, "package")
       const files = walk(pkgDir)
