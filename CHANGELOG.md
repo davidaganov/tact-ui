@@ -2,6 +2,13 @@
 
 All notable changes to **tact-ui** are documented in this file.
 
+## [1.2.1](https://github.com/davidaganov/tact-ui/compare/v1.2.0...v1.2.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* link Figma Community plugin, update docs and assets ([#17](https://github.com/davidaganov/tact-ui/issues/17)) ([34dcced](https://github.com/davidaganov/tact-ui/commit/34dcced8af1118c7b73edf33b52422bff1cb4057))
+
 ## [1.2.0](https://github.com/davidaganov/tact-ui/compare/v1.1.1...v1.2.0) (2026-12-27)
 
 
