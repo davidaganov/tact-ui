@@ -59,6 +59,11 @@ const part = useUiParts("Dialog", props)
 
 const open = defineModel<boolean>({ default: false })
 
+const emit = defineEmits<{
+  /** The dialog is about to focus its first control. Call `preventDefault()` to focus another one. */
+  openAutoFocus: [event: Event]
+}>()
+
 useDocumentScrollLock(open)
 const layerStyle = useModalLayer(open)
 
@@ -113,6 +118,8 @@ const handleInteractOutside = (event: Event) => {
 }
 
 const handleOpenAutoFocus = (event: Event) => {
+  emit("openAutoFocus", event)
+  if (event.defaultPrevented) return
   if (props.critical) {
     event.preventDefault()
     const panel = contentElRef.value

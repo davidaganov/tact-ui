@@ -103,6 +103,11 @@ const showCheckColumn = computed(() => props.items.some((item) => item.checked !
 const hasSubCheckColumn = (children: UiDropdownItem[]) =>
   children.some((item) => item.checked !== undefined)
 
+// The check mark alone says nothing to a screen reader. The keys are added only when needed: an
+// explicit `undefined` would erase the role that Reka UI sets.
+const checkedAttrs = ({ checked }: UiDropdownItem) =>
+  checked === undefined ? {} : { role: "menuitemcheckbox", "aria-checked": checked }
+
 const itemClass = (color: UiDropdownItemColor | undefined) =>
   part(
     "item",
@@ -258,6 +263,7 @@ const handleOpenChange = (isOpen: boolean) => {
                   <component
                     :is="selectionComponent(child)"
                     v-else
+                    v-bind="checkedAttrs(child)"
                     :class="itemClass(child.color)"
                     :disabled="child.disabled"
                     v-bind="selectionAttrs(child)"
@@ -295,6 +301,7 @@ const handleOpenChange = (isOpen: boolean) => {
           <component
             :is="selectionComponent(item)"
             v-else
+            v-bind="checkedAttrs(item)"
             :class="itemClass(item.color)"
             :disabled="item.disabled"
             v-bind="selectionAttrs(item)"

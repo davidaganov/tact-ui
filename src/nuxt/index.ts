@@ -195,8 +195,12 @@ const COMPONENT_FOLDERS = {
 
 export const NUXT_COMPONENT_NAMES = Object.values(COMPONENT_FOLDERS).flat()
 
+/** Vue takes `<Transition>` for its own component, so `tact-ui/unprefixed` has another name as well */
+const RENAMED_COMPONENTS: Record<string, string> = { Transition: "MotionTransition" }
+
 export const NUXT_COMPOSABLE_NAMES = [
   "useTheme",
+  "runThemeTransition",
   "useToast",
   "useUiKitConfig",
   "useUiParts",
@@ -247,8 +251,8 @@ const tactUiModule = (inlineOptions: TactUiNuxtOptions | undefined, nuxt: NuxtLi
       const appNames = new Set(components.map(({ pascalName }) => pascalName))
       for (const [folder, names] of Object.entries(COMPONENT_FOLDERS)) {
         for (const name of names) {
-          const baseName = name.replace(/^Tact/, "")
-          const pascalName = `${prefix}${baseName}`
+          const prefixedName = name.replace(/^Tact/, prefix)
+          const pascalName = RENAMED_COMPONENTS[prefixedName] ?? prefixedName
           // A component of the app with the same name wins
           if (appNames.has(pascalName)) continue
           const filePath = getComponentFile(folder, name)

@@ -177,13 +177,13 @@ const updatePill = () => {
   }
   const elRect = el.getBoundingClientRect()
   if (elRect.width > 0) {
-    // Absolute offsets start at the padding edge. Divide by any ancestor CSS transform scale
-    // (e.g. dialog zoom-in animation) while keeping fractional pixels at browser zoom.
+    // Absolute offsets start at the padding edge and scroll with the tabs. Divide by any ancestor
+    // CSS transform scale (e.g. dialog zoom-in animation) while keeping fractional pixels at zoom.
     const containerRect = container.getBoundingClientRect()
     const scale = container.offsetWidth > 0 ? containerRect.width / container.offsetWidth : 1
     const borderLeft = parseFloat(getComputedStyle(container).borderLeftWidth) || 0
     pillStyle.value = {
-      left: `${(elRect.left - containerRect.left) / scale - borderLeft}px`,
+      left: `${(elRect.left - containerRect.left) / scale - borderLeft + container.scrollLeft}px`,
       width: `${elRect.width / scale}px`
     }
     return
@@ -192,6 +192,27 @@ const updatePill = () => {
   pillStyle.value = el.offsetWidth
     ? { left: `${el.offsetLeft}px`, width: `${el.offsetWidth}px` }
     : null
+}
+
+// `scrollWidth` is of no use here: the highlight can stick out while it moves to its new place
+const tabsFit = (container: HTMLElement) => {
+  const edges = tabRefs.value.flatMap((tab) => {
+    const { left, right } = tab.getBoundingClientRect()
+    return [left, right]
+  })
+  const { paddingLeft, paddingRight } = getComputedStyle(container)
+  const room = container.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)
+  return Math.max(...edges) - Math.min(...edges) <= room + 1
+}
+
+// Tabs that do not fit scroll inside the strip. `scrollIntoView` would move the page as well.
+const revealActiveTab = (behavior: "auto" | "instant" = "auto") => {
+  const container = containerRef.value
+  const tab = activeTabEl.value?.getBoundingClientRect()
+  if (!container || !tab || tabsFit(container)) return
+  const strip = container.getBoundingClientRect()
+  const distance = (tab.left + tab.right - strip.left - strip.right) / 2
+  container.scrollTo({ left: container.scrollLeft + distance, behavior })
 }
 
 const handleSelect = (value: string) => {
@@ -241,11 +262,17 @@ watch(
   { flush: "post" }
 )
 
+watch(activeIndex, () => revealActiveTab(), { flush: "post" })
+
 onMounted(() => {
   schedulePillUpdate()
 })
 
-useResizeObserver(containerRef, () => updatePill())
+// Also called once at the start
+useResizeObserver(containerRef, () => {
+  updatePill()
+  revealActiveTab("instant")
+})
 useResizeObserver(activeTabEl, () => updatePill())
 </script>
 
@@ -256,10 +283,9 @@ useResizeObserver(activeTabEl, () => updatePill())
     :class="
       part(
         'root',
-        'relative isolate max-w-full min-w-0 items-center gap-1 p-(--tab-inset)',
+        'relative isolate max-w-full min-w-0 items-center gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain p-(--tab-inset) [scrollbar-width:none] motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden',
         sizeConfig.container,
         containerVariantClasses,
-        !isUnderline && 'overflow-hidden',
         !isUnderline && roundedConfig.container,
         props.fullWidth ? 'flex w-full' : 'inline-flex w-fit'
       )
@@ -297,7 +323,10 @@ useResizeObserver(activeTabEl, () => updatePill())
           'tab',
           'relative z-10 flex h-full min-w-0 cursor-pointer items-center gap-1.5 whitespace-nowrap transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none',
           sizeConfig.tab,
-          props.fullWidth && 'min-w-0 flex-auto justify-center px-2.5',
+          // Without an inset the strip would cut the outline off
+          isUnderline && 'focus-visible:-outline-offset-2',
+          // The tabs share the free width, so this is only the least distance between the labels
+          props.fullWidth && 'flex-auto justify-center px-1',
           props.modelValue === option.value
             ? [
                 activeTabClasses,

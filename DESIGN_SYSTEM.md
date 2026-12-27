@@ -101,6 +101,7 @@ Radius tokens follow an explicit monotonic scale with a **container cap** (`<= 2
   - Popups open from inside modals, so they always sit above every modal layer. Clicking a toast never dismisses the modal below it.
 - **Overlay Scrollbars:**
   - Scrollable cards/panels use overlay scrollbars (`position: absolute`, `6px` thumb, `hover`/`scroll` visibility, corner padding) inside `overflow-hidden` shells so content never shifts horizontally and rounded corners are never clipped.
+- **Tab Strips:** Tabs that do not fit scroll horizontally inside their strip, without a scrollbar, and the selected one stays in view. A strip never widens the page, and its labels never overlap.
 - **Reduced Motion:** Honor `prefers-reduced-motion: reduce` by collapsing durations to `0.01ms` and disabling hover/press transforms.
 
 ---

@@ -37,16 +37,31 @@ writeFileSync(resolve(distStylesDir, "theme.css"), themeCss, "utf8")
 const themeBase = readFileSync(resolve(srcStylesDir, "theme-base.css"), "utf8")
 const utilityTheme = themeBase.match(/@theme inline \{([\s\S]*?)\n\}/)
 if (!utilityTheme) throw new Error("TactUI utility theme not found")
-const hostAliases = utilityTheme[1]
-  .split("\n")
-  .filter((line) =>
-    /^\s*--(?:color-(?:surface|fg|border-\d|danger|warning|success|info)|shadow-(?:[1-4]|card|focus)|text-(?:h[1-6]|body|label)|transition-duration-fast)/.test(
-      line
-    )
+const aliases = utilityTheme[1].split("\n")
+const ownAliases = aliases.filter((line) =>
+  /^\s*--(?:color-(?:surface|fg|border-\d|danger|warning|success|info)|shadow-(?:[1-4]|card|focus)|text-(?:h[1-6]|body|label)|transition-duration-fast)/.test(
+    line
   )
+)
+// Names that the host application may have as well. As defaults they give way to its values wherever
+// it sets them, and when it has none, the components still get their colors and fonts.
+const sharedAliases = aliases.filter((line) =>
+  /^\s*--(?:color-(?:primary|secondary|background|border:)|font-(?:display|body))/.test(line)
+)
 writeFileSync(
   resolve(distStylesDir, "integration-base.css"),
-  themeBase.replace(utilityTheme[0], "@theme inline {\n" + hostAliases.join("\n") + "\n}"),
+  themeBase.replace(
+    utilityTheme[0],
+    [
+      "@theme inline {",
+      ...ownAliases,
+      "}",
+      "",
+      "@theme default inline {",
+      ...sharedAliases,
+      "}"
+    ].join("\n")
+  ),
   "utf8"
 )
 writeFileSync(

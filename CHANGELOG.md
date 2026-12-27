@@ -2,42 +2,12 @@
 
 All notable changes to **tact-ui** are documented in this file.
 
-## [Unreleased]
+## [1.1.1](https://github.com/davidaganov/tact-ui/compare/v1.1.0...v1.1.1) (2026-12-26)
 
-### Added
 
-- **35 new public components (155 total):**
-  - **Forms & selection (P0):** `TactForm`, `TactNumberField`, `TactTagsInput`, `TactCheckboxGroup`.
-  - **Workspace & input primitives (P1):** `TactAccordion`, `TactCalendar`, `TactContextMenu`, `TactDateField`, `TactEditable`, `TactListbox`, `TactSplitter`, `TactStepper`, `TactTagGroup`, `TactTimeField`, `TactTree`.
-  - **Extended controls & pickers (P2):** `TactAutocomplete`, `TactColorField`, `TactColorSwatch`, `TactColorSwatchPicker`, `TactDateRangeField`, `TactHoverCard`, `TactMonthPicker`, `TactNavigationMenu`, `TactTimeRangeField`, `TactToolbar`, `TactYearPicker`.
-  - **Media, color, a11y & 2D controls (P3 & utilities):** `TactAspectRatio`, `TactCarousel`, `TactColorArea`, `TactColorSlider`, `TactMenubar`, `TactRating`, `TactSliderArea`, `TactVisuallyHidden`, `TactYearRangePicker`.
-- **Installation & usage:** import components from `tact-ui` (or `tact-ui/unprefixed` without the `Tact` prefix), auto-import in Vite/Vue via `tact-ui/resolver` (`unplugin-vue-components` resolver with `prefix` option), or enable auto-imports in Nuxt via the `tact-ui/nuxt` module (`tactUi` config key in `nuxt.config.ts`). All new components are registered across every entry.
-- **Provider & platform capabilities:** `TactProvider` supports explicit `dir` (`ltr` / `rtl`) overrides (forwarded to scoped portals) and CSP `nonce` propagation.
-- **Playground, examples & developer tooling:**
-  - Added **Guides** (Getting Started, Installation, Theming, Forms, SSR & CSP, i18n & RTL, Accessibility, Migration) directly inside the playground.
-  - Added **Open in StackBlitz**, **Copy Markdown**, **WAI-ARIA** links, and **Exposed methods / Data attributes / CSS tokens / Keyboard interactions** tables to `Explorer`.
-  - Added standalone `examples/vue` and `examples/nuxt` smoke projects, `.github/workflows/pkg-pr-new.yml`, `eslint-plugin-vuejs-accessibility`, `@arethetypeswrong/cli` (`attw`) in `check:pkg`, and browser memory/performance benchmarks (`pnpm bench` / `pnpm bench:compare`).
-- **Existing component upgrades:**
-  - `TactCheckbox`: `indeterminate` state support.
-  - `TactFormField`: automatic association of labels, hints, and error messages with child controls via form context.
-  - `TactProgressBar`: determinate progress (`value` and `max`).
-  - `TactConfirmDialog`: `critical` (`alertdialog`) mode with safe focus management and outside-dismiss protection.
-  - `TactSearchSelect`: multi-select via `v-model:selected-values` and virtualization for large option lists (> 100 items).
-  - `TactButton`: toggle button mode via `v-model:pressed`.
-  - `TactPillGroup`: multi-select via `v-model:selected-values` and roving arrow-key navigation.
-  - `TactDropdown`: checkbox (`menuitemcheckbox`) and radio (`menuitemradio`) items.
-  - `TactMonthRangePicker`: cross-year month ranges via `v-model:period`.
-  - `TactPinInput`: alphanumeric codes via `alphanumeric`.
-  - `TactScrollBlock`: virtualized rendering (`virtualCount`, `virtualRowHeight`) for fixed-height rows, with scroll clamping on container resize and list filtering.
-  - `TactDrawer`: mobile height presets (`mobileHeight="half" | "tall"`) applied when opening, plus mobile Safe Area padding on footers.
-  - `TactToastContainer` / `useToast`: pauses auto-dismiss timers while focused, resumes the remaining timeout on blur, and restores focus to the trigger when closed.
-  - `TactColorPicker`: reuses `TactColorArea` and `TactColorSlider` internally.
+### Bug Fixes
 
-### Notes & Limitations
-
-- `TactAutocomplete` relies on native browser `<datalist>` suggestions for lightweight free-form entry and IME safety.
-- `TactScrollBlock` virtualization assumes fixed-height rows (`virtualRowHeight`).
-- `TactDrawer` `mobileHeight` (`half` / `tall`) selects the sheet height when the drawer opens.
+* correct the components of 1.1.0, unknown presets and integration.css ([#10](https://github.com/davidaganov/tact-ui/issues/10)) ([38edc61](https://github.com/davidaganov/tact-ui/commit/38edc61572960edf16b96be977d531a541d6a30a))
 
 ## [1.1.0](https://github.com/davidaganov/tact-ui/compare/v1.0.1...v1.1.0) (2026-12-26)
 
@@ -53,6 +23,12 @@ All notable changes to **tact-ui** are documented in this file.
 
 * **deps:** pin fontsource onest and unbounded to 5.x for minimumReleaseAge ([2295a1d](https://github.com/davidaganov/tact-ui/commit/2295a1d5b15793d63df2677c07c0dfbbaa896d9e))
 * restore TactInput focus box, gradient contrast check, and playground samples ([fa0833d](https://github.com/davidaganov/tact-ui/commit/fa0833dc5e298318dadb48fff7d77c1abd096af7))
+
+### Removed
+
+* `TactSettingsRow`: use `TactListItem` with the `#trailing` slot.
+* `TactFilterBar` and `TactSplitLayout`: they only arranged their slots, use a flex row and a two-column grid.
+* the `sharp` preset: `{ preset: "minimal", accent: "#0369a1", neutral: "slate", radius: "sm", density: "compact", elevation: "flat", typography: { preset: "clean" } }` looks almost the same.
 
 ## [1.0.1] - 2026-12-26
 

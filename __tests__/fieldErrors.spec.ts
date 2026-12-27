@@ -1,8 +1,9 @@
 import { mount } from "@vue/test-utils"
 import { afterEach, describe, expect, it } from "vitest"
-import { type Component, defineComponent, nextTick, ref } from "vue"
+import { type Component, defineComponent, h, nextTick, ref } from "vue"
 import {
   TactDatePicker,
+  TactFormField,
   TactInput,
   TactPhoneInput,
   TactSelect,
@@ -78,6 +79,65 @@ describe("field errors", () => {
       attrs: { "aria-describedby": "email-hint" }
     })
     expect(wrapper.get("input").attributes("aria-describedby")).toBe("email-hint email-error")
+  })
+
+  it.each<[string, Component, Record<string, unknown>, string]>([
+    ["TactInput", TactInput, {}, "input"],
+    ["TactTextarea", TactTextarea, {}, "textarea"],
+    ["TactSelect", TactSelect, { options }, '[role="combobox"]'],
+    ["TactDatePicker", TactDatePicker, {}, '[role="spinbutton"]']
+  ])("TactFormField links its text to %s", async (_name, field, props, control) => {
+    const wrapper = mount(TactFormField, {
+      props: { label: "Name", hint: "As in the passport" },
+      slots: { default: () => h(field, props) },
+      attachTo: document.body
+    })
+    const element = wrapper.get(control)
+    const getDescription = () =>
+      document.getElementById(element.attributes("aria-describedby") ?? "")?.textContent?.trim()
+    expect(getDescription()).toBe("As in the passport")
+    expect(element.attributes("aria-invalid")).toBeUndefined()
+
+    await wrapper.setProps({ error: "Required" })
+    expect(getDescription()).toBe("Required")
+    expect(element.attributes("aria-invalid")).toBe("true")
+    wrapper.unmount()
+  })
+
+  it("TactFormField gives its text to a native control through the slot", () => {
+    const wrapper = mount(TactFormField, {
+      props: { error: "Required" },
+      slots: {
+        default: ({ describedBy, invalid }) =>
+          h("input", { "aria-describedby": describedBy, "aria-invalid": invalid }),
+        error: () => h("strong", "Enter a name")
+      }
+    })
+    const input = wrapper.get("input")
+    expect(input.attributes("aria-invalid")).toBe("true")
+    expect(wrapper.get(`[id="${input.attributes("aria-describedby")}"]`).text()).toBe(
+      "Enter a name"
+    )
+  })
+
+  it("keeps the own error of a field next to that of its TactFormField", () => {
+    const wrapper = mount(TactFormField, {
+      props: { error: "Check the address" },
+      slots: { default: () => h(TactInput, { id: "email", error: "Required" }) }
+    })
+    const ids = wrapper.get("input").attributes("aria-describedby")?.split(" ") ?? []
+    expect(ids.map((id) => wrapper.get(`[id="${id}"]`).text())).toEqual([
+      "Check the address",
+      "Required"
+    ])
+  })
+
+  it("TactFormField shows its tooltip from the keyboard", () => {
+    const wrapper = mount(TactFormField, { props: { label: "Name", tooltip: "Visible to all" } })
+    expect(wrapper.get("button").attributes()).toMatchObject({
+      type: "button",
+      "aria-label": "Visible to all"
+    })
   })
 
   it("does not mark valid fields", () => {

@@ -10,6 +10,7 @@ import {
   TactAlert,
   TactAutocomplete,
   TactButton,
+  TactCard,
   TactCollapse,
   TactColorPicker,
   TactConfirmDialog,
@@ -28,6 +29,7 @@ import {
   TactPillGroup,
   TactPinInput,
   TactProvider,
+  TactResizeHandle,
   TactResourceCard,
   TactScrollBlock,
   TactSearchSelect,
@@ -36,6 +38,7 @@ import {
   TactSidebarNavItem,
   TactSortingMenu,
   TactStatusBadge,
+  TactTabs,
   TactTabStrip,
   TactTextarea,
   TactTimePicker,
@@ -58,12 +61,14 @@ const scenario = params.get("case")
 const popup = params.get("popup")
 const align = params.get("align") ?? "start"
 const scheme = params.get("scheme") === "dark" ? "dark" : "light"
+const accent = params.get("accent") ?? undefined
 const preset = uiPresetNames.find((name) => name === params.get("preset")) ?? "soft"
 
 const tones = ["primary", "secondary", "neutral", "success", "warning", "danger", "info"] as const
 const buttonVariants = ["solid", "soft", "outline", "ghost", "link"] as const
 const badgeVariants = ["solid", "soft", "outline", "dot"] as const
 const alertVariants = ["solid", "soft", "outline", "accent"] as const
+const tabVariants = ["pill", "segmented", "underline", "subtle"] as const
 
 const options = Array.from({ length: 12 }, (_, i) => ({ value: `v${i}`, label: `Option ${i}` }))
 const codes = [
@@ -87,7 +92,7 @@ const scrollLayouts = {
 const pictures = ["a", "b"].map((name) => ({ name: `${name}.svg`, url: picture }))
 
 const open = ref(scenario !== "page")
-const selected = ref("v1")
+const selected = ref(params.get("selected") ?? "v1")
 const selectedValues = ref<string[]>([])
 const manyOptions = computed(() =>
   Array.from({ length: 10000 }, (_, index) => ({ label: "Record " + index, value: String(index) }))
@@ -105,6 +110,8 @@ const scrollBlock = ref<InstanceType<typeof TactScrollBlock> | null>(null)
 const events = ref<string[]>([])
 const nestedDrawer = ref(false)
 const nestedDialog = ref(false)
+const panelWidth = ref(200)
+let panelStart = 0
 const reportLocale = ref<"en" | "ru">("en")
 const reportLocaleObj = computed(() => (reportLocale.value === "ru" ? ru : en))
 const reportPeriod = ref<{ start: string; end: string }>({ start: "2025-12", end: "2026-02" })
@@ -148,6 +155,12 @@ const isPopup = (name: string) => popup === null || popup === name
 const report = (event: string) => {
   events.value.push(event)
 }
+const handleResizeStart = () => {
+  panelStart = panelWidth.value
+}
+const handleResize = (deltaPx: number) => {
+  panelWidth.value = panelStart + deltaPx
+}
 
 const toast = useToast()
 const showTimedToast = () => {
@@ -167,6 +180,7 @@ onMounted(() => {
     :preset="preset"
     :scheme="scheme"
     :locale="scenario === 'report-filters' ? reportLocaleObj : undefined"
+    :accent="accent"
   >
     <main class="bg-background text-fg min-h-screen p-6">
       <output data-testid="events">{{ events.join(",") }}</output>
@@ -344,6 +358,64 @@ onMounted(() => {
         variant="segmented"
         :options="options.slice(0, 2)"
       />
+
+      <div
+        v-else-if="scenario === 'tabs'"
+        class="space-y-4"
+      >
+        <tact-tab-strip
+          v-for="variant in tabVariants"
+          :key="variant"
+          v-model="selected"
+          :aria-label="variant"
+          :variant="variant"
+          :options="options"
+        />
+        <tact-tab-strip
+          v-model="selected"
+          full-width
+          aria-label="full width"
+          :options="options"
+        />
+        <div class="flex">
+          <tact-tabs
+            v-model="selected"
+            label="tabs in a row"
+            :options="options"
+          />
+        </div>
+      </div>
+
+      <div
+        v-else-if="scenario === 'resize'"
+        class="flex h-40"
+      >
+        <div
+          class="bg-surface-200 shrink-0"
+          data-testid="panel"
+          :style="{ width: `${panelWidth}px` }"
+        />
+        <tact-resize-handle
+          orientation="vertical"
+          @resize-start="handleResizeStart"
+          @resize="handleResize"
+          @resize-end="report('end')"
+        />
+      </div>
+
+      <div
+        v-else-if="scenario === 'gradients'"
+        class="grid grid-cols-2 gap-4"
+      >
+        <tact-card
+          v-for="tone in tones"
+          :key="tone"
+          variant="gradient"
+          :color="tone"
+        >
+          {{ tone }}
+        </tact-card>
+      </div>
 
       <catalog-fixture
         v-else-if="scenario === 'catalog' || scenario === 'catalog-width'"
