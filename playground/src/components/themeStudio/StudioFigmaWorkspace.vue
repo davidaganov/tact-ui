@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
-import { Copy, Download, Lock, SlidersHorizontal } from "@lucide/vue"
+import { Copy, Download, ExternalLink, Lock, SlidersHorizontal } from "@lucide/vue"
 import { recipes, selectedRecipes } from "../../../../figma/recipes"
 import {
   type TabStripOption,
@@ -36,6 +36,8 @@ import {
 } from "../../themeStudio/figmaCatalog"
 import StudioFigmaInspector from "./StudioFigmaInspector.vue"
 
+const FIGMA_PLUGIN_URL = "https://www.figma.com/community/plugin/1719113350022940889"
+
 const COPY = {
   en: {
     search: "Search components",
@@ -44,8 +46,9 @@ const COPY = {
     presets: "Presets",
     categories: "Categories",
     settings: "File settings",
-    pluginHint:
-      "Open TactUI Kit in Figma and import the JSON file or paste the copied configuration.",
+    plugin: "Figma plugin",
+    pluginHintBefore: "Open ",
+    pluginHintAfter: " in Figma and import the JSON file or paste the copied configuration.",
     colorMode: "Color mode",
     pages: "Pages by category",
     examples: "Instances",
@@ -72,8 +75,9 @@ const COPY = {
     presets: "Наборы",
     categories: "Категории",
     settings: "Параметры файла",
-    pluginHint:
-      "Откройте плагин TactUI Kit в Figma и загрузите JSON-файл или вставьте скопированную конфигурацию.",
+    plugin: "Плагин Figma",
+    pluginHintBefore: "Откройте плагин ",
+    pluginHintAfter: " в Figma и загрузите JSON-файл или вставьте скопированную конфигурацию.",
     colorMode: "Цветовая схема",
     pages: "Страницы по группам",
     examples: "Примеры",
@@ -321,6 +325,19 @@ const handleExportSingle = (name: string, clipboard: boolean) => {
       </div>
 
       <div class="flex items-center gap-2">
+        <tact-button
+          size="sm"
+          variant="ghost"
+          color="neutral"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="studio-figma-plugin-link"
+          :href="FIGMA_PLUGIN_URL"
+          :append-icon="ExternalLink"
+        >
+          {{ label.plugin }}
+        </tact-button>
+
         <tact-popover
           v-model:open="settingsOpen"
           align="end"
@@ -338,7 +355,16 @@ const handleExportSingle = (name: string, clipboard: boolean) => {
           </template>
           <div class="flex flex-col gap-4 p-2.5">
             <p class="text-fg-500 text-xs leading-relaxed">
-              {{ label.pluginHint }}
+              {{ label.pluginHintBefore }}
+              <a
+                class="text-primary-ink font-medium underline underline-offset-2"
+                target="_blank"
+                rel="noopener noreferrer"
+                :href="FIGMA_PLUGIN_URL"
+              >
+                TactUI Kit
+              </a>
+              {{ label.pluginHintAfter }}
             </p>
             <div class="flex flex-col gap-1.5">
               <span class="text-fg-900 text-xs font-semibold">

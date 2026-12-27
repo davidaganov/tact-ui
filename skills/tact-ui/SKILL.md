@@ -1,6 +1,6 @@
 ---
 name: tact-ui
-description: Use TactUI either as an installed Vue 3 / Nuxt component library or as a stack-agnostic design-system reference (OKLCH palettes, WCAG 2.2 + APCA contrast, concentric radii, unified 4px control sizing, overlay scrollbars, pointer-aware focus). Activate when building UI with tact-ui or porting its design principles to another project or framework.
+description: Use TactUI to ship Vue 3 / Nuxt UI faster without spending tokens or time styling headless primitives from scratch, or as a stack-agnostic design-system reference (pre-aligned heights, radii, spacing, contrast, and focus rules). Activate when building UI with tact-ui or porting its design principles to another project or framework.
 ---
 
 # TactUI Agent Skill
@@ -15,6 +15,7 @@ Determine which mode applies before writing code:
 4. Compose the existing `Tact*` components (`TactButton`, `TactInput`, `TactListItem`, `TactModal`, `TactAppShell`, `TactFormSection`, `TactDataToolbar`, `TactMetricCard`, …) instead of hand-rolling raw HTML controls.
 5. Customize slots/styles via the `:ui="{ ... }"` prop and semantic tokens (`bg-surface`, `text-fg-700`, `border-border-200`, `bg-primary`), never raw hex values or `!important`.
 6. Match `size` props (`xxs | xs | sm | md | lg`) across sibling controls in toolbars and forms so heights align pixel-for-pixel.
+7. Import optional heavy integrations from their dedicated subpaths (`tact-ui/charts`, `tact-ui/code`, `tact-ui/editor`, `tact-ui/table`, `tact-ui/forms`, `tact-ui/kanban`, `tact-ui/maps`, `tact-ui/motion`, `tact-ui/dates-adv`) and use `tact-ui/resolver` for Vite auto-imports without Nuxt.
 
 ## Mode 2: Design-System Reference Only (another stack or project without installing `tact-ui`)
 
@@ -30,4 +31,4 @@ Determine which mode applies before writing code:
 
 ## Mode 3: Maintaining `tact-ui` Itself
 
-Follow `AGENTS.md` and verify with `pnpm test`, `pnpm test:ui`, `pnpm test:a11y`, `pnpm test:geometry`, `pnpm check:pkg`, `pnpm check:size`, and `pnpm build:ai`.
+Follow `AGENTS.md` and run `pnpm check:ci` (mirrors the full CI suite: types, lint, format, unit/a11y/design-system tests, builds, generated docs freshness, `check:pkg`, `check:size`, and Playwright browser tests).
