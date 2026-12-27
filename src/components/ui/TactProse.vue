@@ -21,7 +21,7 @@ const props = withDefaults(
     :is="props.as"
     :class="
       cn(
-        'ui-prose text-fg wrap-break-word',
+        'ui-prose min-w-0 max-w-full text-fg wrap-anywhere',
         props.size === 'md' ? 'text-base leading-relaxed' : 'text-sm leading-relaxed',
         props.class
       )

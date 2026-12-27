@@ -57,7 +57,7 @@ const handleRegenerate = () => {
     :class="props.role === 'user' ? 'items-end' : 'items-start'"
   >
     <div
-      class="max-w-full rounded-(--ui-card-radius) px-3.5 py-2.5 text-sm"
+      class="min-w-0 max-w-full wrap-anywhere rounded-(--ui-card-radius) p-(--ui-cell-padding) text-sm"
       :class="
         props.role === 'user'
           ? 'border-primary/25 bg-primary-50 text-fg max-w-[85%] border'
@@ -67,7 +67,7 @@ const handleRegenerate = () => {
       <slot />
     </div>
 
-    <div class="text-fg-500 flex items-center gap-1 px-1 text-[11px]">
+    <div class="text-fg-500 flex flex-wrap items-center gap-1 px-1 text-[11px]">
       <span
         v-if="props.timestamp"
         class="font-mono tabular-nums"

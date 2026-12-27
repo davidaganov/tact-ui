@@ -9,6 +9,7 @@ const props = defineProps<{
   text: string
   theme: UiTheme
   dark: boolean
+  thumbnail?: boolean
 }>()
 const frame = ref<HTMLIFrameElement>()
 const { lang } = usePlaygroundI18n()
@@ -34,6 +35,8 @@ onUnmounted(() => window.removeEventListener("message", ready))
   <iframe
     ref="frame"
     src="?sample"
+    :loading="props.thumbnail ? 'lazy' : 'eager'"
+    :tabindex="props.thumbnail ? -1 : undefined"
     :title="name + ' preview'"
     class="h-full w-full border-0"
     @load="send"

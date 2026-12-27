@@ -24,13 +24,6 @@ export const uiPresets: Record<UiPreset, Omit<UiTheme, "preset" | keyof UiDesign
     density: "normal",
     elevation: "raised"
   },
-  paper: {
-    accent: "#a3583c",
-    neutral: "stone",
-    radius: "sm",
-    density: "comfortable",
-    elevation: "flat"
-  },
   studio: {
     accent: "#057561",
     neutral: "slate",
@@ -58,6 +51,41 @@ export const uiPresets: Record<UiPreset, Omit<UiTheme, "preset" | keyof UiDesign
     radius: "full",
     density: "normal",
     elevation: "subtle"
+  },
+  luxury: {
+    accent: "#8c5a1a",
+    neutral: "stone",
+    radius: "sm",
+    density: "comfortable",
+    elevation: "subtle"
+  },
+  cockpit: {
+    accent: "#0e7490",
+    neutral: "slate",
+    radius: "sm",
+    density: "compact",
+    elevation: "flat"
+  },
+  win95: {
+    accent: "#000080",
+    neutral: "gray",
+    radius: "none",
+    density: "compact",
+    elevation: "raised"
+  },
+  web3: {
+    accent: "#0e7490",
+    neutral: "midnight",
+    radius: "full",
+    density: "normal",
+    elevation: "raised"
+  },
+  neuroslop: {
+    accent: "#7c3aed",
+    neutral: "slate",
+    radius: "xl",
+    density: "comfortable",
+    elevation: "raised"
   }
 }
 
@@ -281,25 +309,50 @@ export const uiThemeTokens = (options: UiThemeOptions) => {
     `light-dark(color-mix(in srgb, ${hue} ${light}%, white), color-mix(in srgb, ${hue} ${dark}%, #08090d))`
   const bold = preset === "bold"
   const glass = preset === "glass"
+  const slop = preset === "neuroslop"
+  const win95 = preset === "win95"
+  const web3 = preset === "web3"
   const flat = elevation === "flat"
   const raised = elevation === "raised"
   const shadow = (level: number) => {
     if (flat) return "0 0 0 transparent"
-    if (bold) return `${px(level)} ${px(level)} 0 var(--ui-fg)`
+    if (bold) {
+      const offset = px(Math.min(level, 4))
+      return `${offset} ${offset} 0 light-dark(var(--ui-fg), var(--ui-bg))`
+    }
+    if (win95) {
+      return `inset 2px 2px 0 light-dark(#ffffff, #4e535c), inset -2px -2px 0 light-dark(#808080, #111317), 1px 1px 0 light-dark(#000000, #000000)`
+    }
+    if (web3) {
+      const alpha = (0.1 + level * 0.035).toFixed(2)
+      const darkAlpha = (0.22 + level * 0.05).toFixed(2)
+      return `0 ${px(level * 2)} ${px(level * 8)} light-dark(rgb(14 116 144 / ${alpha}), rgb(34 211 238 / ${darkAlpha}))`
+    }
+    if (slop) {
+      const alpha = (0.1 + level * 0.04).toFixed(2)
+      const darkAlpha = (0.22 + level * 0.06).toFixed(2)
+      return `0 ${px(level * 3)} ${px(level * 9)} light-dark(rgb(124 58 237 / ${alpha}), rgb(168 85 247 / ${darkAlpha}))`
+    }
+    if (glass) {
+      const alpha = (0.04 + level * 0.025).toFixed(2)
+      return `0 ${px(level * 2)} ${px(level * 8)} light-dark(rgb(30 27 75 / ${alpha}), rgb(0 0 0 / 0.45))`
+    }
     const alpha = (0.03 + level * 0.02).toFixed(2)
     return `0 ${px(level * 2)} ${px(level * 6)} light-dark(rgb(20 24 42 / ${alpha}), rgb(0 0 0 / 0.4))`
   }
   return {
-    "--ui-bg": tone(glass ? 19 : 8, 9),
-    "--ui-surface": tone(0, 21),
+    "--ui-bg": win95 ? "light-dark(#b6cfcf, #0e2626)" : tone(glass ? 19 : 8, 9),
+    "--ui-surface": win95 ? "light-dark(#dcd9d0, #26292e)" : tone(0, 21),
     "--ui-surface-hover":
       "light-dark(color-mix(in srgb, var(--ui-fg) 5%, transparent), color-mix(in srgb, var(--ui-fg) 7%, transparent))",
-    "--ui-surface-50": tone(4, 25),
-    "--ui-surface-100": tone(8, 30),
-    "--ui-surface-200": tone(14, 38),
-    "--ui-border": tone(23, 46),
-    "--ui-border-100": tone(13, 33),
-    "--ui-border-200": tone(bold ? 70 : 25, bold ? 90 : 48),
+    "--ui-surface-50": win95 ? "light-dark(#e5e2da, #2e3238)" : tone(4, 25),
+    "--ui-surface-100": win95 ? "light-dark(#ccc8be, #373c43)" : tone(8, 30),
+    "--ui-surface-200": win95 ? "light-dark(#bab6ab, #424750)" : tone(14, 38),
+    "--ui-border": win95 ? "light-dark(#808080, #555a63)" : tone(23, 46),
+    "--ui-border-100": win95 ? "light-dark(#a0a0a0, #3f444d)" : tone(13, 33),
+    "--ui-border-200": win95
+      ? "light-dark(#808080, #555a63)"
+      : tone(bold ? 70 : 25, bold ? 90 : 48),
     "--ui-border-400": tone(50, 75),
     "--ui-fg": `light-dark(color-mix(in srgb, ${hue} 24%, black), color-mix(in srgb, ${hue} 8%, white))`,
     "--ui-fg-900": "var(--ui-fg)",
@@ -312,11 +365,21 @@ export const uiThemeTokens = (options: UiThemeOptions) => {
     "--ui-radius-xl": px(rs.xl),
     "--ui-radius-2xl": px(rs.xxl),
     "--ui-radius-control": radius === "full" ? "9999px" : px(rs.md),
+    "--ui-avatar-radius": radius === "none" ? "0px" : "9999px",
+    "--ui-badge-radius": radius === "none" ? "0px" : "9999px",
     "--ui-radius-field":
       radius === "full" ? (preset === "native" ? px(rs.lg) : "9999px") : px(rs.md),
     "--ui-input-radius": "var(--ui-radius-field)",
-    "--ui-field-bg": preset === "native" ? "var(--ui-surface-100)" : "var(--ui-surface)",
-    "--ui-field-border": preset === "native" ? "var(--ui-border-100)" : "var(--ui-border-200)",
+    "--ui-field-bg": win95
+      ? "light-dark(#ffffff, #13161a)"
+      : preset === "native"
+        ? "var(--ui-surface-100)"
+        : "var(--ui-surface)",
+    "--ui-field-border": win95
+      ? "light-dark(#404040, #5a5f69)"
+      : preset === "native"
+        ? "var(--ui-border-100)"
+        : "var(--ui-border-200)",
     ...Object.fromEntries(
       colorScale(hue, theme.saturation).map((hex, i) => [
         "--ui-palette-neutral-" + colorSteps[i],
@@ -349,13 +412,14 @@ export const uiThemeTokens = (options: UiThemeOptions) => {
     "--ui-card-padding-wide": px(wide),
     "--ui-cell-padding": px(row),
     "--ui-gap": px(gap),
-    "--ui-button-weight": bold
-      ? "800"
-      : preset === "native"
-        ? "700"
-        : preset === "minimal"
-          ? "500"
-          : "600"
+    "--ui-button-weight":
+      bold || slop || web3
+        ? "800"
+        : preset === "native" || win95
+          ? "700"
+          : preset === "minimal"
+            ? "500"
+            : "600"
   }
 }
 

@@ -63,7 +63,7 @@ const toggle = () => {
         :class="
           part(
             'icon',
-            'text-fg-400 shrink-0 transition-transform duration-200',
+            'text-fg-400 shrink-0 motion-safe:transition-transform duration-fast',
             open ? 'rotate-0' : '-rotate-90'
           )
         "

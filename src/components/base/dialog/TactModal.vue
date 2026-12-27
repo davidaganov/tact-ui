@@ -43,7 +43,7 @@ const { messages } = useUiKitConfig()
     :prevent-open-auto-focus="props.preventOpenAutoFocus"
     :sr-title="props.title ? undefined : messages.common.panel"
     :test-id="props.testId"
-    custom-class="border-border-200 flex max-h-[90vh] flex-col overflow-hidden border p-0 text-fg"
+    custom-class="border-border-200 flex max-h-[90dvh] flex-col overflow-hidden border p-0 text-fg"
   >
     <div
       v-if="props.title || props.description || props.closable || $slots['header-actions']"

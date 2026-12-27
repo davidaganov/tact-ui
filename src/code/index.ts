@@ -1,0 +1,5 @@
+export { default as TactCodeBlock } from "./TactCodeBlock.vue"
+export type { CodeBlockTab } from "./TactCodeBlock.vue"
+export { default as TactCodeDiff } from "./TactCodeDiff.vue"
+export { default as TactTerminalBlock } from "./TactTerminalBlock.vue"
+export type { PackageManager } from "./TactTerminalBlock.vue"

@@ -1,5 +1,7 @@
 {
   "common": {
+    "saveFailed": "No se pudieron guardar los cambios",
+    "required": "Obligatorio",
     "back": "Atrás",
     "close": "Cerrar",
     "clear": "Borrar",

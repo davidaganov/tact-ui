@@ -1,5 +1,7 @@
 {
   "common": {
+    "saveFailed": "Kunne ikke gemme ændringer",
+    "required": "Påkrævet",
     "back": "Tilbage",
     "close": "Luk",
     "clear": "Ryd",

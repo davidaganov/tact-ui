@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, type HTMLAttributes, nextTick, ref } from "vue"
+import { computed, type HTMLAttributes, nextTick, ref, watch } from "vue"
 import {
   ScrollAreaCorner,
   ScrollAreaRoot,
@@ -15,6 +15,8 @@ import type { UiParts } from "../../types"
 const props = withDefaults(
   defineProps<{
     ui?: UiParts<"ScrollBlock">
+    virtualCount?: number
+    virtualRowHeight?: number
     edgeFade?: boolean
     type?: "auto" | "always" | "scroll" | "hover"
     orientation?: "vertical" | "horizontal" | "both"
@@ -27,6 +29,8 @@ const props = withDefaults(
     viewportClass?: HTMLAttributes["class"]
   }>(),
   {
+    virtualCount: undefined,
+    virtualRowHeight: 32,
     ui: undefined,
     edgeFade: undefined,
     type: "hover",
@@ -55,11 +59,42 @@ const observedContent = computed(() => {
   return el && (el instanceof HTMLElement || el instanceof SVGElement) ? el : null
 })
 const { arrivedState, measure } = useScroll(viewport)
+const viewportHeight = ref(0)
+const scrollTop = ref(0)
+const handleScroll = (event: Event) => {
+  if (event.target instanceof HTMLElement) scrollTop.value = event.target.scrollTop
+}
+const rowHeight = computed(() => Math.max(1, props.virtualRowHeight))
+const start = computed(() => Math.max(0, Math.floor(scrollTop.value / rowHeight.value) - 3))
+const end = computed(() =>
+  Math.min(
+    props.virtualCount ?? 0,
+    start.value + Math.ceil(viewportHeight.value / rowHeight.value) + 7
+  )
+)
+const virtualRows = computed(() =>
+  Array.from({ length: Math.max(0, end.value - start.value) }, (_, offset) => start.value + offset)
+)
 const measureEdges = () => {
+  viewportHeight.value = viewport.value?.clientHeight ?? 0
   if (edgeFade.value) measure()
 }
 useResizeObserver(viewport, measureEdges)
 useResizeObserver(observedContent, measureEdges)
+
+watch(
+  () => [props.virtualCount, rowHeight.value, viewportHeight.value] as const,
+  () => {
+    if (props.virtualCount === undefined) return
+    const maxScroll = Math.max(0, props.virtualCount * rowHeight.value - viewportHeight.value)
+    if (scrollTop.value > maxScroll) {
+      scrollTop.value = maxScroll
+      if (viewport.value && viewport.value.scrollTop > maxScroll) {
+        viewport.value.scrollTop = maxScroll
+      }
+    }
+  }
+)
 
 const scrollToBottom = async () => {
   await nextTick()
@@ -79,10 +114,14 @@ const showHorizontal = computed(
 const rootStyle = computed(() => ({
   width: props.width,
   height: props.height,
-  maxHeight: props.maxHeight
+  maxHeight:
+    props.maxHeight ?? (props.virtualCount !== undefined && !props.height ? "16rem" : undefined)
 }))
 
 const viewportStyle = computed(() => ({
+  ...(props.virtualCount !== undefined && {
+    maxHeight: props.height || props.maxHeight || "16rem"
+  }),
   paddingRight: props.offsetX ? `${props.offsetX}px` : undefined,
   paddingBottom: props.offsetY ? `${props.offsetY}px` : undefined,
   maskImage:
@@ -102,6 +141,7 @@ defineExpose({ scrollToBottom, contentElement })
   >
     <scroll-area-viewport
       ref="viewportRef"
+      :data-ui-virtual-scroll="props.virtualCount !== undefined ? '' : undefined"
       :class="
         part(
           'viewport',
@@ -111,8 +151,26 @@ defineExpose({ scrollToBottom, contentElement })
         )
       "
       :style="viewportStyle"
+      @scroll="handleScroll"
     >
-      <slot />
+      <div
+        v-if="props.virtualCount !== undefined"
+        class="relative"
+        :style="{ height: props.virtualCount * rowHeight + 'px' }"
+      >
+        <div
+          v-for="index in virtualRows"
+          :key="index"
+          class="absolute inset-x-0 overflow-hidden"
+          :style="{ top: index * rowHeight + 'px', height: rowHeight + 'px' }"
+        >
+          <slot
+            name="row"
+            :index="index"
+          />
+        </div>
+      </div>
+      <slot v-else />
     </scroll-area-viewport>
 
     <scroll-area-scrollbar
@@ -124,7 +182,7 @@ defineExpose({ scrollToBottom, contentElement })
         :class="
           part(
             'thumb',
-            'bg-fg-400/40 hover:bg-fg-500/65 relative flex-1 rounded-full transition-colors'
+            'bg-fg-400/40 hover:bg-fg-500/65 relative flex-1 rounded-xs transition-colors'
           )
         "
       />
@@ -139,7 +197,7 @@ defineExpose({ scrollToBottom, contentElement })
         :class="
           part(
             'thumb',
-            'bg-fg-400/40 hover:bg-fg-500/65 relative flex-1 rounded-full transition-colors'
+            'bg-fg-400/40 hover:bg-fg-500/65 relative flex-1 rounded-xs transition-colors'
           )
         "
       />

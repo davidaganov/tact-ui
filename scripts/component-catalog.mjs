@@ -62,17 +62,48 @@ const readSlots = (source) =>
     .filter(([, attributes]) => !/:name="\w+"/.test(attributes))
     .map(([, attributes]) => attributes.match(/name="([^"]+)"/)?.[1] ?? "default")
 
-/** Describes every exported component: props, events, slots and `ui` parts. */
-export const buildCatalog = () => {
+/**
+ * Describes every exported component: props, events, slots and `ui` parts.
+ * @param {{ includeAddons?: boolean }} [options]
+ */
+export const buildCatalog = (options = {}) => {
+  const includeAddons = Boolean(options.includeAddons)
   const { aliases, declarations, parts } = readTypes()
-  const entries = [...readSrc("index.ts").matchAll(/default as (\w+)\s*\} from "(.+?\.vue)"/g)]
+  const entries = [
+    ...[...readSrc("index.ts").matchAll(/default as (\w+)\s*\} from "(.+?\.vue)"/g)].map(
+      ([, name, relPath]) => ({ name, relPath, pkg: undefined })
+    ),
+    ...(includeAddons
+      ? [
+          { dir: "charts", pkg: "tact-ui/charts", group: "charts" },
+          { dir: "code", pkg: "tact-ui/code", group: "code" },
+          { dir: "editor", pkg: "tact-ui/editor", group: "editor" },
+          { dir: "table", pkg: "tact-ui/table", group: "table" },
+          { dir: "forms", pkg: "tact-ui/forms", group: "forms" },
+          { dir: "kanban", pkg: "tact-ui/kanban", group: "kanban" },
+          { dir: "maps", pkg: "tact-ui/maps", group: "maps" },
+          { dir: "motion", pkg: "tact-ui/motion", group: "motion" },
+          { dir: "dates-adv", pkg: "tact-ui/dates-adv", group: "dates-adv" }
+        ].flatMap(({ dir, pkg, group }) =>
+          [...readSrc(`${dir}/index.ts`).matchAll(/default as (\w+)\s*\} from "(.+?\.vue)"/g)].map(
+            ([, name, relPath]) => ({
+              name,
+              relPath: `./${dir}/` + relPath.replace(/^\.\//, ""),
+              pkg,
+              addonGroup: group
+            })
+          )
+        )
+      : [])
+  ]
 
   return entries
-    .map(([, name, relPath]) => {
+    .map(({ name, relPath, pkg, addonGroup }) => {
       const file = readSrc(relPath)
       const { descriptor } = parse(file)
       const props = []
       const events = []
+      const methods = []
       const defaults = new Map()
 
       const visit = (node) => {
@@ -118,6 +149,16 @@ export const buildCatalog = () => {
             })
             events.push("update:" + key)
           }
+          if (macro === "defineExpose") {
+            const exposed = node.arguments[0]
+            if (exposed && ts.isObjectLiteralExpression(exposed)) {
+              for (const prop of exposed.properties) {
+                if (ts.isPropertyAssignment(prop) || ts.isShorthandPropertyAssignment(prop)) {
+                  methods.push(prop.name.getText())
+                }
+              }
+            }
+          }
         }
         ts.forEachChild(node, visit)
       }
@@ -126,13 +167,29 @@ export const buildCatalog = () => {
       const slots = readSlots(file)
       if (name === "TactButton") slots.push("default", "icon-left", "icon-right")
 
+      const dataAttributes = [
+        ...new Set(
+          [...file.matchAll(/\b(data-[a-z][a-z0-9-]*)(?=[\s="':\]])/g)]
+            .map(([, attr]) => attr)
+            .filter((attr) => attr !== "data-testid")
+        )
+      ].sort()
+
+      const cssTokens = [
+        ...new Set([...file.matchAll(/(--ui-[a-z0-9-]+)/g)].map(([, token]) => token))
+      ].sort()
+
       return {
         name,
-        group: relPath.split("/")[2] ?? "ui",
+        group: addonGroup ?? relPath.split("/")[2] ?? "ui",
+        ...(pkg ? { pkg } : {}),
         source: "src/" + relPath.replace(/^\.\//, ""),
         props,
         slots: [...new Set(slots)],
         events,
+        methods: [...new Set(methods)],
+        dataAttributes,
+        cssTokens,
         parts:
           parts
             .get(name.replace(/^Tact/, ""))
@@ -143,3 +200,5 @@ export const buildCatalog = () => {
     })
     .sort((a, b) => a.name.localeCompare(b.name))
 }
+
+export const buildPlaygroundCatalog = () => buildCatalog({ includeAddons: true })

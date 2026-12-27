@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, ref } from "vue"
+import { navigateButtonGroup } from "../../lib/buttonGroup"
 import { cn } from "../../lib/cn"
 import type { PillGroupOption, PillGroupVariant } from "../../types"
 
@@ -23,6 +24,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (e: "update:modelValue", value: string): void
+  (e: "update:selectedValues", values: string[]): void
   (e: "toggle", value: string): void
 }>()
 
@@ -39,21 +41,35 @@ const isSelected = (value: string) => {
 const handleSelect = (value: string) => {
   if (disabledSet.value.has(value)) return
   if (isMulti.value) {
+    const next = new Set(selectedSet.value)
+    if (next.has(value)) next.delete(value)
+    else next.add(value)
+    emit("update:selectedValues", [...next])
     emit("toggle", value)
     return
   }
   emit("update:modelValue", value)
 }
 
+const current = ref<string>()
+const enabled = computed(() =>
+  props.options.filter((option) => !disabledSet.value.has(option.value))
+)
+const tabStop = computed(
+  () =>
+    enabled.value.find((option) => option.value === current.value)?.value ??
+    enabled.value.find((option) => isSelected(option.value))?.value ??
+    enabled.value[0]?.value
+)
 const optionClass = (value: string) => {
   if (disabledSet.value.has(value)) {
-    return "cursor-not-allowed border-border-200 bg-surface-50 text-fg-300"
+    return "cursor-not-allowed border-border-200 bg-surface-50 text-fg-500"
   }
 
   if (isSelected(value)) {
     return props.variant === "editor"
       ? "border-primary bg-primary text-(--ui-primary-on)"
-      : "border-primary-300 bg-primary-100 text-primary-500"
+      : "border-primary-300 bg-primary-100 text-fg"
   }
 
   if (mutedSet.value.has(value)) {
@@ -67,13 +83,17 @@ const optionClass = (value: string) => {
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-1.5">
+  <div
+    role="group"
+    class="flex flex-wrap items-center gap-1.5"
+    @keydown="navigateButtonGroup"
+  >
     <div
       v-for="option in props.options"
       :key="option.value"
       :class="
         cn(
-          'inline-flex items-center overflow-hidden rounded-full border text-[11px] font-semibold transition-colors',
+          'inline-flex min-w-0 max-w-full items-center overflow-hidden rounded-(--ui-radius-control) border text-xs font-semibold transition-colors',
           props.variant === 'editor' && 'tracking-wide uppercase',
           optionClass(option.value)
         )
@@ -81,7 +101,10 @@ const optionClass = (value: string) => {
     >
       <button
         type="button"
-        class="inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1 transition-colors"
+        data-group-item
+        :tabindex="tabStop === option.value ? 0 : -1"
+        @focus="current = option.value"
+        class="inline-flex min-w-0 cursor-pointer items-center gap-1.5 px-(--ui-control-px-sm) min-h-(--ui-control-h-xs) rounded-(--ui-radius-control) transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary disabled:cursor-not-allowed"
         :disabled="disabledSet.has(option.value)"
         :aria-pressed="isSelected(option.value)"
         @click="() => handleSelect(option.value)"
@@ -91,7 +114,7 @@ const optionClass = (value: string) => {
           :option="option"
           :selected="isSelected(option.value)"
         />
-        {{ option.label }}
+        <span class="truncate">{{ option.label }}</span>
       </button>
       <slot
         name="suffix"

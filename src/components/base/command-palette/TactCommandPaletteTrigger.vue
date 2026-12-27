@@ -35,7 +35,7 @@ onMounted(() => {
   <div class="flex items-center">
     <button
       type="button"
-      class="group hidden h-8 w-44 cursor-pointer items-center justify-between gap-2 rounded-md border border-border-200 bg-surface-100 px-2.5 text-xs text-fg-500 transition-all hover:border-primary-300 hover:bg-surface-200 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:flex md:w-52 lg:w-60"
+      class="group hidden h-(--ui-control-h-sm) w-44 max-w-full cursor-pointer items-center justify-between gap-2 rounded-(--ui-input-radius) border border-border-200 bg-surface-100 px-2.5 text-xs text-fg-500 transition-all hover:border-primary-300 hover:bg-surface-200 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:flex md:w-52 lg:w-60"
       :data-testid="props.testId"
       @click="handleOpen"
     >
@@ -60,7 +60,7 @@ onMounted(() => {
     <tact-button
       variant="ghost"
       size="sm"
-      class="size-8 overflow-hidden sm:hidden"
+      class="size-(--ui-control-h-sm) overflow-hidden sm:hidden"
       icon
       :title="props.title"
       :aria-label="props.mobileLabel"

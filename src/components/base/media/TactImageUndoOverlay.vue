@@ -96,7 +96,7 @@ onBeforeUnmount(() => {
   <button
     v-if="active"
     type="button"
-    class="bg-fg/80 absolute inset-0 z-20 flex cursor-pointer flex-col items-center justify-center gap-1"
+    class="bg-fg text-surface absolute inset-0 z-20 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[inherit] px-2 transition-colors hover:bg-fg-700 focus-visible:ring-2 focus-visible:ring-surface focus-visible:ring-inset focus-visible:outline-none"
     :aria-label="messages.media.clickToUndo"
     @click.stop="handleUndo"
   >
@@ -110,7 +110,8 @@ onBeforeUnmount(() => {
           cy="18"
           r="16"
           fill="none"
-          stroke="rgba(255,255,255,0.3)"
+          stroke="currentColor"
+          stroke-opacity=".3"
           stroke-width="3"
         />
         <circle
@@ -118,16 +119,16 @@ onBeforeUnmount(() => {
           cy="18"
           r="16"
           fill="none"
-          stroke="white"
+          stroke="currentColor"
           stroke-width="3"
           stroke-linecap="round"
           :stroke-dasharray="CIRCLE_CIRCUMFERENCE"
           :stroke-dashoffset="progressOffset"
         />
       </svg>
-      <span class="absolute text-xs font-semibold text-white">{{ secondsLeft }}</span>
+      <span class="absolute text-xs font-semibold">{{ secondsLeft }}</span>
     </div>
-    <span class="text-center text-[10px] leading-tight text-white">
+    <span class="text-center text-xs leading-tight wrap-anywhere">
       {{ messages.media.clickToUndo }}
     </span>
   </button>

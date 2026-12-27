@@ -60,7 +60,7 @@ const variantClass = computed(() => {
       return "border border-(--tone)/25 bg-(--soft) text-(--ink) shadow-1"
     case "solid":
     default:
-      return "bg-(--tone) text-(--on) shadow-md"
+      return "bg-(--tone) text-(--on) shadow-(--ui-elevation-container)"
   }
 })
 

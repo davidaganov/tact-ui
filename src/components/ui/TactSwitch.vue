@@ -49,7 +49,7 @@ const pickAttrs = (isForSwitch: boolean) =>
       :class="
         part(
           'track',
-          'peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-border-200 transition-colors duration-180 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary',
+          'peer inline-flex h-(--ui-control-h-xs) w-[calc(2*var(--ui-control-h-xs)-4px)] shrink-0 cursor-pointer items-center rounded-(--ui-radius-control) border-2 border-transparent bg-border-200 enabled:hover:bg-border-300 transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-surface focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:enabled:hover:bg-primary/85',
           props.class
         )
       "
@@ -58,7 +58,7 @@ const pickAttrs = (isForSwitch: boolean) =>
         :class="
           part(
             'thumb',
-            'pointer-events-none block size-5 rounded-full bg-surface shadow-1 transition-transform duration-180 data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0'
+            'pointer-events-none block size-[calc(var(--ui-control-h-xs)-4px)] rounded-[max(0px,calc(var(--ui-radius-control)-2px))] bg-surface transition-[inset-inline-start] duration-fast relative start-0 data-[state=checked]:start-[calc(var(--ui-control-h-xs)-4px)]'
           )
         "
       />

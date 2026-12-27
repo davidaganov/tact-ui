@@ -94,7 +94,7 @@ const handleClick = (event: MouseEvent) => {
         cn(
           'flex min-w-0 flex-1 items-center gap-3 text-left outline-none',
           isInteractive &&
-            'focus-visible:ring-primary/40 cursor-pointer rounded-(--ui-radius-sm) focus-visible:ring-2',
+            'focus-visible:ring-primary cursor-pointer rounded-(--ui-radius-sm) focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none',
           isBlocked && 'cursor-not-allowed',
           part('main')
         )

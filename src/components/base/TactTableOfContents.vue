@@ -83,7 +83,7 @@ onBeforeUnmount(() => {
       :class="
         part(
           'indicator',
-          'bg-primary absolute left-1 w-px motion-safe:transition-[top,height] duration-200'
+          'bg-primary absolute left-1 w-px motion-safe:transition-[top,height] duration-fast'
         )
       "
       :style="marker"
@@ -97,7 +97,7 @@ onBeforeUnmount(() => {
       :class="
         part(
           'link',
-          'text-fg-500 hover:bg-surface-hover block rounded-sm px-2 py-1 text-sm transition-colors',
+          'text-fg-500 hover:bg-surface-hover block rounded-sm px-2 py-1 text-sm wrap-anywhere transition-colors focus-visible:ring-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none',
           active.includes(item.id) && part('active', 'text-fg'),
           item.depth && 'text-xs'
         )

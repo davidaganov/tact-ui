@@ -46,8 +46,28 @@ const getTransitionName = (position: ToastPosition): string => TRANSITION_MAP[po
 const getContainerStyle = (position: ToastPosition): Record<string, string> =>
   CONTAINER_STYLE_MAP[position]
 
+let previous: HTMLElement | undefined
+const focusIn = (id: string, event: FocusEvent) => {
+  if (
+    event.relatedTarget instanceof HTMLElement &&
+    !event.relatedTarget.closest("[data-ui-toasts]")
+  )
+    previous = event.relatedTarget
+  toastStore.pause(id)
+}
+const focusOut = (id: string, event: FocusEvent) => {
+  if (
+    event.currentTarget instanceof HTMLElement &&
+    event.relatedTarget instanceof Node &&
+    event.currentTarget.contains(event.relatedTarget)
+  )
+    return
+  toastStore.resume(id)
+}
 const handleCloseToast = (id: string): void => {
+  const inside = document.activeElement?.closest("[data-ui-toasts]")
   toastStore.close(id)
+  if (inside && previous?.isConnected) previous.focus()
 }
 </script>
 
@@ -73,6 +93,8 @@ const handleCloseToast = (id: string): void => {
           v-for="toast in getToastsByPosition(position)"
           :key="toast.id"
           :toast="toast"
+          @focusin="(event: FocusEvent) => focusIn(toast.id, event)"
+          @focusout="(event: FocusEvent) => focusOut(toast.id, event)"
           @close="handleCloseToast"
         />
       </transition-group>

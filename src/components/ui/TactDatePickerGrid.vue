@@ -55,13 +55,13 @@ const dayButtonClasses = (state: {
   disabled: boolean
 }) =>
   cn(
-    "flex size-8 items-center justify-center rounded-sm text-xs font-medium tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-surface",
+    "flex h-(--ui-control-h-sm) w-full max-w-(--ui-control-h-sm) items-center justify-center rounded-sm text-xs font-medium tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
     state.disabled
-      ? "cursor-not-allowed text-fg-300 opacity-40"
+      ? "cursor-not-allowed text-fg-500"
       : state.selected
         ? "cursor-pointer bg-primary text-(--ui-primary-on) hover:bg-primary/90"
         : state.today
-          ? "cursor-pointer border border-primary bg-primary-50/70 text-primary-500 hover:bg-primary-50"
+          ? "cursor-pointer border border-primary bg-primary-50/70 text-fg-700 hover:bg-primary-50"
           : state.outsideView
             ? "cursor-pointer text-fg-500 hover:bg-surface-100"
             : "cursor-pointer text-fg hover:bg-surface-100"
@@ -99,14 +99,14 @@ watch(
   <date-picker-calendar v-slot="{ weekDays, grid }">
     <date-picker-header
       v-if="viewMode === 'day'"
-      class="mb-2.5 flex h-8 items-center justify-between gap-2"
+      class="mb-2.5 flex min-h-(--ui-control-h-sm) flex-wrap items-center justify-between gap-1"
     >
       <button
         type="button"
-        class="text-body-sm text-fg hover:bg-surface-100 flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-sm px-2 font-semibold whitespace-nowrap transition-colors"
+        class="text-body-sm text-fg hover:bg-surface-100 flex h-(--ui-control-h-xs) min-w-0 max-w-full cursor-pointer items-center gap-1 rounded-sm px-2 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
         @click="viewMode = 'month'"
       >
-        <date-picker-heading class="whitespace-nowrap" />
+        <date-picker-heading class="truncate" />
         <tact-icon
           :icon="ChevronDown"
           :size="14"
@@ -114,22 +114,22 @@ watch(
         />
       </button>
 
-      <div class="flex shrink-0 items-center gap-1">
+      <div class="ms-auto flex min-w-0 max-w-full flex-wrap items-center gap-1">
         <button
           type="button"
-          class="h-7 shrink-0 rounded-sm px-2 text-xs font-medium whitespace-nowrap transition-colors"
+          class="h-(--ui-control-h-xs) shrink-0 rounded-sm px-2 text-xs font-medium whitespace-nowrap transition-colors"
           :disabled="props.isTodayDisabled"
           :class="
             props.isTodayDisabled
-              ? 'text-fg-300 cursor-not-allowed'
-              : 'bg-surface-100 text-fg-700 hover:bg-primary-50 hover:text-primary-500 cursor-pointer'
+              ? 'text-fg-500 cursor-not-allowed'
+              : 'bg-surface-100 text-fg-700 hover:bg-primary-50 hover:text-fg-700 cursor-pointer'
           "
           @click="handleTodayClick"
         >
           {{ messages.common.today }}
         </button>
         <date-picker-prev
-          class="text-fg-500 hover:bg-surface-100 hover:text-fg flex size-7 cursor-pointer items-center justify-center rounded-sm transition-colors"
+          class="text-fg-500 hover:bg-surface-100 hover:text-fg flex size-(--ui-control-h-xs) cursor-pointer items-center justify-center rounded-sm transition-colors"
           :aria-label="messages.common.previous"
         >
           <tact-icon
@@ -138,7 +138,7 @@ watch(
           />
         </date-picker-prev>
         <date-picker-next
-          class="text-fg-500 hover:bg-surface-100 hover:text-fg flex size-7 cursor-pointer items-center justify-center rounded-sm transition-colors"
+          class="text-fg-500 hover:bg-surface-100 hover:text-fg flex size-(--ui-control-h-xs) cursor-pointer items-center justify-center rounded-sm transition-colors"
           :aria-label="messages.common.next"
         >
           <tact-icon
@@ -151,11 +151,11 @@ watch(
 
     <div
       v-else
-      class="mb-2.5 flex h-8 items-center justify-between gap-2"
+      class="mb-2.5 flex h-(--ui-control-h-sm) items-center justify-between gap-2"
     >
       <button
         type="button"
-        class="text-body-sm text-fg hover:bg-surface-100 flex h-7 cursor-pointer items-center gap-1 rounded-sm px-2 font-semibold transition-colors"
+        class="text-body-sm text-fg hover:bg-surface-100 flex h-(--ui-control-h-xs) cursor-pointer items-center gap-1 rounded-sm px-2 font-semibold transition-colors"
         @click="viewMode = viewMode === 'month' ? 'year' : 'day'"
       >
         <span>
@@ -171,7 +171,7 @@ watch(
       <div class="flex items-center gap-1">
         <button
           type="button"
-          class="text-fg-500 hover:bg-surface-100 hover:text-fg flex size-7 cursor-pointer items-center justify-center rounded-sm transition-colors"
+          class="text-fg-500 hover:bg-surface-100 hover:text-fg flex size-(--ui-control-h-xs) cursor-pointer items-center justify-center rounded-sm transition-colors"
           :aria-label="messages.common.previous"
           @click="handleShiftYear(viewMode === 'month' ? -1 : -10)"
         >
@@ -182,7 +182,7 @@ watch(
         </button>
         <button
           type="button"
-          class="text-fg-500 hover:bg-surface-100 hover:text-fg flex size-7 cursor-pointer items-center justify-center rounded-sm transition-colors"
+          class="text-fg-500 hover:bg-surface-100 hover:text-fg flex size-(--ui-control-h-xs) cursor-pointer items-center justify-center rounded-sm transition-colors"
           :aria-label="messages.common.next"
           @click="handleShiftYear(viewMode === 'month' ? 1 : 10)"
         >
@@ -198,14 +198,14 @@ watch(
       <date-picker-grid
         v-for="month in grid"
         :key="month.value.toString()"
-        class="w-full border-collapse"
+        class="w-full table-fixed border-collapse"
       >
         <date-picker-grid-head>
           <date-picker-grid-row class="grid grid-cols-7">
             <date-picker-head-cell
               v-for="day in weekDays"
               :key="day"
-              class="text-fg-500 flex h-7 items-center justify-center text-[11px] font-semibold uppercase"
+              class="text-fg-500 flex h-(--ui-control-h-xs) items-center justify-center text-xs font-semibold uppercase"
             >
               {{ day }}
             </date-picker-head-cell>

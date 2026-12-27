@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, watch } from "vue"
 import { PopoverContent, PopoverPortal } from "reka-ui"
+import { useEventListener, useResizeObserver } from "@vueuse/core"
 import { Check, Loader2, Search } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
@@ -12,6 +13,7 @@ import TactScrollBlock from "./TactScrollBlock.vue"
 const props = withDefaults(
   defineProps<{
     modelValue: string
+    selectedValues?: string[]
     isOpen: boolean
     label: string
     options: SearchSelectOption[]
@@ -23,6 +25,7 @@ const props = withDefaults(
     portalTarget?: HTMLElement
   }>(),
   {
+    selectedValues: undefined,
     searchPlaceholder: undefined,
     loading: false,
     serverFilter: false,
@@ -69,6 +72,41 @@ const listboxId = useId()
 const listRef = ref<HTMLElement | null>(null)
 const highlightedIndex = ref(0)
 
+const selected = computed(() => new Set(props.selectedValues ?? [props.modelValue]))
+const scroll = ref<InstanceType<typeof TactScrollBlock> | null>(null)
+const viewport = computed(() => scroll.value?.contentElement())
+const scrollTop = ref(0)
+const rowHeight = ref(0)
+const virtual = computed(() => filteredOptions.value.length > 100)
+const hasDescriptions = computed(
+  () => virtual.value && filteredOptions.value.some((option) => option.description)
+)
+const measure = () => {
+  const row = listRef.value?.querySelector<HTMLElement>('[role="option"]')
+  if (row?.offsetHeight) rowHeight.value = row.offsetHeight
+}
+useResizeObserver(() => listRef.value?.querySelector<HTMLElement>('[role="option"]'), measure)
+useEventListener(
+  viewport,
+  "scroll",
+  () => {
+    scrollTop.value = viewport.value?.scrollTop ?? 0
+  },
+  { passive: true }
+)
+// Keep the active descendant mounted even if the user scrolls away from it.
+const rows = computed(() => {
+  const list = filteredOptions.value
+  const start =
+    virtual.value && rowHeight.value
+      ? Math.max(0, Math.floor(scrollTop.value / rowHeight.value) - 5)
+      : 0
+  const end = virtual.value ? Math.min(list.length, start + 24) : list.length
+  const indices = Array.from({ length: Math.max(0, end - start) }, (_, offset) => start + offset)
+  const active = highlightedIndex.value
+  if (active >= 0 && active < list.length && (active < start || active >= end)) indices.push(active)
+  return indices.map((index) => ({ index, opt: list[index] }))
+})
 const optionId = (index: number) => `${listboxId}-${index}`
 const activeOptionId = computed(() =>
   filteredOptions.value[highlightedIndex.value] ? optionId(highlightedIndex.value) : undefined
@@ -79,13 +117,24 @@ const highlight = (index: number) => {
 }
 
 const scrollToHighlighted = () => {
-  nextTick(() => {
+  nextTick(async () => {
+    measure()
+    await nextTick()
     listRef.value
       ?.querySelector<HTMLElement>("[data-highlighted]")
       ?.scrollIntoView?.({ block: "nearest" })
   })
 }
 
+const handleBoundary = (event: KeyboardEvent) => {
+  if (event.isComposing || event.shiftKey || search.value) return
+  event.preventDefault()
+  jump(event.key === "End")
+}
+const jump = (end: boolean) => {
+  highlight(end ? Math.max(0, filteredOptions.value.length - 1) : 0)
+  scrollToHighlighted()
+}
 const moveHighlight = (step: number) => {
   const count = filteredOptions.value.length
   if (!count) return
@@ -95,6 +144,7 @@ const moveHighlight = (step: number) => {
 
 const handleSelect = (opt: SearchSelectOption) => {
   emit("select", opt)
+  if (props.selectedValues) focusSearchInput()
 }
 
 const handleEnterKey = (event: KeyboardEvent) => {
@@ -108,7 +158,7 @@ const handleEnterKey = (event: KeyboardEvent) => {
 }
 
 watch(search, (query) => {
-  highlight(0)
+  jump(false)
   if (props.isOpen) emit("search", query)
 })
 
@@ -116,7 +166,8 @@ watch(search, (query) => {
 watch(
   () => filteredOptions.value.length,
   (count) => {
-    if (highlightedIndex.value >= count) highlight(0)
+    if (highlightedIndex.value >= count) jump(false)
+    nextTick(measure)
   }
 )
 
@@ -132,7 +183,7 @@ watch(
     highlight(
       Math.max(
         0,
-        props.options.findIndex((opt) => opt.value === props.modelValue)
+        props.options.findIndex((opt) => selected.value.has(opt.value))
       )
     )
     focusSearchInput()
@@ -148,7 +199,7 @@ watch(
       position-strategy="fixed"
       side="bottom"
       align="start"
-      class="border-border-200 bg-surface data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 z-(--ui-z-popover) flex max-h-[min(260px,var(--reka-popper-available-height))] w-(--reka-popper-anchor-width) min-w-44 flex-col overflow-hidden rounded-md border shadow-lg"
+      class="border-border-200 bg-surface data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 z-(--ui-z-popover) flex max-h-[min(260px,var(--reka-popper-available-height))] w-(--reka-popper-anchor-width) min-w-[min(11rem,var(--reka-popper-available-width,100dvw))] flex-col overflow-hidden rounded-(--ui-dropdown-radius) border shadow-(--ui-elevation-overlay)"
       :data-testid="props.testId"
       :side-offset="4"
       :collision-padding="16"
@@ -173,6 +224,8 @@ watch(
           :leading-icon="Search"
           @keydown.down.prevent="moveHighlight(1)"
           @keydown.up.prevent="moveHighlight(-1)"
+          @keydown.home="handleBoundary"
+          @keydown.end="handleBoundary"
           @keydown.enter="handleEnterKey"
         >
           <template
@@ -189,6 +242,7 @@ watch(
       </div>
 
       <tact-scroll-block
+        ref="scroll"
         class="search-select-scroll min-h-0 flex-1"
         :offset-x="6"
       >
@@ -210,18 +264,38 @@ watch(
             v-else-if="filteredOptions.length > 0"
             :id="listboxId"
             ref="listRef"
-            class="grid gap-0.5"
+            :class="virtual ? 'relative' : 'grid gap-0.5'"
+            :style="
+              virtual && rowHeight
+                ? { height: filteredOptions.length * rowHeight + 'px' }
+                : undefined
+            "
+            :aria-multiselectable="props.selectedValues ? true : undefined"
             role="listbox"
             :aria-label="props.label"
           >
             <div
-              v-for="(opt, index) in filteredOptions"
+              v-for="{ opt, index } in rows"
+              :aria-setsize="virtual ? filteredOptions.length : undefined"
+              :aria-posinset="virtual ? index + 1 : undefined"
+              :style="
+                virtual && rowHeight
+                  ? { position: 'absolute', insetInline: 0, top: index * rowHeight + 'px' }
+                  : undefined
+              "
               :id="optionId(index)"
               :key="opt.value"
-              class="data-highlighted:bg-primary-50 flex cursor-pointer items-center justify-between rounded-sm px-2.5 py-2 transition-colors"
-              :class="opt.value === props.modelValue && 'text-primary-500 font-medium'"
+              class="data-highlighted:bg-primary-50 flex cursor-pointer items-center justify-between rounded-[max(0px,calc(var(--ui-dropdown-radius)-4px))] px-2.5 py-2 transition-colors"
+              :class="[
+                selected.has(opt.value) && 'text-fg font-medium',
+                virtual &&
+                  (hasDescriptions
+                    ? 'h-[calc(var(--ui-control-h-md)+1rem)]'
+                    : 'h-(--ui-control-h-md)')
+              ]"
+              @mousedown.prevent
               role="option"
-              :aria-selected="opt.value === props.modelValue"
+              :aria-selected="selected.has(opt.value)"
               :data-highlighted="index === highlightedIndex ? '' : undefined"
               @click="() => handleSelect(opt)"
               @pointermove="() => highlight(index)"
@@ -230,7 +304,7 @@ watch(
                 <div class="flex items-center gap-2">
                   <span
                     v-if="opt.swatchHex"
-                    class="border-border-200 size-3.5 shrink-0 rounded-full border"
+                    class="border-border-200 size-3.5 shrink-0 rounded-xs border"
                     :style="{ backgroundColor: opt.swatchHex }"
                   />
                   <span class="truncate text-xs font-medium">{{ opt.label }}</span>
@@ -244,7 +318,7 @@ watch(
               </div>
 
               <tact-icon
-                v-if="opt.value === props.modelValue"
+                v-if="selected.has(opt.value)"
                 class="text-primary shrink-0"
                 :icon="Check"
                 :size="14"

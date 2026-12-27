@@ -31,7 +31,17 @@ export default defineConfig({
         unprefixed: resolve(import.meta.dirname, "src/unprefixed.ts"),
         "locales/index": resolve(import.meta.dirname, "src/locales/index.ts"),
         "nuxt/index": resolve(import.meta.dirname, "src/nuxt/index.ts"),
-        "nuxt/toast.plugin": resolve(import.meta.dirname, "src/nuxt/toast.plugin.ts")
+        "nuxt/toast.plugin": resolve(import.meta.dirname, "src/nuxt/toast.plugin.ts"),
+        "resolver/index": resolve(import.meta.dirname, "src/resolver/index.ts"),
+        "charts/index": resolve(import.meta.dirname, "src/charts/index.ts"),
+        "code/index": resolve(import.meta.dirname, "src/code/index.ts"),
+        "editor/index": resolve(import.meta.dirname, "src/editor/index.ts"),
+        "table/index": resolve(import.meta.dirname, "src/table/index.ts"),
+        "forms/index": resolve(import.meta.dirname, "src/forms/index.ts"),
+        "kanban/index": resolve(import.meta.dirname, "src/kanban/index.ts"),
+        "maps/index": resolve(import.meta.dirname, "src/maps/index.ts"),
+        "motion/index": resolve(import.meta.dirname, "src/motion/index.ts"),
+        "dates-adv/index": resolve(import.meta.dirname, "src/dates-adv/index.ts")
       },
       formats: ["es"]
     },

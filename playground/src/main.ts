@@ -4,7 +4,11 @@ import { createApp } from "vue"
 import { createToast } from "../../src"
 import "./style.css"
 
-const app = location.search === "?sample" ? import("./components/Sample.vue") : import("./App.vue")
+const app = new URLSearchParams(location.search).has("theme-studio-preview")
+  ? import("./components/themeStudio/StudioPreviewHost.vue")
+  : location.search === "?sample"
+    ? import("./components/Sample.vue")
+    : import("./App.vue")
 void app.then(({ default: root }) => {
   createApp(root).use(createToast()).mount("#app")
 

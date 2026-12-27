@@ -26,30 +26,33 @@ const handleSelect = (item: MobileTabBarItem) => {
 
 <template>
   <nav
-    class="border-border-200 bg-surface/95 z-(--ui-z-sticky) shrink-0 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+    class="border-border-200 bg-surface/95 z-(--ui-z-sticky) w-full shrink-0 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
   >
-    <div class="flex h-14 items-center justify-around px-1">
+    <div class="flex min-h-(--ui-control-h-lg) items-stretch justify-around gap-1 p-1.5">
       <button
         v-for="item in props.items"
         :key="item.key"
         type="button"
-        class="relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-medium transition-colors"
-        :class="item.active ? 'text-primary-500' : 'text-fg-500 hover:text-fg'"
+        class="relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-(--ui-button-radius) px-2 py-1.5 text-[11px] font-medium transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none"
+        :class="item.active ? 'bg-primary-50 text-fg font-semibold' : 'text-fg-500 hover:text-fg'"
         :aria-current="item.active ? 'page' : undefined"
         @click="() => handleSelect(item)"
       >
-        <span class="relative inline-flex items-center justify-center">
+        <span
+          class="relative inline-flex items-center justify-center"
+          :class="item.active ? 'text-primary-500' : ''"
+        >
           <tact-icon
             :icon="item.icon"
-            :size="20"
+            :size="18"
             :stroke-width="item.active ? 2 : 1.6"
           />
           <span
             v-if="item.dot || (item.badge !== undefined && item.badge !== '' && item.badge !== 0)"
-            class="bg-warning ring-surface absolute -top-0.5 -right-1 size-2 rounded-full ring-2"
+            class="bg-warning ring-surface absolute -top-0.5 -right-1 size-1.5 rounded-full ring-2"
           />
         </span>
-        <span class="truncate">{{ item.label }}</span>
+        <span class="block max-w-full truncate">{{ item.label }}</span>
       </button>
 
       <slot name="trailing" />

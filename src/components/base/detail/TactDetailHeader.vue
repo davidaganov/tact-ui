@@ -17,7 +17,7 @@ const props = defineProps<{
 
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="font-display text-h2 text-fg font-bold tracking-tight">
+          <h1 class="font-display text-h2 text-fg font-bold tracking-tight wrap-anywhere">
             {{ props.title }}
           </h1>
           <slot name="badges" />
@@ -25,7 +25,7 @@ const props = defineProps<{
 
         <p
           v-if="props.subtitle"
-          class="text-body-sm text-fg-500"
+          class="text-body-sm text-fg-500 wrap-anywhere"
         >
           {{ props.subtitle }}
         </p>

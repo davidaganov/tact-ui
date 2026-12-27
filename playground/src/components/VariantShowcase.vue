@@ -43,6 +43,45 @@ const labelPositions = computed(() => {
   return field ? choices(field) : []
 })
 
+const isBlockShowcase = computed(() => {
+  const name = props.entry.name
+  return (
+    name.endsWith("Chart") ||
+    [
+      "TactSparkline",
+      "TactCodeBlock",
+      "TactCodeDiff",
+      "TactTerminalBlock",
+      "TactRichEditor",
+      "TactDataGrid",
+      "TactDataTable",
+      "TactSchemaForm",
+      "TactFormWizard",
+      "TactFieldArray",
+      "TactAutoForm",
+      "TactKanbanBoard",
+      "TactMap",
+      "TactScheduler",
+      "TactMotionMarquee",
+      "TactMotionDrawerStack",
+      "TactMotionScrollProgress",
+      "TactMotionCard",
+      "TactMotionExpandCard",
+      "TactMotionTabs",
+      "TactMotionReorder",
+      "TactMotionPresence",
+      "TactMotionScrollReveal",
+      "TactStaggerList",
+      "TactAlert",
+      "TactProgressBar",
+      "TactAccordion",
+      "TactTree",
+      "TactSplitter",
+      "TactListGroup"
+    ].includes(name)
+  )
+})
+
 const hasShowcase = computed(
   () =>
     !isOverlay(props.entry.name) &&
@@ -154,13 +193,22 @@ const hasShowcase = computed(
     >
       <h3 class="text-body-sm text-fg-700 font-medium">{{ t.components.colors }}</h3>
       <div
-        class="border-border-200 bg-surface-50 flex flex-wrap items-center gap-3 rounded-lg border p-4"
+        :class="
+          isBlockShowcase
+            ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'
+            : 'border-border-200 bg-surface-50 flex flex-wrap items-center gap-3 rounded-lg border p-4'
+        "
       >
         <button
           v-for="color in colorChoices"
           :key="color"
           type="button"
-          class="group flex flex-col items-center gap-1.5 rounded-md p-1.5 text-left transition-colors hover:bg-surface"
+          class="group flex flex-col items-center gap-2 text-left transition-colors"
+          :class="
+            isBlockShowcase
+              ? 'border-border-200 bg-surface-50 hover:border-primary/50 w-full min-w-0 justify-between overflow-hidden rounded-lg border p-4'
+              : 'rounded-md p-1.5 hover:bg-surface'
+          "
           @click="emit('apply', { color })"
         >
           <component-preview
@@ -182,11 +230,20 @@ const hasShowcase = computed(
     >
       <h3 class="text-body-sm text-fg-700 font-medium">{{ t.components.interactiveStates }}</h3>
       <div
-        class="border-border-200 bg-surface-50 flex flex-wrap items-center gap-4 rounded-lg border p-4"
+        :class="
+          isBlockShowcase
+            ? 'grid gap-4 md:grid-cols-2'
+            : 'border-border-200 bg-surface-50 flex flex-wrap items-center gap-4 rounded-lg border p-4'
+        "
       >
         <button
           type="button"
-          class="group flex flex-col items-center gap-2 rounded-md p-1.5 text-left hover:bg-surface"
+          class="group flex flex-col items-center gap-2 text-left transition-colors"
+          :class="
+            isBlockShowcase
+              ? 'border-border-200 bg-surface-50 hover:border-primary/50 w-full min-w-0 justify-between overflow-hidden rounded-lg border p-4'
+              : 'rounded-md p-1.5 hover:bg-surface'
+          "
           @click="emit('apply', { disabled: false, loading: false })"
         >
           <component-preview
@@ -203,7 +260,12 @@ const hasShowcase = computed(
         <button
           v-if="hasLoading"
           type="button"
-          class="group flex flex-col items-center gap-2 rounded-md p-1.5 text-left hover:bg-surface"
+          class="group flex flex-col items-center gap-2 text-left transition-colors"
+          :class="
+            isBlockShowcase
+              ? 'border-border-200 bg-surface-50 hover:border-primary/50 w-full min-w-0 justify-between overflow-hidden rounded-lg border p-4'
+              : 'rounded-md p-1.5 hover:bg-surface'
+          "
           @click="emit('apply', { loading: true, disabled: false })"
         >
           <component-preview
@@ -220,7 +282,12 @@ const hasShowcase = computed(
         <button
           v-if="hasDisabled"
           type="button"
-          class="group flex flex-col items-center gap-2 rounded-md p-1.5 text-left hover:bg-surface"
+          class="group flex flex-col items-center gap-2 text-left transition-colors"
+          :class="
+            isBlockShowcase
+              ? 'border-border-200 bg-surface-50 hover:border-primary/50 w-full min-w-0 justify-between overflow-hidden rounded-lg border p-4'
+              : 'rounded-md p-1.5 hover:bg-surface'
+          "
           @click="emit('apply', { disabled: true, loading: false })"
         >
           <component-preview

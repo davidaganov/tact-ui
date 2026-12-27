@@ -67,7 +67,7 @@ const handleClear = () => {
     <button
       v-if="model"
       type="button"
-      class="text-fg-500 hover:text-fg absolute right-2 flex cursor-pointer items-center justify-center rounded-full p-0.5 transition-colors"
+      class="text-fg-500 hover:text-fg absolute right-2 flex cursor-pointer items-center justify-center rounded-(--ui-button-radius) focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none p-0.5 transition-colors"
       :aria-label="messages.common.clear"
       @click="handleClear"
     >

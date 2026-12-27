@@ -18,7 +18,7 @@ import {
 
 describe("theme presets", () => {
   it("resolves each preset with independent overrides", () => {
-    expect(Object.keys(uiPresets)).toHaveLength(8)
+    expect(Object.keys(uiPresets)).toHaveLength(12)
     for (const preset of Object.values(uiPresets)) {
       expect(contrastRatio(preset.accent, accentForeground(preset.accent))).toBeGreaterThanOrEqual(
         4.5

@@ -20,7 +20,7 @@ const resolvedMessage = computed(() => props.message ?? messages.value.offlineBa
 <template>
   <div class="fixed top-2 left-0 z-50 h-full w-full px-2">
     <div
-      class="border-danger/30 bg-danger-light text-danger-ink relative z-10 flex items-center justify-between gap-4 rounded-lg border p-4"
+      class="border-danger/30 bg-danger-light text-danger-ink relative z-10 flex flex-wrap items-center justify-between gap-(--ui-gap) rounded-(--ui-card-radius) border p-(--ui-card-padding)"
       role="alert"
     >
       <div class="flex min-w-0 items-center gap-3">
@@ -29,11 +29,11 @@ const resolvedMessage = computed(() => props.message ?? messages.value.offlineBa
           :icon="WifiOff"
           :size="20"
         />
-        <p class="text-sm">{{ resolvedMessage }}</p>
+        <p class="text-sm wrap-anywhere">{{ resolvedMessage }}</p>
       </div>
       <div
         v-if="$slots.actions"
-        class="shrink-0"
+        class="flex min-w-0 flex-wrap gap-2"
       >
         <slot name="actions" />
       </div>

@@ -81,7 +81,7 @@ const handleClose = () => {
     <span
       v-if="variant === 'accent'"
       aria-hidden="true"
-      class="bg-(--tone) pointer-events-none absolute inset-y-3 start-3 w-0.5 rounded-full"
+      class="bg-(--tone) pointer-events-none absolute inset-y-3 start-3 w-0.5 rounded-xs"
     />
     <tact-icon
       v-if="resolvedIcon"

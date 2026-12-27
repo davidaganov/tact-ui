@@ -49,14 +49,14 @@ const handleOpenChange = (key: string, open: boolean) => {
 
 <template>
   <header
-    class="border-border-200 bg-surface/90 z-(--ui-z-sticky) flex h-12 shrink-0 items-center justify-between gap-3 border-b px-3 backdrop-blur-md transition-opacity duration-200 md:px-5"
+    class="border-border-200 bg-surface/90 z-(--ui-z-sticky) flex min-h-(--ui-control-h-lg) w-full shrink-0 flex-wrap items-center justify-between gap-(--ui-gap) border-b px-3 backdrop-blur-md transition-opacity duration-fast md:px-5"
     :class="props.autoHide ? 'opacity-80 hover:opacity-100 focus-within:opacity-100' : ''"
   >
     <div class="flex min-w-0 items-center gap-2">
       <slot name="leading" />
     </div>
 
-    <nav class="hidden items-center gap-1 md:flex">
+    <nav class="hidden min-w-0 flex-wrap items-center gap-1 md:flex">
       <tact-popover
         v-for="group in props.groups"
         :key="group.key"
@@ -82,12 +82,13 @@ const handleOpenChange = (key: string, open: boolean) => {
             </span>
             <span
               v-else-if="group.dot"
-              class="bg-warning size-1.5 rounded-full"
+              class="bg-warning size-1.5 shrink-0 rounded-xs"
             />
             <tact-icon
               :icon="ChevronDown"
               :size="12"
-              class="opacity-65"
+              class="opacity-65 transition-transform duration-150"
+              :class="openKey === group.key ? 'rotate-180' : ''"
             />
           </button>
         </template>
@@ -97,7 +98,7 @@ const handleOpenChange = (key: string, open: boolean) => {
             v-for="item in group.items"
             :key="item.key"
             type="button"
-            class="hover:bg-surface-hover flex h-(--ui-control-h-sm) w-full cursor-pointer items-center justify-between gap-2 rounded-sm px-2.5 text-left text-xs font-medium transition-colors"
+            class="hover:bg-surface-hover flex h-(--ui-control-h-sm) w-full cursor-pointer items-center justify-between gap-2 rounded-[max(0px,calc(var(--ui-dropdown-radius)-4px))] px-2.5 text-left text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none"
             :class="item.active ? 'bg-surface-200 text-fg' : 'text-fg-700 hover:text-fg'"
             @click="() => handleSelect(item)"
           >
@@ -111,7 +112,7 @@ const handleOpenChange = (key: string, open: boolean) => {
               </span>
               <span
                 v-else-if="item.dot"
-                class="bg-warning size-1.5 rounded-full"
+                class="bg-warning size-1.5 shrink-0 rounded-xs"
               />
               <tact-icon
                 v-if="item.active"

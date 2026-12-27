@@ -21,9 +21,14 @@ export const useFieldError = (
   // Keys are added only when needed: an explicit `undefined` would erase attributes set elsewhere.
   const errorAttrs = computed(() => {
     const hasError = Boolean(toValue(error))
-    const ids = [toValue(describedBy), formField?.describedBy.value, hasError && errorId.value]
-      .filter(Boolean)
-      .join(" ")
+    const ids = [
+      ...new Set(
+        [toValue(describedBy), formField?.describedBy.value, hasError && errorId.value]
+          .filter(Boolean)
+          .flatMap((value) => String(value).trim().split(/\s+/))
+          .filter(Boolean)
+      )
+    ].join(" ")
     return {
       ...((hasError || formField?.invalid.value) && { "aria-invalid": true }),
       ...(ids && { "aria-describedby": ids })

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import TactScrollBlock from "../../ui/TactScrollBlock.vue"
+
 const props = withDefaults(
   defineProps<{
     open?: boolean
@@ -49,9 +51,14 @@ const handleClose = () => {
         <slot name="header" />
       </div>
 
-      <nav class="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2 pt-4 pb-2">
-        <slot />
-      </nav>
+      <tact-scroll-block
+        class="min-h-0 flex-1"
+        type="hover"
+      >
+        <nav class="flex flex-col gap-0.5 px-2 pr-3 pt-4 pb-2">
+          <slot />
+        </nav>
+      </tact-scroll-block>
 
       <div
         v-if="$slots.footer"

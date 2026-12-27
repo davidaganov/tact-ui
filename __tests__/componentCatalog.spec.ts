@@ -24,4 +24,14 @@ describe("component catalog for the docs and the playground", () => {
     expect(catalog.get("TactButton")?.slots).toEqual(["default", "icon-left", "icon-right"])
     expect(catalog.get("TactDataTable")?.slots).toContain("`cell-${col.key}`")
   })
+
+  it("extracts exposed methods, data attributes, and CSS tokens", () => {
+    expect(catalog.get("TactScrollBlock")?.methods).toEqual(
+      expect.arrayContaining(["scrollToBottom", "contentElement"])
+    )
+    expect(catalog.get("TactDrawer")?.dataAttributes).toContain("data-ui-modal")
+    expect(catalog.get("TactButton")?.cssTokens).toEqual(
+      expect.arrayContaining(["--ui-button-height-md", "--ui-button-radius"])
+    )
+  })
 })

@@ -304,7 +304,9 @@
   background-size: var(--ui-bg-size, auto);
 }
 [data-ui-button] {
-  transition-timing-function: var(--ui-ease);
+  transition-timing-function:
+    var(--ui-ease-out), var(--ui-ease-out), var(--ui-ease-out), var(--ui-ease-out),
+    var(--ui-ease-out), var(--ui-ease), var(--ui-ease);
 }
 @media (hover: hover) {
   [data-ui-button]:enabled:hover,
@@ -346,6 +348,26 @@
     transform: translateY(8px);
   }
 }
+@keyframes ui-accordion-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--reka-accordion-content-height);
+    opacity: 1;
+  }
+}
+@keyframes ui-accordion-up {
+  from {
+    height: var(--reka-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
 .ui-fade-enter-active,
 .ui-fade-leave-active,
 .ui-slide-up-enter-active,
@@ -372,7 +394,30 @@
 .ui-scale-leave-to {
   transform: scale(0.96);
 }
+.ui-tree-row {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.ui-tree-row:not(:first-child) > div > [role="treeitem"] {
+  margin-block-start: 0.25rem;
+}
+.ui-tree-enter-active,
+.ui-tree-leave-active {
+  transition:
+    grid-template-rows var(--ui-dur) var(--ui-ease),
+    opacity var(--ui-dur) var(--ui-ease);
+}
+.ui-tree-leave-active {
+  pointer-events: none;
+}
+.ui-tree-enter-from,
+.ui-tree-leave-to {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
 @media (prefers-reduced-motion: reduce) {
+  .ui-tree-enter-active,
+  .ui-tree-leave-active,
   [data-ui-scope] *,
   [data-ui-button],
   [data-ui-panel],

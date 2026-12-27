@@ -109,7 +109,10 @@
   --shadow-card-light: var(--ui-shadow-card-light);
   --shadow-card-left: var(--ui-shadow-card-left);
   --shadow-card-right: var(--ui-shadow-card-right);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-xs: var(--ui-elevation-control);
+  --shadow-sm: var(--ui-elevation-control);
+  --shadow-md: var(--ui-elevation-container);
+  --shadow-lg: var(--ui-elevation-overlay);
 
   /* Fonts */
   --font-display: var(--ui-font-display);
@@ -198,6 +201,16 @@
     padding-right: 0 !important;
   }
 
+  :where([data-ui-panel="dropdown"]) {
+    max-inline-size: min(calc(100dvw - 1.5rem), var(--reka-popper-available-width, 100dvw));
+  }
+
+  :where([data-ui-scope], [data-ui-panel])
+    :where(button, a[href], input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ui-primary);
+    outline-offset: 2px;
+  }
+
   [data-ui-scope]
     :is(button, summary, [role="button"], [role="tab"], [role^="menuitem"], [role="option"]):not(
       :disabled
@@ -217,6 +230,14 @@
       [role="option"]
     ):is(:disabled, [aria-disabled="true"], [data-disabled]) {
     cursor: not-allowed;
+  }
+}
+
+@media (forced-colors: active) {
+  :where([data-ui-scope], [data-ui-panel])
+    :where(button, a[href], input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }
 

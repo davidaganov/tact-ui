@@ -44,6 +44,7 @@ export type {
   UiKitLinkComponent,
   UiKitMediaUrlResolver
 } from "./provider.interface"
+export type { TreeNode } from "./tree.interface"
 export type { SearchSelectOption } from "./search-select.interface"
 export type { UiSelectOption, UiSelectSize } from "./select.interface"
 export type { SidebarNavChildItem, SidebarNavItem } from "./sidebar.interface"
@@ -80,4 +81,6 @@ export type { TooltipSide } from "./tooltip.type"
 export type * from "./command-palette.interface"
 export type * from "./layout.type"
 
+export type { TactMenubarMenu } from "./menubar.interface"
+export type { SliderAreaValue } from "./slider-area.interface"
 export type * from "./table-of-contents.interface"

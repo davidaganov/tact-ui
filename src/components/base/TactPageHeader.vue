@@ -70,7 +70,7 @@ const handleSelectTab = (value: string) => {
 
 <template>
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-    <div class="max-w-3xl">
+    <div class="min-w-0 max-w-3xl">
       <div
         v-if="$slots.leading"
         class="mb-2"
@@ -78,15 +78,15 @@ const handleSelectTab = (value: string) => {
         <slot name="leading" />
       </div>
 
-      <div class="flex items-center gap-2.5">
-        <h1 class="font-display text-h2 text-fg font-bold tracking-tight">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <h1 class="font-display text-h2 text-fg font-bold tracking-tight wrap-anywhere">
           {{ props.title }}
         </h1>
 
         <button
           v-if="props.tabs?.length && effectiveMobileMode === 'sheet' && currentTab"
           type="button"
-          class="border-border-200 bg-surface-100 text-fg hover:bg-surface-hover inline-flex h-(--ui-control-h-xs) cursor-pointer items-center gap-1.5 rounded-sm border px-2.5 text-xs font-medium transition-colors md:hidden"
+          class="border-border-200 bg-surface-100 text-fg hover:bg-surface-hover inline-flex h-(--ui-control-h-xs) cursor-pointer items-center gap-1.5 rounded-sm border px-2.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none md:hidden"
           :aria-expanded="sheetOpen"
           @click="sheetOpen = true"
         >
@@ -144,7 +144,7 @@ const handleSelectTab = (value: string) => {
 
     <div
       v-if="$slots.actions"
-      class="flex shrink-0 items-center gap-2"
+      class="flex flex-wrap items-center gap-2"
     >
       <slot name="actions" />
     </div>

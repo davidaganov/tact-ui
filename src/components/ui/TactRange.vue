@@ -91,7 +91,7 @@ const handleValueCommit = (values: number[]) => {
 <template>
   <slider-root
     v-model="sliderValue"
-    class="relative flex h-8 w-full touch-none items-center select-none data-disabled:cursor-not-allowed data-disabled:opacity-50"
+    class="relative flex h-(--ui-control-h-sm) w-full touch-none items-center select-none data-disabled:cursor-not-allowed data-disabled:opacity-50"
     :class="part('root', props.class)"
     :min="props.min"
     :max="props.max"
@@ -101,11 +101,11 @@ const handleValueCommit = (values: number[]) => {
     @value-commit="handleValueCommit"
   >
     <slider-track
-      class="bg-primary/20 relative h-1.5 grow cursor-pointer rounded-full data-disabled:cursor-not-allowed"
+      class="bg-primary/20 relative h-1.5 grow cursor-pointer rounded-(--ui-radius-xs) data-disabled:cursor-not-allowed"
       :class="part('track', props.trackClass)"
     >
       <slider-range
-        class="bg-primary absolute h-full rounded-full"
+        class="bg-primary absolute h-full rounded-(--ui-radius-xs)"
         :class="part('range', props.rangeClass)"
       />
     </slider-track>
@@ -120,7 +120,7 @@ const handleValueCommit = (values: number[]) => {
         :class="
           part(
             'thumb',
-            'border-primary bg-surface focus-visible:ring-primary/40 shadow-1 block size-5 cursor-grab rounded-full border-2 active:cursor-grabbing data-disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:outline-none',
+            'border-primary bg-surface focus-visible:ring-primary block size-5 cursor-grab rounded-(--ui-radius-xs) border-2 active:cursor-grabbing data-disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none',
             props.thumbClass
           )
         "

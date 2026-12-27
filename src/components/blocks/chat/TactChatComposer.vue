@@ -92,8 +92,8 @@ defineExpose({ focus })
       />
     </div>
 
-    <div class="flex items-center justify-between gap-2 px-2.5 pb-2">
-      <div class="flex min-w-0 items-center gap-1">
+    <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 pb-2">
+      <div class="flex min-w-0 flex-wrap items-center gap-1">
         <slot name="toolbar" />
       </div>
 

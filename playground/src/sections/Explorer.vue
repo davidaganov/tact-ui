@@ -6,7 +6,9 @@ import {
   ChevronRight,
   Columns2,
   Copy,
+  ExternalLink,
   FileCode2,
+  FileText,
   Maximize2,
   Minimize2,
   Monitor,
@@ -37,6 +39,7 @@ import {
   type UiTheme,
   useToast
 } from "../../../src"
+import { COMPONENT_DOCS_META, formatComponentMarkdown } from "../componentMeta"
 import CodeBlock, { type CodeBlockTab } from "../components/CodeBlock.vue"
 import ComponentPreview from "../components/ComponentPreview.vue"
 import PreviewFrame from "../components/PreviewFrame.vue"
@@ -51,6 +54,7 @@ import {
   loadSourceFile,
   type SourceDependency
 } from "../sourceExplorer"
+import { openInStackBlitz } from "../stackblitz"
 
 const props = defineProps<{ entry: Entry; theme: UiTheme; dark: boolean }>()
 const emit = defineEmits<{ navigate: [id: string] }>()
@@ -95,7 +99,9 @@ const compare = ref(false)
 const preset = ref<UiPreset>(props.theme.preset === "minimal" ? "soft" : "minimal")
 const expanded = ref(false)
 const importCopied = ref(false)
+const markdownCopied = ref(false)
 const sandboxToolbar = ref<HTMLElement>()
+const docsMeta = computed(() => COMPONENT_DOCS_META[props.entry.name])
 
 const bindings = computed(() => ({
   ...Object.fromEntries(
@@ -106,14 +112,28 @@ const bindings = computed(() => ({
   ...edits.value
 }))
 
-const importLine = computed(() => `import { ${props.entry.name} } from "tact-ui"`)
+const importLine = computed(
+  () => `import { ${props.entry.name} } from "${props.entry.pkg ?? "tact-ui"}"`
+)
 
 const templateCode = computed(() =>
-  snippet(props.entry.name, { ...examples[props.entry.name], ...bindings.value }, text.value)
+  snippet(
+    props.entry.name,
+    { ...examples[props.entry.name], ...bindings.value },
+    text.value,
+    false,
+    props.entry.pkg
+  )
 )
 
 const fullSfcCode = computed(() =>
-  snippet(props.entry.name, { ...examples[props.entry.name], ...bindings.value }, text.value, true)
+  snippet(
+    props.entry.name,
+    { ...examples[props.entry.name], ...bindings.value },
+    text.value,
+    true,
+    props.entry.pkg
+  )
 )
 
 const activeCodeTab = ref("template")
@@ -199,6 +219,36 @@ const handleCopyImport = async () => {
   }
 }
 
+const handleOpenStackBlitz = () => {
+  openInStackBlitz({
+    title: `TactUI · ${props.entry.name}`,
+    description: description.value || `${props.entry.name} live example`,
+    appCode: fullSfcCode.value,
+    component: props.entry.name,
+    theme: props.theme,
+    dark: props.dark
+  })
+}
+
+const handleCopyMarkdown = async () => {
+  try {
+    const md = formatComponentMarkdown(
+      props.entry,
+      description.value,
+      docsMeta.value,
+      templateCode.value
+    )
+    await navigator.clipboard.writeText(md)
+    markdownCopied.value = true
+    toast.success(t.value.components.copied)
+    setTimeout(() => {
+      markdownCopied.value = false
+    }, 1500)
+  } catch {
+    markdownCopied.value = false
+  }
+}
+
 const handleApplyPatch = (patch: Record<string, string | boolean>) => {
   edits.value = { ...edits.value, ...patch }
 }
@@ -214,6 +264,18 @@ const handleReset = () => {
 
 const isVModelProp = (propName: string) =>
   props.entry.events.some((ev) => ev === `update:${propName}`)
+const propPlaceholder = (field: (typeof props.entry.props)[number]) => {
+  const dict = t.value.propPlaceholders as Record<string, string>
+  const exact = dict[field.name]
+  if (exact) return exact
+  if (/Class$/.test(field.name) || field.name === "class") return dict.classFallback
+  if (/Delay|Duration/i.test(field.name)) return dict.durationFallback
+  if (/Url|Href|Link/i.test(field.name)) return "https://example.com"
+  if (/Color/i.test(field.name)) return "#7251b5"
+  if (field.type === "number") return "0"
+  const readable = field.name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase()
+  return `${dict.enterPrefix}${readable}...`
+}
 </script>
 
 <template>
@@ -242,19 +304,6 @@ const isVModelProp = (propName: string) =>
           >
             {{ props.entry.name }}
           </span>
-          <tact-status-badge
-            size="xxs"
-            color="neutral"
-            variant="soft"
-            :label="props.entry.group"
-          />
-          <tact-status-badge
-            v-if="props.entry.parts.length"
-            size="xxs"
-            color="primary"
-            variant="soft"
-            :label="`${props.entry.parts.length} ui parts`"
-          />
         </nav>
         <h1 class="text-h2 text-fg-900 mt-1 font-semibold">
           {{ props.entry.name }}
@@ -268,6 +317,24 @@ const isVModelProp = (propName: string) =>
       </div>
 
       <div class="flex max-w-full min-w-0 flex-wrap items-center gap-2">
+        <tact-button
+          size="sm"
+          variant="outline"
+          color="neutral"
+          :append-icon="ExternalLink"
+          @click="handleOpenStackBlitz"
+        >
+          StackBlitz
+        </tact-button>
+        <tact-button
+          size="sm"
+          variant="outline"
+          color="neutral"
+          :prepend-icon="markdownCopied ? Check : FileText"
+          @click="handleCopyMarkdown"
+        >
+          {{ markdownCopied ? t.components.copied : "Copy Markdown" }}
+        </tact-button>
         <tact-button
           size="sm"
           variant="outline"
@@ -307,7 +374,7 @@ const isVModelProp = (propName: string) =>
     >
       <div
         class="grid items-start gap-6"
-        :class="{ 'xl:grid-cols-[minmax(0,1fr)_300px]': !expanded }"
+        :class="{ 'xl:grid-cols-[minmax(0,1fr)_280px]': !expanded }"
       >
         <tact-card
           class="min-w-0 space-y-4"
@@ -398,12 +465,14 @@ const isVModelProp = (propName: string) =>
                 />
               </div>
             </tact-scroll-block>
-            <div
+            <tact-scroll-block
               v-else
-              class="border-border-200 bg-surface-100/70 overflow-visible rounded-lg border p-3"
+              orientation="horizontal"
+              class="border-border-200 bg-surface-100/70 rounded-lg border"
+              viewport-class="p-3"
             >
               <div
-                class="mx-auto grid max-w-full gap-3"
+                class="mx-auto grid min-w-0 max-w-full grid-cols-1 gap-3"
                 :class="compare ? (expanded ? 'md:grid-cols-2' : '2xl:grid-cols-2') : ''"
                 :style="{ width: width }"
               >
@@ -417,7 +486,7 @@ const isVModelProp = (propName: string) =>
                   :values="bindings"
                 />
               </div>
-            </div>
+            </tact-scroll-block>
 
             <code-block
               v-model:tab="activeCodeTab"
@@ -486,6 +555,7 @@ const isVModelProp = (propName: string) =>
                 v-model="text"
                 size="sm"
                 :label="t.components.content"
+                :placeholder="slotText[props.entry.name] || 'Enter content...'"
               />
 
               <template
@@ -536,6 +606,7 @@ const isVModelProp = (propName: string) =>
                   :label="field.name"
                   size="sm"
                   :type="field.type === 'number' ? 'number' : 'text'"
+                  :placeholder="propPlaceholder(field)"
                   :model-value="String(values[field.name] ?? '')"
                   @update:model-value="
                     (v) => (edits[field.name] = field.type === 'number' ? Number(v) : v)
@@ -693,6 +764,103 @@ const isVModelProp = (propName: string) =>
             </span>
           </div>
         </div>
+      </div>
+
+      <div
+        v-if="
+          props.entry.methods.length ||
+          props.entry.dataAttributes.length ||
+          props.entry.cssTokens.length
+        "
+        class="grid gap-4 md:grid-cols-3"
+      >
+        <div
+          v-if="props.entry.methods.length"
+          class="border-border-200 bg-surface-50 space-y-2 rounded-lg border p-4"
+        >
+          <h3 class="text-body-sm text-fg-900 font-semibold">
+            Exposed methods ({{ props.entry.methods.length }})
+          </h3>
+          <div class="flex flex-wrap gap-1.5">
+            <code
+              v-for="method in props.entry.methods"
+              :key="method"
+              class="border-border-200 bg-surface text-fg-700 rounded-xs border px-2 py-0.5 font-mono text-xs"
+            >
+              {{ method }}()
+            </code>
+          </div>
+        </div>
+
+        <div
+          v-if="props.entry.dataAttributes.length"
+          class="border-border-200 bg-surface-50 space-y-2 rounded-lg border p-4"
+        >
+          <h3 class="text-body-sm text-fg-900 font-semibold">
+            Data attributes ({{ props.entry.dataAttributes.length }})
+          </h3>
+          <div class="flex flex-wrap gap-1.5">
+            <code
+              v-for="attr in props.entry.dataAttributes"
+              :key="attr"
+              class="border-border-200 bg-surface text-fg-700 rounded-xs border px-2 py-0.5 font-mono text-xs"
+            >
+              [{{ attr }}]
+            </code>
+          </div>
+        </div>
+
+        <div
+          v-if="props.entry.cssTokens.length"
+          class="border-border-200 bg-surface-50 space-y-2 rounded-lg border p-4"
+        >
+          <h3 class="text-body-sm text-fg-900 font-semibold">
+            CSS tokens ({{ props.entry.cssTokens.length }})
+          </h3>
+          <div class="flex flex-wrap gap-1.5">
+            <code
+              v-for="token in props.entry.cssTokens"
+              :key="token"
+              class="border-border-200 bg-surface text-fg-700 rounded-xs border px-2 py-0.5 font-mono text-xs"
+            >
+              {{ token }}
+            </code>
+          </div>
+        </div>
+      </div>
+
+      <div
+        v-if="docsMeta?.keyboard?.length"
+        class="space-y-2.5"
+      >
+        <h3 class="text-body-sm text-fg-900 font-semibold">
+          Keyboard interactions ({{ docsMeta.keyboard.length }})
+        </h3>
+        <tact-table>
+          <tact-table-header>
+            <tact-table-row>
+              <tact-table-head>Key</tact-table-head>
+              <tact-table-head>Behavior</tact-table-head>
+            </tact-table-row>
+          </tact-table-header>
+          <tact-table-body>
+            <tact-table-row
+              v-for="shortcut in docsMeta.keyboard"
+              :key="shortcut.key"
+            >
+              <tact-table-cell class="font-mono text-xs font-semibold">
+                <code
+                  class="border-border-200 bg-surface-100 text-fg-900 rounded-xs border px-1.5 py-0.5"
+                >
+                  {{ shortcut.key }}
+                </code>
+              </tact-table-cell>
+              <tact-table-cell class="text-fg-700 text-xs">
+                {{ shortcut.description }}
+              </tact-table-cell>
+            </tact-table-row>
+          </tact-table-body>
+        </tact-table>
       </div>
 
       <div
