@@ -23,6 +23,7 @@ import {
 } from "../lib/animateHeight"
 import { formatMessage } from "../lib/formatMessage"
 import { useDragTilt } from "../lib/useDragTilt"
+import { useTouchHold } from "../lib/useTouchHold"
 import KanbanCardDialog from "./KanbanCardDialog.vue"
 import KanbanCardItem from "./KanbanCardItem.vue"
 import KanbanToolbar, { type KanbanSwimlaneMode } from "./KanbanToolbar.vue"
@@ -30,10 +31,13 @@ import type { KanbanCard, KanbanColumn, KanbanMovePayload } from "./types"
 
 interface ActiveDrag {
   card: KanbanCard
+  pointerId: number
+  isTouch: boolean
   originColumnId: string
   originIndex: number
   currentColumnId: string
-  currentIndex: number
+  /** The visible card below the dragged one */
+  nextId: string | null
   startX: number
   startY: number
   offsetX: number
@@ -57,7 +61,7 @@ interface DroppingCard {
 const DRAG_THRESHOLD = 5
 const PRIORITIES: readonly NonNullable<KanbanCard["priority"]>[] = ["low", "medium", "high"]
 
-const { messages } = useUiKitConfig()
+const { messages, portalTarget } = useUiKitConfig()
 const kb = computed(() => messages.value.kanban)
 const props = withDefaults(
   defineProps<{
@@ -74,9 +78,9 @@ const props = withDefaults(
     showAddButton: true,
     showToolbar: true,
     allowAddColumn: true,
-    addLabel: "Add card",
+    addLabel: undefined,
     dragEffect: "smooth",
-    ariaLabel: "Kanban board"
+    ariaLabel: undefined
   }
 )
 
@@ -108,6 +112,13 @@ const swimlanes = ref<KanbanSwimlaneMode>("none")
 const editingCard = ref<{ card: KanbanCard; columnId: string } | null>(null)
 const editOpen = ref(false)
 const { tilt, start: startTilt, move: moveTilt, stop: stopTilt } = useDragTilt()
+const { hold, release, hasMovedAway } = useTouchHold(boardRef, () => Boolean(drag.value?.active))
+const addCardLabel = computed(() => props.addLabel ?? kb.value?.addCard ?? "Add card")
+const priorityLabels = computed(() => ({
+  low: kb.value?.low ?? "Low",
+  medium: kb.value?.medium ?? "Medium",
+  high: kb.value?.high ?? "High"
+}))
 let suppressNextClick = false
 let dropAnim: Animation | null = null
 let dropTimer: ReturnType<typeof setTimeout> | null = null
@@ -148,15 +159,15 @@ const swimlaneGroups = computed(() => {
   if (swimlanes.value === "none") return [{ key: "all", label: "" }]
   if (swimlanes.value === "priority") {
     return [
-      { key: "high", label: "High priority" },
-      { key: "medium", label: "Medium priority" },
-      { key: "low", label: "Low priority" }
+      { key: "high", label: kb.value?.highPriority ?? "High priority" },
+      { key: "medium", label: kb.value?.mediumPriority ?? "Medium priority" },
+      { key: "low", label: kb.value?.lowPriority ?? "Low priority" }
     ]
   }
   const names = allAssignees.value
   return [
     ...names.map((name) => ({ key: name, label: name })),
-    { key: "__unassigned", label: "Unassigned" }
+    { key: "__unassigned", label: kb.value?.unassigned ?? "Unassigned" }
   ]
 })
 
@@ -222,6 +233,22 @@ const moveCardTo = (cardId: string, toColumnId: string, toIndex: number) => {
   }
 }
 
+// Filters hide cards but leave them in the column, so positions are counted in the whole column
+const positionOf = (cardId: string) => {
+  for (const { id, cards } of columns.value) {
+    const index = cards.findIndex((card) => card.id === cardId)
+    if (index !== -1) return { columnId: id, index }
+  }
+  return null
+}
+
+const indexBefore = (columnId: string, nextId: string | null, cardId: string) => {
+  const cards = columns.value.find(({ id }) => id === columnId)?.cards ?? []
+  const others = cards.filter(({ id }) => id !== cardId)
+  const index = others.findIndex(({ id }) => id === nextId)
+  return index === -1 ? others.length : index
+}
+
 const findDropTarget = (clientX: number, clientY: number, cardId: string) => {
   const root = boardRef.value
   if (!root) return null
@@ -242,16 +269,12 @@ const findDropTarget = (clientX: number, clientY: number, cardId: string) => {
     targetColEl.querySelectorAll<HTMLElement>("[data-kanban-card]")
   ).filter((el) => el.dataset.kanbanCard !== cardId)
 
-  let index = cardEls.length
-  for (let i = 0; i < cardEls.length; i++) {
-    const rect = cardEls[i]!.getBoundingClientRect()
-    if (clientY < rect.top + rect.height / 2) {
-      index = i
-      break
-    }
-  }
+  const next = cardEls.find((el) => {
+    const rect = el.getBoundingClientRect()
+    return clientY < rect.top + rect.height / 2
+  })
 
-  return { columnId, index }
+  return { columnId, nextId: next?.dataset.kanbanCard ?? null }
 }
 
 const cleanupListeners = () => {
@@ -264,20 +287,29 @@ const cleanupListeners = () => {
   document.body.style.cursor = ""
 }
 
+const activateDrag = (clientX: number) => {
+  if (!drag.value) return
+  drag.value.active = true
+  suppressNextClick = true
+  if (props.dragEffect === "smooth") startTilt(clientX)
+  document.body.style.userSelect = "none"
+  document.body.style.cursor = "grabbing"
+}
+
 const handleWindowPointerMove = (event: PointerEvent) => {
   const state = drag.value
-  if (!state) return
+  if (!state || event.pointerId !== state.pointerId) return
 
   const dx = event.clientX - state.startX
   const dy = event.clientY - state.startY
 
   if (!state.active) {
+    if (state.isTouch) {
+      if (hasMovedAway(event)) finishDrag(true)
+      return
+    }
     if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return
-    state.active = true
-    suppressNextClick = true
-    if (props.dragEffect === "smooth") startTilt(event.clientX)
-    document.body.style.userSelect = "none"
-    document.body.style.cursor = "grabbing"
+    activateDrag(event.clientX)
   }
 
   if (props.dragEffect === "smooth") moveTilt(event.clientX)
@@ -286,10 +318,10 @@ const handleWindowPointerMove = (event: PointerEvent) => {
 
   const hit = findDropTarget(event.clientX, event.clientY, state.card.id)
   if (!hit) return
-  if (hit.columnId !== state.currentColumnId || hit.index !== state.currentIndex) {
-    moveCardTo(state.card.id, hit.columnId, hit.index)
+  if (hit.columnId !== state.currentColumnId || hit.nextId !== state.nextId) {
+    moveCardTo(state.card.id, hit.columnId, indexBefore(hit.columnId, hit.nextId, state.card.id))
     state.currentColumnId = hit.columnId
-    state.currentIndex = hit.index
+    state.nextId = hit.nextId
   }
 }
 
@@ -315,6 +347,7 @@ const prefersReducedMotion = () =>
 const finishDrag = (cancelled: boolean) => {
   const state = drag.value
   const releaseTilt = tilt.value
+  release()
   stopTilt()
   cleanupListeners()
 
@@ -323,17 +356,17 @@ const finishDrag = (cancelled: boolean) => {
     return
   }
 
-  if (cancelled) {
+  const position = positionOf(state.card.id)
+  const hasMoved =
+    position?.columnId !== state.originColumnId || position.index !== state.originIndex
+  if (hasMoved && cancelled) {
     moveCardTo(state.card.id, state.originColumnId, state.originIndex)
-  } else if (
-    state.currentColumnId !== state.originColumnId ||
-    state.currentIndex !== state.originIndex
-  ) {
+  } else if (hasMoved && position) {
     emit("move", {
       card: state.card,
       fromColumnId: state.originColumnId,
-      toColumnId: state.currentColumnId,
-      toIndex: state.currentIndex
+      toColumnId: position.columnId,
+      toIndex: position.index
     })
   }
 
@@ -407,38 +440,45 @@ const finishDrag = (cancelled: boolean) => {
     drag.value = null
   }
 
-  setTimeout(() => {
-    suppressNextClick = false
-  }, 0)
+  // After a touch the click comes with a delay
+  setTimeout(
+    () => {
+      suppressNextClick = false
+    },
+    state.isTouch ? 400 : 0
+  )
 }
 
-const handleWindowPointerUp = () => finishDrag(false)
-const handleWindowPointerCancel = () => finishDrag(true)
+const handleWindowPointerUp = (event: PointerEvent) => {
+  if (event.pointerId === drag.value?.pointerId) finishDrag(false)
+}
+const handleWindowPointerCancel = (event: PointerEvent) => {
+  if (event.pointerId === drag.value?.pointerId) finishDrag(true)
+}
 const handleWindowKeydown = (event: KeyboardEvent) => {
   if (event.key === "Escape") finishDrag(true)
 }
 
-const handleCardPointerDown = (
-  event: PointerEvent,
-  card: KanbanCard,
-  columnId: string,
-  index: number
-) => {
-  if (props.disabled || event.button !== 0) return
+const handleCardPointerDown = (event: PointerEvent, card: KanbanCard) => {
+  if (props.disabled || event.button !== 0 || drag.value?.active) return
   const target = event.target instanceof Element ? event.target : null
   if (target?.closest("[data-kanban-no-drag]")) return
 
   cancelDropAnimation()
   const cardEl = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
-  if (!cardEl) return
+  const position = positionOf(card.id)
+  if (!cardEl || !position) return
   const rect = cardEl.getBoundingClientRect()
+  const nextEl = cardEl.nextElementSibling as HTMLElement | null
 
   drag.value = {
     card,
-    originColumnId: columnId,
-    originIndex: index,
-    currentColumnId: columnId,
-    currentIndex: index,
+    pointerId: event.pointerId,
+    isTouch: event.pointerType === "touch",
+    originColumnId: position.columnId,
+    originIndex: position.index,
+    currentColumnId: position.columnId,
+    nextId: nextEl?.dataset.kanbanCard ?? null,
     startX: event.clientX,
     startY: event.clientY,
     offsetX: event.clientX - rect.left,
@@ -453,21 +493,23 @@ const handleCardPointerDown = (
   window.addEventListener("pointerup", handleWindowPointerUp)
   window.addEventListener("pointercancel", handleWindowPointerCancel)
   window.addEventListener("keydown", handleWindowKeydown)
+  if (drag.value.isTouch) hold(event, () => activateDrag(event.clientX))
 }
 
 const handleKeyboardMove = (
   columnIndex: number,
+  laneKey: string,
   card: KanbanCard,
   direction: "left" | "right" | "up" | "down"
 ) => {
   const sourceCol = columns.value[columnIndex]
   if (!sourceCol) return
-  const cardIndex = sourceCol.cards.findIndex((c) => c.id === card.id)
-  if (cardIndex < 0) return
 
   if (direction === "up" || direction === "down") {
-    const targetIndex = direction === "up" ? cardIndex - 1 : cardIndex + 1
-    if (targetIndex < 0 || targetIndex >= sourceCol.cards.length) return
+    const visible = visibleCards(sourceCol, laneKey)
+    const neighbour = visible[visible.indexOf(card) + (direction === "up" ? -1 : 1)]
+    if (!neighbour) return
+    const targetIndex = sourceCol.cards.indexOf(neighbour)
     moveCardTo(card.id, sourceCol.id, targetIndex)
     emit("move", {
       card,
@@ -538,11 +580,16 @@ const commitRenameColumn = (columnId: string) => {
 }
 
 const columnMenuItems = (colIndex: number) => [
-  { value: "rename", label: "Rename column", icon: Pencil },
-  { value: "move-left", label: "Move left", icon: ChevronLeft, disabled: colIndex === 0 },
+  { value: "rename", label: kb.value?.renameColumn ?? "Rename column", icon: Pencil },
+  {
+    value: "move-left",
+    label: kb.value?.moveColumnLeft ?? "Move left",
+    icon: ChevronLeft,
+    disabled: colIndex === 0
+  },
   {
     value: "move-right",
-    label: "Move right",
+    label: kb.value?.moveColumnRight ?? "Move right",
     icon: ChevronRight,
     disabled: colIndex === columns.value.length - 1
   }
@@ -679,7 +726,7 @@ onBeforeUnmount(() => {
         ref="boardRef"
         role="region"
         class="w-full space-y-3 pb-1"
-        :aria-label="props.ariaLabel"
+        :aria-label="props.ariaLabel ?? kb?.label ?? 'Kanban board'"
       >
         <div
           v-for="lane in swimlaneGroups"
@@ -841,11 +888,9 @@ onBeforeUnmount(() => {
                   <li
                     v-for="(card, cardIndex) in visibleCards(column, lane.key)"
                     :key="card.id"
-                    class="touch-none"
+                    class="[-webkit-touch-callout:none]"
                     :data-kanban-card="card.id"
-                    @pointerdown="
-                      (event) => handleCardPointerDown(event, card, column.id, cardIndex)
-                    "
+                    @pointerdown="(event) => handleCardPointerDown(event, card)"
                   >
                     <kanban-card-item
                       :card="card"
@@ -862,7 +907,7 @@ onBeforeUnmount(() => {
                       :can-move-up="cardIndex > 0"
                       :can-move-down="cardIndex < visibleCards(column, lane.key).length - 1"
                       @click="() => handleCardClick(card, column)"
-                      @move="(direction) => handleKeyboardMove(colIndex, card, direction)"
+                      @move="(direction) => handleKeyboardMove(colIndex, lane.key, card, direction)"
                     />
                   </li>
                 </ul>
@@ -891,7 +936,7 @@ onBeforeUnmount(() => {
                       "
                       @click="() => handleSelectPriority(level)"
                     >
-                      {{ level }}
+                      {{ priorityLabels[level] }}
                     </button>
                   </div>
                   <div class="flex items-center justify-end gap-1">
@@ -902,14 +947,14 @@ onBeforeUnmount(() => {
                       variant="ghost"
                       @click="closeComposer"
                     >
-                      Cancel
+                      {{ messages.common.cancel }}
                     </tact-button>
                     <tact-button
                       type="submit"
                       size="xs"
                       :disabled="!draftTitle.trim()"
                     >
-                      Add
+                      {{ kb?.add ?? "Add" }}
                     </tact-button>
                   </div>
                 </form>
@@ -926,13 +971,13 @@ onBeforeUnmount(() => {
                     :prepend-icon="Plus"
                     :aria-label="
                       formatMessage(kb?.addToColumn ?? '{action} to {column}', {
-                        action: props.addLabel,
+                        action: addCardLabel,
                         column: column.title
                       })
                     "
                     @click="() => openComposer(column.id)"
                   >
-                    {{ props.addLabel }}
+                    {{ addCardLabel }}
                   </tact-button>
                 </div>
               </template>
@@ -941,10 +986,10 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <teleport to="body">
+      <teleport :to="portalTarget ?? 'body'">
         <div
           v-if="drag?.active"
-          class="pointer-events-none fixed top-0 left-0 z-50"
+          class="pointer-events-none fixed top-0 left-0 z-(--ui-z-popover)"
           :style="{
             width: `${drag.width}px`,
             transform:
@@ -963,7 +1008,7 @@ onBeforeUnmount(() => {
         <div
           v-else-if="dropping"
           ref="droppingOverlayRef"
-          class="pointer-events-none fixed top-0 left-0 z-50 will-change-transform"
+          class="pointer-events-none fixed top-0 left-0 z-(--ui-z-popover) will-change-transform"
           :style="{
             width: `${dropping.width}px`,
             transform: `translate3d(${dropping.fromX}px, ${dropping.fromY}px, 0) rotate(${dropping.fromTilt.toFixed(2)}deg) scale(1.03)`

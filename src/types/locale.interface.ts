@@ -254,6 +254,33 @@ export interface UiKitMessages {
     moveNextColumn: string
     moveUp: string
     moveDown: string
+    label?: string
+    add?: string
+    delete?: string
+    addCard?: string
+    column?: string
+    renameColumn?: string
+    moveColumnLeft?: string
+    moveColumnRight?: string
+    title?: string
+    titleRequired?: string
+    description?: string
+    priority?: string
+    low?: string
+    medium?: string
+    high?: string
+    lowPriority?: string
+    mediumPriority?: string
+    highPriority?: string
+    assignee?: string
+    assigneePlaceholder?: string
+    unassigned?: string
+    tags?: string
+    tagFilter?: string
+    assigneeFilter?: string
+    swimlanes?: string
+    byPriority?: string
+    byAssignee?: string
   }
   maps?: {
     searchPlaceholder: string

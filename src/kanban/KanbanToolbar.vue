@@ -32,8 +32,8 @@ const { messages } = useUiKitConfig()
 const kb = computed(() => messages.value.kanban)
 const swimlaneOptions = computed(() => [
   { value: "none", label: kb.value?.noSwimlanes ?? "No swimlanes" },
-  { value: "priority", label: "By priority" },
-  { value: "assignee", label: "By assignee" }
+  { value: "priority", label: kb.value?.byPriority ?? "By priority" },
+  { value: "assignee", label: kb.value?.byAssignee ?? "By assignee" }
 ])
 
 const tagOptions = computed(() => [
@@ -87,7 +87,7 @@ const handleCancelColumn = () => {
       v-if="props.tags.length"
       v-model="selectedTag"
       size="sm"
-      label="Tag filter"
+      :label="kb?.tagFilter ?? 'Tag filter'"
       hide-label
       :options="tagOptions"
     />
@@ -96,7 +96,7 @@ const handleCancelColumn = () => {
       v-if="props.assignees.length"
       v-model="selectedAssignee"
       size="sm"
-      label="Assignee filter"
+      :label="kb?.assigneeFilter ?? 'Assignee filter'"
       hide-label
       :options="assigneeOptions"
     />
@@ -116,7 +116,7 @@ const handleCancelColumn = () => {
       <tact-select
         v-model="swimlanes"
         size="sm"
-        label="Swimlanes"
+        :label="kb?.swimlanes ?? 'Swimlanes'"
         hide-label
         :prepend-icon="Layers"
         :options="swimlaneOptions"
@@ -140,7 +140,7 @@ const handleCancelColumn = () => {
             size="xs"
             :disabled="!newColumnTitle.trim()"
           >
-            Add
+            {{ kb?.add ?? "Add" }}
           </tact-button>
           <tact-button
             type="button"
@@ -160,7 +160,7 @@ const handleCancelColumn = () => {
           :prepend-icon="Plus"
           @click="handleOpenAddColumn"
         >
-          Column
+          {{ kb?.column ?? "Column" }}
         </tact-button>
       </template>
     </div>
