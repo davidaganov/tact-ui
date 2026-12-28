@@ -10,11 +10,27 @@ import {
 } from "reka-ui"
 import { unrefElement, useEventListener } from "@vueuse/core"
 import { ChevronDown } from "@lucide/vue"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import type { ButtonRouteLocation } from "../../types"
+
+interface NavigationLink {
+  label: string
+  href?: string
+  /** Opens without loading the page again, with the `linkComponent` of `TactProvider` */
+  to?: ButtonRouteLocation
+}
 
 const props = defineProps<{
   label: string
-  groups: readonly { label: string; links: { label: string; href: string }[] }[]
+  groups: readonly { label: string; links: NavigationLink[] }[]
 }>()
+
+const { linkComponent } = useUiKitConfig()
+const linkTag = ({ to }: NavigationLink) => (to ? linkComponent.value : "a")
+const linkTarget = (link: NavigationLink) => {
+  if (link.to && linkTag(link) !== "a") return { to: link.to }
+  return { href: link.href ?? (typeof link.to === "string" ? link.to : undefined) }
+}
 
 const MARGIN = 16
 const root = useTemplateRef<ComponentPublicInstance>("root")
@@ -64,11 +80,16 @@ useEventListener("resize", keepPanelInside)
         >
           <navigation-menu-link
             v-for="link in group.links"
-            :key="link.href"
-            :href="link.href"
-            class="flex min-h-(--ui-control-h-sm) items-center whitespace-nowrap rounded-[max(0px,calc(var(--ui-dropdown-radius)-6px))] px-2.5 text-sm font-medium text-fg-700 transition-colors hover:bg-surface-100 hover:text-fg focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none"
+            :key="link.label"
+            as-child
           >
-            {{ link.label }}
+            <component
+              :is="linkTag(link)"
+              v-bind="linkTarget(link)"
+              class="flex min-h-(--ui-control-h-sm) items-center whitespace-nowrap rounded-[max(0px,calc(var(--ui-dropdown-radius)-6px))] px-2.5 text-sm font-medium text-fg-700 transition-colors hover:bg-surface-100 hover:text-fg focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none"
+            >
+              {{ link.label }}
+            </component>
           </navigation-menu-link>
         </navigation-menu-content>
       </navigation-menu-item>

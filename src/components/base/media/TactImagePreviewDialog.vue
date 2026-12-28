@@ -53,7 +53,7 @@ const handleClose = () => {
         :src="props.src"
       />
 
-      <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+      <div class="absolute top-2.5 end-2.5 flex items-center gap-1.5">
         <tact-button
           v-if="props.src"
           type="button"

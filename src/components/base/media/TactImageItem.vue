@@ -159,7 +159,7 @@ const handlePreview = () => {
   emit("preview", resolvedUrl.value, label.value)
 }
 
-const isSelectable = computed(() => props.selectable && !props.readonly)
+const isSelectable = computed(() => props.selectable && !props.readonly && !props.disabled)
 
 const handleCardClick = () => {
   if (isSelectable.value) emit("select")
@@ -235,7 +235,7 @@ const handleConfirmRemove = () => {
       v-if="
         !isUploading && !pendingRemoval && (resolvedUrl || (!props.readonly && !props.disabled))
       "
-      class="bg-surface/90 absolute top-1 right-1 z-10 flex items-center gap-0.5 rounded-xs p-0.5 shadow-(--ui-elevation-control) transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100"
+      class="bg-surface/90 absolute top-1 end-1 z-10 flex items-center gap-0.5 rounded-xs p-0.5 shadow-(--ui-elevation-control) transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100"
     >
       <tact-button
         v-if="resolvedUrl"

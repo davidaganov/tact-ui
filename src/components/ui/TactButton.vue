@@ -141,6 +141,7 @@ const rootAttrs = computed(() => {
   const { class: _class, ...rest } = attrs
 
   const elementAttrs: Record<string, unknown> = {
+    "aria-busy": props.loading || undefined,
     ...rest,
     ...(props.pressed !== undefined && { "aria-pressed": props.pressed }),
     class: buttonClasses.value,

@@ -25,7 +25,7 @@ const { messages } = useUiKitConfig()
     >
       <tact-icon
         v-if="index > 0"
-        class="text-fg-300 shrink-0"
+        class="text-fg-300 shrink-0 rtl:rotate-180"
         :icon="ChevronRight"
         :size="14"
       />
@@ -34,10 +34,10 @@ const { messages } = useUiKitConfig()
         v-if="item.to"
         variant="ghost"
         size="xs"
-        class="text-fg-500 hover:text-primary-500 max-w-48 truncate px-1.5"
+        class="text-fg-500 hover:text-primary-500 max-w-48 px-1.5"
         :to="item.to"
       >
-        {{ item.label }}
+        <span class="truncate">{{ item.label }}</span>
       </tact-button>
 
       <span

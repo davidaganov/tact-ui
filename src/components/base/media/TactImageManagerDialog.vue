@@ -117,7 +117,7 @@ const handleDrop = (event: DragEvent) => {
       :icon-size="16"
       @click="handleOpen"
     >
-      <span class="flex-1 text-left">
+      <span class="flex-1 text-start">
         {{ resolvedButtonLabel }}
       </span>
       <span

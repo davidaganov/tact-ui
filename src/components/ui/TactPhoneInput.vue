@@ -250,6 +250,7 @@ onBeforeUnmount(() => {
 
       <popover-portal>
         <popover-content
+          data-ui-panel="dropdown"
           side="bottom"
           align="start"
           avoid-collisions
@@ -300,7 +301,7 @@ onBeforeUnmount(() => {
               <button
                 v-for="opt in filteredOptions"
                 type="button"
-                class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xs px-2.5 py-2 text-left text-sm transition-colors hover:bg-primary-50"
+                class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xs px-2.5 py-2 text-start text-sm transition-colors hover:bg-primary-50"
                 :class="
                   opt.value === resolvedCode?.value
                     ? 'bg-primary-50 font-semibold text-fg'
