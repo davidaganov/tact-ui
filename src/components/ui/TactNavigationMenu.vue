@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { type ComponentPublicInstance, useTemplateRef } from "vue"
 import {
   NavigationMenuContent,
   NavigationMenuItem,
@@ -7,17 +8,39 @@ import {
   NavigationMenuRoot,
   NavigationMenuTrigger
 } from "reka-ui"
+import { unrefElement, useEventListener } from "@vueuse/core"
 import { ChevronDown } from "@lucide/vue"
 
 const props = defineProps<{
   label: string
   groups: readonly { label: string; links: { label: string; href: string }[] }[]
 }>()
+
+const MARGIN = 16
+const root = useTemplateRef<ComponentPublicInstance>("root")
+
+// A panel starts under its button, so near the edge of the window it has to move back
+const keepPanelInside = () => {
+  const panel = unrefElement(root)?.querySelector<HTMLElement>(
+    '[data-navigation-panel][data-state="open"]'
+  )
+  if (!panel?.parentElement) return
+  const { clientWidth } = document.documentElement
+  const { left, right } = panel.parentElement.getBoundingClientRect()
+  const start = getComputedStyle(panel).direction === "rtl" ? clientWidth - right : left
+  const beyond = start + panel.offsetWidth + MARGIN - clientWidth
+  panel.style.marginInlineStart = `${Math.min(0, -beyond)}px`
+}
+// Reka UI adds the panel only a few ticks after the event
+const handleChange = () => requestAnimationFrame(keepPanelInside)
+useEventListener("resize", keepPanelInside)
 </script>
 <template>
   <navigation-menu-root
+    ref="root"
     :aria-label="props.label"
     class="relative min-w-0"
+    @update:model-value="handleChange"
   >
     <navigation-menu-list class="flex flex-wrap items-center gap-1">
       <navigation-menu-item
@@ -36,6 +59,7 @@ const props = defineProps<{
           />
         </navigation-menu-trigger>
         <navigation-menu-content
+          data-navigation-panel
           class="border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 absolute start-0 top-full z-(--ui-z-popover) mt-1.5 min-w-52 max-w-[calc(100vw-2rem)] space-y-0.5 rounded-(--ui-dropdown-radius) border p-1.5 duration-150"
         >
           <navigation-menu-link
