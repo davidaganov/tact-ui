@@ -177,9 +177,9 @@ const handleModeChange = (next: string) => {
           class="flex items-stretch px-2"
           :class="
             line.type === 'add'
-              ? 'bg-success-50/70 text-fg'
+              ? 'bg-success-light text-fg'
               : line.type === 'remove'
-                ? 'bg-danger-50/70 text-fg'
+                ? 'bg-danger-light text-fg'
                 : 'text-fg-700'
           "
         >
@@ -219,7 +219,7 @@ const handleModeChange = (next: string) => {
             class="border-border-100 flex min-w-0 items-stretch border-e px-2"
             :class="
               row.left?.type === 'remove'
-                ? 'bg-danger-50/70 text-fg'
+                ? 'bg-danger-light text-fg'
                 : row.left
                   ? 'text-fg-700'
                   : 'bg-surface-50/60'
@@ -237,14 +237,16 @@ const handleModeChange = (next: string) => {
             >
               {{ row.left?.type === "remove" ? "-" : " " }}
             </span>
-            <span class="truncate whitespace-pre">{{ row.left?.text ?? "" }}</span>
+            <span class="min-w-0 wrap-anywhere whitespace-pre-wrap">
+              {{ row.left?.text ?? "" }}
+            </span>
           </div>
 
           <div
             class="flex min-w-0 items-stretch px-2"
             :class="
               row.right?.type === 'add'
-                ? 'bg-success-50/70 text-fg'
+                ? 'bg-success-light text-fg'
                 : row.right
                   ? 'text-fg-700'
                   : 'bg-surface-50/60'
@@ -262,7 +264,9 @@ const handleModeChange = (next: string) => {
             >
               {{ row.right?.type === "add" ? "+" : " " }}
             </span>
-            <span class="truncate whitespace-pre">{{ row.right?.text ?? "" }}</span>
+            <span class="min-w-0 wrap-anywhere whitespace-pre-wrap">
+              {{ row.right?.text ?? "" }}
+            </span>
           </div>
         </template>
       </div>

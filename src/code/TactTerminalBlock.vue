@@ -50,13 +50,18 @@ const resolvedCommands = computed<Record<PackageManager, string>>(() => {
 const { messages } = useUiKitConfig()
 const codeText = computed(() => messages.value.code)
 
-const availableManagers = computed(() =>
-  props.commands ? MANAGERS.filter((m) => Boolean(props.commands?.[m])) : MANAGERS
+const availableManagers = computed(() => {
+  const own = MANAGERS.filter((manager) => props.commands?.[manager])
+  return own.length ? own : MANAGERS
+})
+// The commands of an app do not have to include the chosen manager
+const shownManager = computed(() =>
+  availableManagers.value.includes(activeManager.value)
+    ? activeManager.value
+    : availableManagers.value[0]!
 )
 
-const currentCommand = computed(
-  () => resolvedCommands.value[activeManager.value] ?? resolvedCommands.value.pnpm
-)
+const currentCommand = computed(() => resolvedCommands.value[shownManager.value])
 
 const handleSelect = (manager: PackageManager) => {
   activeManager.value = manager
@@ -104,10 +109,10 @@ const handleCopy = async () => {
             :key="manager"
             type="button"
             role="tab"
-            :aria-selected="activeManager === manager"
+            :aria-selected="shownManager === manager"
             class="cursor-pointer rounded-(--ui-radius-sm) px-2 py-0.5 font-mono text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
             :class="
-              activeManager === manager
+              shownManager === manager
                 ? 'bg-surface text-fg-900 shadow-1'
                 : 'text-fg-500 hover:text-fg'
             "

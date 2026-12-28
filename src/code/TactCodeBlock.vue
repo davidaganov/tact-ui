@@ -170,7 +170,7 @@ watch([activeCode, activeLang, highlightSet], () => {
     </div>
 
     <div
-      class="relative overflow-hidden transition-[max-height] duration-(--ui-dur-normal) ease-(--ui-ease)"
+      class="relative overflow-hidden transition-[max-height] duration-(--ui-dur) ease-(--ui-ease)"
       :style="isCollapsed ? { maxHeight: props.collapsedHeight } : undefined"
     >
       <tact-scroll-block
@@ -262,11 +262,8 @@ watch([activeCode, activeLang, highlightSet], () => {
 </style>
 
 <style>
+/* Like the tokens: a light part of a dark page is light as well */
 .tact-shiki .shiki span {
-  color: var(--shiki-light);
-}
-.dark .tact-shiki .shiki span,
-[data-theme="dark"] .tact-shiki .shiki span {
-  color: var(--shiki-dark);
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
 }
 </style>
