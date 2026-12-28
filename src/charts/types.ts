@@ -5,6 +5,11 @@ export type ChartRenderer = "svg" | "canvas"
 export type ChartSkeletonType =
   "area" | "bar" | "line" | "donut" | "gauge" | "radar" | "funnel" | "heatmap" | "sparkline"
 
+export interface ChartExport {
+  format: "png" | "svg"
+  dataUrl: string
+}
+
 export interface ChartSeries {
   key: string
   label: string

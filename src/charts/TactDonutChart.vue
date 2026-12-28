@@ -3,7 +3,7 @@ import type { EChartsCoreOption } from "echarts/core"
 import { computed, ref } from "vue"
 import { useUiKitConfig } from "../composables/useUiKitConfig"
 import TactChartCanvas from "./TactChartCanvas.vue"
-import type { ChartRenderer, DonutDatum } from "./types"
+import type { ChartExport, ChartRenderer, DonutDatum } from "./types"
 import { resolveSeriesColor, useChartTheme } from "./useChartTheme"
 
 const props = withDefaults(
@@ -29,6 +29,8 @@ const props = withDefaults(
     ariaLabel: undefined
   }
 )
+
+const emit = defineEmits<{ export: [payload: ChartExport] }>()
 
 const { messages } = useUiKitConfig()
 
@@ -104,6 +106,7 @@ const option = computed<EChartsCoreOption>(() => {
       :exportable="props.exportable"
       export-filename="donut-chart"
       :aria-label="props.ariaLabel ?? messages.charts?.donut ?? 'Donut chart'"
+      @export="(payload: ChartExport) => emit('export', payload)"
     />
   </div>
 </template>

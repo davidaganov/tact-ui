@@ -3,12 +3,13 @@ import type { EChartsCoreOption } from "echarts/core"
 import { computed, ref } from "vue"
 import { useUiKitConfig } from "../composables/useUiKitConfig"
 import TactChartCanvas from "./TactChartCanvas.vue"
-import type { ChartColorRole, ChartRenderer, HeatmapEntry } from "./types"
+import type { ChartColorRole, ChartExport, ChartRenderer, HeatmapEntry } from "./types"
 import { hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
 
 const props = withDefaults(
   defineProps<{
     data: readonly HeatmapEntry[]
+    /** A year, a month or two dates. By default the year of the newest entry. */
     range?: string | readonly [string, string]
     color?: ChartColorRole | string
     height?: string
@@ -20,7 +21,7 @@ const props = withDefaults(
     ariaLabel?: string
   }>(),
   {
-    range: "2026",
+    range: undefined,
     color: "success",
     height: "180px",
     loading: false,
@@ -31,6 +32,8 @@ const props = withDefaults(
     ariaLabel: undefined
   }
 )
+
+const emit = defineEmits<{ export: [payload: ChartExport] }>()
 
 const { locale, messages } = useUiKitConfig()
 
@@ -55,6 +58,11 @@ const weekdays = computed(() =>
 
 const rootRef = ref<HTMLElement | null>(null)
 const { palette } = useChartTheme(rootRef)
+
+const newestYear = computed(() => {
+  const newest = props.data.reduce((latest, [day]) => (day > latest ? day : latest), "")
+  return newest.slice(0, 4) || String(new Date().getFullYear())
+})
 
 const maxValue = computed(() => {
   let max = 1
@@ -104,7 +112,7 @@ const option = computed<EChartsCoreOption>(() => {
       right: 12,
       bottom: 8,
       cellSize: ["auto", 14],
-      range: Array.isArray(props.range) ? [...props.range] : props.range,
+      range: Array.isArray(props.range) ? [...props.range] : (props.range ?? newestYear.value),
       splitLine: { show: false },
       itemStyle: {
         color: hexWithAlpha(p.border, 0.25),
@@ -154,6 +162,7 @@ const option = computed<EChartsCoreOption>(() => {
       :exportable="props.exportable"
       export-filename="heatmap-chart"
       :aria-label="props.ariaLabel ?? messages.charts?.heatmap ?? 'Activity heatmap'"
+      @export="(payload: ChartExport) => emit('export', payload)"
     />
   </div>
 </template>

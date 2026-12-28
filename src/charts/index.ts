@@ -10,6 +10,7 @@ export { default as TactRadarChart } from "./TactRadarChart.vue"
 export { default as TactSparkline } from "./TactSparkline.vue"
 export type {
   ChartColorRole,
+  ChartExport,
   ChartRenderer,
   ChartSeries,
   ChartThemePalette,
