@@ -1,5 +1,6 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
+import { nextTick } from "vue"
 import {
   TactAspectRatio,
   TactCarousel,
@@ -74,6 +75,34 @@ describe("P3 controls", () => {
     })
     expect(readonlyWrapper.get('[role="img"]').attributes("aria-label")).toBe("Score: 4 / 5")
     expect(readonlyWrapper.findAll("button")).toHaveLength(0)
+  })
+
+  it("shows in TactRating the value, and the star under the mouse, but not the focused one", async () => {
+    const wrapper = mount(TactRating, {
+      props: {
+        label: "Rating",
+        modelValue: 2,
+        "onUpdate:modelValue": (modelValue: number) => wrapper.setProps({ modelValue })
+      },
+      attachTo: document.body
+    })
+    const stars = wrapper.findAll<HTMLElement>('[role="radio"]')
+    const filled = () => wrapper.findAll(".text-warning").length
+    stars[4]!.element.focus()
+    await nextTick()
+    expect(filled()).toBe(2)
+    await stars[4]!.trigger("pointerenter", { pointerType: "touch" })
+    expect(filled()).toBe(2)
+    await stars[4]!.trigger("pointerenter", { pointerType: "mouse" })
+    expect(filled()).toBe(5)
+    await wrapper.trigger("pointerleave")
+    expect(filled()).toBe(2)
+
+    await stars[1]!.trigger("pointerenter", { pointerType: "mouse" })
+    await stars[1]!.trigger("click")
+    expect(wrapper.props("modelValue")).toBe(0)
+    expect(filled()).toBe(0)
+    wrapper.unmount()
   })
 
   it("reports reversed years in TactYearRangePicker when orderError is set", () => {
