@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, provide, useId } from "vue"
-import { fieldKey, useFormControl } from "../../composables/useFormControl"
+import { computed, useId } from "vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import TactYearPicker from "./TactYearPicker.vue"
 
@@ -29,8 +29,6 @@ const model = defineModel<{ start: string; end: string }>({
 })
 
 const { messages } = useUiKitConfig()
-const { controlId, fieldAttrs } = useFormControl(model, () => undefined)
-provide(fieldKey, null)
 
 const errorId = useId()
 const resolvedStartLabel = computed(() => props.startLabel ?? messages.value.common.min)
@@ -41,6 +39,11 @@ const reversed = computed(() =>
     model.value.start && model.value.end && Number(model.value.start) > Number(model.value.end)
   )
 )
+
+const { controlId, fieldAttrs } = useFormControl(model, {
+  isInvalid: () => reversed.value && Boolean(props.orderError),
+  isNamed: () => true
+})
 
 const links = computed(
   () =>

@@ -97,6 +97,12 @@ const handleCancel = () => {
   emit("cancel")
 }
 
+// Escape, the cross and a click outside answer the question too
+const handleOpenUpdate = (value: boolean) => {
+  if (value) open.value = true
+  else handleCancel()
+}
+
 watch(
   open,
   (isOpen) => {
@@ -112,9 +118,10 @@ watch(
 
 <template>
   <tact-modal
-    v-model="open"
+    :model-value="open"
     :title="props.title"
     :max-width="props.maxWidth"
+    @update:model-value="handleOpenUpdate"
     @open-auto-focus="handleOpenAutoFocus"
   >
     <form

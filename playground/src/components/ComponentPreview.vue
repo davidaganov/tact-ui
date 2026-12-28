@@ -250,6 +250,8 @@ const bindings = computed(() => {
       const selected = items.find((item) => item.value === value)
       if (!selected) return
       localModel.value = {
+        // With `open`, otherwise every choice closes the menu
+        ...localModel.value,
         items: items.map((item) => ({
           ...item,
           checked:

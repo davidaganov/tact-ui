@@ -52,9 +52,10 @@ export const useDragDrop = (options: DragDropOptions) => {
     },
 
     drop: (event: DragEvent) => {
+      // The browser would open the file in place of the page, also when the zone is disabled
+      event.preventDefault()
       if (isDisabled()) return
 
-      event.preventDefault()
       dragState.value = { isDragging: false, counter: 0 }
 
       const files = filterFiles(Array.from(event.dataTransfer?.files ?? []))
@@ -63,6 +64,7 @@ export const useDragDrop = (options: DragDropOptions) => {
 
     over: (event: DragEvent) => {
       event.preventDefault()
+      if (isDisabled() && event.dataTransfer) event.dataTransfer.dropEffect = "none"
     }
   }
 

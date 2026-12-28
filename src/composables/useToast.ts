@@ -119,14 +119,20 @@ export const createToast = () => {
     if (!isClient) return ""
 
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`
+    // Also for options that are there but `undefined`
+    const {
+      timeout = defaultTimeout.value,
+      position = defaultPosition.value,
+      variant = defaultVariant.value
+    } = options
     const toast: ToastItem = {
       id,
       timestamp: Date.now(),
-      timeout: defaultTimeout.value,
-      position: defaultPosition.value,
-      variant: defaultVariant.value,
       progress: 0,
-      ...options
+      ...options,
+      timeout,
+      position,
+      variant
     }
 
     while (items.value.length >= maxStack.value) {

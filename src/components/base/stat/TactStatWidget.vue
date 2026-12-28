@@ -56,7 +56,7 @@ const handleClick = () => {
 <template>
   <component
     :is="props.static ? 'div' : 'button'"
-    class="border-border-200 bg-surface/95 shadow-1 flex min-w-36 shrink-0 items-center gap-3 rounded-(--ui-card-radius) border p-(--ui-cell-padding) text-left sm:min-w-0 sm:shrink"
+    class="border-border-200 bg-surface/95 shadow-1 flex min-w-36 shrink-0 items-center gap-3 rounded-(--ui-card-radius) border p-(--ui-cell-padding) text-start sm:min-w-0 sm:shrink"
     :type="props.static ? undefined : 'button'"
     :class="rootClass"
     :style="activeStyle"

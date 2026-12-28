@@ -7,6 +7,7 @@ import {
   useUiKitConfig
 } from "../../composables/useUiKitConfig"
 import { definedValues } from "../../lib/design"
+import { screenReaderTexts } from "../../lib/screenReaderTexts"
 import { resolveUiTheme, uiThemeTokens } from "../../lib/theme"
 import type { UiComponentDefaults, UiThemeOptions } from "../../types"
 import type { UiKitConfig } from "../../types/provider.interface"
@@ -37,6 +38,13 @@ const scoped = computed(() =>
     props.tokens
   ].some((value) => value !== undefined)
 )
+/** An outer dark color does not belong to a color that is set here */
+const outerDarkColors = (colors: Record<string, string> = {}) =>
+  Object.fromEntries(
+    Object.entries(colors).filter(
+      ([name]) => props.colors?.[name] === undefined && !(name === "primary" && props.accent)
+    )
+  )
 const theme = computed<UiThemeOptions>(() => {
   if (!scoped.value) return parent.theme.value
   const base: UiThemeOptions = props.preset ? { preset: props.preset } : parent.theme.value
@@ -50,7 +58,7 @@ const theme = computed<UiThemeOptions>(() => {
     surface: { ...base.surface, ...definedValues(props.surface) },
     background: { ...base.background, ...definedValues(props.background) },
     colors: { ...base.colors, ...props.colors },
-    darkColors: { ...base.darkColors, ...props.darkColors },
+    darkColors: { ...outerDarkColors(base.darkColors), ...props.darkColors },
 
     accent: props.accent ?? base.accent,
     neutral: props.neutral ?? base.neutral,
@@ -59,14 +67,28 @@ const theme = computed<UiThemeOptions>(() => {
     elevation: props.elevation ?? base.elevation
   })
 })
+const outerTokens = computed(() => {
+  const outer = Object.entries(parent.tokens.value)
+  // A preset starts from scratch, like the rest of the theme
+  if (props.preset || !outer.length) return {}
+  const before: Record<string, string> = uiThemeTokens(parent.theme.value)
+  const now: Record<string, string> = uiThemeTokens(theme.value)
+  // What changes here is closer than the tokens from outside
+  return Object.fromEntries(outer.filter(([key]) => now[key] === before[key]))
+})
+const ownTokens = computed(() => ({ ...outerTokens.value, ...props.tokens }))
 const tokens = computed(() =>
-  scoped.value ? { ...uiThemeTokens(theme.value), ...props.tokens } : undefined
+  scoped.value ? { ...uiThemeTokens(theme.value), ...ownTokens.value } : undefined
 )
 // The wrapper is always there, because switching it on later would remount the whole app.
 // Without a theme it takes no part in the layout.
 const wrapperStyle = computed(() => tokens.value ?? { display: "contents" })
 const portalTarget = computed(() => portal.value ?? parent.portalTarget.value)
 const resolvedLocale = computed(() => props.locale ?? parent.locale.value)
+const messages = computed(() =>
+  deepMergeMessages(props.locale?.messages ?? parent.messages.value, props.messages)
+)
+const translations = computed(() => screenReaderTexts(resolvedLocale.value.code, messages.value))
 const resolvedDir = computed(() => props.dir ?? props.locale?.dir ?? parent.dir.value)
 const resolvedNonce = computed(() => props.nonce ?? parent.nonce.value)
 const hasExplicitDir = computed(() => props.dir !== undefined || props.locale?.dir !== undefined)
@@ -100,14 +122,13 @@ const components = computed<UiComponentDefaults>(() => {
 
 provide(UI_KIT_CONFIG_KEY, {
   theme,
+  tokens: ownTokens,
   scheme,
   portalTarget,
   locale: resolvedLocale,
   dir: resolvedDir,
   nonce: resolvedNonce,
-  messages: computed(() =>
-    deepMergeMessages(props.locale?.messages ?? parent.messages.value, props.messages)
-  ),
+  messages,
   linkComponent: computed(() => props.linkComponent ?? parent.linkComponent.value),
   resolveMediaUrl: computed(() => props.resolveMediaUrl ?? parent.resolveMediaUrl.value),
   tooltipDelayDuration: delay,
@@ -126,6 +147,7 @@ onMounted(() => {
     :locale="resolvedLocale.code"
     :dir="resolvedDir"
     :nonce="resolvedNonce"
+    :translations="translations"
     :scroll-body="false"
   >
     <tooltip-provider

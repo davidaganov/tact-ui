@@ -74,10 +74,9 @@ const isMutedItem = (value: string) => {
   return props.mutedItems.some((entry) => entry.toLowerCase() === value.toLowerCase())
 }
 
-const itemDotClass = (value: string, selected: boolean) => {
-  if (isModifiedItem(value)) return selected ? "bg-sky-300" : "bg-sky-500"
-  if (isPublishedItem(value)) return selected ? "bg-emerald-300" : "bg-emerald-500"
-  return selected ? "bg-amber-300" : "bg-amber-500"
+const itemDotClass = (value: string) => {
+  if (isModifiedItem(value)) return "bg-info"
+  return isPublishedItem(value) ? "bg-success" : "bg-warning"
 }
 
 const handleUpdate = (value: string) => {
@@ -124,7 +123,7 @@ const handleDeleteItem = (value: string) => {
       <span
         v-if="props.variant === 'editor' && hasItem(option.value)"
         class="size-1.5 rounded-xs"
-        :class="itemDotClass(option.value, selected)"
+        :class="[itemDotClass(option.value), selected && 'ring-1 ring-current']"
       />
     </template>
     <template #suffix="{ option, selected }">
@@ -136,7 +135,7 @@ const handleDeleteItem = (value: string) => {
           option.value !== props.lockedItem
         "
         type="button"
-        class="inline-flex h-full min-h-(--ui-control-h-xs) cursor-pointer items-center border-l px-1.5 py-1 transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current focus-visible:outline-none disabled:cursor-not-allowed"
+        class="inline-flex h-full min-h-(--ui-control-h-xs) cursor-pointer items-center border-s px-1.5 py-1 transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current focus-visible:outline-none disabled:cursor-not-allowed"
         :aria-label="isMutedItem(option.value) ? resolvedEnableLabel : resolvedDisableLabel"
         :class="
           selected
@@ -160,7 +159,7 @@ const handleDeleteItem = (value: string) => {
           isMutedItem(option.value)
         "
         type="button"
-        class="inline-flex h-full min-h-(--ui-control-h-xs) cursor-pointer items-center border-l px-1.5 py-1 transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current focus-visible:outline-none disabled:cursor-not-allowed"
+        class="inline-flex h-full min-h-(--ui-control-h-xs) cursor-pointer items-center border-s px-1.5 py-1 transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current focus-visible:outline-none disabled:cursor-not-allowed"
         :aria-label="resolvedDeleteLabel"
         :class="
           selected
@@ -179,7 +178,7 @@ const handleDeleteItem = (value: string) => {
       <button
         v-if="props.selectionMode"
         type="button"
-        class="inline-flex h-full min-h-(--ui-control-h-xs) items-center border-l px-1.5 py-1 transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current focus-visible:outline-none disabled:cursor-not-allowed"
+        class="inline-flex h-full min-h-(--ui-control-h-xs) items-center border-s px-1.5 py-1 transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current focus-visible:outline-none disabled:cursor-not-allowed"
         :aria-label="option.label.toUpperCase()"
         :class="
           selected
@@ -190,6 +189,7 @@ const handleDeleteItem = (value: string) => {
         @click="handleActivateItem(option.value)"
       >
         <tact-icon
+          class="rtl:rotate-180"
           :icon="ChevronRight"
           :size="12"
         />

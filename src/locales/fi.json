@@ -38,6 +38,8 @@
     "breadcrumb": "Murupolku",
     "panel": "Paneeli",
     "hexColor": "Heksaväri",
+    "accentColor": "Korostusväri",
+    "customColor": "Valitse oma väri",
     "digit": "Numero {index}/{count}",
     "copy": "Kopioi",
     "edit": "Muokkaa",
@@ -48,6 +50,28 @@
     "newItem": "Uusi kohde",
     "typeMessage": "Kirjoita viesti...",
     "resize": "Muuta kokoa"
+  },
+  "screenReader": {
+    "calendarLabel": "Kalenteri",
+    "carouselRoleDescription": "karuselli",
+    "carouselSlideRoleDescription": "dia",
+    "colorAreaRoleDescription": "Värivalitsin",
+    "colorAreaThumbRoleDescription": "Värin osoitin",
+    "colorChannelRed": "Punainen",
+    "colorChannelGreen": "Vihreä",
+    "colorChannelBlue": "Sininen",
+    "colorChannelHue": "Värisävy",
+    "colorChannelSaturation": "Värikylläisyys",
+    "colorChannelLightness": "Valoisuus",
+    "colorChannelBrightness": "Kirkkaus",
+    "colorChannelAlpha": "Peittävyys",
+    "colorSwatchRoleDescription": "värinäyte",
+    "colorSwatchTransparent": "läpinäkyvä",
+    "dateFieldEmpty": "Tyhjä",
+    "numberFieldRoleDescription": "Numerokenttä",
+    "numberFieldIncrement": "Suurenna",
+    "numberFieldDecrement": "Pienennä",
+    "stepperAnnouncement": "Vaihe {step}/{total}"
   },
   "avatar": {
     "change": "Vaihda avatar",
@@ -73,15 +97,6 @@
     "preset3Days": "3 päivää",
     "preset1Week": "1 viikko",
     "preset1Month": "1 kuukausi"
-  },
-  "localePicker": {
-    "title": "Valitse kieli",
-    "hint": "Valitse kieli käytettävissä olevista kieliryhmistä.",
-    "searchPlaceholder": "Hae kieliä…",
-    "empty": "Kieliä ei löytynyt.",
-    "switchLanguage": "Vaihda kieltä",
-    "enableLocale": "Ota kieli käyttöön",
-    "disableLocale": "Poista kieli käytöstä"
   },
   "toast": {
     "success": "Onnistui",

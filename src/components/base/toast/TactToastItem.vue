@@ -84,7 +84,7 @@ const handleClose = () => {
   >
     <div
       v-if="props.toast.showProgress && props.toast.timeout && props.toast.timeout > 0"
-      class="absolute top-0 right-0 left-0 h-0.75 bg-current/20"
+      class="absolute top-0 end-0 start-0 h-0.75 bg-current/20"
       data-testid="toast-progress-bar"
     >
       <div
@@ -111,7 +111,7 @@ const handleClose = () => {
           {{ defaultTitle }}
           <tact-icon
             v-if="props.toast.timeout === -1"
-            class="ml-1 inline opacity-75"
+            class="ms-1 inline opacity-75"
             :icon="Pin"
             :size="12"
             :title="messages.toast.persistent"

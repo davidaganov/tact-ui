@@ -1017,6 +1017,7 @@ Props:
 - `side`: `"top" | "right" | "bottom" | "left"` = "bottom"
 - `align`: `"start" | "center" | "end"` = "end"
 - `width`: `string` = "w-64"
+- `disabled`: `boolean` = false
 - `modelValue`: `string[]`
 - `open`: `boolean`
 Events: `update:modelValue`, `update:open`, `toggle: [value: string]`, `create: [label: string]`
@@ -1026,7 +1027,7 @@ Slots: `trigger`
 Source: `src/components/ui/TactNavigationMenu.vue` | Group: `ui`
 Props:
 - `label` (required): `string`
-- `groups` (required): `readonly { label: string; links: { label: string; href: string }[] }[]`
+- `groups` (required): `readonly { label: string; links: NavigationLink[] }[]`
 
 ## TactNumberField
 Source: `src/components/ui/TactNumberField.vue` | Group: `ui`
@@ -1721,10 +1722,10 @@ Source: `src/components/base/TactThemeConfigurator.vue` | Group: `base`
 Props:
 - `accent`: `string` = ""
 - `presets`: `readonly string[]` = () => ["#7c3aed", "#4f62d6", "#0369a1", "#057561", "#17784c", "#c93915", "#a3583c"]
-- `accentLabel`: `string` = "Accent color"
+- `accentLabel`: `string`
 - `accentDescription`: `string`
-- `customLabel`: `string` = "Pick custom color"
-- `resetLabel`: `string` = "Reset"
+- `customLabel`: `string`
+- `resetLabel`: `string`
 - `showCustomAccent`: `boolean` = true
 - `showReset`: `boolean` = true
 Events: `"update:accent": [hex: string, event?: MouseEvent]`, `resetAccent: [event?: MouseEvent]`
@@ -1803,6 +1804,7 @@ Props:
 - `content`: `string`
 - `side`: `"top" | "bottom" | "left" | "right"` = "top"
 - `delayDuration`: `number`
+- `tap`: `boolean` = false
 - `testId`: `string`
 Slots: `default`, `content`
 

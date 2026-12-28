@@ -60,7 +60,12 @@ describe("Queue 1 utilities, provider options, and resolver", () => {
       from: "tact-ui"
     })
 
+    // Vue takes `<Transition>` for its own component
+    expect(unprefixed.resolve("MotionTransition")?.name).toBe("TactTransition")
+    expect(unprefixed.resolve("Transition")).toBeUndefined()
+
     const custom = TactUiResolver({ prefix: "Ui" })
+    expect(custom.resolve("UiTransition")?.name).toBe("TactTransition")
     expect(custom.resolve("UiRating")).toEqual({
       name: "TactRating",
       from: "tact-ui"

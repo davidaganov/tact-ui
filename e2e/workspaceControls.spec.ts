@@ -93,7 +93,7 @@ test("tree settles after rapid toggles and respects reduced motion", async ({ pa
   const folder = page.getByRole("treeitem", { name: "Assets" }).first()
   const tree = page.getByRole("tree").first()
   await expect(folder).toBeVisible()
-  const height = await tree.evaluate((el) => el.offsetHeight)
+  const height = await tree.evaluate((el) => (el as HTMLElement).offsetHeight)
   for (const key of ["ArrowRight", "ArrowLeft", "ArrowRight"]) await folder.press(key)
   await expect(tree.getByRole("treeitem", { name: "Logo.svg" })).toHaveCount(1)
   await page.emulateMedia({ reducedMotion: "reduce" })

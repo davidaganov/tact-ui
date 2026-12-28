@@ -58,6 +58,8 @@ export function figmaKit(theme: UiTheme, overrides: Record<string, string> = {})
               (value.endsWith("rem")
                 ? parseFloat(getComputedStyle(document.documentElement).fontSize)
                 : 1)
+          // Figma has no percentages, a round button is one with the largest radius
+          else if (name.endsWith("radius") && value.endsWith("%")) kit.numbers[name] = 9999
           if (name === "font-body" || name === "font-display")
             kit.fonts[name === "font-body" ? "body" : "display"] = value
               .split(",")[0]

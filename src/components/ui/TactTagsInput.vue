@@ -47,7 +47,10 @@ const focusInput = () => input.value?.$el.focus()
 const resetDraft = () => {
   if (input.value) input.value.$el.value = ""
 }
-const { controlId, fieldAttrs } = useFormControl(model, () => props.id, resetDraft)
+const { controlId, fieldAttrs } = useFormControl(model, {
+  id: () => props.id,
+  reset: resetDraft
+})
 const sizing = computed(
   () =>
     ({
@@ -74,7 +77,7 @@ const handleInvalid = (value: unknown) => emit("invalid", String(value))
     :class="
       part(
         'root',
-        'flex min-w-0 flex-wrap items-center gap-1 min-h-(--height) p-[calc(var(--inset)-1px)] rounded-[min(var(--ui-input-radius),var(--ui-radius-lg))] border border-border-200 bg-surface focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 has-aria-invalid:border-danger data-disabled:opacity-50',
+        'flex min-w-0 flex-wrap items-center gap-1 min-h-(--height) p-[calc(var(--inset)-1px)] rounded-[min(var(--ui-input-radius),var(--ui-radius-lg))] border border-border-200 bg-surface focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 has-aria-invalid:border-danger has-aria-invalid:bg-danger-light data-disabled:opacity-50',
         sizing,
         props.class
       )

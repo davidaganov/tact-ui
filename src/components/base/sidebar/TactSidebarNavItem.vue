@@ -72,7 +72,7 @@ const handleToggle = (event: Event) => {
   <div class="flex flex-col">
     <div
       v-if="hasChildren"
-      class="group duration-fast flex h-10 w-full items-center gap-2 rounded-md pr-1.5 pl-4 text-sm font-semibold transition-all"
+      class="group duration-fast flex h-10 w-full items-center gap-2 rounded-md pe-1.5 ps-4 text-sm font-semibold transition-all"
       :class="
         isActive
           ? 'bg-primary-50 text-fg hover:bg-primary-100 font-semibold'
@@ -84,6 +84,7 @@ const handleToggle = (event: Event) => {
         v-bind="parentAttrs"
         class="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 select-none"
         :data-testid="props.item.testId"
+        :aria-current="props.item.active ? 'page' : undefined"
         @click="handleSelect(props.item.key)"
       >
         <tact-icon
@@ -93,7 +94,7 @@ const handleToggle = (event: Event) => {
           :size="18"
         />
 
-        <span class="flex-1 truncate text-left">
+        <span class="flex-1 truncate text-start">
           {{ props.item.label }}
         </span>
 
@@ -146,9 +147,10 @@ const handleToggle = (event: Event) => {
       :data-testid="props.item.testId"
       :prepend-icon="props.item.icon"
       :variant="isActive ? 'soft' : 'ghost'"
+      :aria-current="props.item.active ? 'page' : undefined"
       @click="handleSelect(props.item.key)"
     >
-      <span class="flex-1 truncate text-left">
+      <span class="flex-1 truncate text-start">
         {{ props.item.label }}
       </span>
 
@@ -183,7 +185,7 @@ const handleToggle = (event: Event) => {
       :inert="!isExpanded"
     >
       <div class="sidebar-collapse__inner">
-        <div class="border-border-200 my-0.5 ml-5 flex flex-col gap-0.5 border-l pl-2">
+        <div class="border-border-200 my-0.5 ms-5 flex flex-col gap-0.5 border-s ps-2">
           <tact-button
             v-for="child in props.item.children"
             :key="child.key"
@@ -193,9 +195,10 @@ const handleToggle = (event: Event) => {
             :href="child.href"
             :data-testid="child.testId"
             :variant="child.active ? 'soft' : 'ghost'"
+            :aria-current="child.active ? 'page' : undefined"
             @click="handleSelectChild(child)"
           >
-            <span class="flex-1 truncate text-left">
+            <span class="flex-1 truncate text-start">
               {{ child.label }}
             </span>
 

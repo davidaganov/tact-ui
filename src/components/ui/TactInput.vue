@@ -76,7 +76,7 @@ const generatedId = useId()
 const inputRef = ref<HTMLInputElement | ComponentPublicInstance | null>(null)
 const inputFocused = ref(false)
 
-const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
+const { controlId, fieldAttrs } = useFormControl(model, { id: () => props.id })
 const resolvedId = computed(() => controlId.value ?? generatedId)
 const labelPosition = computed(
   () => props.labelPosition ?? components.value.Input?.labelPosition ?? "above"
@@ -84,7 +84,7 @@ const labelPosition = computed(
 const floatingLabel = computed(() => Boolean(props.label) && labelPosition.value === "floating")
 const hasValue = computed(() => String(model.value ?? "").length > 0)
 const isFloated = computed(() => floatingLabel.value && (inputFocused.value || hasValue.value))
-const { errorId, errorAttrs } = useFieldError(
+const { errorId, errorAttrs, isInvalid } = useFieldError(
   resolvedId,
   () => props.error,
   () => fieldAttrs.value["aria-describedby"]
@@ -97,7 +97,10 @@ const isWrapped = () =>
   Boolean(props.label || props.error || props.leadingIcon || props.clearable || slots.trailing) ||
   isAssigned("error")
 const hasError = computed(() => Boolean(props.error))
-const showClear = computed(() => props.clearable && !props.disabled && hasValue.value)
+const isReadonly = () => attrs.readonly !== undefined && attrs.readonly !== false
+const showClear = computed(
+  () => props.clearable && !props.disabled && !isReadonly() && hasValue.value
+)
 
 const handleClear = () => {
   model.value = ""
@@ -122,6 +125,7 @@ const standaloneClasses = computed(() => {
   return cn(
     fieldClasses.value,
     "w-full px-3 text-sm ios-field-text text-fg outline-none transition-colors duration-fast placeholder:text-fg-500 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
+    isInvalid.value && "border-danger bg-danger-light focus:border-danger focus:ring-danger/20",
     part("root"),
     part("field"),
     part("input"),
@@ -194,7 +198,7 @@ defineExpose({
           part('field'),
           props.disabled
             ? 'border-border-200 cursor-not-allowed opacity-50'
-            : hasError
+            : isInvalid
               ? 'border-danger bg-danger-light focus-within:border-danger focus-within:ring-danger/20 focus-within:ring-2'
               : 'focus-within:border-primary focus-within:ring-primary/20 focus-within:ring-2'
         )
@@ -207,7 +211,7 @@ defineExpose({
         :class="
           cn(
             'duration-fast shrink-0 transition-colors',
-            hasError ? 'text-danger' : 'text-fg-300 group-focus-within:text-primary'
+            isInvalid ? 'text-danger' : 'text-fg-300 group-focus-within:text-primary'
           )
         "
       />
@@ -246,7 +250,7 @@ defineExpose({
           :class="
             part(
               'label',
-              'floating-label text-fg-500 cursor-text absolute inset-x-0 truncate text-left leading-none transition-[top,transform,font-size] duration-(--ui-dur-fast) motion-reduce:transition-none',
+              'floating-label text-fg-500 cursor-text absolute inset-x-0 truncate text-start leading-none transition-[top,transform,font-size] duration-(--ui-dur-fast) motion-reduce:transition-none',
               isFloated ? 'top-0.5 translate-y-0 text-[10px]' : 'top-1/2 -translate-y-1/2 text-sm'
             )
           "

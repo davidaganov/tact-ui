@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, provide } from "vue"
-import { fieldKey, useFormControl } from "../../composables/useFormControl"
+import { computed } from "vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiParts } from "../../composables/useUiParts"
 import type { UiParts } from "../../types"
 import TactCheckbox from "./TactCheckbox.vue"
@@ -15,9 +15,10 @@ const props = defineProps<{
 }>()
 const model = defineModel<string[]>({ default: () => [] })
 const part = useUiParts("CheckboxGroup", props)
-const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
-// The array is the field value. Child checkboxes must not register individually.
-provide(fieldKey, null)
+const { groupAttrs } = useFormControl(model, {
+  id: () => props.id,
+  isNamed: () => Boolean(props.label)
+})
 const enabled = computed(() =>
   props.options.filter((option) => !option.disabled).map((option) => option.value)
 )
@@ -36,9 +37,8 @@ const toggleAll = (checked: boolean) => update(enabled.value, checked)
 </script>
 <template>
   <fieldset
-    v-bind="fieldAttrs"
+    v-bind="groupAttrs"
     tabindex="-1"
-    :id="controlId"
     :disabled="props.disabled"
     :class="part('root', 'flex min-w-0 flex-col gap-2')"
   >

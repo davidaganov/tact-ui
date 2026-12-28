@@ -1,7 +1,13 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it, vi } from "vitest"
 import { defineComponent, h, ref } from "vue"
-import { TactButton, TactProvider, useUiKitConfig } from "../src"
+import {
+  type DeepPartial,
+  TactButton,
+  TactProvider,
+  type UiKitMessages,
+  useUiKitConfig
+} from "../src"
 import { en, resolveUiKitLocale, ru, tr, uiKitLocales } from "../src/locales"
 
 describe("TactProvider", () => {
@@ -26,10 +32,8 @@ describe("TactProvider", () => {
       expect(Object.keys(messages.dateRange).sort()).toEqual(
         Object.keys(en.messages.dateRange).sort()
       )
-      expect(Object.keys(messages.localePicker).sort()).toEqual(
-        Object.keys(en.messages.localePicker).sort()
-      )
       expect(Object.keys(messages.toast).sort()).toEqual(Object.keys(en.messages.toast).sort())
+      expect(Object.keys(messages.screenReader!)).toEqual(Object.keys(en.messages.screenReader!))
     }
     expect(resolveUiKitLocale("fr-FR").code).toBe("fr")
   })
@@ -110,6 +114,21 @@ describe("TactProvider", () => {
     expect(wrapper.text()).toBe("Dismiss|Cancel")
   })
 
+  it("keeps the other sections when only some texts are overridden", () => {
+    const Consumer = defineComponent({
+      setup: () => useUiKitConfig(),
+      template: "<span>{{ messages.editor?.modeRich }}|{{ messages.editor?.undo }}</span>"
+    })
+    const textWith = (messages: DeepPartial<UiKitMessages>) =>
+      mount(TactProvider, {
+        props: { locale: ru, messages },
+        slots: { default: () => h(Consumer) }
+      }).text()
+    const { modeRich, undo } = ru.messages.editor!
+    expect(textWith({ common: { close: "Убрать" } })).toBe(`${modeRich}|${undo}`)
+    expect(textWith({ editor: { modeRich: "Текст" } })).toBe(`Текст|${undo}`)
+  })
+
   it("uses injected linkComponent inside TactButton when `to` is provided", () => {
     const CustomLink = defineComponent({
       props: {
@@ -170,5 +189,39 @@ describe("TactProvider", () => {
       }
     })
     expect(wrapper.get("i").text()).toBe("1.2|800")
+  })
+
+  describe("inside of another theme", () => {
+    /** The tokens of the inner provider */
+    const innerTokens = (outer: Record<string, unknown>, inner: Record<string, unknown>) => {
+      const wrapper = mount(TactProvider, {
+        props: outer,
+        slots: { default: () => h(TactProvider, inner, { default: () => h("i") }) }
+      })
+      const { style } = wrapper.get("i").element.parentElement!
+      return (name: string) => style.getPropertyValue(name)
+    }
+
+    it("keeps the tokens from outside", () => {
+      const tokens = { "--ui-surface": "#fffdf5", "--ui-card-padding": "20px", "--brand": "1" }
+      const token = innerTokens({ preset: "minimal", tokens }, { density: "compact" })
+      expect(token("--ui-surface")).toBe("#fffdf5")
+      expect(token("--brand")).toBe("1")
+      // The density sets this one itself
+      expect(token("--ui-card-padding")).not.toBe("20px")
+
+      const own = innerTokens({ tokens }, { radius: "none", tokens: { "--ui-surface": "#eeeeee" } })
+      expect(own("--ui-surface")).toBe("#eeeeee")
+      expect(own("--brand")).toBe("1")
+      expect(innerTokens({ tokens }, { preset: "bold" })("--brand")).toBe("")
+    })
+
+    it("uses its own colors in the dark scheme as well", () => {
+      const outer = { darkColors: { primary: "#e89a7f", success: "#4ade80", danger: "#fca5a5" } }
+      const token = innerTokens(outer, { accent: "#0f766e", colors: { success: "#166534" } })
+      expect(token("--ui-primary")).not.toContain("#e89a7f")
+      expect(token("--ui-success")).not.toContain("#4ade80")
+      expect(token("--ui-danger")).toContain("#fca5a5")
+    })
   })
 })

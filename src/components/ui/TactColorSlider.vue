@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, type HTMLAttributes } from "vue"
 import { ColorSliderRoot, ColorSliderThumb, ColorSliderTrack } from "reka-ui"
+import { useFormControl } from "../../composables/useFormControl"
 import { cn } from "../../lib/cn"
 
 type ColorChannel =
@@ -26,9 +27,11 @@ const props = withDefaults(
 )
 
 const model = defineModel<string>({ default: "#7251b5" })
+const { fieldAttrs, buttonAttrs } = useFormControl(model, { isNamed: () => Boolean(props.label) })
 
 const normalizedHex = computed(() => model.value || "#7251b5")
-const thumbLabel = computed(() => props.label ?? props.channel)
+// Without a label Reka UI names the channel
+const labelAttrs = computed(() => (props.label ? { "aria-label": props.label } : {}))
 
 const handleUpdateColor = (value: unknown) => {
   if (typeof value === "string" && value.length > 0) {
@@ -62,7 +65,7 @@ const handleUpdateColor = (value: unknown) => {
       "
     />
     <color-slider-thumb
-      :aria-label="thumbLabel"
+      v-bind="{ ...labelAttrs, ...buttonAttrs, ...fieldAttrs }"
       class="block size-4 cursor-grab rounded-xs border-2 border-surface ring-1 ring-fg active:cursor-grabbing data-disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
     />
   </color-slider-root>

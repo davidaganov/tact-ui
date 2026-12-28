@@ -122,4 +122,29 @@ describe("TactPromptDialog", () => {
     expect(wrapper.emitted("submit")).toEqual([["Orbit"]])
     wrapper.unmount()
   })
+
+  it.each([
+    ["the cross", () => document.querySelector<HTMLElement>('[aria-label="Close"]')!.click()],
+    [
+      "Escape",
+      () => getField().dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+    ],
+    ["its button", () => getButton("Cancel").click()]
+  ])("is canceled with %s", async (_, close) => {
+    const wrapper = await mountPrompt()
+    close()
+    await flushPromises()
+    expect(wrapper.emitted("cancel")).toHaveLength(1)
+    expect(wrapper.emitted("update:modelValue")).toEqual([[false]])
+    wrapper.unmount()
+  })
+
+  it("is not canceled when it is submitted", async () => {
+    const wrapper = await mountPrompt()
+    submit()
+    await flushPromises()
+    expect(wrapper.emitted("submit")).toEqual([["Orbit"]])
+    expect(wrapper.emitted("cancel")).toBeUndefined()
+    wrapper.unmount()
+  })
 })

@@ -196,7 +196,7 @@ const COMPONENT_FOLDERS = {
 export const NUXT_COMPONENT_NAMES = Object.values(COMPONENT_FOLDERS).flat()
 
 /** Vue takes `<Transition>` for its own component, so `tact-ui/unprefixed` has another name as well */
-const RENAMED_COMPONENTS: Record<string, string> = { Transition: "MotionTransition" }
+export const RENAMED_COMPONENTS: Record<string, string> = { Transition: "MotionTransition" }
 
 export const NUXT_COMPOSABLE_NAMES = [
   "useTheme",

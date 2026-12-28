@@ -356,8 +356,9 @@ export const uiThemeTokens = (options: UiThemeOptions) => {
     "--ui-border-400": tone(50, 75),
     "--ui-fg": `light-dark(color-mix(in srgb, ${hue} 24%, black), color-mix(in srgb, ${hue} 8%, white))`,
     "--ui-fg-900": "var(--ui-fg)",
-    "--ui-fg-700": "color-mix(in srgb, var(--ui-fg) 78%, var(--ui-surface))",
-    "--ui-fg-500": "color-mix(in srgb, var(--ui-fg) 68%, var(--ui-surface))",
+    // The gray surfaces of `win95` need a stronger text than white ones
+    "--ui-fg-700": `color-mix(in srgb, var(--ui-fg) ${win95 ? 90 : 78}%, var(--ui-surface))`,
+    "--ui-fg-500": `color-mix(in srgb, var(--ui-fg) ${win95 ? 80 : 68}%, var(--ui-surface))`,
     "--ui-radius-xs": px(rs.xs),
     "--ui-radius-sm": px(rs.sm),
     "--ui-radius-md": px(rs.md),

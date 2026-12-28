@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, useAttrs, useId } from "vue"
+import { computed, useAttrs, useId, useSlots } from "vue"
 import { SwitchRoot, SwitchThumb } from "reka-ui"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiParts } from "../../composables/useUiParts"
 import type { UiParts } from "../../types"
 
@@ -26,7 +27,16 @@ const part = useUiParts("Switch", props)
 
 const model = defineModel<boolean>({ default: false })
 const generatedId = useId()
-const id = computed(() => props.id ?? generatedId)
+const { controlId, labelId, fieldAttrs } = useFormControl(model, { id: () => props.id })
+const resolvedId = computed(() => controlId.value ?? generatedId)
+
+const slots = useSlots()
+const textId = useId()
+// Reka UI names the switch after the label of the field alone, the text next to it would be lost
+const nameAttrs = () =>
+  labelId.value && (props.label || slots.default)
+    ? { "aria-labelledby": `${labelId.value} ${textId}` }
+    : {}
 
 const attrs = useAttrs()
 // `aria-label` and similar describe the switch itself, the rest belongs to the wrapper
@@ -42,8 +52,8 @@ const pickAttrs = (isForSwitch: boolean) =>
     :class="part('root', 'inline-flex items-center gap-2.5')"
   >
     <switch-root
-      v-bind="pickAttrs(true)"
-      :id="id"
+      v-bind="{ ...pickAttrs(true), ...fieldAttrs, ...nameAttrs() }"
+      :id="resolvedId"
       v-model="model"
       :disabled="props.disabled"
       :class="
@@ -66,13 +76,14 @@ const pickAttrs = (isForSwitch: boolean) =>
 
     <label
       v-if="props.label || $slots.default"
+      :id="labelId && textId"
       :class="
         part(
           'label',
           'cursor-pointer select-none text-body-md text-fg peer-disabled:cursor-not-allowed peer-disabled:opacity-50'
         )
       "
-      :for="id"
+      :for="resolvedId"
     >
       <slot>{{ props.label }}</slot>
     </label>

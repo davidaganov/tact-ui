@@ -38,6 +38,8 @@
     "breadcrumb": "Gezinti yolu",
     "panel": "Panel",
     "hexColor": "Hex renk",
+    "accentColor": "Vurgu rengi",
+    "customColor": "Özel renk seç",
     "digit": "{count} haneden {index}. hane",
     "copy": "Kopyala",
     "edit": "Düzenle",
@@ -48,6 +50,28 @@
     "newItem": "Yeni öğe",
     "typeMessage": "Bir mesaj yazın...",
     "resize": "Yeniden boyutlandır"
+  },
+  "screenReader": {
+    "calendarLabel": "Takvim",
+    "carouselRoleDescription": "karusel",
+    "carouselSlideRoleDescription": "slayt",
+    "colorAreaRoleDescription": "Renk seçici",
+    "colorAreaThumbRoleDescription": "Renk işaretçisi",
+    "colorChannelRed": "Kırmızı",
+    "colorChannelGreen": "Yeşil",
+    "colorChannelBlue": "Mavi",
+    "colorChannelHue": "Ton",
+    "colorChannelSaturation": "Doygunluk",
+    "colorChannelLightness": "Açıklık",
+    "colorChannelBrightness": "Parlaklık",
+    "colorChannelAlpha": "Opaklık",
+    "colorSwatchRoleDescription": "renk örneği",
+    "colorSwatchTransparent": "saydam",
+    "dateFieldEmpty": "Boş",
+    "numberFieldRoleDescription": "Sayı alanı",
+    "numberFieldIncrement": "Artır",
+    "numberFieldDecrement": "Azalt",
+    "stepperAnnouncement": "Adım {step}/{total}"
   },
   "avatar": {
     "change": "Avatarı değiştir",
@@ -73,15 +97,6 @@
     "preset3Days": "3 gün",
     "preset1Week": "1 hafta",
     "preset1Month": "1 ay"
-  },
-  "localePicker": {
-    "title": "Dil seçin",
-    "hint": "Mevcut dil gruplarından bir dil seçin",
-    "searchPlaceholder": "Dil ara…",
-    "empty": "Hiçbir dil bulunamadı",
-    "switchLanguage": "Dili değiştir",
-    "enableLocale": "Yerel ayarları etkinleştir",
-    "disableLocale": "Yerel ayarları devre dışı bırak"
   },
   "toast": {
     "success": "Başarılı",

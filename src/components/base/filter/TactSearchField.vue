@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, type HTMLAttributes, useAttrs } from "vue"
+import { computed, type HTMLAttributes, useAttrs, useTemplateRef } from "vue"
 import { Search, X } from "@lucide/vue"
 import { useUiKitConfig } from "../../../composables/useUiKitConfig"
 import { cn } from "../../../lib/cn"
@@ -38,25 +38,29 @@ const heightClass = computed(() => {
   return undefined
 })
 
-const inputClasses = computed(() => cn("pr-8 pl-9", heightClass.value))
+const inputClasses = computed(() => cn("ps-9 pe-8", heightClass.value))
 
+const input = useTemplateRef("input")
 const handleClear = () => {
   model.value = ""
+  // The button disappears together with the text
+  input.value?.focus()
 }
 </script>
 
 <template>
   <div
-    class="relative flex items-center pr-0.5"
+    class="relative flex items-center pe-0.5"
     :style="{ maxWidth: props.maxWidth }"
   >
     <tact-icon
-      class="text-fg-500 pointer-events-none absolute left-3"
+      class="text-fg-500 pointer-events-none absolute start-3"
       :icon="Search"
       :size="16"
     />
 
     <tact-input
+      ref="input"
       v-model="model"
       :class="inputClasses"
       :aria-label="resolvedPlaceholder"
@@ -67,7 +71,7 @@ const handleClear = () => {
     <button
       v-if="model"
       type="button"
-      class="text-fg-500 hover:text-fg absolute right-2 flex cursor-pointer items-center justify-center rounded-(--ui-button-radius) focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none p-0.5 transition-colors"
+      class="text-fg-500 hover:text-fg absolute end-2 flex cursor-pointer items-center justify-center rounded-(--ui-button-radius) focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none p-0.5 transition-colors"
       :aria-label="messages.common.clear"
       @click="handleClear"
     >

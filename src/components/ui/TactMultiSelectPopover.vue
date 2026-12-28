@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import { Plus } from "@lucide/vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import type { UiSelectOption } from "../../types"
 import TactButton from "./TactButton.vue"
@@ -22,6 +23,7 @@ const props = withDefaults(
     side?: "top" | "right" | "bottom" | "left"
     align?: "start" | "center" | "end"
     width?: string
+    disabled?: boolean
   }>(),
   {
     title: undefined,
@@ -33,11 +35,13 @@ const props = withDefaults(
     searchPlaceholder: undefined,
     side: "bottom",
     align: "end",
-    width: "w-64"
+    width: "w-64",
+    disabled: false
   }
 )
 
 const selected = defineModel<string[]>({ default: () => [] })
+const { buttonAttrs } = useFormControl(selected)
 const open = defineModel<boolean>("open", { default: false })
 
 const emit = defineEmits<{
@@ -46,16 +50,23 @@ const emit = defineEmits<{
 }>()
 
 const { messages } = useUiKitConfig()
+const searchQuery = ref("")
+const newItemLabel = ref("")
+// The next one who opens the list should see all of it
+watch(open, (isOpen) => {
+  if (!isOpen) searchQuery.value = ""
+})
 const resolvedCreatePlaceholder = computed(
   () => props.createPlaceholder ?? messages.value.common.newItem
 )
 const resolvedSearchPlaceholder = computed(
   () => props.searchPlaceholder ?? messages.value.common.search
 )
+// Without a search there is nothing to say about a list that the app left empty
+const resolvedEmptyText = computed(
+  () => props.emptyText ?? (searchQuery.value.trim() ? messages.value.common.noResults : undefined)
+)
 const resolvedAddLabel = computed(() => props.addLabel ?? messages.value.common.addItem)
-
-const searchQuery = ref("")
-const newItemLabel = ref("")
 
 const selectedSet = computed(() => new Set(selected.value))
 
@@ -97,10 +108,12 @@ const handleCreate = () => {
         :open="open"
       >
         <tact-button
+          v-bind="buttonAttrs"
           color="neutral"
           variant="outline"
           size="sm"
-          class="max-w-full min-w-0"
+          class="max-w-full min-w-0 aria-invalid:border-danger"
+          :disabled="props.disabled"
         >
           <span class="truncate">{{ props.title ?? messages.common.select }}</span>
           <span
@@ -151,10 +164,10 @@ const handleCreate = () => {
     </div>
 
     <p
-      v-else-if="props.emptyText"
+      v-else-if="resolvedEmptyText"
       class="text-fg-500 wrap-anywhere px-2 py-3 text-center text-xs"
     >
-      {{ props.emptyText }}
+      {{ resolvedEmptyText }}
     </p>
 
     <form

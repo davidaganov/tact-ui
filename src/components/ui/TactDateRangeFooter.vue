@@ -55,7 +55,7 @@ const handleApply = () => {
       </button>
     </div>
 
-    <div class="ml-auto flex items-center gap-2.5">
+    <div class="ms-auto flex items-center gap-2.5">
       <span
         v-if="props.draftRangeLabel"
         class="text-fg-500 hidden text-xs font-medium tabular-nums sm:inline"

@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from "vue"
 import { X } from "@lucide/vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { navigateButtonGroup } from "../../lib/buttonGroup"
 import type { UiParts } from "../../types"
 
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps<{ label: string; disabled?: boolean; ui?: UiParts<"TagGroup"> }>()
 const tags = defineModel<string[]>({ default: () => [] })
+const { groupAttrs } = useFormControl(tags, { isRoot: true, isNamed: () => true })
 const emit = defineEmits<{ remove: [tags: string[]] }>()
 const { messages } = useUiKitConfig()
 const part = useUiParts("TagGroup", props)
@@ -28,6 +32,7 @@ const remove = async (index: number) => {
 </script>
 <template>
   <div
+    v-bind="{ ...$attrs, ...groupAttrs }"
     ref="group"
     role="group"
     tabindex="-1"

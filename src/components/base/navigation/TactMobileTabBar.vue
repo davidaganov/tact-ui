@@ -49,7 +49,7 @@ const handleSelect = (item: MobileTabBarItem) => {
           />
           <span
             v-if="item.dot || (item.badge !== undefined && item.badge !== '' && item.badge !== 0)"
-            class="bg-warning ring-surface absolute -top-0.5 -right-1 size-1.5 rounded-full ring-2"
+            class="bg-warning ring-surface absolute -top-0.5 -end-1 size-1.5 rounded-full ring-2"
           />
         </span>
         <span class="block max-w-full truncate">{{ item.label }}</span>

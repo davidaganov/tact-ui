@@ -115,7 +115,7 @@ watch(
     </span>
 
     <div
-      class="bg-surface/90 absolute top-1 right-1 flex items-center gap-0.5 rounded-xs p-0.5 shadow-(--ui-elevation-control) transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100"
+      class="bg-surface/90 absolute top-1 end-1 flex items-center gap-0.5 rounded-xs p-0.5 shadow-(--ui-elevation-control) transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100"
     >
       <tact-button
         v-if="resolvedUrl"

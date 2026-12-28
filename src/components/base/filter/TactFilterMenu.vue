@@ -160,6 +160,7 @@ watch(
 
     <popover-portal>
       <popover-content
+        data-ui-panel="dropdown"
         side="bottom"
         align="start"
         class="border-border-200 bg-surface shadow-3 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 z-(--ui-z-popover) max-h-[min(75vh,var(--reka-popover-content-available-height))] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-(--ui-dropdown-radius) border p-(--ui-card-padding) outline-none"

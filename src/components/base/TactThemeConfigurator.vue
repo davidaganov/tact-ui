@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import TactButton from "../ui/TactButton.vue"
 
 const props = withDefaults(
@@ -16,13 +17,19 @@ const props = withDefaults(
   {
     accent: "",
     presets: () => ["#7c3aed", "#4f62d6", "#0369a1", "#057561", "#17784c", "#c93915", "#a3583c"],
-    accentLabel: "Accent color",
+    accentLabel: undefined,
     accentDescription: undefined,
-    customLabel: "Pick custom color",
-    resetLabel: "Reset",
+    customLabel: undefined,
+    resetLabel: undefined,
     showCustomAccent: true,
     showReset: true
   }
+)
+
+const { messages } = useUiKitConfig()
+const text = computed(() => messages.value.common)
+const resolvedCustomLabel = computed(
+  () => props.customLabel ?? text.value.customColor ?? "Pick custom color"
 )
 
 const emit = defineEmits<{
@@ -59,7 +66,9 @@ const handleReset = (event: MouseEvent) => {
 
     <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       <div class="space-y-0.5">
-        <span class="text-fg block text-xs font-medium">{{ props.accentLabel }}</span>
+        <span class="text-fg block text-xs font-medium">
+          {{ props.accentLabel ?? text.accentColor ?? "Accent color" }}
+        </span>
         <span
           v-if="props.accentDescription"
           class="text-fg-500 block text-xs"
@@ -85,7 +94,7 @@ const handleReset = (event: MouseEvent) => {
         <label
           v-if="props.showCustomAccent"
           class="border-border-400 hover:border-primary relative size-(--ui-control-h-xs) cursor-pointer overflow-hidden rounded-(--ui-button-radius) border border-dashed transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary"
-          :title="props.customLabel"
+          :title="resolvedCustomLabel"
         >
           <span
             v-if="isCustomAccent && props.accent"
@@ -95,7 +104,7 @@ const handleReset = (event: MouseEvent) => {
           <input
             type="color"
             class="absolute inset-0 size-full cursor-pointer opacity-0"
-            :aria-label="props.customLabel"
+            :aria-label="resolvedCustomLabel"
             :value="props.accent || props.presets[0] || '#7c3aed'"
             @input="handleCustomInput"
           />
@@ -109,7 +118,7 @@ const handleReset = (event: MouseEvent) => {
           type="button"
           @click="handleReset"
         >
-          {{ props.resetLabel }}
+          {{ props.resetLabel ?? text.reset }}
         </tact-button>
       </div>
     </div>

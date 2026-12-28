@@ -2,11 +2,14 @@
 import { type DateValue, getLocalTimeZone, today } from "@internationalized/date"
 import { computed, shallowRef, watch } from "vue"
 import { DatePickerRoot } from "reka-ui"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { parseSafeDate } from "../../lib/datePicker"
 import type { UiParts } from "../../types"
 import TactDatePickerGrid from "./TactDatePickerGrid.vue"
+
+defineOptions({ inheritAttrs: false })
 
 const props = defineProps<{
   locale?: string
@@ -17,6 +20,7 @@ const props = defineProps<{
   ui?: UiParts<"Calendar">
 }>()
 const model = defineModel<string>({ default: "" })
+const { buttonAttrs } = useFormControl(model, { isRoot: true })
 const { locale: kitLocale } = useUiKitConfig()
 const part = useUiParts("Calendar", props)
 const language = computed(() => props.locale ?? kitLocale.value.code)
@@ -56,6 +60,8 @@ const selectToday = () => {
 </script>
 <template>
   <div
+    v-bind="{ ...$attrs, ...buttonAttrs }"
+    role="group"
     :class="
       part(
         'root',

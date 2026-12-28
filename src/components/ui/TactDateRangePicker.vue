@@ -4,6 +4,7 @@ import { computed, useTemplateRef, watch } from "vue"
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui"
 import { useMediaQuery } from "@vueuse/core"
 import { CalendarDays } from "@lucide/vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { formatCompactDateRange, parseSafeDate } from "../../lib/datePicker"
@@ -62,6 +63,15 @@ const emit = defineEmits<{
   (e: "apply", from: string, to: string): void
 }>()
 
+const dates = computed({
+  get: () => ({ from: props.from, to: props.to }),
+  set: (value) => {
+    emit("update:from", value.from)
+    emit("update:to", value.to)
+  }
+})
+const { buttonAttrs } = useFormControl(dates)
+
 const { locale: kitLocale, messages } = useUiKitConfig()
 const isDesktop = useMediaQuery("(min-width: 768px)")
 const calendarRef = useTemplateRef<InstanceType<typeof TactDateRangeCalendar>>("calendarRef")
@@ -107,10 +117,17 @@ watch(open, (isOpen) => {
   <popover-root v-model:open="open">
     <popover-trigger as-child>
       <tact-button
+        v-bind="buttonAttrs"
         type="button"
         variant="soft"
         size="md"
-        :class="part('trigger', 'max-w-full min-w-0 sm:max-w-60', props.triggerClass)"
+        :class="
+          part(
+            'trigger',
+            'max-w-full min-w-0 aria-invalid:border aria-invalid:border-danger sm:max-w-60',
+            props.triggerClass
+          )
+        "
         :prepend-icon="CalendarDays"
         :data-testid="props.testId"
       >

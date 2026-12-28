@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from "vue"
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui"
 import { Check, ChevronDown, Loader2, Search, X } from "@lucide/vue"
 import { useFieldError } from "../../composables/useFieldError"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -68,9 +69,24 @@ const searchQuery = ref("")
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null
 
-const resolvedId = computed(() => props.id ?? generatedId)
+const phone = computed({
+  get: () => ({ code: code.value, number: number.value }),
+  set: (value) => {
+    code.value = value.code
+    number.value = value.number
+  }
+})
+const { controlId, fieldAttrs } = useFormControl(phone, {
+  id: () => props.id,
+  isEmpty: () => !code.value || !number.value.trim()
+})
+const resolvedId = computed(() => controlId.value ?? generatedId)
 const resolvedError = computed(() => props.numberError || props.codeError || "")
-const { errorId, errorAttrs } = useFieldError(resolvedId, resolvedError)
+const { errorId, errorAttrs, isInvalid } = useFieldError(
+  resolvedId,
+  resolvedError,
+  () => fieldAttrs.value["aria-describedby"]
+)
 
 const resolvedCode = computed<T | null>(() => code.value ?? props.options[0] ?? null)
 
@@ -182,7 +198,7 @@ onBeforeUnmount(() => {
               'flex h-(--ui-input-height-md) min-w-0 items-center rounded-(--ui-input-radius) border bg-(--ui-input-bg) transition-[border-color,box-shadow] duration-fast',
               props.disabled
                 ? 'cursor-not-allowed border-border-200 opacity-50'
-                : resolvedError
+                : isInvalid
                   ? 'border-danger bg-danger-light focus-within:border-danger focus-within:ring-2 focus-within:ring-danger/20'
                   : isOpen
                     ? 'border-primary ring-2 ring-primary/20'
@@ -211,7 +227,7 @@ onBeforeUnmount(() => {
           </popover-trigger>
 
           <input
-            v-bind="errorAttrs"
+            v-bind="{ ...fieldAttrs, ...errorAttrs }"
             type="tel"
             inputmode="tel"
             autocomplete="tel-national"
@@ -234,6 +250,7 @@ onBeforeUnmount(() => {
 
       <popover-portal>
         <popover-content
+          data-ui-panel="dropdown"
           side="bottom"
           align="start"
           avoid-collisions
@@ -284,7 +301,7 @@ onBeforeUnmount(() => {
               <button
                 v-for="opt in filteredOptions"
                 type="button"
-                class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xs px-2.5 py-2 text-left text-sm transition-colors hover:bg-primary-50"
+                class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xs px-2.5 py-2 text-start text-sm transition-colors hover:bg-primary-50"
                 :class="
                   opt.value === resolvedCode?.value
                     ? 'bg-primary-50 font-semibold text-fg'

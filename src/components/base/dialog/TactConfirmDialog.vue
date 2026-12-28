@@ -59,6 +59,7 @@ const handleConfirm = () => {
   <tact-dialog
     v-model="open"
     :critical="props.critical"
+    :persistent="props.loading"
     :max-width="props.maxWidth"
   >
     <div class="flex flex-col items-center text-center">
@@ -91,7 +92,7 @@ const handleConfirm = () => {
 
       <div
         v-if="$slots.default"
-        class="mt-4 w-full text-left"
+        class="mt-4 w-full text-start"
       >
         <slot />
       </div>

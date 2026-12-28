@@ -211,7 +211,7 @@ test("dashboard preview has readable text in both color schemes", async ({ page 
     await page.getByTestId("studio-" + scheme).click()
     await expect(preview).toHaveAttribute("data-preview-scheme", scheme)
     const violations = await preview.evaluate(async (element) => {
-      const engine = (window as Window & { axe: typeof axe }).axe
+      const engine = (window as unknown as { axe: typeof axe }).axe
       const result = await engine.run(element, { runOnly: ["color-contrast"] })
       return result.violations.flatMap((violation) =>
         violation.nodes.map((node) => node.failureSummary)

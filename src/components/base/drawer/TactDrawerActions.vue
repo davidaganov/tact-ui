@@ -5,8 +5,8 @@ import type { DrawerActionLayout } from "../../../types"
 const BASE_CLASSES = "drawer-actions bg-surface min-w-0"
 
 const LAYOUT_CLASSES: Record<DrawerActionLayout, string> = {
-  "narrow-end": "md:ml-auto md:pt-6 md:mt-auto md:w-min md:min-w-[163px]",
-  full: "w-full md:ml-auto md:mt-6",
+  "narrow-end": "md:ms-auto md:pt-6 md:mt-auto md:w-min md:min-w-[163px]",
+  full: "w-full md:ms-auto md:mt-6",
   grid: "drawer-actions--grid w-full gap-3",
   "full-fixed": ""
 }

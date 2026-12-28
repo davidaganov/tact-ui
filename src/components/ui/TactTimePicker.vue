@@ -10,6 +10,7 @@ import {
 } from "reka-ui"
 import { Clock } from "@lucide/vue"
 import { useFieldError } from "../../composables/useFieldError"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -88,9 +89,17 @@ const minuteOptions = computed(() => {
   return items
 })
 
-const resolvedId = computed(() => props.id ?? generatedId)
-const { errorId, errorAttrs } = useFieldError(resolvedId, () => props.error)
-const hasError = computed(() => Boolean(props.error) || props.invalid)
+const { controlId, labelId, fieldAttrs } = useFormControl(model, {
+  id: () => props.id,
+  labelId: () => (props.label ? `${generatedId}-label` : undefined)
+})
+const resolvedId = computed(() => controlId.value ?? generatedId)
+const { errorId, errorAttrs, isInvalid } = useFieldError(
+  resolvedId,
+  () => props.error,
+  () => fieldAttrs.value["aria-describedby"]
+)
+const hasError = computed(() => isInvalid.value || props.invalid)
 const isInteractive = computed(() => !props.disabled && !props.readonly)
 
 const triggerBoxClasses = computed(() =>
@@ -146,6 +155,7 @@ const handleSelectMinute = (minute: number) => {
   >
     <label
       v-if="props.label"
+      :id="labelId"
       :class="part('label', 'text-body-sm text-fg-500 leading-none font-semibold')"
       :for="resolvedId"
     >
@@ -158,6 +168,7 @@ const handleSelectMinute = (minute: number) => {
           <time-field-root
             :id="resolvedId"
             v-slot="{ segments }"
+            :aria-labelledby="labelId"
             class="text-fg ios-field-text flex min-w-0 flex-1 items-center text-sm select-none"
             granularity="minute"
             :model-value="timeValue"
@@ -182,7 +193,11 @@ const handleSelectMinute = (minute: number) => {
               </time-field-input>
               <time-field-input
                 v-else
-                v-bind="{ ...(props.invalid && { 'aria-invalid': true }), ...errorAttrs }"
+                v-bind="{
+                  ...fieldAttrs,
+                  ...(props.invalid && { 'aria-invalid': true }),
+                  ...errorAttrs
+                }"
                 class="focus:bg-primary-50 focus:text-fg rounded-xs px-0.5 tabular-nums outline-none"
                 :part="item.part"
               >

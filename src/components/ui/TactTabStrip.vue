@@ -155,12 +155,13 @@ const activeTabClasses = computed(() => {
   }
 })
 
-const activeIndex = computed(() => {
-  const idx = props.options.findIndex((option) => option.value === props.modelValue)
-  return idx === -1 ? 0 : idx
-})
+const selectedIndex = computed(() =>
+  props.options.findIndex((option) => option.value === props.modelValue)
+)
+// Without a selected tab the first one takes the focus, but not the highlight
+const focusIndex = computed(() => Math.max(0, selectedIndex.value))
 
-const activeTabEl = computed(() => tabRefs.value[activeIndex.value] ?? null)
+const selectedTab = computed(() => tabRefs.value[selectedIndex.value] ?? null)
 
 const setTabRef = (el: unknown, idx: number) => {
   if (el instanceof HTMLElement) {
@@ -169,7 +170,7 @@ const setTabRef = (el: unknown, idx: number) => {
 }
 
 const updatePill = () => {
-  const el = tabRefs.value[activeIndex.value]
+  const el = selectedTab.value
   const container = containerRef.value
   if (!el || !container) {
     pillStyle.value = null
@@ -206,9 +207,9 @@ const tabsFit = (container: HTMLElement) => {
 }
 
 // Tabs that do not fit scroll inside the strip. `scrollIntoView` would move the page as well.
-const revealActiveTab = (behavior: "auto" | "instant" = "auto") => {
+const revealSelectedTab = (behavior: "auto" | "instant" = "auto") => {
   const container = containerRef.value
-  const tab = activeTabEl.value?.getBoundingClientRect()
+  const tab = selectedTab.value?.getBoundingClientRect()
   if (!container || !tab || tabsFit(container)) return
   const strip = container.getBoundingClientRect()
   const distance = (tab.left + tab.right - strip.left - strip.right) / 2
@@ -249,7 +250,7 @@ const schedulePillUpdate = () => {
 
 watch(
   () => [
-    activeIndex.value,
+    selectedIndex.value,
     props.options.map((option) => `${option.value}:${option.label ?? ""}`).join("|"),
     props.fullWidth,
     resolvedSize.value,
@@ -262,7 +263,7 @@ watch(
   { flush: "post" }
 )
 
-watch(activeIndex, () => revealActiveTab(), { flush: "post" })
+watch(selectedIndex, () => revealSelectedTab(), { flush: "post" })
 
 onMounted(() => {
   schedulePillUpdate()
@@ -271,9 +272,9 @@ onMounted(() => {
 // Also called once at the start
 useResizeObserver(containerRef, () => {
   updatePill()
-  revealActiveTab("instant")
+  revealSelectedTab("instant")
 })
-useResizeObserver(activeTabEl, () => updatePill())
+useResizeObserver(selectedTab, () => updatePill())
 </script>
 
 <template>
@@ -317,11 +318,12 @@ useResizeObserver(activeTabEl, () => updatePill())
       :aria-controls="option.panelId"
       :aria-label="option.ariaLabel ?? (!option.label ? option.title : undefined)"
       :aria-selected="props.modelValue === option.value"
-      :tabindex="idx === activeIndex ? 0 : -1"
+      :tabindex="idx === focusIndex ? 0 : -1"
       :class="
         part(
           'tab',
-          'relative z-10 flex h-full min-w-0 cursor-pointer items-center gap-1.5 whitespace-nowrap transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none',
+          // Only a label longer than the whole strip is cut, everything else scrolls
+          'relative z-10 flex h-full max-w-full shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none',
           sizeConfig.tab,
           // Without an inset the strip would cut the outline off
           isUnderline && 'focus-visible:-outline-offset-2',

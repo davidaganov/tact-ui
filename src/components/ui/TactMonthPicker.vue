@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
-import TactSelect from "./TactSelect.vue"
+import { cn } from "../../lib/cn"
+import TactSearchSelect from "./TactSearchSelect.vue"
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{ label: string; minYear?: number; maxYear?: number; disabled?: boolean }>(),
@@ -28,9 +31,12 @@ const options = computed(() => {
 })
 </script>
 <template>
-  <tact-select
+  <!-- It draws only the visible part of a list that has a thousand months by default -->
+  <tact-search-select
+    v-bind="$attrs"
     v-model="model"
-    searchable
+    :class="cn('w-fit', $attrs.class as string)"
+    :clearable="false"
     :label="props.label"
     :disabled="props.disabled"
     :options="options"

@@ -27,6 +27,8 @@ export interface UiKitConfig extends UiThemeOptions {
 
 export interface UiKitConfigContext {
   theme: ComputedRef<UiThemeOptions>
+  /** The `tokens` of all providers above */
+  tokens: ComputedRef<Record<string, string>>
   scheme: ComputedRef<"light" | "dark" | undefined>
   portalTarget: ComputedRef<HTMLElement | undefined>
   components: ComputedRef<UiComponentDefaults>

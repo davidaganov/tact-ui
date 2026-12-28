@@ -38,6 +38,8 @@
     "breadcrumb": "Breadcrumb",
     "panel": "Panel",
     "hexColor": "Hex color",
+    "accentColor": "Accent color",
+    "customColor": "Pick custom color",
     "digit": "Digit {index} of {count}",
     "copy": "Copy",
     "edit": "Edit",
@@ -48,6 +50,28 @@
     "newItem": "New item",
     "typeMessage": "Type a message...",
     "resize": "Resize"
+  },
+  "screenReader": {
+    "calendarLabel": "Calendar",
+    "carouselRoleDescription": "carousel",
+    "carouselSlideRoleDescription": "slide",
+    "colorAreaRoleDescription": "Color picker",
+    "colorAreaThumbRoleDescription": "Color thumb",
+    "colorChannelRed": "Red",
+    "colorChannelGreen": "Green",
+    "colorChannelBlue": "Blue",
+    "colorChannelHue": "Hue",
+    "colorChannelSaturation": "Saturation",
+    "colorChannelLightness": "Lightness",
+    "colorChannelBrightness": "Brightness",
+    "colorChannelAlpha": "Alpha",
+    "colorSwatchRoleDescription": "color swatch",
+    "colorSwatchTransparent": "transparent",
+    "dateFieldEmpty": "Empty",
+    "numberFieldRoleDescription": "Number field",
+    "numberFieldIncrement": "Increase",
+    "numberFieldDecrement": "Decrease",
+    "stepperAnnouncement": "Step {step} of {total}"
   },
   "avatar": {
     "change": "Change avatar",
@@ -73,15 +97,6 @@
     "preset3Days": "3 days",
     "preset1Week": "1 week",
     "preset1Month": "1 month"
-  },
-  "localePicker": {
-    "title": "Select language",
-    "hint": "Choose a language from the available language groups.",
-    "searchPlaceholder": "Search languages…",
-    "empty": "No languages found.",
-    "switchLanguage": "Switch language",
-    "enableLocale": "Enable locale",
-    "disableLocale": "Disable locale"
   },
   "toast": {
     "success": "Success",

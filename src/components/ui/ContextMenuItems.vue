@@ -10,12 +10,18 @@ import {
 } from "reka-ui"
 import { Check, ChevronRight } from "@lucide/vue"
 import { cn } from "../../lib/cn"
+import { checkedItemAttrs } from "../../lib/menuItem"
 import type { UiDropdownItem } from "../../types"
 import TactIcon from "./TactIcon.vue"
 
 const props = defineProps<{ items: UiDropdownItem[]; panel: string; itemClass: string }>()
 const emit = defineEmits<{ select: [value: string] }>()
 const select = (value: string) => emit("select", value)
+const handleSelect = (event: Event, item: UiDropdownItem) => {
+  // Several boxes may be checked before the menu closes
+  if (item.selection === "checkbox") event.preventDefault()
+  select(item.value)
+}
 const row = (item: UiDropdownItem) =>
   cn(
     "flex min-h-(--ui-control-h-sm) cursor-pointer items-center gap-2 rounded-[max(0px,calc(var(--ui-dropdown-radius)-4px))] px-(--ui-control-px-sm) text-sm outline-none data-disabled:cursor-not-allowed data-disabled:text-fg-500",
@@ -73,9 +79,10 @@ const row = (item: UiDropdownItem) =>
     </context-menu-sub>
     <context-menu-item
       v-else
+      v-bind="checkedItemAttrs(item)"
       :disabled="item.disabled"
       :class="row(item)"
-      @select="() => select(item.value)"
+      @select="(event) => handleSelect(event, item)"
     >
       <tact-icon
         v-if="item.icon"

@@ -22,9 +22,11 @@ import {
   TactDrawer,
   TactDropdown,
   TactFilterMenu,
+  TactFormField,
   TactImagesPanel,
   TactInput,
   TactMonthRangePicker,
+  TactPageHeader,
   TactPhoneInput,
   TactPillGroup,
   TactPinInput,
@@ -51,6 +53,7 @@ import {
 import { en, ru } from "../../../src/locales"
 import PlaygroundCommandPalette from "../components/PlaygroundCommandPalette.vue"
 
+const ControlsFixture = defineAsyncComponent(() => import("./ControlsFixture.vue"))
 const CatalogFixture = defineAsyncComponent(() => import("./CatalogFixture.vue"))
 const AddonsFixture = defineAsyncComponent(() => import("./AddonsFixture.vue"))
 
@@ -359,6 +362,30 @@ onMounted(() => {
         variant="segmented"
         :options="options.slice(0, 2)"
       />
+
+      <tact-page-header
+        v-else-if="scenario === 'page-header'"
+        title="Project settings"
+        subtitle="Everything about the people who work on this project and what they pay"
+        :tabs="options"
+        :active-tab="selected"
+        @select-tab="selected = $event"
+      >
+        <template #actions><tact-button>Invite</tact-button></template>
+      </tact-page-header>
+
+      <controls-fixture
+        v-else-if="scenario?.startsWith('control-')"
+        :scenario="scenario"
+      />
+
+      <tact-form-field
+        v-else-if="scenario === 'help'"
+        label="Email"
+        tooltip="Only for invoices"
+      >
+        <tact-input v-model="text" />
+      </tact-form-field>
 
       <div
         v-else-if="scenario === 'tabs'"

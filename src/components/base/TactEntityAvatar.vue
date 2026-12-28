@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue"
+import { computed, onMounted, ref, useTemplateRef, watch } from "vue"
 import type { EntityAvatarSize } from "../../types"
 
 const SIZE_CLASSES: Record<EntityAvatarSize, { img: string; fallback: string }> = {
@@ -34,6 +34,12 @@ const handleError = () => {
   hasError.value = true
 }
 
+// A picture in the HTML of the server may have failed before Vue began to listen
+const image = useTemplateRef("image")
+onMounted(() => {
+  if (image.value?.complete && image.value.naturalWidth === 0) handleError()
+})
+
 watch(
   () => props.src,
   () => {
@@ -45,6 +51,7 @@ watch(
 <template>
   <img
     v-if="props.src && !hasError"
+    ref="image"
     alt=""
     class="ring-border-200 shrink-0 rounded-(--ui-avatar-radius) object-cover ring-1"
     :class="sizeStyles.img"

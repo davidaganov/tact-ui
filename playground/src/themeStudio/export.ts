@@ -57,7 +57,59 @@ const toHexColor = (raw: string): string | null => {
   return null
 }
 
-/** Parses pasted JSON, defineUiKitConfig(...), or a CSS block (:root { --primary: ...; --ui-*: ...; }). */
+const ROLE_MAP: Record<string, string> = {
+  "--primary": "primary",
+  "--ui-primary": "primary",
+  "--secondary": "secondary",
+  "--ui-secondary": "secondary",
+  "--success": "success",
+  "--ui-success": "success",
+  "--warning": "warning",
+  "--ui-warning": "warning",
+  "--destructive": "danger",
+  "--danger": "danger",
+  "--ui-danger": "danger",
+  "--info": "info",
+  "--ui-info": "info"
+}
+
+/** The variables of the light and of the dark scheme, by the selectors around them */
+const readVariables = (css: string) => {
+  const schemes = { light: new Map<string, string>(), dark: new Map<string, string>() }
+  const selectors: string[] = []
+  let part = ""
+  const addDeclaration = () => {
+    const [, key, value] = /^\s*(--[a-z0-9-]+)\s*:([\s\S]*)$/i.exec(part) ?? []
+    part = ""
+    if (!key || !value?.trim()) return
+    const isDark = selectors.some((selector) => /dark/i.test(selector))
+    schemes[isDark ? "dark" : "light"].set(key.toLowerCase(), value.trim())
+  }
+  for (const char of css.replace(/\/\*[\s\S]*?\*\//g, "")) {
+    if (char === "{") {
+      selectors.push(part)
+      part = ""
+    } else if (char === ";" || char === "}") {
+      // The last declaration of a block needs no semicolon
+      addDeclaration()
+      if (char === "}") selectors.pop()
+    } else {
+      part += char
+    }
+  }
+  addDeclaration()
+  return schemes
+}
+
+const readRoles = (variables: Map<string, string>) =>
+  Object.fromEntries(
+    [...variables].flatMap(([key, value]) => {
+      const hex = ROLE_MAP[key] && toHexColor(value)
+      return hex ? [[ROLE_MAP[key], hex]] : []
+    })
+  )
+
+/** Parses pasted JSON, defineUiKitConfig(...), or CSS (:root { --primary: ...; --ui-*: ...; } .dark { ... }). */
 export function parseStudioPasteImport(source: string): unknown {
   const trimmed = source.trim()
   if (!trimmed) throw invalidImport()
@@ -65,54 +117,31 @@ export function parseStudioPasteImport(source: string): unknown {
     return parseStudioImport(trimmed)
   }
 
-  const decls = [...trimmed.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;{}]+);/gi)]
-  if (decls.length === 0) throw invalidImport()
-
-  const colors: Record<string, string> = {}
+  const { light, dark } = readVariables(trimmed)
+  const { primary: accent, ...colors } = readRoles(light)
+  const darkColors = readRoles(dark)
   const tokens: Record<string, string> = {}
-  let accent: string | undefined
-
-  const ROLE_MAP: Record<string, string> = {
-    "--primary": "accent",
-    "--ui-primary": "accent",
-    "--secondary": "secondary",
-    "--ui-secondary": "secondary",
-    "--success": "success",
-    "--ui-success": "success",
-    "--warning": "warning",
-    "--ui-warning": "warning",
-    "--destructive": "danger",
-    "--danger": "danger",
-    "--ui-danger": "danger",
-    "--info": "info",
-    "--ui-info": "info"
+  for (const [key, value] of light) {
+    if (ROLE_MAP[key]) continue
+    // A token has one value for both schemes, and only colors can hold two
+    const other = dark.get(key)
+    const isPair = other && other !== value && toHexColor(value) && toHexColor(other)
+    const token = isPair ? `light-dark(${value}, ${other})` : value
+    if (safeCssDeclaration([key, token])) tokens[key] = token
   }
 
-  for (const [, rawKey, rawVal] of decls) {
-    if (!rawKey || !rawVal) continue
-    const key = rawKey.toLowerCase()
-    const val = rawVal.trim()
-    const mapped = ROLE_MAP[key]
-    if (mapped) {
-      const hex = toHexColor(val)
-      if (hex) {
-        if (mapped === "accent") accent = hex
-        else colors[mapped] = hex
-      }
-      continue
-    }
-    if (safeCssDeclaration([key, val])) {
-      tokens[key] = val
-    }
-  }
-
-  if (!accent && Object.keys(colors).length === 0 && Object.keys(tokens).length === 0) {
+  if (
+    ![{ ...(accent && { accent }) }, colors, darkColors, tokens].some(
+      (part) => Object.keys(part).length
+    )
+  ) {
     throw invalidImport()
   }
 
   return {
     ...(accent ? { accent } : {}),
     ...(Object.keys(colors).length ? { colors } : {}),
+    ...(Object.keys(darkColors).length ? { darkColors } : {}),
     ...(Object.keys(tokens).length ? { tokens } : {})
   }
 }

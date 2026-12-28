@@ -38,6 +38,8 @@
     "breadcrumb": "Brødsmulesti",
     "panel": "Panel",
     "hexColor": "Hex-farge",
+    "accentColor": "Aksentfarge",
+    "customColor": "Velg en annen farge",
     "digit": "Siffer {index} av {count}",
     "copy": "Kopier",
     "edit": "Rediger",
@@ -48,6 +50,28 @@
     "newItem": "Nytt element",
     "typeMessage": "Skriv en melding...",
     "resize": "Endre størrelse"
+  },
+  "screenReader": {
+    "calendarLabel": "Kalender",
+    "carouselRoleDescription": "karusell",
+    "carouselSlideRoleDescription": "lysbilde",
+    "colorAreaRoleDescription": "Fargevelger",
+    "colorAreaThumbRoleDescription": "Fargemarkør",
+    "colorChannelRed": "Rød",
+    "colorChannelGreen": "Grønn",
+    "colorChannelBlue": "Blå",
+    "colorChannelHue": "Fargetone",
+    "colorChannelSaturation": "Metning",
+    "colorChannelLightness": "Lyshet",
+    "colorChannelBrightness": "Lysstyrke",
+    "colorChannelAlpha": "Opasitet",
+    "colorSwatchRoleDescription": "fargeprøve",
+    "colorSwatchTransparent": "gjennomsiktig",
+    "dateFieldEmpty": "Tom",
+    "numberFieldRoleDescription": "Tallfelt",
+    "numberFieldIncrement": "Øk",
+    "numberFieldDecrement": "Reduser",
+    "stepperAnnouncement": "Trinn {step} av {total}"
   },
   "avatar": {
     "change": "Endre profilbilde",
@@ -73,15 +97,6 @@
     "preset3Days": "3 dager",
     "preset1Week": "1 uke",
     "preset1Month": "1 måned"
-  },
-  "localePicker": {
-    "title": "Velg språk",
-    "hint": "Velg et språk fra de tilgjengelige språkgruppene.",
-    "searchPlaceholder": "Søk etter språk…",
-    "empty": "Ingen språk funnet.",
-    "switchLanguage": "Bytt språk",
-    "enableLocale": "Aktiver språk",
-    "disableLocale": "Deaktiver språk"
   },
   "toast": {
     "success": "Vellykket",

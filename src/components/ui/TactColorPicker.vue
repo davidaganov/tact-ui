@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, useId } from "vue"
 import {
   ColorFieldInput,
   ColorFieldRoot,
@@ -13,6 +13,7 @@ import {
   PopoverTrigger
 } from "reka-ui"
 import { Check } from "@lucide/vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
@@ -33,7 +34,7 @@ const INSET_VAR: Record<InputSize, string> = {
   lg: "--ui-control-inset-lg"
 }
 
-const { components, messages } = useUiKitConfig()
+const { components, locale, messages } = useUiKitConfig()
 const props = withDefaults(
   defineProps<{
     ui?: UiParts<"ColorPicker">
@@ -61,12 +62,21 @@ const props = withDefaults(
 const part = useUiParts("ColorPicker", props)
 
 const modelValue = defineModel<string>({ default: "#7251b5" })
+const triggerId = useId()
+const labelId = `${triggerId}-label`
+const { buttonAttrs } = useFormControl(modelValue, {
+  fallbackId: triggerId,
+  labelId: () => (props.label ? labelId : undefined)
+})
 
 const open = ref(false)
 const normalizedHex = computed(() => modelValue.value || "#7251b5")
 const swatchRadius = computed(
   () => `max(0px, calc(var(--ui-input-radius) - var(${INSET_VAR[props.size]})))`
 )
+
+// Reka UI has names for colors, like "vibrant light red", but only in English
+const colorName = (color: string) => (locale.value.code.startsWith("en") ? undefined : color)
 
 const handleUpdateColor = (value: unknown) => {
   if (typeof value === "string" && value.length > 0) {
@@ -79,6 +89,7 @@ const handleUpdateColor = (value: unknown) => {
   <div class="inline-flex flex-col gap-1.5">
     <span
       v-if="props.label"
+      :id="labelId"
       :class="part('label', 'text-body-sm text-fg-700 font-medium')"
     >
       {{ props.label }}
@@ -98,11 +109,12 @@ const handleUpdateColor = (value: unknown) => {
           :open="open"
         >
           <button
+            v-bind="buttonAttrs"
             type="button"
             :class="
               part(
                 'trigger',
-                'border-border-200 bg-surface text-fg hover:border-border-300 focus-visible:ring-primary inline-flex cursor-pointer items-center gap-2.5 rounded-(--ui-input-radius) border font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+                'border-border-200 bg-surface text-fg hover:border-border-300 focus-visible:ring-primary inline-flex cursor-pointer items-center gap-2.5 rounded-(--ui-input-radius) border font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger',
                 SIZE_CLASSES[props.size]
               )
             "
@@ -113,6 +125,7 @@ const handleUpdateColor = (value: unknown) => {
               class="border-border-200 aspect-square h-full shrink-0 border bg-(--reka-color-swatch-color)"
               :style="{ borderRadius: swatchRadius }"
               :color="normalizedHex"
+              :label="colorName(normalizedHex)"
             />
             <span class="font-mono text-xs uppercase">{{ normalizedHex }}</span>
           </button>
@@ -151,6 +164,7 @@ const handleUpdateColor = (value: unknown) => {
               <color-swatch
                 class="border-border-200 size-8 shrink-0 rounded-md border bg-(--reka-color-swatch-color)"
                 :color="normalizedHex"
+                :label="colorName(normalizedHex)"
               />
               <color-field-root
                 class="flex-1"
@@ -203,6 +217,7 @@ const handleUpdateColor = (value: unknown) => {
               >
                 <color-swatch-picker-item-swatch
                   class="border-border-200 size-full rounded-md border bg-(--reka-color-swatch-color)"
+                  :label="colorName(preset)"
                 />
                 <tact-icon
                   v-if="normalizedHex.toLowerCase() === preset.toLowerCase()"

@@ -115,10 +115,16 @@ All calls share one page-level state and hydrate safely without SSR mismatches:
 ```ts
 import { useTheme } from "tact-ui"
 
-const { mode, isDark, toggleTheme, setAccent } = useTheme({
+const { mode, isDark, toggleTheme, accent, setAccent } = useTheme({
   defaultMode: "system",
   defaultAccent: "#2563eb"
 })
+```
+
+`setAccent` changes the accent of the page. A `TactProvider` with a theme sets the colors of everything inside of it, so pass the accent on to it:
+
+```vue
+<TactProvider v-bind="uiConfig" :accent="accent">
 ```
 
 ### Customizing Styles

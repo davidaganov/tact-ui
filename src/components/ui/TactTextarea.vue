@@ -77,16 +77,19 @@ const syncHeight = () => {
   const el = getTextareaElement()
   if (!el) return
   el.style.height = "auto"
-  el.style.height = `${el.scrollHeight}px`
+  // The height includes the borders, the content does not
+  const { borderTopWidth, borderBottomWidth } = getComputedStyle(el)
+  const borders = (parseFloat(borderTopWidth) || 0) + (parseFloat(borderBottomWidth) || 0)
+  el.style.height = `${el.scrollHeight + borders}px`
 }
 
 const focus = () => {
   getTextareaElement()?.focus()
 }
 
-const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
+const { controlId, fieldAttrs } = useFormControl(model, { id: () => props.id })
 const resolvedId = computed(() => controlId.value ?? generatedId)
-const { errorId, errorAttrs } = useFieldError(
+const { errorId, errorAttrs, isInvalid } = useFieldError(
   resolvedId,
   () => props.error,
   () => fieldAttrs.value["aria-describedby"]
@@ -111,6 +114,7 @@ const resizeClasses = computed(() => ({
 const standaloneClasses = computed(() => {
   return cn(
     "w-full rounded-[min(var(--ui-radius-field),var(--ui-radius-lg))] border border-(--ui-field-border) bg-(--ui-field-bg) px-3 py-2.5 text-sm ios-field-text text-fg outline-none transition-colors duration-fast placeholder:text-fg-500 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
+    isInvalid.value && "border-danger bg-danger-light focus:border-danger focus:ring-danger/20",
     resizeClasses.value,
     props.class,
     attrs.class
@@ -165,7 +169,7 @@ defineExpose({
       class="group bg-(--ui-field-bg) duration-fast focus-within:border-primary focus-within:ring-primary/20 flex items-start gap-2 rounded-[min(var(--ui-radius-field),var(--ui-radius-lg))] border px-3 py-3 transition-[border-color,box-shadow] focus-within:ring-2"
       :class="
         cn(
-          hasError
+          isInvalid
             ? 'border-danger bg-danger-light focus-within:border-danger focus-within:ring-danger/20'
             : 'border-(--ui-field-border)'
         )
@@ -178,7 +182,7 @@ defineExpose({
         :class="
           cn(
             'duration-fast mt-0.5 shrink-0 transition-colors',
-            hasError ? 'text-danger' : 'text-fg-300 group-focus-within:text-primary'
+            isInvalid ? 'text-danger' : 'text-fg-300 group-focus-within:text-primary'
           )
         "
       />

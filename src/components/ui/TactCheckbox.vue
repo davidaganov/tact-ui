@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useSlots } from "vue"
+import { useId, useSlots } from "vue"
 import { CheckboxIndicator, CheckboxRoot } from "reka-ui"
 import { Check, Minus } from "@lucide/vue"
 import { useFormControl } from "../../composables/useFormControl"
@@ -31,7 +31,9 @@ const slots = useSlots()
 
 const model = defineModel<boolean>({ default: false })
 
-const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
+const { controlId, labelId, fieldAttrs } = useFormControl(model, { id: () => props.id })
+// Reka UI names the box after the label of the field alone, the text next to it would be lost
+const textId = useId()
 const handleChange = (value: boolean | "indeterminate") => {
   model.value = value === true
 }
@@ -43,7 +45,7 @@ const hasLabel = () => Boolean(props.label || props.description || slots.default
     v-if="hasLabel()"
     :class="
       cn(
-        'inline-flex gap-2 text-left text-sm text-fg select-none',
+        'inline-flex gap-2 text-start text-sm text-fg select-none',
         props.description ? 'items-start' : 'items-center',
         props.disabled ? 'cursor-not-allowed text-fg-500' : 'cursor-pointer',
         props.class
@@ -55,6 +57,7 @@ const hasLabel = () => Boolean(props.label || props.description || slots.default
       @update:model-value="handleChange"
       v-bind="fieldAttrs"
       :id="controlId"
+      :aria-labelledby="labelId && `${labelId} ${textId}`"
       :disabled="props.disabled"
       :class="
         part(
@@ -79,7 +82,10 @@ const hasLabel = () => Boolean(props.label || props.description || slots.default
         />
       </checkbox-indicator>
     </checkbox-root>
-    <span class="min-w-0 flex-1 leading-snug">
+    <span
+      :id="labelId && textId"
+      class="min-w-0 flex-1 leading-snug"
+    >
       <slot>{{ props.label }}</slot>
       <span
         v-if="props.description"

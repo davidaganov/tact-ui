@@ -98,7 +98,7 @@ const handleOpenChange = (key: string, open: boolean) => {
             v-for="item in group.items"
             :key="item.key"
             type="button"
-            class="hover:bg-surface-hover flex h-(--ui-control-h-sm) w-full cursor-pointer items-center justify-between gap-2 rounded-[max(0px,calc(var(--ui-dropdown-radius)-4px))] px-2.5 text-left text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none"
+            class="hover:bg-surface-hover flex h-(--ui-control-h-sm) w-full cursor-pointer items-center justify-between gap-2 rounded-[max(0px,calc(var(--ui-dropdown-radius)-4px))] px-2.5 text-start text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none"
             :class="item.active ? 'bg-surface-200 text-fg' : 'text-fg-700 hover:text-fg'"
             @click="() => handleSelect(item)"
           >

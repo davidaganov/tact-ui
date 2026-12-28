@@ -1,4 +1,4 @@
-import { NUXT_COMPONENT_NAMES } from "../nuxt/index"
+import { NUXT_COMPONENT_NAMES, RENAMED_COMPONENTS } from "../nuxt/index"
 
 export interface TactUiResolverOptions {
   /** Component prefix replacing `Tact` in templates (e.g. `""` -> `Button`, `"Ui"` -> `UiButton`). Defaults to `"Tact"`. */
@@ -15,24 +15,20 @@ export interface TactUiComponentResolver {
   resolve: (name: string) => TactUiComponentResolveResult | undefined
 }
 
-const BASE_TO_CANONICAL = new Map<string, string>(
-  NUXT_COMPONENT_NAMES.map((name) => [name.replace(/^Tact/, ""), name])
-)
-
 export const TactUiResolver = (options: TactUiResolverOptions = {}): TactUiComponentResolver => {
   const prefix = options.prefix ?? "Tact"
+  const components = new Map(
+    NUXT_COMPONENT_NAMES.map((name) => {
+      const prefixedName = name.replace(/^Tact/, prefix)
+      return [RENAMED_COMPONENTS[prefixedName] ?? prefixedName, name]
+    })
+  )
 
   return {
     type: "component",
     resolve: (name: string) => {
-      if (prefix && !name.startsWith(prefix)) return undefined
-      const baseName = prefix ? name.slice(prefix.length) : name
-      const canonical = BASE_TO_CANONICAL.get(baseName)
-      if (!canonical) return undefined
-      return {
-        name: canonical,
-        from: "tact-ui"
-      }
+      const canonical = components.get(name)
+      return canonical ? { name: canonical, from: "tact-ui" } : undefined
     }
   }
 }

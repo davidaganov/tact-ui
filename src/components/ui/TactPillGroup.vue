@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { navigateButtonGroup } from "../../lib/buttonGroup"
 import { cn } from "../../lib/cn"
 import type { PillGroupOption, PillGroupVariant } from "../../types"
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
@@ -32,6 +35,15 @@ const isMulti = computed(() => props.selectedValues !== undefined)
 const selectedSet = computed(() => new Set(props.selectedValues ?? []))
 const disabledSet = computed(() => new Set(props.disabledValues))
 const mutedSet = computed(() => new Set(props.mutedValues))
+
+const model = computed<string | readonly string[]>({
+  get: () => props.selectedValues ?? props.modelValue,
+  set: (value) => {
+    if (typeof value === "string") emit("update:modelValue", value)
+    else emit("update:selectedValues", [...value])
+  }
+})
+const { groupAttrs } = useFormControl(model, { isRoot: true })
 
 const isSelected = (value: string) => {
   if (isMulti.value) return selectedSet.value.has(value)
@@ -84,6 +96,7 @@ const optionClass = (value: string) => {
 
 <template>
   <div
+    v-bind="{ ...$attrs, ...groupAttrs }"
     role="group"
     class="flex flex-wrap items-center gap-1.5"
     @keydown="navigateButtonGroup"

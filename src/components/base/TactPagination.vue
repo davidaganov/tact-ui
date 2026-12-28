@@ -113,6 +113,7 @@ const handlePage = (target: number) => {
       >
         <template #icon-left>
           <tact-icon
+            class="rtl:rotate-180"
             :icon="ChevronLeft"
             :size="14"
           />
@@ -156,6 +157,7 @@ const handlePage = (target: number) => {
         {{ messages.common.next }}
         <template #icon-right>
           <tact-icon
+            class="rtl:rotate-180"
             :icon="ChevronRight"
             :size="14"
           />

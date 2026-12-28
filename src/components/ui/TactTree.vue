@@ -2,8 +2,11 @@
 import { computed } from "vue"
 import { TreeItem, TreeRoot } from "reka-ui"
 import { ChevronRight } from "@lucide/vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiParts } from "../../composables/useUiParts"
 import type { TreeNode, UiParts } from "../../types"
+
+defineOptions({ inheritAttrs: false })
 
 const props = defineProps<{
   items: TreeNode[]
@@ -12,6 +15,7 @@ const props = defineProps<{
   ui?: UiParts<"Tree">
 }>()
 const model = defineModel<string>({ default: "" })
+const { controlId, fieldAttrs } = useFormControl(model, { isRoot: true })
 const expanded = defineModel<string[]>("expanded", { default: () => [] })
 const part = useUiParts("Tree", props)
 const getKey = (item: TreeNode) => item.value
@@ -32,6 +36,8 @@ const select = (item: TreeNode | undefined) => {
 <template>
   <tree-root
     v-slot="{ flattenItems }"
+    v-bind="{ ...$attrs, ...fieldAttrs }"
+    :id="controlId"
     v-model:expanded="expanded"
     :model-value="selected"
     :items="props.items"

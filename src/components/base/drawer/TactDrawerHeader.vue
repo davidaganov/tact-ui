@@ -90,11 +90,12 @@ const handleSwipeStart = (event: PointerEvent) => {
       <button
         v-if="props.showBack || (props.fullScreen && props.isMobile)"
         type="button"
-        class="text-fg-500 hover:bg-surface-hover hover:text-fg focus-visible:ring-primary -ml-1.5 flex h-(--ui-control-h-sm) w-(--ui-control-h-sm) shrink-0 cursor-pointer items-center justify-center rounded-(--ui-radius-xs) transition-colors focus-visible:ring-2 focus-visible:outline-none"
+        class="text-fg-500 hover:bg-surface-hover hover:text-fg focus-visible:ring-primary -ms-1.5 flex h-(--ui-control-h-sm) w-(--ui-control-h-sm) shrink-0 cursor-pointer items-center justify-center rounded-(--ui-radius-xs) transition-colors focus-visible:ring-2 focus-visible:outline-none"
         :aria-label="props.showBack ? messages.common.back : messages.common.close"
         @click="handleHeaderBack"
       >
         <tact-icon
+          class="rtl:rotate-180"
           :icon="ChevronLeft"
           :size="20"
         />

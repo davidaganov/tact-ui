@@ -15,6 +15,29 @@ import {
   uiThemeCss,
   uiThemeTokens
 } from "../src"
+import { hues } from "../src/lib/theme"
+
+/** The color of a token, for the CSS functions that the theme uses. */
+const colorOf = (value: string, tokens: Record<string, string>, isDark: boolean): number[] => {
+  const [, name, inner] = /^([\w-]+)\((.+)\)$/.exec(value) ?? []
+  if (!name || !inner) {
+    const hex = { white: "#ffffff", black: "#000000" }[value] ?? value
+    return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16))
+  }
+  if (name === "var") return colorOf(tokens[inner]!, tokens, isDark)
+  const parts = inner.split(/,\s*(?![^(]*\))/)
+  if (name === "light-dark") return colorOf(parts[isDark ? 1 : 0]!, tokens, isDark)
+  const [, first, percent] = /^(.+) ([\d.]+)%$/.exec(parts[1]!)!
+  const end = colorOf(parts[2]!, tokens, isDark)
+  return colorOf(first!, tokens, isDark).map(
+    (channel, i) => end[i]! + (channel - end[i]!) * (Number(percent) / 100)
+  )
+}
+const hexOf = (...args: Parameters<typeof colorOf>) =>
+  "#" +
+  colorOf(...args)
+    .map((channel) => Math.round(channel).toString(16).padStart(2, "0"))
+    .join("")
 
 describe("theme presets", () => {
   it("resolves each preset with independent overrides", () => {
@@ -35,6 +58,24 @@ describe("theme presets", () => {
     expect(nativeTokens["--ui-field-bg"]).toBe("var(--ui-surface-100)")
     expect(contrastRatio("#ffffff", "#000000")).toBe(21)
     expect(accentForeground("#fefefe")).toBe("#000000")
+  })
+  it.each(Object.keys(uiPresets) as UiPreset[])("%s keeps gray text readable", (preset) => {
+    for (const neutral of Object.keys(hues) as (keyof typeof hues)[]) {
+      const tokens = uiThemeTokens({ preset, neutral })
+      for (const isDark of [false, true]) {
+        for (const text of ["fg-500", "fg-700"]) {
+          for (const surface of ["bg", "surface", "surface-50", "surface-100", "surface-200"]) {
+            const [color, background] = [text, surface].map((token) =>
+              hexOf(`var(--ui-${token})`, tokens, isDark)
+            ) as [string, string]
+            expect(
+              contrastRatio(color, background),
+              `${text} on ${surface}, ${neutral}, ${isDark ? "dark" : "light"}`
+            ).toBeGreaterThanOrEqual(4.5)
+          }
+        }
+      }
+    }
   })
   // These two are written by hand, `pnpm build:ai` does not update them
   it.each(["README.md", "skills/tact-ui/SKILL.md"])("%s names every preset", (file) => {

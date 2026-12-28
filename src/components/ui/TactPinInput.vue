@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { cn } from "../../lib/cn"
 import { formatMessage } from "../../lib/formatMessage"
@@ -152,6 +153,20 @@ defineExpose({
 
 syncDigitsFromValue(props.modelValue)
 
+const code = computed({
+  get: () => fullCode.value,
+  set: (value) => {
+    syncDigitsFromValue(value)
+    emit("update:modelValue", value)
+  }
+})
+const { controlId, labelId, fieldAttrs } = useFormControl(code, {
+  isEmpty: () => fullCode.value.length < props.length
+})
+// One digit is enough to read the hint or the error
+const inputAttrs = (index: number) =>
+  index ? { ...fieldAttrs.value, "aria-describedby": undefined } : fieldAttrs.value
+
 onMounted(() => {
   if (props.autofocus) {
     nextTick(() => {
@@ -162,20 +177,27 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-wrap justify-center gap-2">
+  <div
+    role="group"
+    class="flex flex-wrap justify-center gap-2"
+    :aria-labelledby="labelId"
+  >
     <input
       v-for="(_, index) in props.length"
+      v-bind="inputAttrs(index)"
+      :id="index ? undefined : controlId"
       :value="digits[index]"
       :autocomplete="index === 0 ? 'one-time-code' : 'off'"
       :maxlength="index === 0 ? props.length : 1"
       type="tel"
       :pattern="props.alphanumeric ? '[a-zA-Z0-9]*' : '[0-9]*'"
       :inputmode="props.alphanumeric ? 'text' : 'numeric'"
-      :aria-invalid="props.error"
+      :aria-invalid="props.error || Boolean(fieldAttrs['aria-invalid'])"
       :aria-label="formatMessage(messages.common.digit, { index: index + 1, count: props.length })"
       :class="
         cn(
           'border-border-200 bg-surface focus-visible:ring-primary aspect-square w-11 min-w-9 max-w-12 shrink-0 rounded-(--ui-input-radius) border text-center text-lg font-semibold focus-visible:ring-2 focus-visible:outline-none sm:w-12 sm:text-xl',
+          'aria-invalid:border-danger',
           props.error && 'border-danger bg-danger-light text-danger-ink',
           props.success && 'border-success bg-success-light text-success-ink'
         )

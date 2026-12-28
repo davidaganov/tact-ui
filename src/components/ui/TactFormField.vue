@@ -4,15 +4,16 @@ import {
   inject,
   nextTick,
   onBeforeUnmount,
+  onBeforeUpdate,
   provide,
   ref,
+  shallowRef,
   useId,
   useSlots,
   watch
 } from "vue"
 import { Info } from "@lucide/vue"
-import { FORM_FIELD_KEY } from "../../composables/useFieldError"
-import { fieldKey, formKey } from "../../composables/useFormControl"
+import { fieldKey, type FormControl, formKey } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import TactIcon from "./TactIcon.vue"
 import TactTooltip from "./TactTooltip.vue"
@@ -32,6 +33,10 @@ const form = inject(formKey, null)
 const slots = useSlots()
 const generated = useId()
 const id = computed(() => props.forId ?? generated)
+const labelId = `${generated}-label`
+const controls = shallowRef<FormControl[]>([])
+// The label belongs to the first control, whose id the app may have chosen
+const labelTarget = computed(() => controls.value[0]?.id() ?? id.value)
 const localError = ref<string>()
 const edited = ref(false)
 let resetting = false
@@ -43,25 +48,39 @@ watch([serverError, () => form?.errors()], () => {
 const error = computed(
   () => props.error || (!edited.value && serverError.value) || localError.value
 )
-const invalid = computed(() => Boolean(error.value || slots.error))
-const describedBy = computed(() =>
-  invalid.value ? id.value + "-feedback" : props.hint ? id.value + "-hint" : undefined
+const invalid = computed(() => Boolean(error.value))
+// The slot may be empty as long as there is no error
+const hasErrorSlot = ref(Boolean(slots.error))
+const hasLabelSlot = ref(Boolean(slots.label))
+onBeforeUpdate(() => {
+  hasErrorSlot.value = Boolean(slots.error)
+  hasLabelSlot.value = Boolean(slots.label)
+})
+const describedBy = computed(
+  () =>
+    [
+      props.hint && !invalid.value && id.value + "-hint",
+      (invalid.value || hasErrorSlot.value) && id.value + "-feedback"
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined
 )
 const attrs = computed(() => ({
   ...(invalid.value && { "aria-invalid": true }),
   ...(describedBy.value && { "aria-describedby": describedBy.value }),
   ...(props.required && { "aria-required": true })
 }))
-provide(FORM_FIELD_KEY, { describedBy, invalid })
-let control: { value: () => unknown; reset: () => void } | undefined
+const readValue = () => {
+  const values = controls.value.map((control) => control.value())
+  return values.length > 1 ? values : values[0]
+}
 const validate = () => {
-  const value = control?.value()
-  const empty =
-    value == null || value === false || value === "" || (Array.isArray(value) && !value.length)
+  // A control that is not from the library has no value here, the app has to check it
+  const isIncomplete = controls.value.some((control) => control.isEmpty())
   localError.value =
-    props.validate?.(value) ||
-    (props.required && empty ? messages.value.common.required : undefined)
-  return !error.value
+    props.validate?.(readValue()) ||
+    (props.required && isIncomplete ? messages.value.common.required : undefined)
+  return !error.value && !controls.value.some((control) => control.isInvalid())
 }
 const handleBlur = (event: FocusEvent) => {
   if (
@@ -73,12 +92,14 @@ const handleBlur = (event: FocusEvent) => {
   if (form?.mode() === "onBlur") validate()
 }
 provide(fieldKey, {
-  id,
+  idFor: (control) => (controls.value[0] === control ? id.value : undefined),
+  labelFor: (control) =>
+    controls.value[0] === control && (props.label || hasLabelSlot.value) ? labelId : undefined,
   attrs,
-  connect: (current) => {
-    control = current
+  connect: (control) => {
+    controls.value = [...controls.value, control]
     return () => {
-      if (control === current) control = undefined
+      controls.value = controls.value.filter((other) => other !== control)
     }
   },
   change: () => {
@@ -89,7 +110,7 @@ provide(fieldKey, {
 })
 const unregister = form?.register({
   name: () => props.name,
-  value: () => control?.value(),
+  value: readValue,
   validate: () => {
     submitted.value = true
     return validate()
@@ -99,7 +120,7 @@ const unregister = form?.register({
     edited.value = true
     localError.value = undefined
     resetting = true
-    control?.reset()
+    controls.value.forEach((control) => control.reset())
     void nextTick(() => {
       resetting = false
     })
@@ -115,21 +136,23 @@ onBeforeUnmount(() => unregister?.())
       class="flex items-center gap-1.5"
     >
       <label
+        :id="labelId"
         class="text-fg-500 text-xs font-medium tracking-wide"
-        :for="id"
+        :for="labelTarget"
       >
         <slot name="label">
           {{ props.label }}
         </slot>
         <span
           v-if="props.required"
-          class="text-danger-ink ml-0.5"
+          class="text-danger-ink ms-0.5"
         >
           *
         </span>
       </label>
       <tact-tooltip
         v-if="props.tooltip"
+        tap
         :content="props.tooltip"
       >
         <button

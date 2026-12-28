@@ -38,6 +38,8 @@
     "breadcrumb": "Навигационная цепочка",
     "panel": "Панель",
     "hexColor": "Цвет в формате HEX",
+    "accentColor": "Акцентный цвет",
+    "customColor": "Выбрать свой цвет",
     "digit": "Цифра {index} из {count}",
     "copy": "Копировать",
     "edit": "Редактировать",
@@ -48,6 +50,28 @@
     "newItem": "Новый элемент",
     "typeMessage": "Введите сообщение...",
     "resize": "Изменить размер"
+  },
+  "screenReader": {
+    "calendarLabel": "Календарь",
+    "carouselRoleDescription": "карусель",
+    "carouselSlideRoleDescription": "слайд",
+    "colorAreaRoleDescription": "Выбор цвета",
+    "colorAreaThumbRoleDescription": "Указатель цвета",
+    "colorChannelRed": "Красный",
+    "colorChannelGreen": "Зелёный",
+    "colorChannelBlue": "Синий",
+    "colorChannelHue": "Оттенок",
+    "colorChannelSaturation": "Насыщенность",
+    "colorChannelLightness": "Светлота",
+    "colorChannelBrightness": "Яркость",
+    "colorChannelAlpha": "Непрозрачность",
+    "colorSwatchRoleDescription": "образец цвета",
+    "colorSwatchTransparent": "прозрачный",
+    "dateFieldEmpty": "Не заполнено",
+    "numberFieldRoleDescription": "Числовое поле",
+    "numberFieldIncrement": "Увеличить",
+    "numberFieldDecrement": "Уменьшить",
+    "stepperAnnouncement": "Шаг {step} из {total}"
   },
   "avatar": {
     "change": "Изменить аватар",
@@ -73,15 +97,6 @@
     "preset3Days": "3 дня",
     "preset1Week": "1 неделя",
     "preset1Month": "1 месяц"
-  },
-  "localePicker": {
-    "title": "Выберите язык",
-    "hint": "Выберите язык из доступных языковых групп",
-    "searchPlaceholder": "Искать языки…",
-    "empty": "Языки не найдены",
-    "switchLanguage": "Переключить язык",
-    "enableLocale": "Включить региональные настройки",
-    "disableLocale": "Отключить локализацию"
   },
   "toast": {
     "success": "Успешно",

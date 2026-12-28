@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, provide, ref, useId } from "vue"
+import { computed, ref, useId } from "vue"
 import { PopoverAnchor, PopoverRoot, PopoverTrigger } from "reka-ui"
 import { ChevronDown, Loader2, X } from "@lucide/vue"
 import { useFieldError } from "../../composables/useFieldError"
-import { fieldKey, useFormControl } from "../../composables/useFormControl"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -49,8 +49,6 @@ const props = withDefaults(
 )
 const part = useUiParts("SearchSelect", props)
 
-// The popup's search query must not replace the selected value of a surrounding field.
-provide(fieldKey, null)
 const selectedValues = defineModel<string[]>("selectedValues")
 const multiple = computed(() => selectedValues.value !== undefined)
 const model = defineModel<string>({ default: "" })
@@ -73,9 +71,9 @@ const fieldValue = computed<string | string[]>({
     else model.value = value
   }
 })
-const { controlId, fieldAttrs } = useFormControl(fieldValue, () => props.id)
+const { controlId, labelId, fieldAttrs } = useFormControl(fieldValue, { id: () => props.id })
 const resolvedId = computed(() => controlId.value ?? generatedId)
-const { errorId, errorAttrs } = useFieldError(
+const { errorId, errorAttrs, isInvalid } = useFieldError(
   resolvedId,
   () => props.error,
   () => fieldAttrs.value["aria-describedby"]
@@ -157,7 +155,7 @@ const handleClear = () => {
               'bg-surface',
               props.disabled
                 ? 'border-border-200 cursor-not-allowed opacity-50'
-                : props.error
+                : isInvalid
                   ? 'border-danger bg-danger-light focus-within:border-danger focus-within:ring-danger/20 focus-within:ring-2'
                   : isOpen
                     ? 'border-primary ring-primary/20 ring-2'
@@ -172,15 +170,15 @@ const handleClear = () => {
               ref="triggerRef"
               type="button"
               role="combobox"
-              class="flex h-full w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[inherit] px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset disabled:cursor-not-allowed"
-              :aria-label="props.label ? undefined : resolvedPlaceholder"
+              class="flex h-full w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[inherit] px-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset disabled:cursor-not-allowed"
+              :aria-label="props.label || labelId ? undefined : resolvedPlaceholder"
               :disabled="props.disabled"
               @keydown.down.prevent="handleArrowOpen"
               @keydown.up.prevent="handleArrowOpen"
             >
               <span
                 class="flex min-w-0 flex-1 items-center gap-2"
-                :class="isClearable && 'pr-6'"
+                :class="isClearable && 'pe-6'"
               >
                 <span
                   v-if="selectedOption?.swatchHex"

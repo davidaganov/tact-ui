@@ -142,7 +142,7 @@ const handleRemove = (item: MediaManagerItem<T>) => {
 }
 
 const handleSelect = (item: MediaManagerItem<T>, index: number) => {
-  if (!props.selectable || isReadonly.value) return
+  if (!props.selectable || props.disabled || isReadonly.value) return
   if (props.selectedIndex === undefined) {
     const key = itemKeys.value[index] ?? null
     internalSelectedKey.value = internalSelectedKey.value === key ? null : key

@@ -135,6 +135,7 @@ watch(
 
     <popover-portal>
       <popover-content
+        data-ui-panel="dropdown"
         side="bottom"
         align="start"
         :side-offset="8"

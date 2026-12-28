@@ -323,8 +323,6 @@
     "TactDropdown": "Action menu triggered by a button with keyboard navigation, icons, groups, and danger items.",
     "TactIcon": "Thin wrapper for Lucide icons applying theme default stroke width and consistent sizing.",
     "TactInput": "Single-line text field with label, error linking, leading icon, trailing slot, and size variants.",
-    "TactLocaleButton": "Language selector trigger showing a country flag and locale code that opens a picker.",
-    "TactLocaleFlag": "Crisp inline SVG flag icon mapped from ISO locale or country codes.",
     "TactPhoneInput": "International phone number field combining a searchable dial-code selector and number input.",
     "TactPillGroup": "Choose one option with v-model or multiple with v-model:selected-values. Use arrows to move between buttons.",
     "TactPinInput": "Segmented OTP / verification code input with paste handling and SMS autofill support.",

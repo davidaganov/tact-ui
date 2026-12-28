@@ -1,14 +1,19 @@
 <script setup lang="ts">
 import { computed, type HTMLAttributes, ref } from "vue"
 import { Star } from "@lucide/vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { cn } from "../../lib/cn"
 import TactIcon from "./TactIcon.vue"
+
+defineOptions({ inheritAttrs: false })
 
 const SIZE_MAP = {
   sm: { button: "size-6", icon: 14 },
   md: { button: "size-7", icon: 18 },
   lg: { button: "size-8", icon: 22 }
 } as const
+// An icon takes its fill from the variable, `fill-warning` would only reach the element around it
+const FILLED = "text-warning [--ui-icon-fill:currentColor]"
 
 const props = withDefaults(
   defineProps<{
@@ -31,6 +36,10 @@ const props = withDefaults(
 )
 
 const model = defineModel<number>({ default: 0 })
+const { controlId, fieldAttrs } = useFormControl(model, {
+  isRoot: true,
+  isEmpty: () => !model.value
+})
 
 const hoverValue = ref<number | null>(null)
 const buttonRefs = ref<HTMLButtonElement[]>([])
@@ -50,8 +59,14 @@ const focusStar = (star: number) => {
   buttonRefs.value[index]?.focus()
 }
 
+// A finger has no hover, it would leave the stars as they were touched
+const handlePointerEnter = (event: PointerEvent, star: number) => {
+  if (event.pointerType === "mouse") hoverValue.value = star
+}
+
 const selectStar = (star: number) => {
   if (props.disabled || props.readonly) return
+  hoverValue.value = null
   if (props.clearable && model.value === star) {
     model.value = 0
     return
@@ -98,6 +113,7 @@ const handleKeydown = (event: KeyboardEvent, star: number) => {
 <template>
   <div
     v-if="props.readonly"
+    v-bind="$attrs"
     role="img"
     :aria-label="`${props.label}: ${model} / ${props.max}`"
     :class="cn('inline-flex items-center gap-0.5', props.class)"
@@ -111,18 +127,19 @@ const handleKeydown = (event: KeyboardEvent, star: number) => {
       <tact-icon
         :icon="Star"
         :size="SIZE_MAP[props.size].icon"
-        :class="star <= model ? 'fill-warning text-warning' : 'text-fg-300'"
+        :class="star <= model ? FILLED : 'text-fg-300'"
       />
     </span>
   </div>
 
   <div
     v-else
+    v-bind="{ ...$attrs, ...fieldAttrs }"
+    :id="controlId"
     role="radiogroup"
     :aria-label="props.label"
     :class="cn('inline-flex items-center gap-0.5', props.class)"
-    @mouseleave="hoverValue = null"
-    @focusout="hoverValue = null"
+    @pointerleave="hoverValue = null"
   >
     <button
       v-for="(star, index) in stars"
@@ -140,15 +157,14 @@ const handleKeydown = (event: KeyboardEvent, star: number) => {
           SIZE_MAP[props.size].button
         )
       "
-      @mouseenter="hoverValue = star"
-      @focus="hoverValue = star"
+      @pointerenter="(event) => handlePointerEnter(event, star)"
       @click="() => selectStar(star)"
       @keydown="(event) => handleKeydown(event, star)"
     >
       <tact-icon
         :icon="Star"
         :size="SIZE_MAP[props.size].icon"
-        :class="star <= displayValue ? 'fill-warning text-warning' : 'text-fg-300'"
+        :class="star <= displayValue ? FILLED : 'text-fg-300'"
       />
     </button>
   </div>

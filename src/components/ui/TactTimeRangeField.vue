@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, provide, useId } from "vue"
-import { fieldKey, useFormControl } from "../../composables/useFormControl"
+import { computed, useId } from "vue"
+import { useFormControl } from "../../composables/useFormControl"
 import TactTimeField from "./TactTimeField.vue"
 
 const props = defineProps<{
@@ -14,8 +14,6 @@ const props = defineProps<{
 const model = defineModel<{ start: string; end: string }>({
   default: () => ({ start: "", end: "" })
 })
-const { controlId, fieldAttrs } = useFormControl(model, () => undefined)
-provide(fieldKey, null)
 const id = useId()
 const reversed = computed(() =>
   Boolean(
@@ -25,6 +23,10 @@ const reversed = computed(() =>
     model.value.start > model.value.end
   )
 )
+const { controlId, fieldAttrs } = useFormControl(model, {
+  isInvalid: () => reversed.value,
+  isNamed: () => true
+})
 const links = computed(
   () =>
     [fieldAttrs.value["aria-describedby"], reversed.value ? id : undefined]

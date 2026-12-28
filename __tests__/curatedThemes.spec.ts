@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CURATED_THEMES, resolveCuratedTheme } from "../playground/src/themeStudio/curatedThemes"
-import { auditUiTheme, resolveUiTheme, uiPresets } from "../src"
+import { auditUiTheme, resolveUiTheme, uiCuratedThemes, uiPresets, uiThemeTokens } from "../src"
 
 describe("built-in and curated themes audit", () => {
   it("scores 100/100 with zero issues for every built-in preset", () => {
@@ -8,6 +8,15 @@ describe("built-in and curated themes audit", () => {
       const report = auditUiTheme(resolveUiTheme({ preset: key }))
       expect(report.issues, key).toEqual([])
       expect(report.score, key).toBe(100)
+    }
+  })
+
+  it("sets only tokens that exist, with values that CSS understands", () => {
+    const known = Object.keys(uiThemeTokens(resolveUiTheme({ preset: "minimal" })))
+    for (const { id, tokens = {} } of uiCuratedThemes) {
+      expect(known, id).toEqual(expect.arrayContaining(Object.keys(tokens)))
+      // `light-dark()` takes colors, but no whole shadow
+      expect(Object.values(tokens).join(), id).not.toMatch(/light-dark\([^#rc]/)
     }
   })
 

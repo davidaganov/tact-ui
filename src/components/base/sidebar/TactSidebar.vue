@@ -36,11 +36,13 @@ const handleClose = () => {
     </transition>
 
     <aside
-      class="border-border-200 bg-surface fixed left-0 z-30 flex flex-col border-r transition-[translate,visibility]"
+      class="border-border-200 bg-surface fixed start-0 z-30 flex flex-col border-e transition-[translate,visibility]"
       :class="[
         props.widthClass,
         props.topOffsetClass,
-        props.open ? 'translate-x-0' : 'invisible -translate-x-full lg:visible lg:translate-x-0'
+        props.open
+          ? 'translate-x-0'
+          : 'invisible max-lg:-translate-x-full max-lg:rtl:translate-x-full lg:visible'
       ]"
       :data-testid="props.testId"
     >
@@ -55,7 +57,7 @@ const handleClose = () => {
         class="min-h-0 flex-1"
         type="hover"
       >
-        <nav class="flex flex-col gap-0.5 px-2 pr-3 pt-4 pb-2">
+        <nav class="flex flex-col gap-0.5 px-2 pe-3 pt-4 pb-2">
           <slot />
         </nav>
       </tact-scroll-block>

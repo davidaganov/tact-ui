@@ -87,9 +87,9 @@ const readField = (row: T, key: string) => (row as Record<string, unknown>)[key]
 const getRowKey = (row: T) => String(readField(row, props.rowKey))
 
 const isAssigned = useAssignedProp()
-// Rows join the tab order only when the parent reacts to `row-click`
-const rowTabindex = (isClickable = true) =>
-  isClickable && isAssigned("onRowClick") ? 0 : undefined
+// Rows look clickable and join the tab order only when the parent reacts to `row-click`
+const isRowClickable = () => isAssigned("onRowClick")
+const rowTabindex = (isClickable = true) => (isClickable && isRowClickable() ? 0 : undefined)
 
 const ariaSort = (col: TableColumn) => {
   if (!col.sortable) return undefined
@@ -145,7 +145,7 @@ const handleSort = (col: TableColumn) => {
               :class="
                 part(
                   'head',
-                  col.align === 'right' && 'text-right',
+                  col.align === 'right' && 'text-end',
                   col.align === 'center' && 'text-center',
                   col.sortable && 'hover:text-fg cursor-pointer select-none'
                 )
@@ -155,13 +155,13 @@ const handleSort = (col: TableColumn) => {
               <component
                 :is="col.sortable ? 'button' : 'div'"
                 :type="col.sortable ? 'button' : undefined"
-                class="focus-visible:ring-primary flex w-full cursor-[inherit] items-center gap-1.5 rounded-xs leading-[1.1] capitalize outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                class="focus-visible:ring-primary flex w-full cursor-[inherit] items-center gap-1.5 rounded-xs leading-[1.1] outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                 :class="{
                   'justify-end': col.align === 'right',
                   'justify-center': col.align === 'center'
                 }"
               >
-                <span>{{ col.label }}</span>
+                <span class="first-letter:uppercase">{{ col.label }}</span>
                 <span
                   v-if="col.sortable"
                   class="text-fg-400"
@@ -195,7 +195,7 @@ const handleSort = (col: TableColumn) => {
             >
               <tact-skeleton-line
                 class="h-4"
-                :class="col.key === 'actions' ? 'ml-auto w-full max-w-15' : 'w-[70%]'"
+                :class="col.key === 'actions' ? 'ms-auto w-full max-w-15' : 'w-[70%]'"
               />
             </tact-table-cell>
           </tact-table-row>
@@ -222,7 +222,7 @@ const handleSort = (col: TableColumn) => {
               part(
                 'row',
                 'group focus-visible:outline-primary focus-visible:outline-2 focus-visible:-outline-offset-2',
-                props.desktopClickable && 'cursor-pointer'
+                props.desktopClickable && isRowClickable() && 'cursor-pointer'
               )
             "
             :tabindex="rowTabindex(props.desktopClickable)"
@@ -235,7 +235,7 @@ const handleSort = (col: TableColumn) => {
               :class="
                 part(
                   'cell',
-                  col.align === 'right' && 'text-right',
+                  col.align === 'right' && 'text-end',
                   col.align === 'center' && 'text-center'
                 )
               "
@@ -296,7 +296,8 @@ const handleSort = (col: TableColumn) => {
           :class="
             part(
               'mobileRow',
-              'hover:bg-surface-50 active:bg-surface-100 focus-visible:outline-primary cursor-pointer p-(--ui-cell-padding) transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2'
+              'focus-visible:outline-primary p-(--ui-cell-padding) transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2',
+              isRowClickable() && 'hover:bg-surface-50 active:bg-surface-100 cursor-pointer'
             )
           "
           :tabindex="rowTabindex()"
@@ -315,7 +316,7 @@ const handleSort = (col: TableColumn) => {
                 class="text-body-sm grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-(--ui-gap) wrap-anywhere"
               >
                 <span class="text-fg-500 font-medium">{{ col.label }}</span>
-                <span :class="{ 'text-right': col.align === 'right' || !col.align }">
+                <span :class="{ 'text-end': col.align === 'right' || !col.align }">
                   <slot
                     :name="`cell-${col.key}`"
                     :row="row"

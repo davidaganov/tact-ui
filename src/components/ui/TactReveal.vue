@@ -7,6 +7,8 @@ const props = withDefaults(defineProps<{ name?: "fade" | "slide-up" | "scale" }>
 })
 const root = ref<HTMLElement>()
 const shown = ref(true)
+// A hidden block takes no space, so all blocks below would come into view at once
+const height = ref<string>()
 let observer: IntersectionObserver | undefined
 let frame = 0
 onMounted(() => {
@@ -16,11 +18,13 @@ onMounted(() => {
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
   )
     return
+  height.value = `${root.value.offsetHeight}px`
   shown.value = false
   observer = new IntersectionObserver((entries) => {
     if (entries.some((entry) => entry.isIntersecting)) {
       frame = requestAnimationFrame(() => {
         shown.value = true
+        height.value = undefined
       })
       observer?.disconnect()
     }
@@ -33,7 +37,10 @@ onBeforeUnmount(() => {
 })
 </script>
 <template>
-  <div ref="root">
+  <div
+    ref="root"
+    :style="{ minHeight: height }"
+  >
     <tact-transition
       :name="props.name"
       appear

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, type HTMLAttributes } from "vue"
-import { ColorAreaArea, ColorAreaRoot, ColorAreaThumb } from "reka-ui"
+import { ColorAreaArea, ColorAreaRoot, ColorAreaThumb, convertToHsb, normalizeColor } from "reka-ui"
+import { useFormControl } from "../../composables/useFormControl"
 import { cn } from "../../lib/cn"
 
 type ColorChannel =
@@ -26,9 +27,16 @@ const props = withDefaults(
 )
 
 const model = defineModel<string>({ default: "#7251b5" })
+const { fieldAttrs, buttonAttrs } = useFormControl(model, { isNamed: () => Boolean(props.label) })
 
 const normalizedHex = computed(() => model.value || "#7251b5")
-const thumbLabel = computed(() => props.label ?? `${props.xChannel} and ${props.yChannel}`)
+// The saturation of HSB is another number than the one of HSL, which Reka UI takes for a HEX color
+const color = computed(() => {
+  const rgb = normalizeColor(normalizedHex.value)
+  return props.colorSpace === "hsb" ? convertToHsb(rgb) : rgb
+})
+// Without a label Reka UI names the channels
+const labelAttrs = computed(() => (props.label ? { "aria-label": props.label } : {}))
 
 const handleUpdateColor = (value: unknown) => {
   if (typeof value === "string" && value.length > 0) {
@@ -44,7 +52,7 @@ const handleUpdateColor = (value: unknown) => {
     :color-space="props.colorSpace"
     :x-channel="props.xChannel"
     :y-channel="props.yChannel"
-    :model-value="normalizedHex"
+    :model-value="color"
     :disabled="props.disabled"
     @update:model-value="handleUpdateColor"
   >
@@ -58,7 +66,7 @@ const handleUpdateColor = (value: unknown) => {
       :style="style"
     >
       <color-area-thumb
-        :aria-label="thumbLabel"
+        v-bind="{ ...labelAttrs, ...buttonAttrs, ...fieldAttrs }"
         class="block size-4 cursor-grab rounded-xs border-2 border-surface ring-1 ring-fg active:cursor-grabbing data-disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
         :style="{ backgroundColor: normalizedHex }"
       />

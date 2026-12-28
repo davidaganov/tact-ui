@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue"
 import { CalendarDays } from "@lucide/vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { cn } from "../../lib/cn"
 import TactButton from "./TactButton.vue"
@@ -130,6 +131,17 @@ watch(open, (isOpen) => {
   }
 })
 const period = defineModel<{ start: string; end: string }>("period")
+const months = computed({
+  get: () => period.value ?? { startMonth: startMonth.value, endMonth: endMonth.value },
+  set: (value) => {
+    if ("start" in value) period.value = value
+    else {
+      startMonth.value = value.startMonth
+      endMonth.value = value.endMonth
+    }
+  }
+})
+const { groupAttrs, buttonAttrs } = useFormControl(months)
 const updatePeriod = (key: "start" | "end", value: string) => {
   if (!period.value) return
   const next = { ...period.value, [key]: value }
@@ -144,6 +156,8 @@ const updatePeriod = (key: "start" | "end", value: string) => {
 <template>
   <div
     v-if="period"
+    v-bind="groupAttrs"
+    role="group"
     class="flex flex-wrap gap-2"
   >
     <tact-month-picker
@@ -169,12 +183,13 @@ const updatePeriod = (key: "start" | "end", value: string) => {
   >
     <template #trigger>
       <tact-button
+        v-bind="buttonAttrs"
         type="button"
         color="neutral"
         variant="outline"
         size="sm"
         :disabled="props.disabled"
-        :class="cn('gap-1.5 font-mono text-xs', props.triggerClass)"
+        :class="cn('gap-1.5 font-mono text-xs aria-invalid:border-danger', props.triggerClass)"
       >
         <tact-icon
           :icon="CalendarDays"

@@ -23,8 +23,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        // On hover the background moves away from the text color, so the label stays readable
         solid:
-          "bg-(--tone) text-(--on) shadow-(--ui-button-shadow) hover:brightness-90 focus-visible:ring-(--on)",
+          "[--away:rgb(from_var(--on)_calc(255_-_r)_calc(255_-_g)_calc(255_-_b))] bg-(--tone) text-(--on) shadow-(--ui-button-shadow) hover:bg-[color-mix(in_srgb,var(--tone)_88%,var(--hover-mix,var(--away)))] focus-visible:ring-(--on)",
         soft: "bg-(--soft) text-(--ink) hover:bg-(--tone)/20",
         outline:
           "border border-(--outline-border,color-mix(in_srgb,var(--tone)_40%,transparent)) bg-transparent text-(--ink) hover:bg-(--soft)",
@@ -140,6 +141,7 @@ const rootAttrs = computed(() => {
   const { class: _class, ...rest } = attrs
 
   const elementAttrs: Record<string, unknown> = {
+    "aria-busy": props.loading || undefined,
     ...rest,
     ...(props.pressed !== undefined && { "aria-pressed": props.pressed }),
     class: buttonClasses.value,

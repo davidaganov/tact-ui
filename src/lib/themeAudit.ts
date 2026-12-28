@@ -8,6 +8,7 @@ export type ThemeAuditCode =
   | "contrast-solid"
   | "contrast-soft"
   | "contrast-surface"
+  | "contrast-text"
   | "contrast-apca"
   | "contrast-semantic-collision"
   | "radius-scale-monotonic"
@@ -99,6 +100,46 @@ const mixHex = (hexA: string, weightA: number, hexB: string) => {
   return `#${toHex(r1 * w + r2 * (1 - w))}${toHex(g1 * w + g2 * (1 - w))}${toHex(b1 * w + b2 * (1 - w))}`
 }
 
+/** Splits the arguments of a CSS function, but not those of the functions inside of it */
+const splitArguments = (text: string) => {
+  const parts = [""]
+  let depth = 0
+  for (const char of text) {
+    if (char === "(") depth++
+    if (char === ")") depth--
+    if (char === "," && !depth) parts.push("")
+    else parts[parts.length - 1] += char
+  }
+  return parts.map((part) => part.trim())
+}
+
+/** The HEX value of a color in one scheme, for everything that `uiThemeTokens` writes */
+const resolveColor = (
+  tokens: Record<string, string>,
+  color: string | undefined,
+  isDark: boolean,
+  depth = 0
+): string | undefined => {
+  const value = color?.trim().toLowerCase()
+  if (!value || depth > 9) return undefined
+  if (/^#[0-9a-f]{6}$/.test(value)) return value
+  if (/^#[0-9a-f]{3}$/.test(value)) return value.replace(/[0-9a-f]/g, "$&$&")
+  if (value === "white") return "#ffffff"
+  if (value === "black") return "#000000"
+
+  const call = value.match(/^([a-z-]+)\((.*)\)$/s)
+  if (!call) return undefined
+  const args = splitArguments(call[2])
+  const resolve = (part: string | undefined) => resolveColor(tokens, part, isDark, depth + 1)
+  if (call[1] === "var") return resolve(tokens[args[0]] ?? args[1])
+  if (call[1] === "light-dark") return resolve(args[isDark ? 1 : 0])
+  if (call[1] !== "color-mix" || args[0] !== "in srgb") return undefined
+  const share = args[1].match(/^(.+)\s+([\d.]+)%$/)
+  const first = resolve(share?.[1])
+  const second = resolve(args[2])
+  return share && first && second ? mixHex(first, Number(share[2]) / 100, second) : undefined
+}
+
 const resolvePxToken = (
   tokens: Record<string, string>,
   key: string,
@@ -138,31 +179,40 @@ export const auditUiTheme = (
   for (const scheme of ["light", "dark"] as const) {
     const isDark = scheme === "dark"
     const neutralBase = isDark ? "#08090d" : "#ffffff"
-    const card = mixHex(neutralHex, isDark ? 0.21 : 0, neutralBase)
-    const hexToken = (key: string) => {
-      const value = tokens[key] ?? ""
-      const pair = value.match(/^light-dark\((#[0-9a-f]{6}),(.+)\)$/i)
-      const part = (pair ? pair[isDark ? 2 : 1] : value).trim()
-      if (/^#[0-9a-f]{6}$/i.test(part)) return part
-      const mixed = part.match(
-        /^color-mix\(in srgb,\s*(#[0-9a-f]{6})\s+(\d+(?:\.\d+)?)%,\s*var\(--ui-surface\)\)$/i
-      )
-      if (mixed) return mixHex(mixed[1], Number(mixed[2]) / 100, card)
-      return undefined
-    }
-    const background = mixHex(
-      neutralHex,
-      isDark ? 0.09 : theme.preset === "glass" ? 0.19 : 0.08,
-      neutralBase
-    )
+    const hexToken = (key: string) => resolveColor(tokens, tokens[key], isDark)
+    const card = hexToken("--ui-surface") ?? neutralBase
+    const background = hexToken("--ui-bg") ?? neutralBase
     let surface = card
     const style = theme.surface.style
     if (style === "tinted") surface = hexToken("--ui-primary-50") ?? card
     if (style === "layered") surface = mixHex(neutralHex, isDark ? 0.3 : 0.08, neutralBase)
-    if (style === "glass" || (style === "auto" && theme.preset === "glass")) {
+    const isGlassPreset = theme.preset === "glass" || theme.preset === "neuroslop"
+    if (style === "glass" || (style === "auto" && isGlassPreset)) {
       surface = mixHex(card, theme.surface.opacity, background)
     }
     const roleMap: Record<string, string> = {}
+
+    // The main text and the weakest one that components use
+    for (const token of ["--ui-fg", "--ui-fg-500"]) {
+      const text = hexToken(token)
+      if (!text) continue
+      checksRun += 1
+      const [ratio, behind] = [surface, background]
+        .map((color): [number, string] => [contrastRatio(text, color), color])
+        .sort(([a], [b]) => a - b)[0]!
+      if (ratio >= 4.5) continue
+      issues.push({
+        id: `contrast-text-${scheme}-${token.slice(5)}`,
+        code: "contrast-text",
+        category: "contrast",
+        severity: ratio < 3 ? "error" : "warning",
+        scheme,
+        title: `Text is hard to read in the ${scheme} scheme`,
+        detail: `${token} falls below WCAG AA (4.5:1) on the surface or the background.`,
+        metric: `${ratio.toFixed(2)}:1`,
+        swatch: { fg: text, bg: behind }
+      })
+    }
 
     for (const role of roleNames) {
       const prefix =

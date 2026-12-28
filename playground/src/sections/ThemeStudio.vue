@@ -42,7 +42,6 @@ import {
   TactTableRow,
   TactTabStrip,
   type UiPreset,
-  type UiTheme,
   uiThemeTokens,
   useToast
 } from "../../../src"
@@ -62,24 +61,34 @@ import {
   useThemeStudioDraft
 } from "../themeStudio/draft"
 import { parseStudioImport } from "../themeStudio/export"
-import { buildShareUrl, decodeStudioDraft, readShareParam } from "../themeStudio/share"
+import {
+  buildShareUrl,
+  clearShareParam,
+  decodeStudioDraft,
+  readShareParam
+} from "../themeStudio/share"
+import type { SiteTheme } from "../themeStudio/siteTheme"
 
 const OklchScalesCard = defineAsyncComponent(() => import("../components/OklchScalesCard.vue"))
 
-const theme = defineModel<UiTheme>({ required: true })
+const theme = defineModel<SiteTheme>({ required: true })
 const tab = defineModel<ThemeTab>("tab", { default: "overview" })
 const curatedSelection = defineModel<CuratedTheme | null>("curated", { default: null })
 const presetSelection = defineModel<UiPreset | null>("presetRequest", { default: null })
 const emit = defineEmits<{
-  "apply-site-theme": [theme: UiTheme]
+  "apply-site-theme": [theme: SiteTheme]
   "reset-site-theme": []
   "open-component": [name: string]
 }>()
 const { lang, t } = usePlaygroundI18n()
 const toast = useToast()
 const editor = useThemeStudioDraft(theme.value)
+const siteTheme = computed<SiteTheme>(() => ({
+  ...editor.theme.value,
+  tokens: editor.tokens.value
+}))
 watch(
-  editor.theme,
+  siteTheme,
   (value) => {
     theme.value = value
   },
@@ -242,6 +251,8 @@ const dictionary = {
     resetSite: "Reset site theme",
     saved: "Draft saved on this device",
     imported: "Theme imported",
+    shared: "This is the theme from the link. Your own draft was replaced.",
+    restoreDraft: "Bring my draft back",
     invalid: "Invalid or unsupported theme file",
     choose: "Switch base preset?",
     chooseDescription:
@@ -304,6 +315,8 @@ const dictionary = {
     resetSite: "Сбросить тему сайта",
     saved: "Черновик хранится на этом устройстве",
     imported: "Тема импортирована",
+    shared: "Открыта тема из ссылки. Она заменила ваш черновик.",
+    restoreDraft: "Вернуть мой черновик",
     invalid: "Не удалось импортировать тему",
     choose: "Сменить базовый пресет?",
     chooseDescription:
@@ -476,16 +489,34 @@ function handleLoadSavedByName(name: string) {
   }
 }
 
+function openShared(shared: string) {
+  clearShareParam()
+  const own = editor.draft.value
+  const isSaved = editor.storageStatus.value === "saved"
+  try {
+    if (!editor.replace(decodeStudioDraft(shared))) return
+  } catch {
+    return // The link is damaged
+  }
+  if (!isSaved || editor.draft.value === own) return
+  toast.info(copy.value.shared, {
+    timeout: 0,
+    actions: [
+      {
+        text: copy.value.restoreDraft,
+        handler: (id) => {
+          editor.replace(own)
+          toast.close(id)
+        }
+      }
+    ]
+  })
+}
+
 onMounted(() => {
   loadSaved()
   const shared = readShareParam()
-  if (shared) {
-    try {
-      editor.replace(decodeStudioDraft(shared))
-    } catch {
-      // ignore invalid share param
-    }
-  }
+  if (shared) openShared(shared)
   window.addEventListener("keydown", shortcut)
 })
 onUnmounted(() => {
@@ -543,7 +574,7 @@ onUnmounted(() => {
           @select-preset="choosePreset"
           @select-curated="chooseCurated"
           @load-saved="handleLoadSavedByName"
-          @apply-site-theme="emit('apply-site-theme', editor.theme.value)"
+          @apply-site-theme="emit('apply-site-theme', siteTheme)"
           @reset-site-theme="emit('reset-site-theme')"
         />
       </aside>

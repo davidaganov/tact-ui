@@ -252,3 +252,20 @@ test("fills the browser below navigation and keeps preview scrolling independent
     expect(main.width).toBeLessThan(1760)
   }
 })
+
+test("a shared theme leaves the way back to the own draft", async ({ page }) => {
+  await setAccent(page, nextAccent)
+  const shared = { version: 2, basePreset: "minimal", overrides: { accent: laterAccent } }
+  const encoded = Buffer.from(JSON.stringify(shared)).toString("base64url")
+  await page.goto("about:blank")
+  await page.goto(`/#/themes?t=${encoded}`)
+  const accent = page.getByTestId("studio-accent")
+  await expect(accent).toHaveValue(laterAccent)
+  // Otherwise the next reload would replace whatever is changed from here on
+  await expect.poll(() => page.url()).toMatch(/#\/themes$/)
+
+  await page.getByRole("button", { name: "Bring my draft back" }).click()
+  await expect(accent).toHaveValue(nextAccent)
+  await page.reload()
+  await expect(accent).toHaveValue(nextAccent)
+})

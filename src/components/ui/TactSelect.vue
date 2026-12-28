@@ -93,9 +93,9 @@ const isOpen = defineModel<boolean>("open", { default: false })
 
 const attrs = useAttrs()
 const generatedId = useId()
-const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
+const { controlId, labelId, fieldAttrs } = useFormControl(model, { id: () => props.id })
 const resolvedId = computed(() => controlId.value ?? generatedId)
-const { errorId, errorAttrs } = useFieldError(
+const { errorId, errorAttrs, isInvalid } = useFieldError(
   resolvedId,
   () => props.error,
   () => fieldAttrs.value["aria-describedby"]
@@ -174,14 +174,17 @@ const triggerClasses = computed(() => {
     resolvedWidth.value,
     part("trigger"),
     props.triggerClass,
-    props.error && "border-danger",
+    isInvalid.value && "border-danger bg-danger-light",
     attrs.class
   )
 })
 
 const triggerAttrs = computed(() => {
   const { class: _class, ...rest } = attrs
-  return rest
+  // The shown value is not a name. An app that gives an id has a label of its own.
+  const isNamed =
+    props.label || props.id || labelId.value || rest["aria-labelledby"] || rest["title"]
+  return isNamed ? rest : { "aria-label": listLabel.value, ...rest }
 })
 
 const handleCloseAutoFocus = (event: Event) => {
@@ -249,37 +252,45 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
       :disabled="props.disabled"
       @update:open="handleOpenChange"
     >
+      <!-- An own button: Reka UI sets `aria-required` itself, and `required` would add a hidden field
+        that keeps the browser from sending the form -->
       <select-trigger
-        v-bind="{ ...triggerAttrs, ...fieldAttrs, ...errorAttrs }"
-        :id="resolvedId"
-        :aria-haspopup="props.searchable ? 'dialog' : undefined"
-        :class="triggerClasses"
+        as-child
         :disabled="props.disabled"
       >
-        <span
-          class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden"
-          :class="{ 'text-fg-500': !model && !selectedOption }"
+        <button
+          v-bind="{ ...triggerAttrs, ...fieldAttrs, ...errorAttrs }"
+          :id="resolvedId"
+          type="button"
+          :aria-haspopup="props.searchable ? 'dialog' : undefined"
+          :class="triggerClasses"
+          :disabled="props.disabled"
         >
+          <span
+            class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden"
+            :class="{ 'text-fg-500': !model && !selectedOption }"
+          >
+            <tact-icon
+              v-if="props.prependIcon"
+              class="text-fg-500 shrink-0"
+              :icon="props.prependIcon"
+              :size="16"
+            />
+            <img
+              v-if="selectedOption?.avatarUrl"
+              alt=""
+              class="size-4 shrink-0 rounded-(--ui-avatar-radius) object-cover"
+              :src="selectedOption.avatarUrl"
+            />
+            <span class="min-w-0 truncate">{{ currentLabel }}</span>
+          </span>
           <tact-icon
-            v-if="props.prependIcon"
-            class="text-fg-500 shrink-0"
-            :icon="props.prependIcon"
-            :size="16"
+            class="text-fg-500 shrink-0 transition-transform"
+            :class="{ 'rotate-180': isOpen }"
+            :icon="ChevronDown"
+            :size="iconSize"
           />
-          <img
-            v-if="selectedOption?.avatarUrl"
-            alt=""
-            class="size-4 shrink-0 rounded-(--ui-avatar-radius) object-cover"
-            :src="selectedOption.avatarUrl"
-          />
-          <span class="min-w-0 truncate">{{ currentLabel }}</span>
-        </span>
-        <tact-icon
-          class="text-fg-500 shrink-0 transition-transform"
-          :class="{ 'rotate-180': isOpen }"
-          :icon="ChevronDown"
-          :size="iconSize"
-        />
+        </button>
       </select-trigger>
 
       <select-portal :to="props.portalTarget">
@@ -312,7 +323,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
             >
               <div class="relative flex items-center">
                 <tact-icon
-                  class="text-fg-400 pointer-events-none absolute left-2"
+                  class="text-fg-400 pointer-events-none absolute start-2"
                   :icon="Search"
                   :size="13"
                 />
@@ -320,7 +331,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                   ref="searchInputRef"
                   v-model="searchQuery"
                   type="text"
-                  class="ios-field-text border-border-200 bg-surface-50 text-fg placeholder:text-fg-500 focus:border-primary focus:bg-surface focus:ring-primary h-(--ui-control-h-xs) w-full rounded-(--ui-input-radius) border pr-6 pl-7 text-xs focus:ring-1 focus:outline-none"
+                  class="ios-field-text border-border-200 bg-surface-50 text-fg placeholder:text-fg-500 focus:border-primary focus:bg-surface focus:ring-primary h-(--ui-control-h-xs) w-full rounded-(--ui-input-radius) border pe-6 ps-7 text-xs focus:ring-1 focus:outline-none"
                   :aria-label="resolvedSearchPlaceholder"
                   :placeholder="resolvedSearchPlaceholder"
                   @pointerdown.stop
@@ -355,7 +366,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                   :class="
                     part(
                       'option',
-                      'text-body-md focus:bg-surface-hover focus:text-fg focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset relative flex w-full cursor-pointer items-center rounded-[max(0px,calc(var(--ui-dropdown-radius)-4px))] py-2 pr-8 pl-2.5 outline-none select-none data-[state=checked]:font-semibold data-[state=checked]:bg-surface-100 data-[state=checked]:text-fg data-[highlighted]:bg-surface-hover hover:bg-surface-hover data-disabled:pointer-events-none data-disabled:opacity-50'
+                      'text-body-md focus:bg-surface-hover focus:text-fg focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset relative flex w-full cursor-pointer items-center rounded-[max(0px,calc(var(--ui-dropdown-radius)-4px))] py-2 pe-8 ps-2.5 outline-none select-none data-[state=checked]:font-semibold data-[state=checked]:bg-surface-100 data-[state=checked]:text-fg data-[highlighted]:bg-surface-hover hover:bg-surface-hover data-disabled:pointer-events-none data-disabled:opacity-50'
                     )
                   "
                   :value="toItemValue(opt.value)"
@@ -377,7 +388,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                     :class="
                       part(
                         'indicator',
-                        'absolute top-1/2 right-2.5 flex h-3.5 w-3.5 -translate-y-1/2 items-center justify-center'
+                        'absolute top-1/2 end-2.5 flex h-3.5 w-3.5 -translate-y-1/2 items-center justify-center'
                       )
                     "
                   >

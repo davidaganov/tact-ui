@@ -32,7 +32,8 @@ const formatFiles = fixableFiles.filter((file) =>
 )
 
 if (lintFiles.length > 0) {
-  node("node_modules/eslint/bin/eslint.js", "--fix", "--max-warnings=0", "--", ...lintFiles)
+  // Only errors stop a commit, as in CI: some warnings are known false alarms, see `eslint.config.mjs`
+  node("node_modules/eslint/bin/eslint.js", "--fix", "--", ...lintFiles)
 }
 
 if (formatFiles.length > 0) {

@@ -262,22 +262,24 @@ defineExpose({ syncFromProps })
     >
       <div class="relative">
         <range-calendar-prev
-          class="text-fg hover:bg-surface-100 absolute top-0 left-0 z-10 inline-flex size-(--ui-control-h-xs) cursor-pointer items-center justify-center rounded-(--ui-button-radius) transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-30"
+          class="text-fg hover:bg-surface-100 absolute top-0 start-0 z-10 inline-flex size-(--ui-control-h-xs) cursor-pointer items-center justify-center rounded-(--ui-button-radius) transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-30"
           :aria-label="messages.common.previous"
           :data-testid="props.testId ? props.testId + '-previous' : undefined"
         >
           <tact-icon
+            class="rtl:rotate-180"
             :icon="ChevronLeft"
             :size="16"
           />
         </range-calendar-prev>
 
         <range-calendar-next
-          class="text-fg hover:bg-surface-100 absolute top-0 right-0 z-10 inline-flex size-(--ui-control-h-xs) cursor-pointer items-center justify-center rounded-(--ui-button-radius) transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-30"
+          class="text-fg hover:bg-surface-100 absolute top-0 end-0 z-10 inline-flex size-(--ui-control-h-xs) cursor-pointer items-center justify-center rounded-(--ui-button-radius) transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-30"
           :aria-label="messages.common.next"
           :data-testid="props.testId ? props.testId + '-next' : undefined"
         >
           <tact-icon
+            class="rtl:rotate-180"
             :icon="ChevronRight"
             :size="16"
           />
