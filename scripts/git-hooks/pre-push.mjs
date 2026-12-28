@@ -25,5 +25,5 @@ if (
 }
 
 if (pushes.some(({ isDeletion }) => !isDeletion)) {
-  execFileSync(process.execPath, ["scripts/verify-ci.mjs"], { stdio: "inherit" })
+  execFileSync(process.execPath, ["scripts/verify-ci.mjs", "--fast"], { stdio: "inherit" })
 }

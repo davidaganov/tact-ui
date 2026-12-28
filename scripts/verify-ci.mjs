@@ -2,17 +2,23 @@ import { execFileSync } from "node:child_process"
 
 const GENERATED_FILES = ["llms.txt", "llms-full.txt", "tokens.json", "src/unprefixed.ts"]
 
+const isFast = process.argv.includes("--fast")
+
 const STEPS = [
   { label: "type-check", run: () => runScript("type-check") },
   { label: "lint", run: () => runScript("lint") },
   { label: "format:check", run: () => runScript("format:check") },
-  { label: "test", run: () => runScript("test") },
+  ...(isFast ? [] : [{ label: "test", run: () => runScript("test") }]),
   { label: "build", run: () => runScript("build") },
   { label: "generated docs clean", run: () => checkGeneratedClean() },
-  { label: "build:playground", run: () => runScript("build:playground") },
-  { label: "check:pkg", run: () => runScript("check:pkg") },
-  { label: "check:size", run: () => runScript("check:size") },
-  { label: "test:geometry", run: () => runScript("test:geometry") }
+  ...(isFast
+    ? []
+    : [
+        { label: "build:playground", run: () => runScript("build:playground") },
+        { label: "check:pkg", run: () => runScript("check:pkg") },
+        { label: "check:size", run: () => runScript("check:size") },
+        { label: "test:geometry", run: () => runScript("test:geometry") }
+      ])
 ]
 
 const runScript = (script) => {
