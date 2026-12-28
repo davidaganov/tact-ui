@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import mapWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import catalog from "virtual:pure-catalog"
 import { type Component, computed, onUnmounted, ref, watch } from "vue"
 import { DialogRoot, DialogTitle } from "reka-ui"
@@ -300,6 +301,7 @@ const bindings = computed(() => {
     data.onDeleteCard = () => toast.info("Card deleted")
   }
   if (props.name === "TactMap") {
+    data.workerUrl ||= mapWorkerUrl
     data.onMarkerClick = (marker: { title: string }) => toast.info(marker.title)
   }
   if (props.name === "TactScheduler") {

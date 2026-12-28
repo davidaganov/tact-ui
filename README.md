@@ -151,6 +151,19 @@ import { TactAreaChart } from "tact-ui/charts"
 import { TactKanbanBoard } from "tact-ui/kanban"
 ```
 
+MapLibre 6 cannot find its worker in a bundle, so `TactMap` needs the address. With Vite and Nuxt:
+
+```vue
+<script setup lang="ts">
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
+import { TactMap } from "tact-ui/maps"
+</script>
+
+<template>
+  <TactMap :worker-url="workerUrl" />
+</template>
+```
+
 Because each subpath and component is isolated, bundlers (Vite, Rollup, Rolldown, Webpack) tree-shake unused components cleanly and keep the core `tact-ui` bundle within its strict size budget (`pnpm check:size`). For Vite auto-imports without Nuxt, `tact-ui/resolver` provides a resolver for `unplugin-vue-components`.
 
 ## Figma Export

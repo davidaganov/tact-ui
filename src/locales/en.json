@@ -291,6 +291,11 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "recenter": "Recenter map",
-    "locateMe": "Locate me"
+    "locateMe": "Locate me",
+    "label": "Interactive map",
+    "layerAuto": "Auto",
+    "layerStreets": "Streets",
+    "layerSatellite": "Satellite",
+    "layerDark": "Dark"
   }
 }

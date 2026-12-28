@@ -1060,6 +1060,7 @@ export const snippet = (
         ) ?? "undefined"
       return "  :" + key + "='" + str.replaceAll("'", "&apos;").replaceAll("<", "&lt;") + "'"
     })
+  if (name === "TactMap") props.unshift('  :worker-url="workerUrl"')
   const content = text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
 
   const slots: Record<string, string> = {
@@ -1146,6 +1147,9 @@ export const snippet = (
       'import { z } from "zod"',
       'const steps = [{ id: "workspace", title: "Workspace", schema: z.object({ workspace: z.string().min(2) }) }, { id: "review", title: "Review" }]'
     )
+  }
+  if (name === "TactMap") {
+    imports.push('import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"')
   }
   if (name === "TactDialog") imports.push('import { DialogTitle } from "reka-ui"')
   if (name === "TactDrawerHeader") imports.push('import { DialogRoot } from "reka-ui"')

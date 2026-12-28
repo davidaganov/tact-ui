@@ -291,6 +291,11 @@
     "zoomIn": "Приблизить",
     "zoomOut": "Отдалить",
     "recenter": "Сбросить вид",
-    "locateMe": "Моё местоположение"
+    "locateMe": "Моё местоположение",
+    "label": "Интерактивная карта",
+    "layerAuto": "Авто",
+    "layerStreets": "Улицы",
+    "layerSatellite": "Спутник",
+    "layerDark": "Тёмная"
   }
 }

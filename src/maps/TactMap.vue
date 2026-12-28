@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { type GeoJSONSource, Map as MapLibreMap, Marker, Popup, setWorkerUrl } from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { Layers, LocateFixed, MapPin, Minus, Navigation, Plus } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
@@ -18,13 +18,6 @@ import type {
   MapPolyline,
   MapStyleInput
 } from "./types"
-
-const LAYER_OPTIONS: readonly { value: MapBasemapLayer; label: string }[] = [
-  { value: "auto", label: "Auto" },
-  { value: "streets", label: "Streets" },
-  { value: "satellite", label: "Satellite" },
-  { value: "dark", label: "Dark" }
-]
 
 const props = withDefaults(
   defineProps<{
@@ -43,6 +36,10 @@ const props = withDefaults(
     darkStyle?: MapStyleInput
     interactive?: boolean
     showControls?: boolean
+    /**
+     * MapLibre 6 cannot find its worker in a bundle, so the app has to say where it is:
+     * `import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"`
+     */
     workerUrl?: string
     ariaLabel?: string
   }>(),
@@ -63,7 +60,7 @@ const props = withDefaults(
     interactive: true,
     showControls: true,
     workerUrl: undefined,
-    ariaLabel: "Interactive map"
+    ariaLabel: undefined
   }
 )
 
@@ -77,11 +74,18 @@ const emit = defineEmits<{
 
 const { messages } = useUiKitConfig()
 const mapText = computed(() => messages.value.maps)
+const mapLabel = computed(() => props.ariaLabel ?? mapText.value?.label ?? "Interactive map")
+const layerOptions = computed<{ value: MapBasemapLayer; label: string }[]>(() => [
+  { value: "auto", label: mapText.value?.layerAuto ?? "Auto" },
+  { value: "streets", label: mapText.value?.layerStreets ?? "Streets" },
+  { value: "satellite", label: mapText.value?.layerSatellite ?? "Satellite" },
+  { value: "dark", label: mapText.value?.layerDark ?? "Dark" }
+])
 const rootRef = ref<HTMLElement | null>(null)
 const containerRef = ref<HTMLElement | null>(null)
 const detectedDark = ref(false)
 const activeLayer = ref<MapBasemapLayer>("auto")
-const webglAvailable = ref(true)
+const mapAvailable = ref(true)
 const selectedMarkerId = ref<string | null>(null)
 const locating = ref(false)
 
@@ -442,7 +446,7 @@ onMounted(() => {
   }
 
   if (!containerRef.value || !hasWebGL()) {
-    webglAvailable.value = false
+    mapAvailable.value = false
     return
   }
 
@@ -457,6 +461,19 @@ onMounted(() => {
       attributionControl: { compact: true }
     })
     mapInstance = map
+
+    map.on("error", ({ error }) => {
+      console.error(error)
+      if (!/worker/i.test(error.message) || mapInstance !== map) return
+      // Without the worker the map stays an empty box, a list of the markers is better
+      console.error(
+        "TactMap: the worker of MapLibre is missing, pass its address as `workerUrl`. With Vite: " +
+          'import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"'
+      )
+      mapInstance = null
+      mapAvailable.value = false
+      void nextTick(() => map.remove())
+    })
 
     map.on("load", () => {
       syncShapesAndClusters()
@@ -474,7 +491,7 @@ onMounted(() => {
       emit("move", { center: [c.lng, c.lat], zoom: map.getZoom() })
     })
   } catch {
-    webglAvailable.value = false
+    mapAvailable.value = false
     mapInstance = null
   }
 })
@@ -515,12 +532,12 @@ onBeforeUnmount(() => {
     ref="rootRef"
     role="region"
     class="tact-map border-border-200 bg-surface-50 relative w-full min-w-0 overflow-hidden rounded-(--ui-card-radius) border"
-    :aria-label="props.ariaLabel"
+    :aria-label="mapLabel"
     :style="{ height: props.height }"
     :data-scheme="isDark ? 'dark' : 'light'"
   >
     <div
-      v-if="webglAvailable"
+      v-if="mapAvailable"
       ref="containerRef"
       class="size-full"
     />
@@ -537,7 +554,7 @@ onBeforeUnmount(() => {
             aria-hidden="true"
           />
           <span class="text-fg text-sm font-semibold">
-            {{ props.ariaLabel }}
+            {{ mapLabel }}
           </span>
         </div>
         <tact-status-badge
@@ -578,14 +595,14 @@ onBeforeUnmount(() => {
     </div>
 
     <div
-      v-if="props.searchable && webglAvailable"
+      v-if="props.searchable && mapAvailable"
       class="absolute start-3 top-3 z-10"
     >
       <map-search-bar @select="handleSelectLocation" />
     </div>
 
     <div
-      v-if="props.showLayerSwitcher && webglAvailable"
+      v-if="props.showLayerSwitcher && mapAvailable"
       role="group"
       :aria-label="mapText?.mapLayer ?? 'Map layer'"
       class="border-border-200 bg-surface/95 absolute start-3 bottom-3 z-10 inline-flex items-center gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-2 backdrop-blur-sm"
@@ -595,7 +612,7 @@ onBeforeUnmount(() => {
         aria-hidden="true"
       />
       <button
-        v-for="opt in LAYER_OPTIONS"
+        v-for="opt in layerOptions"
         :key="opt.value"
         type="button"
         class="cursor-pointer rounded-(--ui-radius-sm) px-2 py-0.5 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
@@ -611,7 +628,7 @@ onBeforeUnmount(() => {
     </div>
 
     <div
-      v-if="props.showControls && webglAvailable"
+      v-if="props.showControls && mapAvailable"
       class="border-border-200 bg-surface/95 absolute end-3 top-3 z-10 flex flex-col gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-2 backdrop-blur-sm"
     >
       <tact-button

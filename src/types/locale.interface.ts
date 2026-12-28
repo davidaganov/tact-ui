@@ -298,6 +298,11 @@ export interface UiKitMessages {
     zoomOut: string
     recenter: string
     locateMe: string
+    label?: string
+    layerAuto?: string
+    layerStreets?: string
+    layerSatellite?: string
+    layerDark?: string
   }
 }
 
