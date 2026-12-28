@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { type Component, ref } from "vue"
+import { Users } from "@lucide/vue"
 import {
   TactAutocomplete,
   TactButton,
@@ -12,6 +13,7 @@ import {
   TactDateField,
   TactDatePicker,
   TactDateRangePicker,
+  TactDropdown,
   TactFormField,
   TactInput,
   TactMenubar,
@@ -88,9 +90,26 @@ const viewItems = (): UiDropdownItem[] => [
   { value: "list", label: "List", selection: "radio", checked: true },
   { value: "delete", label: "Delete" }
 ]
+const selected = ref("")
 const handleSelect = (value: string) => {
   if (value === "grid") grid.value = !grid.value
+  selected.value = value
 }
+const nestedItems: UiDropdownItem[] = [
+  {
+    value: "share",
+    label: "Share",
+    children: [
+      { value: "people", label: "People", type: "label" },
+      {
+        value: "team",
+        label: "Team",
+        icon: Users,
+        children: [{ value: "design", label: "Design", icon: Users, checked: true }]
+      }
+    ]
+  }
+]
 </script>
 
 <template>
@@ -184,5 +203,16 @@ const handleSelect = (value: string) => {
       :items="viewItems()"
       @select="handleSelect"
     />
+    <tact-dropdown
+      aria-label="More"
+      :items="nestedItems"
+      @select="handleSelect"
+    />
+    <tact-menubar
+      label="Page"
+      :menus="[{ value: 'file', label: 'File', items: nestedItems }]"
+      @select="handleSelect"
+    />
+    <output data-testid="selected">{{ selected }}</output>
   </div>
 </template>

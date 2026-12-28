@@ -151,3 +151,32 @@ test("every control of a field with an error is red", async ({ page }) => {
   })
   expect(plain).toEqual([])
 })
+
+test("menus have as many levels as their items", async ({ page }) => {
+  await open(page, "menus")
+  for (const trigger of [
+    page.getByRole("button", { name: "More" }),
+    page.getByRole("menuitem", { name: "File" })
+  ]) {
+    await trigger.click()
+    await page.getByRole("menuitem", { name: "Share" }).focus()
+    await page.keyboard.press("ArrowRight")
+    // A heading is not an item, so the focus is on the next line
+    await expect(page.getByText("People")).toBeVisible()
+    await expect(page.getByRole("menuitem", { name: "People" })).toHaveCount(0)
+    await expect(page.getByRole("menuitem", { name: "Team" })).toBeFocused()
+
+    await page.keyboard.press("ArrowRight")
+    const last = page.getByRole("menuitemcheckbox", { name: "Design" })
+    await expect(last).toBeFocused()
+    await expect(last).toBeChecked()
+    // Its icon and the check mark
+    await expect(last.locator("svg")).toHaveCount(2)
+    await page.keyboard.press("Enter")
+    await expect(page.getByTestId("selected")).toHaveText("design")
+    await expect(page.getByRole("menu")).toHaveCount(0)
+    await page.getByRole("group", { name: "Canvas" }).click({ button: "right" })
+    await page.getByRole("menuitemcheckbox", { name: "Ruler" }).click()
+    await expect(page.getByTestId("selected")).toHaveText("ruler")
+  }
+})
