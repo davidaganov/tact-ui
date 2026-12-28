@@ -571,6 +571,8 @@ const startRenameColumn = (column: KanbanColumn) => {
 }
 
 const commitRenameColumn = (columnId: string) => {
+  // Escape and Enter remove the field, which then loses the focus and gets here once more
+  if (renamingColId.value !== columnId) return
   const trimmed = renameDraft.value.trim()
   renamingColId.value = null
   if (!trimmed) return
@@ -967,7 +969,7 @@ onBeforeUnmount(() => {
                     size="sm"
                     color="neutral"
                     variant="ghost"
-                    class="text-fg-600 hover:bg-surface w-full justify-start"
+                    class="text-fg-500 hover:bg-surface w-full justify-start"
                     :prepend-icon="Plus"
                     :aria-label="
                       formatMessage(kb?.addToColumn ?? '{action} to {column}', {

@@ -95,7 +95,6 @@ watch([open, () => props.card], ([isOpen]) => {
   <tact-dialog
     v-model="open"
     max-width="max-w-md"
-    :sr-title="kb?.editCard ?? 'Edit card'"
   >
     <form
       class="space-y-3.5"

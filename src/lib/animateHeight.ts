@@ -1,4 +1,5 @@
-const activeHeightAnimations = new WeakMap<HTMLElement, Animation>()
+/** The `overflow` is the one from before the first of several animations in a row */
+const activeHeightAnimations = new WeakMap<HTMLElement, { anim: Animation; overflow: string }>()
 const activeFlipAnimations = new WeakMap<HTMLElement, Animation>()
 
 const EASING = "cubic-bezier(0.22, 1, 0.36, 1)"
@@ -22,23 +23,23 @@ export const animateCapturedHeights = (prevHeights: Map<HTMLElement, number>, du
     if (typeof el.animate !== "function") continue
     const running = activeHeightAnimations.get(el)
     const startHeight = running ? el.getBoundingClientRect().height : prevHeight
-    running?.cancel()
+    running?.anim.cancel()
 
     const endHeight = el.getBoundingClientRect().height
     if (Math.abs(endHeight - startHeight) < 1) continue
 
-    const prevOverflow = el.style.overflow
+    const overflow = running?.overflow ?? el.style.overflow
     el.style.overflow = "hidden"
     const anim = el.animate([{ height: `${startHeight}px` }, { height: `${endHeight}px` }], {
       duration,
       easing: EASING
     })
-    activeHeightAnimations.set(el, anim)
+    activeHeightAnimations.set(el, { anim, overflow })
 
     const cleanup = () => {
-      if (activeHeightAnimations.get(el) === anim) {
+      if (activeHeightAnimations.get(el)?.anim === anim) {
         activeHeightAnimations.delete(el)
-        el.style.overflow = prevOverflow
+        el.style.overflow = overflow
       }
     }
     anim.addEventListener("finish", cleanup, { once: true })

@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { h } from "vue"
-import { TactProvider } from "../src"
+import { TactDropdown, TactProvider } from "../src"
 import { type KanbanColumn, TactKanbanBoard } from "../src/kanban"
 import { resolveUiKitLocale } from "../src/locales"
 
@@ -104,6 +104,37 @@ describe("TactKanbanBoard", () => {
     expect(board.text()).toContain("Добавить карточку")
     expect(board.find('[role="region"]').attributes("aria-label")).toBe("Канбан-доска")
     expect(board.html()).not.toMatch(/Swimlanes|Add card/)
+    board.unmount()
+  })
+
+  it("keeps the name of a column when renaming is given up", async () => {
+    const board = mountBoard()
+    const rename = async (name: string) => {
+      board.getComponent(TactDropdown).vm.$emit("select", "rename")
+      await board.vm.$nextTick()
+      const field = board.get<HTMLInputElement>('[data-kanban-column="todo"] form input')
+      await field.setValue(name)
+      return field
+    }
+    const field = await rename("Never")
+    await field.trigger("keydown", { key: "Escape" })
+    // A browser takes the focus away from a field that is removed
+    field.element.dispatchEvent(new FocusEvent("blur"))
+    expect(board.emitted("update:modelValue")).toBeUndefined()
+
+    await (await rename("Next")).trigger("blur")
+    expect(board.emitted("update:modelValue")).toHaveLength(1)
+    expect((board.emitted("update:modelValue")![0]![0] as KanbanColumn[])[0]!.title).toBe("Next")
+    board.unmount()
+  })
+
+  it("has one title in the dialog of a card", async () => {
+    const board = mountBoard()
+    await card(board, "a").get("button, [role='button']").trigger("click")
+    await board.vm.$nextTick()
+    const ids = Array.from(document.querySelectorAll('[role="dialog"] [id]'), ({ id }) => id)
+    expect(ids.length).toBeGreaterThan(0)
+    expect(new Set(ids).size).toBe(ids.length)
     board.unmount()
   })
 })
