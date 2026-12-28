@@ -166,6 +166,8 @@ import { TactMap } from "tact-ui/maps"
 </template>
 ```
 
+A Vite app with its own server rendering also needs `ssr: { noExternal: ["tact-ui"] }`, because Node cannot import the styles of MapLibre. The Nuxt module takes care of that itself.
+
 Because each subpath and component is isolated, bundlers (Vite, Rollup, Rolldown, Webpack) tree-shake unused components cleanly and keep the core `tact-ui` bundle within its strict size budget (`pnpm check:size`). For Vite auto-imports without Nuxt, `tact-ui/resolver` provides a resolver for `unplugin-vue-components`.
 
 ## Figma Export

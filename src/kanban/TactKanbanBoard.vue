@@ -988,7 +988,11 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <teleport :to="portalTarget ?? 'body'">
+      <!-- Not on the server: hydrating a teleport to `body` can remove the whole app from the page -->
+      <teleport
+        v-if="drag?.active || dropping"
+        :to="portalTarget ?? 'body'"
+      >
         <div
           v-if="drag?.active"
           class="pointer-events-none fixed top-0 left-0 z-(--ui-z-popover)"

@@ -746,9 +746,13 @@ onBeforeUnmount(() => {
       class="tact-editor-prose relative p-4 text-sm text-fg"
       :style="{ minHeight: props.minHeight }"
     >
-      <teleport :to="portalTarget || 'body'">
+      <!-- Not on the server: hydrating a teleport to `body` can remove the whole app from the page -->
+      <teleport
+        v-if="editor"
+        :to="portalTarget || 'body'"
+      >
         <editor-bubble-menu
-          v-if="bubblePos && editor && mode === 'rich'"
+          v-if="bubblePos && mode === 'rich'"
           :editor="editor"
           :x="bubblePos.x"
           :y="bubblePos.y"
