@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T = unknown">
-import { computed, type HTMLAttributes, ref, watch } from "vue"
+import { computed, type HTMLAttributes, ref, useTemplateRef, watch } from "vue"
 import { ChevronLeft, ChevronRight } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { cn } from "../../lib/cn"
@@ -29,6 +29,9 @@ const activeIndex = defineModel<number>({ default: 0 })
 
 const { messages } = useUiKitConfig()
 const pointerStartX = ref<number | null>(null)
+const track = useTemplateRef<HTMLElement>("track")
+
+const isRtl = () => track.value !== null && getComputedStyle(track.value).direction === "rtl"
 
 const count = computed(() => props.items.length)
 const current = computed(() => {
@@ -57,13 +60,13 @@ const handleNext = () => {
 }
 
 const handleKeydown = (event: KeyboardEvent) => {
-  if (count.value <= 1) return
-  if (event.key === "ArrowLeft") {
+  // Inside of a slide the keys belong to what is there, like a text field
+  if (count.value <= 1 || (event.target instanceof Node && track.value?.contains(event.target)))
+    return
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     event.preventDefault()
-    handlePrev()
-  } else if (event.key === "ArrowRight") {
-    event.preventDefault()
-    handleNext()
+    if ((event.key === "ArrowRight") === isRtl()) handlePrev()
+    else handleNext()
   } else if (event.key === "Home") {
     event.preventDefault()
     goTo(0)
@@ -75,6 +78,8 @@ const handleKeydown = (event: KeyboardEvent) => {
 
 const handlePointerDown = (event: PointerEvent) => {
   if (count.value <= 1) return
+  // Selecting text in a field is no swipe
+  if (event.target instanceof Element && event.target.closest("input, textarea, select")) return
   pointerStartX.value = event.clientX
 }
 
@@ -83,8 +88,8 @@ const handlePointerUp = (event: PointerEvent) => {
   const delta = event.clientX - pointerStartX.value
   pointerStartX.value = null
   if (Math.abs(delta) < SWIPE_THRESHOLD) return
-  if (delta < 0) handleNext()
-  else handlePrev()
+  if (delta < 0 === isRtl()) handlePrev()
+  else handleNext()
 }
 
 const handlePointerCancel = () => {
@@ -114,14 +119,15 @@ watch(count, (nextCount) => {
     @keydown="handleKeydown"
   >
     <div
+      ref="track"
       class="relative overflow-hidden rounded-[max(0px,calc(var(--ui-card-radius)-4px))] touch-pan-y select-none"
       @pointerdown="handlePointerDown"
       @pointerup="handlePointerUp"
       @pointercancel="handlePointerCancel"
     >
       <div
-        class="flex transition-transform duration-300 ease-out motion-reduce:transition-none"
-        :style="{ transform: `translateX(-${current * 100}%)` }"
+        class="flex -translate-x-(--slide) transition-transform duration-300 ease-out motion-reduce:transition-none rtl:translate-x-(--slide)"
+        :style="{ '--slide': `${current * 100}%` }"
       >
         <div
           v-for="(item, index) in props.items"
@@ -159,6 +165,7 @@ watch(count, (nextCount) => {
         @click="handlePrev"
       >
         <tact-icon
+          class="rtl:rotate-180"
           :icon="ChevronLeft"
           :size="16"
         />
@@ -196,6 +203,7 @@ watch(count, (nextCount) => {
         @click="handleNext"
       >
         <tact-icon
+          class="rtl:rotate-180"
           :icon="ChevronRight"
           :size="16"
         />
