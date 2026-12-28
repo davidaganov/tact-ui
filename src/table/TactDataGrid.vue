@@ -30,6 +30,8 @@ import TactButton from "../components/ui/TactButton.vue"
 import TactCheckbox from "../components/ui/TactCheckbox.vue"
 import TactPopover from "../components/ui/TactPopover.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { formatMessage } from "../lib/formatMessage"
 import { buildCsv, downloadCsv } from "./csvExport"
 
 const props = withDefaults(
@@ -53,8 +55,8 @@ const props = withDefaults(
   {
     pageSize: 10,
     searchable: true,
-    searchPlaceholder: "Search...",
-    emptyText: "No results.",
+    searchPlaceholder: undefined,
+    emptyText: undefined,
     selectable: true,
     expandable: false,
     resizable: true,
@@ -65,6 +67,16 @@ const props = withDefaults(
     rowHeight: 42,
     virtualHeight: "340px"
   }
+)
+
+const { messages } = useUiKitConfig()
+const tableText = computed(() => messages.value.table)
+const resolvedSearchPlaceholder = computed(
+  () =>
+    props.searchPlaceholder ?? tableText.value?.searchPlaceholder ?? messages.value.common.search
+)
+const resolvedEmptyText = computed(
+  () => props.emptyText ?? tableText.value?.emptyText ?? messages.value.common.noResults
 )
 
 const emit = defineEmits<{
@@ -341,7 +353,7 @@ onBeforeUnmount(() => {
         <tact-search-field
           v-model="globalFilter"
           size="sm"
-          :placeholder="props.searchPlaceholder"
+          :placeholder="resolvedSearchPlaceholder"
         />
       </div>
 
@@ -354,7 +366,7 @@ onBeforeUnmount(() => {
               variant="outline"
               :prepend-icon="Columns3"
             >
-              Columns
+              {{ tableText?.columns ?? "Columns" }}
             </tact-button>
           </template>
 
@@ -374,11 +386,17 @@ onBeforeUnmount(() => {
                 :color="pinnedColumns[col.id] ? 'primary' : 'neutral'"
                 :variant="pinnedColumns[col.id] ? 'soft' : 'ghost'"
                 :icon="pinnedColumns[col.id] ? Pin : PinOff"
-                :aria-label="`Pin ${columnLabel(col.id)}`"
+                :aria-label="
+                  formatMessage(tableText?.pin ?? 'Pin {column}', { column: columnLabel(col.id) })
+                "
                 :title="
-                  pinnedColumns[col.id]
-                    ? `Pinned ${pinnedColumns[col.id]}`
-                    : `Pin ${columnLabel(col.id)}`
+                  pinnedColumns[col.id] === 'left'
+                    ? (tableText?.pinnedLeft ?? 'Pinned left')
+                    : pinnedColumns[col.id] === 'right'
+                      ? (tableText?.pinnedRight ?? 'Pinned right')
+                      : formatMessage(tableText?.pin ?? 'Pin {column}', {
+                          column: columnLabel(col.id)
+                        })
                 "
                 @click="() => handleTogglePin(col.id)"
               />
@@ -434,8 +452,8 @@ onBeforeUnmount(() => {
           color="neutral"
           variant="ghost"
           :icon="X"
-          aria-label="Clear selection"
-          title="Clear selection"
+          :aria-label="tableText?.clearSelection ?? 'Clear selection'"
+          :title="tableText?.clearSelection ?? 'Clear selection'"
           @click="handleClearSelection"
         />
       </div>
@@ -462,7 +480,7 @@ onBeforeUnmount(() => {
               <tact-checkbox
                 :model-value="allVisibleSelected"
                 :indeterminate="someVisibleSelected"
-                aria-label="Select all rows"
+                :aria-label="tableText?.selectAll ?? 'Select all rows'"
                 @update:model-value="(val) => handleToggleAll(Boolean(val))"
               />
             </th>
@@ -558,8 +576,8 @@ onBeforeUnmount(() => {
                   variant="ghost"
                   :icon="expandedIds[row.id] ? ChevronDown : ChevronRight"
                   :aria-expanded="Boolean(expandedIds[row.id])"
-                  aria-label="Toggle row details"
-                  title="Toggle row details"
+                  :aria-label="tableText?.toggleDetails ?? 'Toggle row details'"
+                  :title="tableText?.toggleDetails ?? 'Toggle row details'"
                   @click="() => handleToggleExpand(row.id)"
                 />
               </td>
@@ -569,7 +587,11 @@ onBeforeUnmount(() => {
               >
                 <tact-checkbox
                   :model-value="Boolean(selectedIds[row.id])"
-                  :aria-label="`Select row ${row.index + 1}`"
+                  :aria-label="
+                    formatMessage(tableText?.selectRow ?? 'Select row {index}', {
+                      index: row.index + 1
+                    })
+                  "
                   @update:model-value="(val) => handleToggleRow(row.id, Boolean(val))"
                 />
               </td>
@@ -635,7 +657,7 @@ onBeforeUnmount(() => {
               :colspan="totalColspan"
               class="text-fg-500 px-4 py-8 text-center text-sm"
             >
-              {{ props.emptyText }}
+              {{ resolvedEmptyText }}
             </td>
           </tr>
         </tbody>
@@ -644,7 +666,7 @@ onBeforeUnmount(() => {
 
     <div
       v-if="!props.virtual && totalFiltered > pagination.pageSize"
-      class="flex justify-center pt-1"
+      class="w-full"
     >
       <tact-pagination
         :page="currentPage"

@@ -65,14 +65,6 @@ interface DroppingEvent {
 
 const DRAG_THRESHOLD = 5
 
-const VIEW_OPTIONS = [
-  { value: "week", label: "Week" },
-  { value: "day", label: "Day" },
-  { value: "month", label: "Month" },
-  { value: "timeline", label: "Timeline" },
-  { value: "agenda", label: "Agenda" }
-]
-
 const props = withDefaults(
   defineProps<{
     startHour?: number
@@ -98,7 +90,7 @@ const props = withDefaults(
     showNowIndicator: true,
     currentTimeHour: undefined,
     showAddButton: true,
-    addLabel: "Add",
+    addLabel: undefined,
     resources: () => [],
     ariaLabel: "Schedule calendar"
   }
@@ -118,7 +110,19 @@ const emit = defineEmits<{
   "delete-event": [eventId: string]
 }>()
 
-const { locale } = useUiKitConfig()
+const { locale, messages } = useUiKitConfig()
+const schedulerText = computed(() => messages.value.scheduler)
+const viewOptions = computed(() => [
+  { value: "week", label: schedulerText.value?.viewWeek ?? "Week" },
+  { value: "day", label: schedulerText.value?.viewDay ?? "Day" },
+  { value: "month", label: schedulerText.value?.viewMonth ?? "Month" },
+  { value: "timeline", label: schedulerText.value?.viewTimeline ?? "Timeline" },
+  { value: "agenda", label: schedulerText.value?.viewAgenda ?? "Agenda" }
+])
+const todayLabel = computed(
+  () => schedulerText.value?.today ?? messages.value.common.today ?? "Today"
+)
+const addButtonLabel = computed(() => props.addLabel ?? schedulerText.value?.add ?? "Add")
 const timeZone = getLocalTimeZone()
 const todayDate = today(timeZone)
 const gridRef = ref<HTMLElement | null>(null)
@@ -678,8 +682,8 @@ onBeforeUnmount(() => {
           color="neutral"
           variant="outline"
           :icon="ChevronLeft"
-          aria-label="Previous period"
-          title="Previous period"
+          :aria-label="schedulerText?.previousPeriod ?? 'Previous period'"
+          :title="schedulerText?.previousPeriod ?? 'Previous period'"
           @click="() => handleStep(-1)"
         />
         <tact-button
@@ -688,15 +692,15 @@ onBeforeUnmount(() => {
           variant="outline"
           @click="handleToday"
         >
-          Today
+          {{ todayLabel }}
         </tact-button>
         <tact-button
           size="xs"
           color="neutral"
           variant="outline"
           :icon="ChevronRight"
-          aria-label="Next period"
-          title="Next period"
+          :aria-label="schedulerText?.nextPeriod ?? 'Next period'"
+          :title="schedulerText?.nextPeriod ?? 'Next period'"
           @click="() => handleStep(1)"
         />
         <h3 class="text-fg ms-2 text-sm font-semibold capitalize">
@@ -705,19 +709,22 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <slot name="header-actions" />
         <tact-tab-strip
           size="sm"
           :model-value="viewModel"
-          :options="VIEW_OPTIONS"
+          :options="viewOptions"
           @update:model-value="handleViewChange"
         />
         <tact-button
           v-if="props.showAddButton"
           size="sm"
+          color="primary"
+          variant="solid"
           :prepend-icon="Plus"
           @click="handleAddClick"
         >
-          {{ props.addLabel }}
+          {{ addButtonLabel }}
         </tact-button>
       </div>
     </div>
@@ -943,7 +950,7 @@ onBeforeUnmount(() => {
               size="xxs"
               color="primary"
               variant="soft"
-              label="Today"
+              :label="todayLabel"
             />
           </div>
 
@@ -1004,7 +1011,7 @@ onBeforeUnmount(() => {
           class="text-fg-400 size-6"
           aria-hidden="true"
         />
-        <span>No events scheduled for this period.</span>
+        <span>{{ schedulerText?.emptyPeriod ?? "No events scheduled for this period." }}</span>
       </div>
     </tact-scroll-block>
 

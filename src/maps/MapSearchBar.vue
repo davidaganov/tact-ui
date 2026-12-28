@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from "vue"
+import { computed, onBeforeUnmount, ref, watch } from "vue"
 import { MapPin } from "@lucide/vue"
 import TactSearchField from "../components/base/filter/TactSearchField.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import type { MapLocationResult } from "./types"
 
 const emit = defineEmits<{
   select: [location: MapLocationResult]
 }>()
+
+const { messages } = useUiKitConfig()
+const mapText = computed(() => messages.value.maps)
 
 const query = ref("")
 const results = ref<MapLocationResult[]>([])
@@ -75,20 +79,20 @@ onBeforeUnmount(() => {
     <tact-search-field
       v-model="query"
       size="sm"
-      placeholder="Search address..."
+      :placeholder="mapText?.searchPlaceholder ?? 'Search address...'"
     />
 
     <div
       v-if="results.length || loading"
       role="listbox"
-      aria-label="Address suggestions"
+      :aria-label="mapText?.addressSuggestions ?? 'Address suggestions'"
       class="border-border-200 bg-surface/95 absolute inset-x-0 top-full z-20 mt-1 max-h-48 overflow-auto rounded-(--ui-dropdown-radius) border p-1 shadow-3 backdrop-blur-sm"
     >
       <p
         v-if="loading && !results.length"
         class="text-fg-500 px-2.5 py-2 text-xs"
       >
-        Searching...
+        {{ mapText?.searching ?? "Searching..." }}
       </p>
       <button
         v-for="(item, idx) in results"

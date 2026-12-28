@@ -6,6 +6,7 @@ import TactInput from "../components/ui/TactInput.vue"
 import TactNumberField from "../components/ui/TactNumberField.vue"
 import TactSelect from "../components/ui/TactSelect.vue"
 import TactSwitch from "../components/ui/TactSwitch.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import TactSchemaForm from "./TactSchemaForm.vue"
 import type { ZodLikeSchema } from "./zodSchema"
 
@@ -29,9 +30,14 @@ const props = withDefaults(
   {
     initialValues: () => ({}),
     serverErrors: undefined,
-    submitLabel: "Submit",
+    submitLabel: undefined,
     showReset: true
   }
+)
+
+const { messages } = useUiKitConfig()
+const resolvedSubmitLabel = computed(
+  () => props.submitLabel ?? messages.value.forms?.submit ?? "Submit"
 )
 
 const emit = defineEmits<{
@@ -200,7 +206,7 @@ const handleInvalid = (errors: Partial<Record<string, string>>) => {
 
         <div class="flex items-center gap-2 pt-1">
           <tact-button type="submit">
-            {{ props.submitLabel }}
+            {{ resolvedSubmitLabel }}
           </tact-button>
           <tact-button
             v-if="props.showReset"

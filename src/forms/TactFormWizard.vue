@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, RotateCcw } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
 import TactStepper from "../components/ui/TactStepper.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import { toZodTypedSchema, type ZodLikeSchema } from "./zodSchema"
 
 export interface FormWizardStep {
@@ -31,10 +32,20 @@ const props = withDefaults(
   {
     initialValues: () => ({}),
     draftKey: undefined,
-    submitLabel: "Finish",
-    nextLabel: "Next",
-    backLabel: "Back"
+    submitLabel: undefined,
+    nextLabel: undefined,
+    backLabel: undefined
   }
+)
+
+const { messages } = useUiKitConfig()
+const formsText = computed(() => messages.value.forms)
+const resolvedSubmitLabel = computed(() => props.submitLabel ?? formsText.value?.finish ?? "Finish")
+const resolvedNextLabel = computed(
+  () => props.nextLabel ?? formsText.value?.next ?? messages.value.common.next ?? "Next"
+)
+const resolvedBackLabel = computed(
+  () => props.backLabel ?? formsText.value?.back ?? messages.value.common.back ?? "Back"
 )
 
 const emit = defineEmits<{
@@ -305,7 +316,7 @@ watch(
           :disabled="isFirst"
           @click="handleBack"
         >
-          {{ props.backLabel }}
+          {{ resolvedBackLabel }}
         </tact-button>
         <tact-button
           v-if="draftSaved"
@@ -314,8 +325,8 @@ watch(
           color="neutral"
           variant="ghost"
           :icon="RotateCcw"
-          aria-label="Reset draft"
-          title="Reset draft"
+          :aria-label="formsText?.resetDraft ?? 'Reset draft'"
+          :title="formsText?.resetDraft ?? 'Reset draft'"
           @click="handleResetDraft"
         />
       </div>
@@ -326,7 +337,7 @@ watch(
         :loading="submitting"
         :append-icon="isLast ? Check : ArrowRight"
       >
-        {{ isLast ? props.submitLabel : props.nextLabel }}
+        {{ isLast ? resolvedSubmitLabel : resolvedNextLabel }}
       </tact-button>
     </div>
   </form>

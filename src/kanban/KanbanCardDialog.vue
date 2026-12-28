@@ -9,6 +9,7 @@ import TactInput from "../components/ui/TactInput.vue"
 import TactSelect from "../components/ui/TactSelect.vue"
 import TactTagsInput from "../components/ui/TactTagsInput.vue"
 import TactTextarea from "../components/ui/TactTextarea.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import type { KanbanCard, KanbanColumn } from "./types"
 
 const PRIORITY_OPTIONS = [
@@ -17,6 +18,8 @@ const PRIORITY_OPTIONS = [
   { value: "high", label: "High" }
 ]
 
+const { messages } = useUiKitConfig()
+const kb = computed(() => messages.value.kanban)
 const props = defineProps<{
   card: KanbanCard | null
   columnId: string
@@ -93,13 +96,15 @@ watch([open, () => props.card], ([isOpen]) => {
   <tact-dialog
     v-model="open"
     max-width="max-w-md"
-    sr-title="Edit card"
+    :sr-title="kb?.editCard ?? 'Edit card'"
   >
     <form
       class="space-y-3.5"
       @submit.prevent="handleSave"
     >
-      <dialog-title class="text-fg text-base font-semibold">Edit card</dialog-title>
+      <dialog-title class="text-fg text-base font-semibold">
+        {{ kb?.editCard ?? "Edit card" }}
+      </dialog-title>
 
       <tact-form-field
         label="Title"
@@ -109,7 +114,7 @@ watch([open, () => props.card], ([isOpen]) => {
         <tact-input
           v-model="title"
           size="sm"
-          placeholder="Task title"
+          :placeholder="kb?.taskTitlePlaceholder ?? 'Task title'"
           @update:model-value="titleError = ''"
         />
       </tact-form-field>
@@ -118,7 +123,7 @@ watch([open, () => props.card], ([isOpen]) => {
         <tact-textarea
           v-model="description"
           :rows="3"
-          placeholder="Add details..."
+          :placeholder="kb?.detailsPlaceholder ?? 'Add details...'"
         />
       </tact-form-field>
 
@@ -156,7 +161,7 @@ watch([open, () => props.card], ([isOpen]) => {
       <tact-form-field label="Tags">
         <tact-tags-input
           v-model="tags"
-          placeholder="Add tag..."
+          :placeholder="kb?.tagPlaceholder ?? 'Add tag...'"
         />
       </tact-form-field>
 

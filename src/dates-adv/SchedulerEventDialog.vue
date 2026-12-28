@@ -8,6 +8,7 @@ import TactFormField from "../components/ui/TactFormField.vue"
 import TactInput from "../components/ui/TactInput.vue"
 import TactSelect from "../components/ui/TactSelect.vue"
 import TactTextarea from "../components/ui/TactTextarea.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import { colorClasses, toneStyle } from "../lib/appearance"
 import type { UiColor } from "../types"
 import type { SchedulerEvent, SchedulerResource } from "./types"
@@ -21,14 +22,13 @@ const COLOR_OPTIONS: readonly UiColor[] = [
   "danger"
 ]
 
-const DURATION_OPTIONS = [
-  { value: "1", label: "1h" },
-  { value: "2", label: "2h" },
-  { value: "3", label: "3h" },
-  { value: "4", label: "4h" },
-  { value: "6", label: "6h" },
-  { value: "8", label: "8h" }
-]
+const { messages } = useUiKitConfig()
+const text = computed(() => messages.value.scheduler)
+
+const DURATION_OPTIONS = computed(() => {
+  const unit = text.value?.hourUnit ?? "h"
+  return [1, 2, 3, 4, 6, 8].map((h) => ({ value: String(h), label: `${h}${unit}` }))
+})
 
 const props = defineProps<{
   defaultDate: string
@@ -67,7 +67,7 @@ const hourOptions = computed(() =>
 )
 
 const resourceOptions = computed(() => [
-  { value: "", label: "None" },
+  { value: "", label: text.value?.none ?? "None" },
   ...(props.resources ?? []).map((resource) => ({
     value: resource.id,
     label: resource.role ? `${resource.name} (${resource.role})` : resource.name
@@ -121,7 +121,7 @@ const handleDelete = () => {
 const handleSubmit = () => {
   const trimmed = title.value.trim()
   if (!trimmed) {
-    titleError.value = "Enter a title"
+    titleError.value = text.value?.titleRequired ?? "Enter a title"
     return
   }
 
@@ -154,53 +154,53 @@ watch(open, (isOpen) => {
   <tact-dialog
     v-model="open"
     max-width="max-w-md"
-    :sr-title="isEditing ? 'Edit event' : 'New event'"
+    :sr-title="isEditing ? (text?.editEvent ?? 'Edit event') : (text?.newEvent ?? 'New event')"
   >
     <form
       class="space-y-4"
       @submit.prevent="handleSubmit"
     >
       <dialog-title class="text-fg text-base font-semibold">
-        {{ isEditing ? "Edit event" : "New event" }}
+        {{ isEditing ? (text?.editEvent ?? "Edit event") : (text?.newEvent ?? "New event") }}
       </dialog-title>
 
       <tact-form-field
-        label="Title"
+        :label="text?.title ?? 'Title'"
         required
         :error="titleError || undefined"
       >
         <tact-input
           v-model="title"
           size="sm"
-          placeholder="Team standup"
+          :placeholder="text?.titlePlaceholder ?? 'Team standup'"
           @update:model-value="handleTitleChange"
         />
       </tact-form-field>
 
       <div class="grid grid-cols-3 gap-3">
-        <tact-form-field label="Date">
+        <tact-form-field :label="text?.date ?? 'Date'">
           <tact-input
             v-model="date"
             type="date"
             size="sm"
           />
         </tact-form-field>
-        <tact-form-field label="Start">
+        <tact-form-field :label="text?.start ?? 'Start'">
           <tact-select
             v-model="startHour"
             size="sm"
             width="w-full"
-            label="Start"
+            :label="text?.start ?? 'Start'"
             hide-label
             :options="hourOptions"
           />
         </tact-form-field>
-        <tact-form-field label="Duration">
+        <tact-form-field :label="text?.duration ?? 'Duration'">
           <tact-select
             v-model="duration"
             size="sm"
             width="w-full"
-            label="Duration"
+            :label="text?.duration ?? 'Duration'"
             hide-label
             :options="DURATION_OPTIONS"
           />
@@ -211,40 +211,40 @@ watch(open, (isOpen) => {
         class="grid gap-3"
         :class="props.resources?.length ? 'grid-cols-2' : 'grid-cols-1'"
       >
-        <tact-form-field label="Location">
+        <tact-form-field :label="text?.location ?? 'Location'">
           <tact-input
             v-model="location"
             size="sm"
-            placeholder="Studio A or link"
+            :placeholder="text?.locationPlaceholder ?? 'Studio A or link'"
           />
         </tact-form-field>
 
         <tact-form-field
           v-if="props.resources?.length"
-          label="Resource"
+          :label="text?.resource ?? 'Resource'"
         >
           <tact-select
             v-model="resourceId"
             size="sm"
             width="w-full"
-            label="Resource"
+            :label="text?.resource ?? 'Resource'"
             hide-label
             :options="resourceOptions"
           />
         </tact-form-field>
       </div>
 
-      <tact-form-field label="Notes">
+      <tact-form-field :label="text?.notes ?? 'Notes'">
         <tact-textarea
           v-model="description"
           size="sm"
           :rows="2"
-          placeholder="Agenda or attendees..."
+          :placeholder="text?.notesPlaceholder ?? 'Agenda or attendees...'"
         />
       </tact-form-field>
 
       <div class="space-y-1.5">
-        <span class="text-fg-500 block text-xs font-medium">Color</span>
+        <span class="text-fg-500 block text-xs font-medium">{{ text?.color ?? "Color" }}</span>
         <div class="flex items-center gap-2">
           <button
             v-for="tone in COLOR_OPTIONS"
@@ -256,7 +256,7 @@ watch(open, (isOpen) => {
               colorClasses[tone],
               color === tone ? 'ring-fg scale-110 ring-2 ring-offset-2 ring-offset-surface' : ''
             ]"
-            :aria-label="`Color ${tone}`"
+            :aria-label="`${text?.color ?? 'Color'} ${tone}`"
             :aria-pressed="color === tone"
             @click="() => handleSelectColor(tone)"
           />
@@ -274,7 +274,7 @@ watch(open, (isOpen) => {
             :prepend-icon="Trash2"
             @click="handleDelete"
           >
-            Delete
+            {{ text?.delete ?? "Delete" }}
           </tact-button>
         </div>
 
@@ -286,13 +286,13 @@ watch(open, (isOpen) => {
             variant="ghost"
             @click="handleCancel"
           >
-            Cancel
+            {{ text?.cancel ?? "Cancel" }}
           </tact-button>
           <tact-button
             type="submit"
             size="sm"
           >
-            {{ isEditing ? "Save" : "Add" }}
+            {{ isEditing ? (text?.save ?? "Save") : (text?.add ?? "Add") }}
           </tact-button>
         </div>
       </div>

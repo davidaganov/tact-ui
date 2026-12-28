@@ -5,14 +5,9 @@ import TactSearchField from "../components/base/filter/TactSearchField.vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactInput from "../components/ui/TactInput.vue"
 import TactSelect from "../components/ui/TactSelect.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 
 export type KanbanSwimlaneMode = "none" | "priority" | "assignee"
-
-const SWIMLANE_OPTIONS = [
-  { value: "none", label: "No swimlanes" },
-  { value: "priority", label: "By priority" },
-  { value: "assignee", label: "By assignee" }
-]
 
 const props = defineProps<{
   tags: readonly string[]
@@ -33,13 +28,21 @@ const emit = defineEmits<{
 const addingColumn = ref(false)
 const newColumnTitle = ref("")
 
+const { messages } = useUiKitConfig()
+const kb = computed(() => messages.value.kanban)
+const swimlaneOptions = computed(() => [
+  { value: "none", label: kb.value?.noSwimlanes ?? "No swimlanes" },
+  { value: "priority", label: "By priority" },
+  { value: "assignee", label: "By assignee" }
+])
+
 const tagOptions = computed(() => [
-  { value: "", label: "All tags" },
+  { value: "", label: kb.value?.allTags ?? "All tags" },
   ...props.tags.map((tag) => ({ value: tag, label: tag }))
 ])
 
 const assigneeOptions = computed(() => [
-  { value: "", label: "All assignees" },
+  { value: "", label: kb.value?.allAssignees ?? "All assignees" },
   ...props.assignees.map((name) => ({ value: name, label: name }))
 ])
 
@@ -77,7 +80,7 @@ const handleCancelColumn = () => {
       v-model="search"
       size="sm"
       class="min-w-36 flex-1 sm:max-w-44"
-      placeholder="Filter cards..."
+      :placeholder="kb?.filterPlaceholder ?? 'Filter cards...'"
     />
 
     <tact-select
@@ -104,8 +107,8 @@ const handleCancelColumn = () => {
       color="neutral"
       variant="ghost"
       :icon="X"
-      aria-label="Clear filters"
-      title="Clear filters"
+      :aria-label="kb?.clearFilters ?? 'Clear filters'"
+      :title="kb?.clearFilters ?? 'Clear filters'"
       @click="handleClearFilters"
     />
 
@@ -116,7 +119,7 @@ const handleCancelColumn = () => {
         label="Swimlanes"
         hide-label
         :prepend-icon="Layers"
-        :options="SWIMLANE_OPTIONS"
+        :options="swimlaneOptions"
       />
 
       <template v-if="props.allowAddColumn && !props.disabled">
@@ -129,7 +132,7 @@ const handleCancelColumn = () => {
             v-model="newColumnTitle"
             size="sm"
             class="w-36"
-            placeholder="Column name"
+            :placeholder="kb?.columnNamePlaceholder ?? 'Column name'"
             @keydown.esc="handleCancelColumn"
           />
           <tact-button
@@ -145,7 +148,7 @@ const handleCancelColumn = () => {
             color="neutral"
             variant="ghost"
             :icon="X"
-            aria-label="Cancel adding column"
+            :aria-label="kb?.cancelAddColumn ?? 'Cancel adding column'"
             @click="handleCancelColumn"
           />
         </form>

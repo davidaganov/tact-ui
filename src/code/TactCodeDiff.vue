@@ -3,6 +3,7 @@ import { computed } from "vue"
 import TactScrollBlock from "../components/ui/TactScrollBlock.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
 import TactTabStrip from "../components/ui/TactTabStrip.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 
 interface DiffLine {
   type: "same" | "add" | "remove"
@@ -15,11 +16,6 @@ interface SplitRow {
   left?: DiffLine
   right?: DiffLine
 }
-
-const MODE_OPTIONS = [
-  { value: "split", label: "Split" },
-  { value: "unified", label: "Unified" }
-]
 
 const props = withDefaults(
   defineProps<{
@@ -36,6 +32,11 @@ const props = withDefaults(
   }
 )
 
+const { messages } = useUiKitConfig()
+const modeOptions = computed(() => [
+  { value: "split", label: messages.value.code?.split ?? "Split" },
+  { value: "unified", label: messages.value.code?.unified ?? "Unified" }
+])
 const mode = defineModel<"split" | "unified">("mode", { default: "split" })
 
 const computeDiff = (beforeText: string, afterText: string): DiffLine[] => {
@@ -156,7 +157,7 @@ const handleModeChange = (next: string) => {
         v-if="props.showModeToggle"
         size="sm"
         :model-value="mode"
-        :options="MODE_OPTIONS"
+        :options="modeOptions"
         @update:model-value="handleModeChange"
       />
     </div>

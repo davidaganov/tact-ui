@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { computed } from "vue"
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, GripVertical } from "@lucide/vue"
 import TactEntityAvatar from "../components/base/TactEntityAvatar.vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { formatMessage } from "../lib/formatMessage"
 import type { UiColor } from "../types"
 import type { KanbanCard } from "./types"
 
@@ -12,6 +15,8 @@ const PRIORITY_COLOR: Record<NonNullable<KanbanCard["priority"]>, UiColor> = {
   high: "danger"
 }
 
+const { messages } = useUiKitConfig()
+const kb = computed(() => messages.value.kanban)
 const props = withDefaults(
   defineProps<{
     card: KanbanCard
@@ -153,8 +158,16 @@ const handleMove = (direction: "left" | "right" | "up" | "down") => {
           variant="ghost"
           :icon="ArrowLeft"
           :disabled="!props.canMoveLeft"
-          :aria-label="`Move ${props.card.title} to previous column`"
-          :title="`Move ${props.card.title} to previous column`"
+          :aria-label="
+            formatMessage(kb?.movePrevColumn ?? 'Move {title} to previous column', {
+              title: props.card.title
+            })
+          "
+          :title="
+            formatMessage(kb?.movePrevColumn ?? 'Move {title} to previous column', {
+              title: props.card.title
+            })
+          "
           @click="() => handleMove('left')"
         />
         <tact-button
@@ -163,8 +176,8 @@ const handleMove = (direction: "left" | "right" | "up" | "down") => {
           variant="ghost"
           :icon="ArrowUp"
           :disabled="!props.canMoveUp"
-          :aria-label="`Move ${props.card.title} up`"
-          :title="`Move ${props.card.title} up`"
+          :aria-label="formatMessage(kb?.moveUp ?? 'Move {title} up', { title: props.card.title })"
+          :title="formatMessage(kb?.moveUp ?? 'Move {title} up', { title: props.card.title })"
           @click="() => handleMove('up')"
         />
         <tact-button
@@ -173,8 +186,10 @@ const handleMove = (direction: "left" | "right" | "up" | "down") => {
           variant="ghost"
           :icon="ArrowDown"
           :disabled="!props.canMoveDown"
-          :aria-label="`Move ${props.card.title} down`"
-          :title="`Move ${props.card.title} down`"
+          :aria-label="
+            formatMessage(kb?.moveDown ?? 'Move {title} down', { title: props.card.title })
+          "
+          :title="formatMessage(kb?.moveDown ?? 'Move {title} down', { title: props.card.title })"
           @click="() => handleMove('down')"
         />
         <tact-button
@@ -183,8 +198,16 @@ const handleMove = (direction: "left" | "right" | "up" | "down") => {
           variant="ghost"
           :icon="ArrowRight"
           :disabled="!props.canMoveRight"
-          :aria-label="`Move ${props.card.title} to next column`"
-          :title="`Move ${props.card.title} to next column`"
+          :aria-label="
+            formatMessage(kb?.moveNextColumn ?? 'Move {title} to next column', {
+              title: props.card.title
+            })
+          "
+          :title="
+            formatMessage(kb?.moveNextColumn ?? 'Move {title} to next column', {
+              title: props.card.title
+            })
+          "
           @click="() => handleMove('right')"
         />
       </div>
