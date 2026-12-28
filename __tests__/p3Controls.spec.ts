@@ -131,6 +131,14 @@ describe("P3 controls", () => {
     expect(slider.find('[aria-label="Hue channel"]').exists()).toBe(true)
   })
 
+  it("shows a color in TactColorArea at its place in the color space", async () => {
+    const wrapper = mount(TactColorArea, { props: { modelValue: "#ffc0cb" } })
+    const position = () => wrapper.get('[role="slider"]').attributes("aria-valuetext")
+    expect(position()).toBe("Saturation 25, Brightness 100")
+    await wrapper.setProps({ colorSpace: "hsl", yChannel: "lightness" })
+    expect(position()).toBe("Saturation 100, Lightness 88")
+  })
+
   it("updates both axes on TactSliderArea with keyboard and exposes aria-valuetext", async () => {
     const wrapper = mount(TactSliderArea, {
       props: {
