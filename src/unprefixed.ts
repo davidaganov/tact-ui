@@ -153,6 +153,12 @@ export {
   contrastRatio,
   accentForeground
 } from "./lib/theme"
+export {
+  uiCuratedThemes,
+  uiThemeCatalog,
+  resolveUiThemeChoice,
+  type UiThemeCatalogEntry
+} from "./lib/curatedThemes"
 export { fontPresets, motionPresets, colorScale, colorSteps, semanticColors } from "./lib/design"
 export { useUiParts } from "./composables/useUiParts"
 export {
