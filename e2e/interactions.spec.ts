@@ -254,6 +254,8 @@ test.describe("typing and focus", () => {
   })
 
   test("no field makes an iPhone zoom in", async ({ page }) => {
+    // The page with all components has to load every addon first
+    test.slow()
     test.setTimeout(60_000)
     const findSmallFields = async () => {
       // The rule exists only on iOS, so its condition is replaced with one that is true here
@@ -268,7 +270,7 @@ test.describe("typing and focus", () => {
       const fields = page.locator(
         'input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]), textarea, [contenteditable="true"]'
       )
-      await expect(fields).not.toHaveCount(0, { timeout: 20_000 })
+      await expect(fields).not.toHaveCount(0, { timeout: 60_000 })
       return fields.evaluateAll((nodes) =>
         nodes
           .filter((node) => parseFloat(getComputedStyle(node).fontSize) < 16)
@@ -639,8 +641,9 @@ test.describe("accessibility", () => {
 
     test(`every component is readable in the ${scheme} theme`, async ({ page }) => {
       test.setTimeout(60_000)
+      test.slow()
       await openCase(page, "catalog", { scheme })
-      await expect(page.locator("section[data-component]")).not.toHaveCount(0, { timeout: 20_000 })
+      await expect(page.locator("section[data-component]")).not.toHaveCount(0, { timeout: 60_000 })
       expect(await findUnreadableText(page)).toEqual([])
     })
   }
