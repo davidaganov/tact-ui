@@ -7,7 +7,8 @@ export const colorClasses: Record<UiColor, string> = {
   secondary:
     "[--tone:var(--ui-secondary)] [--on:var(--ui-secondary-on)] [--soft:var(--ui-secondary-light)] [--ink:var(--ui-secondary-ink)]",
   neutral:
-    "[--tone:var(--ui-fg)] [--on:var(--ui-surface)] [--soft:var(--ui-surface-200)] [--ink:var(--ui-fg-700)] [--outline-border:var(--ui-border-200)]",
+    // Nearly black or white already, so on hover it can only move towards its text
+    "[--tone:var(--ui-fg)] [--on:var(--ui-surface)] [--hover-mix:var(--ui-surface)] [--soft:var(--ui-surface-200)] [--ink:var(--ui-fg-700)] [--outline-border:var(--ui-border-200)]",
   success:
     "[--tone:var(--ui-success)] [--on:var(--ui-success-solid-on)] [--soft:var(--ui-success-light)] [--ink:var(--ui-success-ink)]",
   warning:

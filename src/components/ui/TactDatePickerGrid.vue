@@ -59,7 +59,7 @@ const dayButtonClasses = (state: {
     state.disabled
       ? "cursor-not-allowed text-fg-500"
       : state.selected
-        ? "cursor-pointer bg-primary text-(--ui-primary-on) hover:bg-primary/90"
+        ? "cursor-pointer bg-primary text-(--ui-primary-on) hover:bg-[color-mix(in_srgb,var(--ui-primary)_88%,rgb(from_var(--ui-primary-on)_calc(255_-_r)_calc(255_-_g)_calc(255_-_b)))]"
         : state.today
           ? "cursor-pointer border border-primary bg-primary-50/70 text-fg-700 hover:bg-primary-50"
           : state.outsideView
