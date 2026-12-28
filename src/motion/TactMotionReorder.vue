@@ -1,7 +1,10 @@
 <script setup lang="ts" generic="TItem extends Record<string, unknown>">
 import { MotionConfig, ReorderGroup, ReorderItem } from "motion-v"
+import { computed, nextTick, ref } from "vue"
 import { GripVertical } from "@lucide/vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { formatMessage } from "../lib/formatMessage"
 
 const props = withDefaults(
   defineProps<{
@@ -27,6 +30,31 @@ const keyOf = (item: TItem, index: number) => {
 
 const handleReorder = (next: unknown[]) => {
   items.value = next as TItem[]
+}
+
+const { messages } = useUiKitConfig()
+const labelOf = (item: TItem) => String(item[props.labelField] ?? "")
+const moveLabel = computed(() => messages.value.motion?.move ?? "Move {title}")
+const announcement = ref("")
+
+const handleKeydown = async (event: KeyboardEvent, index: number) => {
+  const handle = event.currentTarget as HTMLElement
+  const isRtl = props.axis === "x" && getComputedStyle(handle).direction === "rtl"
+  const [back, forward] =
+    props.axis === "y" ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"]
+  if (event.key !== back && event.key !== forward) return
+  event.preventDefault()
+  const target = index + ((event.key === forward) === isRtl ? -1 : 1)
+  const item = items.value[index]
+  if (!item || target < 0 || target >= items.value.length) return
+
+  const next = items.value.filter((entry) => entry !== item)
+  next.splice(target, 0, item)
+  items.value = next
+  announcement.value = `${labelOf(item)}: ${target + 1} / ${next.length}`
+  // The browser takes the focus away from an element that moves in the document
+  await nextTick()
+  handle.focus()
 }
 </script>
 
@@ -57,17 +85,24 @@ const handleReorder = (next: unknown[]) => {
           "
         >
           <div class="flex min-w-0 items-center gap-2">
-            <grip-vertical
-              class="text-fg-400 size-3.5 shrink-0"
-              aria-hidden="true"
-            />
+            <button
+              type="button"
+              class="text-fg-400 hover:text-fg-500 -m-1 shrink-0 cursor-[inherit] rounded-(--ui-radius-xs) p-1 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+              :aria-label="formatMessage(moveLabel, { title: labelOf(item) })"
+              @keydown="(event) => handleKeydown(event, index)"
+            >
+              <grip-vertical
+                class="size-3.5"
+                aria-hidden="true"
+              />
+            </button>
             <slot
               :item="item"
               :index="index"
               :is-dragging="isDragging"
             >
               <span class="text-fg truncate text-sm font-medium">
-                {{ String(item[props.labelField] ?? "") }}
+                {{ labelOf(item) }}
               </span>
             </slot>
           </div>
@@ -81,5 +116,11 @@ const handleReorder = (next: unknown[]) => {
         </div>
       </reorder-item>
     </reorder-group>
+    <span
+      class="sr-only"
+      role="status"
+    >
+      {{ announcement }}
+    </span>
   </motion-config>
 </template>

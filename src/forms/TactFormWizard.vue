@@ -20,6 +20,9 @@ interface PersistedWizardDraft {
   highestStep?: number
 }
 
+/** The key of an error that belongs to no field, like a `refine` of the whole object */
+const WHOLE_STEP = ""
+
 const props = withDefaults(
   defineProps<{
     steps: readonly FormWizardStep[]
@@ -72,7 +75,7 @@ const stepperItems = computed(() =>
     disabled: index > highestStep.value,
     error:
       index === activeStep.value && Object.values(errors.value).some(Boolean)
-        ? "Fix errors to continue"
+        ? (formsText.value?.fixErrors ?? "Fix errors to continue")
         : undefined
   }))
 )
@@ -119,32 +122,35 @@ const flushActiveInput = async () => {
 const setFieldValue = (name: string, value: unknown) => {
   dirty.value = true
   values.value = { ...values.value, [name]: value }
-  if (errors.value[name]) {
-    const next = { ...errors.value }
-    delete next[name]
-    errors.value = next
-  }
+  // The rule for the whole step may be fulfilled now
+  const { [name]: _own, [WHOLE_STEP]: _step, ...others } = errors.value
+  errors.value = others
   persistDraft()
 }
 
+/**
+ * Gives the values as the schema returns them, or `null` and the errors. The fields keep what was
+ * typed: a schema with a `transform` would not accept its own result the next time.
+ */
 const validateStepAt = async (stepIndex: number) => {
   const schema = props.steps[stepIndex]?.schema
-  if (!schema) {
+  const parsed = schema && (await toZodTypedSchema(schema).parse(values.value))
+  if (!parsed?.errors.length) {
     errors.value = {}
-    return true
-  }
-  const parsed = await toZodTypedSchema(schema).parse(values.value)
-  if (!parsed.errors.length) {
-    errors.value = {}
-    if (parsed.value) values.value = { ...values.value, ...parsed.value }
-    return true
+    return parsed?.value ?? {}
   }
   const map: Record<string, string> = {}
   for (const err of parsed.errors) {
-    if (err.path && err.errors[0]) map[err.path] = err.errors[0]
+    if (err.errors[0]) map[err.path ?? WHOLE_STEP] = err.errors[0]
   }
   errors.value = map
-  return false
+  return null
+}
+
+const showStep = (index: number) => {
+  if (index === activeStep.value) return
+  activeStep.value = index
+  emit("step-change", index)
 }
 
 const goToStep = async (targetIndex: number) => {
@@ -164,12 +170,8 @@ const goToStep = async (targetIndex: number) => {
   if (targetIndex > highestStep.value) return
 
   for (let idx = activeStep.value; idx < targetIndex; idx++) {
-    const ok = await validateStepAt(idx)
-    if (!ok) {
-      if (activeStep.value !== idx) {
-        activeStep.value = idx
-        emit("step-change", idx)
-      }
+    if (!(await validateStepAt(idx))) {
+      showStep(idx)
       return
     }
   }
@@ -197,12 +199,20 @@ const handleNextOrSubmit = async () => {
   submitting.value = true
   try {
     await flushActiveInput()
-    const ok = await validateStepAt(activeStep.value)
-    if (!ok) return
     if (isLast.value) {
+      const result = { ...values.value }
+      for (const index of props.steps.keys()) {
+        const parsed = await validateStepAt(index)
+        if (!parsed) {
+          showStep(index)
+          return
+        }
+        Object.assign(result, parsed)
+      }
       clearDraft()
-      emit("submit", { ...values.value })
+      emit("submit", result)
     } else {
+      if (!(await validateStepAt(activeStep.value))) return
       const nextIndex = activeStep.value + 1
       activeStep.value = nextIndex
       highestStep.value = Math.max(highestStep.value, nextIndex)
@@ -255,6 +265,12 @@ onMounted(() => {
   }
 })
 
+defineExpose({
+  /** The draft is gone with `submit`. An app that could not save the values can bring it back. */
+  saveDraft: persistDraft,
+  clearDraft
+})
+
 watch(
   () => props.initialValues,
   (next) => {
@@ -275,7 +291,7 @@ watch(
     <div class="flex flex-wrap items-center justify-between gap-2">
       <tact-stepper
         v-model="stepperModel"
-        label="Form steps"
+        :label="formsText?.steps ?? 'Form steps'"
         :linear="false"
         :steps="stepperItems"
         class="flex-1"
@@ -285,7 +301,7 @@ watch(
         size="xxs"
         color="info"
         variant="soft"
-        label="Draft saved"
+        :label="formsText?.draftSaved ?? 'Draft saved'"
       />
     </div>
 
@@ -304,6 +320,14 @@ watch(
         :set-field-value="setFieldValue"
       />
     </div>
+
+    <p
+      v-if="errors[WHOLE_STEP]"
+      role="alert"
+      class="text-danger-ink text-sm"
+    >
+      {{ errors[WHOLE_STEP] }}
+    </p>
 
     <div class="border-border-100 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
       <div class="flex items-center gap-1.5">

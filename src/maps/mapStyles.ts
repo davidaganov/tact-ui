@@ -6,6 +6,8 @@ export const DEFAULT_DARK_STYLE: MapStyleInput = "https://tiles.openfreemap.org/
 
 export const DEFAULT_SATELLITE_STYLE: StyleSpecification = {
   version: 8,
+  // For the numbers of the clusters, the style itself has no text
+  glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
   sources: {
     satellite: {
       type: "raster",

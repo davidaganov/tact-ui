@@ -30,9 +30,10 @@ const handleLink = () => emit("open-link")
   <div
     role="toolbar"
     :aria-label="text?.selectionFormatting ?? 'Selection formatting'"
-    class="border-border-200 bg-surface fixed z-60 flex -translate-x-1/2 -translate-y-full items-center gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-3"
+    class="border-border-200 bg-surface pointer-events-auto fixed z-(--ui-z-popover) flex -translate-x-1/2 -translate-y-full items-center gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-3"
     :style="{ left: `${props.x}px`, top: `${props.y}px` }"
     data-editor-bubble-menu
+    data-dismissable-layer
     @mousedown.prevent
   >
     <tact-button

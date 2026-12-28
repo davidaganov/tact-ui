@@ -19,11 +19,13 @@ import {
 } from "echarts/components"
 import type { EChartsCoreOption, EChartsType } from "echarts/core"
 import { CanvasRenderer, SVGRenderer } from "echarts/renderers"
-import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue"
 import { BarChart3, Download } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { formatMessage } from "../lib/formatMessage"
 import ChartSkeleton from "./ChartSkeleton.vue"
-import type { ChartRenderer, ChartSkeletonType } from "./types"
+import type { ChartExport, ChartRenderer, ChartSkeletonType } from "./types"
 
 echarts.use([
   LineChart,
@@ -60,24 +62,34 @@ const props = withDefaults(
   {
     renderer: "svg",
     height: "240px",
-    ariaLabel: "Chart",
+    ariaLabel: undefined,
     loading: false,
     skeletonType: "bar",
     horizontal: false,
     empty: false,
-    emptyText: "No data to display",
+    emptyText: undefined,
     exportable: false,
     exportFilename: "chart"
   }
 )
 
-const emit = defineEmits<{
-  export: [payload: { format: "png" | "svg"; dataUrl: string }]
-}>()
+const emit = defineEmits<{ export: [payload: ChartExport] }>()
+
+const { messages } = useUiKitConfig()
+const text = computed(() => messages.value.charts)
+const exportLabel = (format: string) =>
+  formatMessage(text.value?.export ?? "Export {format}", { format })
 
 const containerRef = ref<HTMLElement | null>(null)
 const instance = shallowRef<EChartsType | null>(null)
 let resizeObserver: ResizeObserver | null = null
+
+const isStill = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+  (containerRef.value !== null &&
+    parseFloat(getComputedStyle(containerRef.value).getPropertyValue("--ui-dur")) === 0)
+const drawOption = (option: EChartsCoreOption) =>
+  isStill() ? { ...option, animation: false } : option
 
 const initChart = () => {
   if (!containerRef.value || typeof window === "undefined" || props.loading || props.empty) return
@@ -85,7 +97,7 @@ const initChart = () => {
   const chart = echarts.init(containerRef.value, undefined, {
     renderer: props.renderer
   })
-  chart.setOption(props.option, true)
+  chart.setOption(drawOption(props.option), true)
   instance.value = chart
 }
 
@@ -145,11 +157,19 @@ const handleExportSvg = () => {
   void exportImage("svg")
 }
 
-onMounted(() => {
+onMounted(async () => {
+  // The colors of the theme are read in the hook of the parent, which comes next. A chart drawn
+  // before that would be drawn twice, without its first animation.
+  await nextTick()
   initChart()
   if (containerRef.value && typeof ResizeObserver !== "undefined") {
     resizeObserver = new ResizeObserver(() => {
-      instance.value?.resize()
+      const chart = instance.value
+      const box = containerRef.value
+      if (!chart || !box) return
+      // The first call comes at once, and every `resize` ends the animation that is running
+      const isSame = chart.getWidth() === box.clientWidth && chart.getHeight() === box.clientHeight
+      if (!isSame) chart.resize()
     })
     resizeObserver.observe(containerRef.value)
   }
@@ -159,7 +179,7 @@ watch(
   () => props.option,
   (next) => {
     if (!props.loading && !props.empty) {
-      instance.value?.setOption(next, { notMerge: true })
+      instance.value?.setOption(drawOption(next), { notMerge: true })
     }
   },
   { deep: true }
@@ -199,8 +219,8 @@ defineExpose({ chart: instance, container: containerRef, exportImage })
         color="neutral"
         variant="outline"
         :prepend-icon="Download"
-        aria-label="Export PNG"
-        title="Export PNG"
+        :aria-label="exportLabel('PNG')"
+        :title="exportLabel('PNG')"
         @click="handleExportPng"
       >
         PNG
@@ -211,8 +231,8 @@ defineExpose({ chart: instance, container: containerRef, exportImage })
         color="neutral"
         variant="outline"
         :prepend-icon="Download"
-        aria-label="Export SVG"
-        title="Export SVG"
+        :aria-label="exportLabel('SVG')"
+        :title="exportLabel('SVG')"
         @click="handleExportSvg"
       >
         SVG
@@ -240,13 +260,13 @@ defineExpose({ chart: instance, container: containerRef, exportImage })
         class="text-fg-400 size-5"
         aria-hidden="true"
       />
-      <span>{{ props.emptyText }}</span>
+      <span>{{ props.emptyText ?? text?.empty ?? "No data to display" }}</span>
     </div>
 
     <div
       v-else
       role="img"
-      :aria-label="props.ariaLabel"
+      :aria-label="props.ariaLabel ?? text?.label ?? 'Chart'"
       class="w-full min-w-0"
       :style="{ height: props.height }"
     >

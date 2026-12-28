@@ -2,14 +2,18 @@ import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
 import { createSSRApp, h } from "vue"
 import { renderToString } from "vue/server-renderer"
+import { contrastRatio } from "../src"
 import {
   hexWithAlpha,
   resolveSeriesColor,
   TactAreaChart,
   TactBarChart,
+  TactChartCanvas,
   TactDonutChart,
+  TactHeatmapChart,
   TactLineChart
 } from "../src/charts"
+import { contrastOnColor } from "../src/charts/useChartTheme"
 
 describe("tact-ui/charts", () => {
   const labels = ["Jun 1", "Jun 3", "Jun 5"]
@@ -42,6 +46,41 @@ describe("tact-ui/charts", () => {
     })
     expect(donut.find('[role="img"]').attributes("aria-label")).toBe("Sources donut")
     donut.unmount()
+  })
+
+  it("shows the year of the newest entry in the heatmap", async () => {
+    const wrapper = mount(TactHeatmapChart, {
+      props: {
+        data: [
+          ["2027-01-02", 3],
+          ["2026-12-31", 5]
+        ]
+      }
+    })
+    const range = () =>
+      (wrapper.getComponent(TactChartCanvas).props("option") as { calendar: { range: unknown } })
+        .calendar.range
+    expect(range()).toBe("2027")
+    await wrapper.setProps({ range: ["2026-12-01", "2027-01-31"] })
+    expect(range()).toEqual(["2026-12-01", "2027-01-31"])
+    wrapper.unmount()
+  })
+
+  it("passes the exported picture on", () => {
+    const wrapper = mount(TactAreaChart, { props: { labels, series, exportable: true } })
+    const picture = { format: "svg", dataUrl: "data:image/svg+xml,x" } as const
+    wrapper.getComponent(TactChartCanvas).vm.$emit("export", picture)
+    expect(wrapper.emitted("export")).toEqual([[picture]])
+    wrapper.unmount()
+  })
+
+  it("writes on a color in the text color that is easier to read", () => {
+    for (const color of ["#4f62d6", "#16a34a", "#f59e0b", "#38bdf8", "#dc3545", "#ffffff"]) {
+      const other = contrastOnColor(color) === "#ffffff" ? "#0f172a" : "#ffffff"
+      expect(contrastRatio(color, contrastOnColor(color)), color).toBeGreaterThan(
+        contrastRatio(color, other)
+      )
+    }
   })
 
   it("renders safely under SSR without touching window", async () => {

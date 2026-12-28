@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { EChartsCoreOption } from "echarts/core"
 import { computed, ref } from "vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import TactChartCanvas from "./TactChartCanvas.vue"
-import type { ChartRenderer, ChartSeries } from "./types"
+import type { ChartExport, ChartRenderer, ChartSeries } from "./types"
 import { hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
 
 const props = withDefaults(
@@ -32,9 +33,13 @@ const props = withDefaults(
     emptyText: undefined,
     exportable: false,
     renderer: "svg",
-    ariaLabel: "Bar chart"
+    ariaLabel: undefined
   }
 )
+
+const emit = defineEmits<{ export: [payload: ChartExport] }>()
+
+const { messages } = useUiKitConfig()
 
 const rootRef = ref<HTMLElement | null>(null)
 const { palette } = useChartTheme(rootRef)
@@ -157,7 +162,8 @@ const option = computed<EChartsCoreOption>(() => {
       :empty-text="props.emptyText"
       :exportable="props.exportable"
       export-filename="bar-chart"
-      :aria-label="props.ariaLabel"
+      :aria-label="props.ariaLabel ?? messages.charts?.bar ?? 'Bar chart'"
+      @export="(payload: ChartExport) => emit('export', payload)"
     />
   </div>
 </template>

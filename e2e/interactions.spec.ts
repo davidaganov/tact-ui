@@ -267,6 +267,8 @@ test.describe("typing and focus", () => {
   })
 
   test("no field makes an iPhone zoom in", async ({ page }) => {
+    // The page with all components has to load every addon first
+    test.slow()
     test.setTimeout(60_000)
     const findSmallFields = async () => {
       // The rule exists only on iOS, so its condition is replaced with one that is true here
@@ -281,7 +283,7 @@ test.describe("typing and focus", () => {
       const fields = page.locator(
         'input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]), textarea, [contenteditable="true"]'
       )
-      await expect(fields).not.toHaveCount(0, { timeout: 20_000 })
+      await expect(fields).not.toHaveCount(0, { timeout: 60_000 })
       return fields.evaluateAll((nodes) =>
         nodes
           .filter((node) => parseFloat(getComputedStyle(node).fontSize) < 16)
@@ -668,6 +670,16 @@ test.describe("accessibility", () => {
       }
     })
 
+    test(`highlighted code is readable in every preset in the ${scheme} theme`, async ({
+      page
+    }) => {
+      await openCase(page, "addon-code", { scheme })
+      // The colors of the code come later than the code
+      await expect(page.locator(".shiki").first()).toBeVisible({ timeout: 20_000 })
+      await expect(page.locator("pre:not(.shiki)")).toHaveCount(0)
+      expect(await findUnreadableText(page)).toEqual([])
+    })
+
     test(`text is readable on both ends of a gradient card in the ${scheme} theme`, async ({
       page
     }) => {
@@ -705,8 +717,13 @@ test.describe("accessibility", () => {
 
     test(`every component is readable in the ${scheme} theme`, async ({ page }) => {
       test.setTimeout(60_000)
+      test.slow()
+      // The scheduler draws the current time across its events, the test would depend on the hour
+      await page.clock.setFixedTime(new Date("2026-06-15T12:00:00"))
       await openCase(page, "catalog", { scheme })
-      await expect(page.locator("section[data-component]")).not.toHaveCount(0, { timeout: 20_000 })
+      await expect(page.locator("section[data-component]")).not.toHaveCount(0, { timeout: 60_000 })
+      const plainCode = page.locator('[data-component="TactCodeBlock"] pre:not(.shiki)')
+      await expect(plainCode).toHaveCount(0, { timeout: 30_000 })
       expect(await findUnreadableText(page)).toEqual([])
     })
   }

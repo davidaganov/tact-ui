@@ -2,16 +2,28 @@
 import {
   type ColumnDef,
   columnFilteringFeature,
+  createSortedRowModel,
   FlexRender,
   globalFilteringFeature,
   type RowData,
   rowPaginationFeature,
   rowSortingFeature,
+  sortFns,
   type TableFeatures,
   tableFeatures,
   useTable
 } from "@tanstack/vue-table"
-import { computed, onBeforeUnmount, ref } from "vue"
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  ref,
+  shallowRef,
+  toRaw,
+  useTemplateRef,
+  watch
+} from "vue"
+import { useResizeObserver } from "@vueuse/core"
 import {
   ArrowDown,
   ArrowUp,
@@ -38,6 +50,8 @@ const props = withDefaults(
   defineProps<{
     data: readonly TData[]
     columns: readonly ColumnDef<TableFeatures, TData, unknown>[]
+    /** What identifies a record. Without it the selection holds the row objects themselves. */
+    rowKey?: (keyof TData & string) | ((row: TData) => string | number)
     pageSize?: number
     searchable?: boolean
     searchPlaceholder?: string
@@ -53,6 +67,7 @@ const props = withDefaults(
     virtualHeight?: string
   }>(),
   {
+    rowKey: undefined,
     pageSize: 10,
     searchable: true,
     searchPlaceholder: undefined,
@@ -88,7 +103,9 @@ const features = tableFeatures({
   columnFilteringFeature,
   globalFilteringFeature,
   rowSortingFeature,
-  rowPaginationFeature
+  rowPaginationFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns
 })
 
 const globalFilter = ref("")
@@ -100,10 +117,27 @@ const pinnedColumns = ref<Record<string, "left" | "right">>({})
 const columnWidths = ref<Record<string, number>>({})
 const scrollTop = ref(0)
 const scrollContainerRef = ref<HTMLElement | null>(null)
+const headerRow = useTemplateRef<HTMLElement>("headerRow")
+const headerCells = shallowRef<HTMLElement[]>([])
+const headerWidths = ref<Record<string, number>>({})
 let resizeCleanup: (() => void) | null = null
+
+// A row number is no identity: it belongs to another record as soon as the data changes
+const objectIds = new WeakMap<object, string>()
+let lastObjectId = 0
+const getRowId = (row: RowData) => {
+  const { rowKey } = props
+  const key = typeof rowKey === "function" ? rowKey(row as TData) : rowKey && (row as TData)[rowKey]
+  if (key !== undefined && key !== null) return String(key)
+  const source = toRaw(row) as object
+  const id = objectIds.get(source) ?? `row-${++lastObjectId}`
+  objectIds.set(source, id)
+  return id
+}
 
 const table = useTable({
   features,
+  getRowId,
   data: computed(() => props.data as readonly RowData[]),
   columns: computed(() => props.columns as readonly ColumnDef<typeof features, RowData, unknown>[]),
   state: {
@@ -148,11 +182,12 @@ const orderedHeaders = computed(() => {
     .filter((h): h is NonNullable<typeof h> => Boolean(h))
 })
 
+const sortedRows = computed(() => table.getRowModel().rows)
+
 const filteredRows = computed(() => {
   const q = globalFilter.value.trim().toLowerCase()
-  const rows = table.getRowModel().rows
-  if (!q) return rows
-  return rows.filter((row) =>
+  if (!q) return sortedRows.value
+  return sortedRows.value.filter((row) =>
     row.getAllCells().some((cell) =>
       String(cell.getValue() ?? "")
         .toLowerCase()
@@ -162,17 +197,23 @@ const filteredRows = computed(() => {
 })
 
 const totalFiltered = computed(() => filteredRows.value.length)
-const currentPage = computed(() => pagination.value.pageIndex + 1)
+// There may be fewer pages than before
+const pageIndex = computed(() =>
+  Math.min(
+    pagination.value.pageIndex,
+    Math.max(0, Math.ceil(totalFiltered.value / pagination.value.pageSize) - 1)
+  )
+)
+const firstOnPage = computed(() => pageIndex.value * pagination.value.pageSize)
 
 const pagedRows = computed(() => {
   if (props.virtual) return filteredRows.value
-  const start = pagination.value.pageIndex * pagination.value.pageSize
-  return filteredRows.value.slice(start, start + pagination.value.pageSize)
+  return filteredRows.value.slice(firstOnPage.value, firstOnPage.value + pagination.value.pageSize)
 })
 
 const virtualSlice = computed(() => {
   if (!props.virtual) {
-    return { rows: pagedRows.value, topPad: 0, bottomPad: 0 }
+    return { rows: pagedRows.value, start: firstOnPage.value, topPad: 0, bottomPad: 0 }
   }
   const viewportHeight = Number.parseInt(props.virtualHeight, 10) || 340
   const overscan = 5
@@ -182,6 +223,7 @@ const virtualSlice = computed(() => {
   const endIndex = Math.min(total, startIndex + visibleCount)
   return {
     rows: pagedRows.value.slice(startIndex, endIndex),
+    start: startIndex,
     topPad: startIndex * props.rowHeight,
     bottomPad: Math.max(0, (total - endIndex) * props.rowHeight)
   }
@@ -189,17 +231,21 @@ const virtualSlice = computed(() => {
 
 const displayRows = computed(() => virtualSlice.value.rows)
 
+// A search hides rows, it does not take them out of the selection
+const selectedModels = computed(() =>
+  table.getCoreRowModel().rows.filter((row) => selectedIds.value[row.id])
+)
 const selectedRows = computed<TData[]>(() =>
-  filteredRows.value.filter((row) => selectedIds.value[row.id]).map((row) => row.original as TData)
+  selectedModels.value.map((row) => row.original as TData)
 )
 
 const allVisibleSelected = computed(
-  () => displayRows.value.length > 0 && displayRows.value.every((row) => selectedIds.value[row.id])
+  () => pagedRows.value.length > 0 && pagedRows.value.every((row) => selectedIds.value[row.id])
 )
 
 const someVisibleSelected = computed(
   () =>
-    !allVisibleSelected.value && displayRows.value.some((row) => Boolean(selectedIds.value[row.id]))
+    !allVisibleSelected.value && pagedRows.value.some((row) => Boolean(selectedIds.value[row.id]))
 )
 
 const totalColspan = computed(
@@ -213,10 +259,25 @@ const orderedCells = (row: (typeof displayRows.value)[number]) => {
     .filter((cell): cell is NonNullable<typeof cell> => Boolean(cell))
 }
 
+const ariaSort = (column: (typeof allColumns.value)[number]) => {
+  if (!column.getCanSort()) return undefined
+  const direction = column.getIsSorted()
+  if (!direction) return "none"
+  return direction === "asc" ? "ascending" : "descending"
+}
+
 const columnLabel = (colId: string) => {
   const col = allColumns.value.find((c) => c.id === colId)
   const header = col?.columnDef.header
   return typeof header === "string" ? header : colId
+}
+
+// Pinned columns stand next to each other, not on top of each other
+const pinOffset = (colId: string, side: "left" | "right") => {
+  const pinned = visibleColumnIds.value.filter((id) => pinnedColumns.value[id] === side)
+  const index = pinned.indexOf(colId)
+  const before = side === "left" ? pinned.slice(0, index) : pinned.slice(index + 1)
+  return before.reduce((sum, id) => sum + (headerWidths.value[id] ?? 0), 0)
 }
 
 const pinStyle = (colId: string) => {
@@ -227,30 +288,57 @@ const pinStyle = (colId: string) => {
     style.minWidth = `${width}px`
   }
   const side = pinnedColumns.value[colId]
-  if (side === "left") {
+  if (side) {
     style.position = "sticky"
-    style.left = "0px"
-    style.zIndex = "2"
-  } else if (side === "right") {
-    style.position = "sticky"
-    style.right = "0px"
+    style[side] = `${pinOffset(colId, side)}px`
     style.zIndex = "2"
   }
   return style
 }
 
-const emitSelection = () => {
-  emit("selection-change", selectedRows.value)
+const measureHeaders = () => {
+  headerWidths.value = Object.fromEntries(
+    headerCells.value.map((cell) => [cell.dataset.column!, cell.getBoundingClientRect().width])
+  )
 }
+
+useResizeObserver(headerCells, measureHeaders)
+watch(
+  [visibleColumnIds, pinnedColumns],
+  async () => {
+    await nextTick()
+    headerCells.value = Object.keys(pinnedColumns.value).length
+      ? Array.from(headerRow.value?.querySelectorAll<HTMLElement>("[data-column]") ?? [])
+      : []
+    measureHeaders()
+  },
+  { flush: "post" }
+)
+
+watch(globalFilter, () => {
+  pagination.value = { ...pagination.value, pageIndex: 0 }
+})
+
+watch(
+  () => props.pageSize,
+  (pageSize) => {
+    pagination.value = { pageIndex: 0, pageSize }
+  }
+)
+
+// Selected records may also disappear together with the data
+watch(
+  () => selectedModels.value.map((row) => row.id).join("\n"),
+  () => emit("selection-change", selectedRows.value)
+)
 
 const handleToggleAll = (checked: boolean) => {
   const next = { ...selectedIds.value }
-  for (const row of displayRows.value) {
+  for (const row of pagedRows.value) {
     if (checked) next[row.id] = true
     else delete next[row.id]
   }
   selectedIds.value = next
-  emitSelection()
 }
 
 const handleToggleRow = (rowId: string, checked: boolean) => {
@@ -258,12 +346,10 @@ const handleToggleRow = (rowId: string, checked: boolean) => {
   if (checked) next[rowId] = true
   else delete next[rowId]
   selectedIds.value = next
-  emitSelection()
 }
 
 const handleClearSelection = () => {
   selectedIds.value = {}
-  emitSelection()
 }
 
 const handleToggleExpand = (rowId: string) => {
@@ -292,20 +378,24 @@ const handleStartResize = (event: PointerEvent, colId: string) => {
   if (!th) return
   const startX = event.clientX
   const startWidth = th.getBoundingClientRect().width
+  const direction = getComputedStyle(th).direction === "rtl" ? -1 : 1
 
   const onMove = (e: PointerEvent) => {
-    const nextWidth = Math.max(84, Math.round(startWidth + (e.clientX - startX)))
+    const nextWidth = Math.max(84, Math.round(startWidth + (e.clientX - startX) * direction))
     columnWidths.value = { ...columnWidths.value, [colId]: nextWidth }
   }
-  const onUp = () => {
+  const onEnd = () => {
     window.removeEventListener("pointermove", onMove)
-    window.removeEventListener("pointerup", onUp)
+    window.removeEventListener("pointerup", onEnd)
+    window.removeEventListener("pointercancel", onEnd)
     resizeCleanup = null
   }
   resizeCleanup?.()
   window.addEventListener("pointermove", onMove)
-  window.addEventListener("pointerup", onUp)
-  resizeCleanup = onUp
+  window.addEventListener("pointerup", onEnd)
+  // A finger that starts to scroll ends without `pointerup`
+  window.addEventListener("pointercancel", onEnd)
+  resizeCleanup = onEnd
 }
 
 const handleVirtualScroll = (event: Event) => {
@@ -318,7 +408,7 @@ const handleExportCsv = () => {
   const headers = cols.map(columnLabel)
   const sourceRows =
     selectedRows.value.length > 0
-      ? filteredRows.value.filter((row) => selectedIds.value[row.id])
+      ? sortedRows.value.filter((row) => selectedIds.value[row.id])
       : filteredRows.value
   const matrix = sourceRows.map((row) =>
     cols.map((colId) => {
@@ -412,7 +502,7 @@ onBeforeUnmount(() => {
           :prepend-icon="Download"
           @click="handleExportCsv"
         >
-          CSV
+          {{ tableText?.exportCsv ?? "CSV" }}
         </tact-button>
       </div>
     </div>
@@ -427,7 +517,9 @@ onBeforeUnmount(() => {
           size="xs"
           color="primary"
           variant="solid"
-          :label="`${selectedRows.length} selected`"
+          :label="
+            formatMessage(tableText?.selected ?? '{count} selected', { count: selectedRows.length })
+          "
         />
         <slot
           name="bulk-actions"
@@ -445,7 +537,7 @@ onBeforeUnmount(() => {
           :prepend-icon="Download"
           @click="handleExportCsv"
         >
-          Export selected
+          {{ tableText?.exportSelected ?? "Export selected" }}
         </tact-button>
         <tact-button
           size="xs"
@@ -467,11 +559,11 @@ onBeforeUnmount(() => {
     >
       <table class="w-full border-collapse text-start text-sm">
         <thead class="border-border-200 bg-surface-50 sticky top-0 z-10 border-b">
-          <tr>
+          <tr ref="headerRow">
             <th
               v-if="props.expandable"
               class="w-9 px-2 py-2.5"
-              aria-label="Expand"
+              :aria-label="tableText?.details ?? 'Details'"
             />
             <th
               v-if="props.selectable"
@@ -487,6 +579,8 @@ onBeforeUnmount(() => {
             <th
               v-for="header in orderedHeaders"
               :key="header.id"
+              :data-column="header.column.id"
+              :aria-sort="ariaSort(header.column)"
               :style="pinStyle(header.column.id)"
               class="text-fg-700 bg-surface-50 relative px-4 py-2.5 text-start text-xs font-semibold whitespace-nowrap"
               :class="
@@ -539,7 +633,7 @@ onBeforeUnmount(() => {
               <span
                 v-if="props.resizable"
                 aria-hidden="true"
-                class="hover:bg-primary/50 absolute top-1 bottom-1 end-0 w-1 cursor-col-resize rounded-full transition-colors"
+                class="hover:bg-primary/50 absolute top-1 bottom-1 end-0 w-1 touch-none cursor-col-resize rounded-full transition-colors"
                 @pointerdown.stop.prevent="(event) => handleStartResize(event, header.column.id)"
               />
             </th>
@@ -558,7 +652,7 @@ onBeforeUnmount(() => {
           </tr>
 
           <template
-            v-for="row in displayRows"
+            v-for="(row, index) in displayRows"
             :key="row.id"
           >
             <tr
@@ -589,7 +683,7 @@ onBeforeUnmount(() => {
                   :model-value="Boolean(selectedIds[row.id])"
                   :aria-label="
                     formatMessage(tableText?.selectRow ?? 'Select row {index}', {
-                      index: row.index + 1
+                      index: virtualSlice.start + index + 1
                     })
                   "
                   @update:model-value="(val) => handleToggleRow(row.id, Boolean(val))"
@@ -669,7 +763,7 @@ onBeforeUnmount(() => {
       class="w-full"
     >
       <tact-pagination
-        :page="currentPage"
+        :page="pageIndex + 1"
         :page-size="pagination.pageSize"
         :total="totalFiltered"
         @update:page="handlePageChange"

@@ -11,6 +11,7 @@ import TactTextarea from "../components/ui/TactTextarea.vue"
 import { useUiKitConfig } from "../composables/useUiKitConfig"
 import { colorClasses, toneStyle } from "../lib/appearance"
 import type { UiColor } from "../types"
+import { formatHour } from "./slots"
 import type { SchedulerEvent, SchedulerResource } from "./types"
 
 const COLOR_OPTIONS: readonly UiColor[] = [
@@ -24,11 +25,6 @@ const COLOR_OPTIONS: readonly UiColor[] = [
 
 const { messages } = useUiKitConfig()
 const text = computed(() => messages.value.scheduler)
-
-const DURATION_OPTIONS = computed(() => {
-  const unit = text.value?.hourUnit ?? "h"
-  return [1, 2, 3, 4, 6, 8].map((h) => ({ value: String(h), label: `${h}${unit}` }))
-})
 
 const props = defineProps<{
   defaultDate: string
@@ -59,10 +55,21 @@ const titleError = ref("")
 
 const isEditing = computed(() => Boolean(props.event))
 
+// The time of an event does not have to be one of the usual options
+const withOwn = (values: readonly number[], own: number | undefined) =>
+  Array.from(new Set(own === undefined ? values : [...values, own])).sort((a, b) => a - b)
+
 const hourOptions = computed(() =>
-  props.hours.map((hour) => ({
+  withOwn(props.hours, props.event?.startHour).map((hour) => ({
     value: String(hour),
-    label: `${String(hour).padStart(2, "0")}:00`
+    label: formatHour(hour)
+  }))
+)
+
+const durationOptions = computed(() =>
+  withOwn([1, 2, 3, 4, 6, 8], props.event?.durationHours).map((hours) => ({
+    value: String(hours),
+    label: `${hours}${text.value?.hourUnit ?? "h"}`
   }))
 )
 
@@ -126,10 +133,11 @@ const handleSubmit = () => {
   }
 
   const payload: SchedulerEvent = {
+    ...props.event,
     id: props.event?.id ?? `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     title: trimmed,
     date: date.value || props.defaultDate,
-    startHour: Number(startHour.value) || props.defaultHour,
+    startHour: Number(startHour.value),
     durationHours: Number(duration.value) || 1,
     color: color.value,
     location: location.value.trim() || undefined,
@@ -154,7 +162,6 @@ watch(open, (isOpen) => {
   <tact-dialog
     v-model="open"
     max-width="max-w-md"
-    :sr-title="isEditing ? (text?.editEvent ?? 'Edit event') : (text?.newEvent ?? 'New event')"
   >
     <form
       class="space-y-4"
@@ -202,7 +209,7 @@ watch(open, (isOpen) => {
             width="w-full"
             :label="text?.duration ?? 'Duration'"
             hide-label
-            :options="DURATION_OPTIONS"
+            :options="durationOptions"
           />
         </tact-form-field>
       </div>
@@ -237,7 +244,6 @@ watch(open, (isOpen) => {
       <tact-form-field :label="text?.notes ?? 'Notes'">
         <tact-textarea
           v-model="description"
-          size="sm"
           :rows="2"
           :placeholder="text?.notesPlaceholder ?? 'Agenda or attendees...'"
         />

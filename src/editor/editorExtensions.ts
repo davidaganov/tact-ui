@@ -1,4 +1,5 @@
 import { mergeAttributes, Node } from "@tiptap/vue-3"
+import { tableShortcuts } from "./editorTable"
 
 export const TaskListNode = Node.create({
   name: "taskList",
@@ -20,6 +21,8 @@ export const TaskItemNode = Node.create({
     return {
       checked: {
         default: false,
+        // A new item after a finished one is not finished
+        keepOnSplit: false,
         parseHTML: (el) => el.getAttribute("data-checked") === "true",
         renderHTML: (attrs) => ({ "data-checked": attrs.checked ? "true" : "false" })
       }
@@ -45,6 +48,13 @@ export const TaskItemNode = Node.create({
       ],
       ["div", { class: "tact-task-content" }, 0]
     ]
+  },
+  addKeyboardShortcuts() {
+    return {
+      Enter: () => this.editor.commands.splitListItem(this.name),
+      Tab: () => this.editor.commands.sinkListItem(this.name),
+      "Shift-Tab": () => this.editor.commands.liftListItem(this.name)
+    }
   },
   addNodeView() {
     return ({ node, editor, getPos }) => {
@@ -133,7 +143,8 @@ export const SimpleTableNode = Node.create({
   },
   renderHTML({ HTMLAttributes }) {
     return ["table", mergeAttributes({ class: "tact-editor-table" }, HTMLAttributes), ["tbody", 0]]
-  }
+  },
+  addKeyboardShortcuts: () => tableShortcuts
 })
 
 export const SimpleTableRowNode = Node.create({
@@ -150,6 +161,7 @@ export const SimpleTableRowNode = Node.create({
 export const SimpleTableHeaderNode = Node.create({
   name: "simpleTableHeader",
   content: "inline*",
+  isolating: true,
   parseHTML() {
     return [{ tag: "th" }]
   },
@@ -161,6 +173,7 @@ export const SimpleTableHeaderNode = Node.create({
 export const SimpleTableCellNode = Node.create({
   name: "simpleTableCell",
   content: "inline*",
+  isolating: true,
   parseHTML() {
     return [{ tag: "td" }]
   },

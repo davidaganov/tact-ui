@@ -127,7 +127,7 @@ const handleMove = (direction: "left" | "right" | "up" | "down") => {
             size="xxs"
             variant="soft"
             :color="PRIORITY_COLOR[props.card.priority]"
-            :label="props.card.priorityLabel ?? props.card.priority"
+            :label="props.card.priorityLabel ?? kb?.[props.card.priority] ?? props.card.priority"
           />
           <tact-status-badge
             v-for="tag in props.card.tags"

@@ -55,6 +55,7 @@ import PlaygroundCommandPalette from "../components/PlaygroundCommandPalette.vue
 
 const ControlsFixture = defineAsyncComponent(() => import("./ControlsFixture.vue"))
 const CatalogFixture = defineAsyncComponent(() => import("./CatalogFixture.vue"))
+const AddonsFixture = defineAsyncComponent(() => import("./AddonsFixture.vue"))
 
 const uiPresetNames = Object.keys(uiPresets) as UiPreset[]
 
@@ -443,6 +444,11 @@ onMounted(() => {
           {{ tone }}
         </tact-card>
       </div>
+
+      <addons-fixture
+        v-else-if="scenario?.startsWith('addon-')"
+        :scenario="scenario"
+      />
 
       <catalog-fixture
         v-else-if="scenario === 'catalog' || scenario === 'catalog-width'"

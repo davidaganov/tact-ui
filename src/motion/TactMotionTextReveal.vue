@@ -15,6 +15,7 @@ const props = withDefaults(
     duration?: MotionDurationToken | number
     delay?: number
     tag?: "h1" | "h2" | "h3" | "p" | "span"
+    /** `false` plays it every time the text comes into view, and not once at the start */
     once?: boolean
     replayKey?: number | string
   }>(),
@@ -79,7 +80,8 @@ const animateState = computed(() => {
 
 const transitionFor = (index: number) => ({
   duration: typeof props.duration === "number" ? props.duration : resolvedDuration.value,
-  delay: props.delay + index * stepStagger.value,
+  // Without motion the words do not come one after another either
+  delay: resolvedDuration.value ? props.delay + index * stepStagger.value : 0,
   ease: [0.22, 1, 0.36, 1] as [number, number, number, number]
 })
 
@@ -93,8 +95,9 @@ onMounted(() => {
     :is="props.tag"
     ref="hostRef"
     class="text-fg m-0 inline-flex flex-wrap items-baseline font-semibold tracking-tight"
-    :aria-label="props.text"
   >
+    <!-- A paragraph cannot have an `aria-label` -->
+    <span class="sr-only select-none">{{ props.text }}</span>
     <motion-config reduced-motion="user">
       <template
         v-for="(token, index) in tokens"
@@ -113,7 +116,9 @@ onMounted(() => {
           class="inline-block will-change-transform"
           aria-hidden="true"
           :initial="initialState"
-          :animate="animateState"
+          :animate="props.once ? animateState : undefined"
+          :while-in-view="props.once ? undefined : animateState"
+          :in-view-options="{ once: false }"
           :transition="transitionFor(index)"
         >
           {{ token.text }}

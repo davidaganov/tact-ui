@@ -1,7 +1,17 @@
 <script setup lang="ts">
-import { type GeoJSONSource, Map as MapLibreMap, Marker, Popup, setWorkerUrl } from "maplibre-gl"
+import {
+  type GeoJSONSource,
+  type GeoJSONSourceSpecification,
+  type LayerSpecification,
+  type MapLayerMouseEvent,
+  Map as MapLibreMap,
+  Marker,
+  Popup,
+  setWorkerUrl,
+  type StyleSpecification
+} from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { Layers, LocateFixed, MapPin, Minus, Navigation, Plus } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
@@ -18,13 +28,6 @@ import type {
   MapPolyline,
   MapStyleInput
 } from "./types"
-
-const LAYER_OPTIONS: readonly { value: MapBasemapLayer; label: string }[] = [
-  { value: "auto", label: "Auto" },
-  { value: "streets", label: "Streets" },
-  { value: "satellite", label: "Satellite" },
-  { value: "dark", label: "Dark" }
-]
 
 const props = withDefaults(
   defineProps<{
@@ -43,6 +46,10 @@ const props = withDefaults(
     darkStyle?: MapStyleInput
     interactive?: boolean
     showControls?: boolean
+    /**
+     * MapLibre 6 cannot find its worker in a bundle, so the app has to say where it is:
+     * `import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"`
+     */
     workerUrl?: string
     ariaLabel?: string
   }>(),
@@ -63,7 +70,7 @@ const props = withDefaults(
     interactive: true,
     showControls: true,
     workerUrl: undefined,
-    ariaLabel: "Interactive map"
+    ariaLabel: undefined
   }
 )
 
@@ -77,11 +84,18 @@ const emit = defineEmits<{
 
 const { messages } = useUiKitConfig()
 const mapText = computed(() => messages.value.maps)
+const mapLabel = computed(() => props.ariaLabel ?? mapText.value?.label ?? "Interactive map")
+const layerOptions = computed<{ value: MapBasemapLayer; label: string }[]>(() => [
+  { value: "auto", label: mapText.value?.layerAuto ?? "Auto" },
+  { value: "streets", label: mapText.value?.layerStreets ?? "Streets" },
+  { value: "satellite", label: mapText.value?.layerSatellite ?? "Satellite" },
+  { value: "dark", label: mapText.value?.layerDark ?? "Dark" }
+])
 const rootRef = ref<HTMLElement | null>(null)
 const containerRef = ref<HTMLElement | null>(null)
 const detectedDark = ref(false)
 const activeLayer = ref<MapBasemapLayer>("auto")
-const webglAvailable = ref(true)
+const mapAvailable = ref(true)
 const selectedMarkerId = ref<string | null>(null)
 const locating = ref(false)
 
@@ -89,6 +103,7 @@ let mapInstance: MapLibreMap | null = null
 let activeMarkers: Marker[] = []
 let userLocationMarker: Marker | null = null
 let schemeObserver: MutationObserver | null = null
+let drawnSources: string[] = []
 
 const isDark = computed(() => {
   if (activeLayer.value === "dark") return true
@@ -162,179 +177,217 @@ const clearMarkers = () => {
   activeMarkers = []
 }
 
-const syncShapesAndClusters = () => {
-  const map = mapInstance
-  if (!map || !map.isStyleLoaded()) return
+type PaintProperty = Parameters<MapLibreMap["setPaintProperty"]>[1]
+interface MapOverlay {
+  sources: Record<string, GeoJSONSourceSpecification>
+  layers: LayerSpecification[]
+}
 
-  const primaryColor = resolveCssColor("--ui-primary", "#4f46e5")
-  const surfaceColor = resolveCssColor("--ui-surface", "#ffffff")
+/** Everything that the component itself draws on the style of the map */
+const describeOverlay = (style: StyleSpecification): MapOverlay => {
+  const known = new Map<string, string>()
+  const colorOf = (token: string, fallback: string) => {
+    if (!known.has(token)) known.set(token, resolveCssColor(`--ui-${token}`, fallback))
+    return known.get(token)!
+  }
+  const primaryColor = colorOf("primary", "#4f46e5")
+  const surfaceColor = colorOf("surface", "#ffffff")
+  const overlay: MapOverlay = { sources: {}, layers: [] }
+  const addSource = (
+    id: string,
+    features: object[],
+    options: Partial<GeoJSONSourceSpecification> = {}
+  ) => {
+    const data = { type: "FeatureCollection", features } as GeoJSONSourceSpecification["data"]
+    overlay.sources[id] = { type: "geojson", data, ...options }
+  }
 
-  // 1. Polygons
-  const polygonFeatures = props.polygons.map((poly) => {
-    const ring = [...poly.coordinates]
-    const first = ring[0]
-    const last = ring[ring.length - 1]
-    if (first && last && (first[0] !== last[0] || first[1] !== last[1])) ring.push(first)
-    return {
-      type: "Feature" as const,
-      properties: {
-        id: poly.id,
-        color: resolveCssColor(`--ui-${poly.color ?? "primary"}`, primaryColor),
-        opacity: poly.fillOpacity ?? 0.22
+  if (props.polygons.length) {
+    addSource(
+      "tact-polygons",
+      props.polygons.map((poly) => {
+        const ring = poly.coordinates.map((point) => [...point])
+        const first = ring[0]
+        const last = ring.at(-1)
+        if (first && last && (first[0] !== last[0] || first[1] !== last[1])) ring.push(first)
+        return {
+          type: "Feature",
+          properties: {
+            id: poly.id,
+            color: colorOf(poly.color ?? "primary", primaryColor),
+            opacity: poly.fillOpacity ?? 0.22
+          },
+          geometry: { type: "Polygon", coordinates: [ring] }
+        }
+      })
+    )
+    overlay.layers.push(
+      {
+        id: "tact-polygons-fill",
+        type: "fill",
+        source: "tact-polygons",
+        paint: { "fill-color": ["get", "color"], "fill-opacity": ["get", "opacity"] }
       },
-      geometry: { type: "Polygon" as const, coordinates: [ring] }
-    }
-  })
-
-  if (map.getSource("tact-polygons")) {
-    ;(map.getSource("tact-polygons") as GeoJSONSource).setData({
-      type: "FeatureCollection",
-      features: polygonFeatures
-    })
-  } else if (polygonFeatures.length) {
-    map.addSource("tact-polygons", {
-      type: "geojson",
-      data: { type: "FeatureCollection", features: polygonFeatures }
-    })
-    map.addLayer({
-      id: "tact-polygons-fill",
-      type: "fill",
-      source: "tact-polygons",
-      paint: { "fill-color": ["get", "color"], "fill-opacity": ["get", "opacity"] }
-    })
-    map.addLayer({
-      id: "tact-polygons-outline",
-      type: "line",
-      source: "tact-polygons",
-      paint: { "line-color": ["get", "color"], "line-width": 2 }
-    })
+      {
+        id: "tact-polygons-outline",
+        type: "line",
+        source: "tact-polygons",
+        paint: { "line-color": ["get", "color"], "line-width": 2 }
+      }
+    )
   }
 
-  // 2. Polylines
-  const lineFeatures = props.polylines.map((line) => ({
-    type: "Feature" as const,
-    properties: {
-      id: line.id,
-      color: resolveCssColor(`--ui-${line.color ?? "primary"}`, primaryColor),
-      width: line.width ?? 3
-    },
-    geometry: { type: "LineString" as const, coordinates: line.coordinates.map((c) => [...c]) }
-  }))
-
-  if (map.getSource("tact-polylines")) {
-    ;(map.getSource("tact-polylines") as GeoJSONSource).setData({
-      type: "FeatureCollection",
-      features: lineFeatures
-    })
-  } else if (lineFeatures.length) {
-    map.addSource("tact-polylines", {
-      type: "geojson",
-      data: { type: "FeatureCollection", features: lineFeatures }
-    })
-    map.addLayer({
-      id: "tact-polylines-layer",
-      type: "line",
-      source: "tact-polylines",
-      layout: { "line-join": "round", "line-cap": "round" },
-      paint: { "line-color": ["get", "color"], "line-width": ["get", "width"] }
-    })
+  if (props.polylines.length) {
+    addSource(
+      "tact-polylines",
+      props.polylines.map((line) => ({
+        type: "Feature",
+        properties: {
+          id: line.id,
+          color: colorOf(line.color ?? "primary", primaryColor),
+          width: line.width ?? 3,
+          dashed: line.dashed ?? false
+        },
+        geometry: { type: "LineString", coordinates: line.coordinates.map((point) => [...point]) }
+      }))
+    )
+    overlay.layers.push(
+      {
+        id: "tact-polylines-layer",
+        type: "line",
+        source: "tact-polylines",
+        filter: ["!", ["get", "dashed"]],
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: { "line-color": ["get", "color"], "line-width": ["get", "width"] }
+      },
+      // Not every version of MapLibre takes the dashes from the data
+      {
+        id: "tact-polylines-dashed",
+        type: "line",
+        source: "tact-polylines",
+        filter: ["get", "dashed"],
+        layout: { "line-join": "round" },
+        paint: {
+          "line-color": ["get", "color"],
+          "line-width": ["get", "width"],
+          "line-dasharray": [2, 2]
+        }
+      }
+    )
   }
 
-  // 3. Clustered markers (GeoJSON)
-  if (!props.cluster) return
-  const markerFeatures = props.markers.map((item) => ({
-    type: "Feature" as const,
-    properties: {
-      id: item.id,
-      title: item.title,
-      description: item.description ?? "",
-      color: resolveCssColor(`--ui-${item.color ?? "primary"}`, primaryColor)
-    },
-    geometry: { type: "Point" as const, coordinates: [item.lng, item.lat] }
-  }))
-
-  if (map.getSource("tact-clusters")) {
-    ;(map.getSource("tact-clusters") as GeoJSONSource).setData({
-      type: "FeatureCollection",
-      features: markerFeatures
-    })
-    return
+  if (props.cluster) {
+    addSource(
+      "tact-clusters",
+      props.markers.map((item) => ({
+        type: "Feature",
+        properties: { id: item.id, color: colorOf(item.color ?? "primary", primaryColor) },
+        geometry: { type: "Point", coordinates: [item.lng, item.lat] }
+      })),
+      { cluster: true, clusterMaxZoom: 14, clusterRadius: 48 }
+    )
+    overlay.layers.push(
+      {
+        id: "tact-cluster-circles",
+        type: "circle",
+        source: "tact-clusters",
+        filter: ["has", "point_count"],
+        paint: {
+          "circle-color": primaryColor,
+          "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 30, 24],
+          "circle-stroke-width": 2,
+          "circle-stroke-color": surfaceColor
+        }
+      },
+      {
+        id: "tact-unclustered-point",
+        type: "circle",
+        source: "tact-clusters",
+        filter: ["!", ["has", "point_count"]],
+        paint: {
+          "circle-color": ["get", "color"],
+          "circle-radius": 8,
+          "circle-stroke-width": 2,
+          "circle-stroke-color": surfaceColor
+        }
+      }
+    )
+    // The numbers need a font, and only the style knows which ones there are
+    const fonts = style.layers.map((layer) =>
+      layer.type === "symbol" && !layer.id.startsWith("tact-") ? layer.layout?.["text-font"] : null
+    )
+    const font = fonts.find(Boolean)
+    if (style.glyphs) {
+      overlay.layers.push({
+        id: "tact-cluster-count",
+        type: "symbol",
+        source: "tact-clusters",
+        filter: ["has", "point_count"],
+        layout: {
+          "text-field": "{point_count_abbreviated}",
+          "text-size": 12,
+          "text-font": font ?? ["Noto Sans Regular"]
+        },
+        paint: { "text-color": colorOf("primary-on", surfaceColor) }
+      })
+    }
   }
+  return overlay
+}
 
-  map.addSource("tact-clusters", {
-    type: "geojson",
-    data: { type: "FeatureCollection", features: markerFeatures },
-    cluster: true,
-    clusterMaxZoom: 14,
-    clusterRadius: 48
-  })
+const syncOverlay = () => {
+  const map = mapInstance
+  // Not `isStyleLoaded`: that one also waits for the tiles, so it is still false in `style.load`
+  const style = map?.getStyle()
+  if (!map || !style) return
+  const { sources, layers } = describeOverlay(style)
+  drawnSources = Object.keys(sources)
 
-  map.addLayer({
-    id: "tact-cluster-circles",
-    type: "circle",
-    source: "tact-clusters",
-    filter: ["has", "point_count"],
-    paint: {
-      "circle-color": primaryColor,
-      "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 30, 24],
-      "circle-stroke-width": 2,
-      "circle-stroke-color": surfaceColor
+  for (const { id } of style.layers) {
+    if (id.startsWith("tact-") && !layers.some((layer) => layer.id === id)) map.removeLayer(id)
+  }
+  for (const id of Object.keys(style.sources)) {
+    if (id.startsWith("tact-") && !sources[id]) map.removeSource(id)
+  }
+  for (const [id, source] of Object.entries(sources)) {
+    const existing = map.getSource(id) as GeoJSONSource | undefined
+    if (existing) existing.setData(source.data)
+    else map.addSource(id, source)
+  }
+  // From the top one down, so that each of them knows what it belongs below
+  let above: string | undefined
+  for (const layer of [...layers].reverse()) {
+    if (map.getLayer(layer.id)) {
+      for (const [name, value] of Object.entries(layer.paint ?? {})) {
+        map.setPaintProperty(layer.id, name as PaintProperty, value)
+      }
+    } else {
+      map.addLayer(layer, above)
     }
-  })
+    above = layer.id
+  }
+}
 
-  map.addLayer({
-    id: "tact-cluster-count",
-    type: "symbol",
-    source: "tact-clusters",
-    filter: ["has", "point_count"],
-    layout: {
-      "text-field": "{point_count_abbreviated}",
-      "text-size": 12
-    },
-    paint: { "text-color": surfaceColor }
-  })
+const handleClusterClick = async (event: MapLayerMouseEvent) => {
+  const map = mapInstance
+  const cluster = event.features?.[0]
+  if (!map || cluster?.geometry.type !== "Point") return
+  const source = map.getSource("tact-clusters") as GeoJSONSource
+  const zoom = await source.getClusterExpansionZoom(Number(cluster.properties.cluster_id))
+  map.easeTo({ center: cluster.geometry.coordinates as [number, number], zoom })
+}
 
-  map.addLayer({
-    id: "tact-unclustered-point",
-    type: "circle",
-    source: "tact-clusters",
-    filter: ["!", ["has", "point_count"]],
-    paint: {
-      "circle-color": ["get", "color"],
-      "circle-radius": 8,
-      "circle-stroke-width": 2,
-      "circle-stroke-color": surfaceColor
-    }
-  })
-
-  map.on("click", "tact-cluster-circles", async (e) => {
-    const features = map.queryRenderedFeatures(e.point, { layers: ["tact-cluster-circles"] })
-    const clusterId = features[0]?.properties?.cluster_id
-    if (clusterId == null) return
-    const src = map.getSource("tact-clusters") as GeoJSONSource
-    const zoom = await src.getClusterExpansionZoom(Number(clusterId))
-    const coords = (features[0]?.geometry as { coordinates?: [number, number] })?.coordinates
-    if (coords) map.easeTo({ center: coords, zoom })
-  })
-
-  map.on("click", "tact-unclustered-point", (e) => {
-    const feature = e.features?.[0]
-    const id = String(feature?.properties?.id ?? "")
-    const found = props.markers.find((m) => m.id === id)
-    if (found) {
-      selectedMarkerId.value = found.id
-      emit("marker-click", found)
-    }
-  })
+const handlePointClick = (event: MapLayerMouseEvent) => {
+  const id = event.features?.[0]?.properties.id
+  const marker = props.markers.find((item) => item.id === id)
+  if (!marker) return
+  selectedMarkerId.value = marker.id
+  emit("marker-click", marker)
 }
 
 const syncMarkers = () => {
   clearMarkers()
-  if (!mapInstance) return
-  if (props.cluster) {
-    syncShapesAndClusters()
-    return
-  }
+  if (!mapInstance || props.cluster) return
 
   for (const item of props.markers) {
     const el = document.createElement("button")
@@ -442,7 +495,7 @@ onMounted(() => {
   }
 
   if (!containerRef.value || !hasWebGL()) {
-    webglAvailable.value = false
+    mapAvailable.value = false
     return
   }
 
@@ -458,23 +511,36 @@ onMounted(() => {
     })
     mapInstance = map
 
-    map.on("load", () => {
-      syncShapesAndClusters()
-      syncMarkers()
-      emit("load")
+    map.on("error", ({ error }) => {
+      console.error(error)
+      if (!/worker/i.test(error.message) || mapInstance !== map) return
+      // Without the worker the map stays an empty box, a list of the markers is better
+      console.error(
+        "TactMap: the worker of MapLibre is missing, pass its address as `workerUrl`. With Vite: " +
+          'import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"'
+      )
+      mapInstance = null
+      mapAvailable.value = false
+      void nextTick(() => map.remove())
     })
 
-    map.on("style.load", () => {
-      syncShapesAndClusters()
-      syncMarkers()
+    // Every new style comes without the layers of the component. MapLibre before 5.16 sends
+    // no `style.load` when it only applies the differences to the old style.
+    map.on("style.load", syncOverlay)
+    map.on("styledata", () => {
+      if (drawnSources.some((id) => !map.getSource(id))) syncOverlay()
     })
+    map.on("click", "tact-cluster-circles", handleClusterClick)
+    map.on("click", "tact-unclustered-point", handlePointClick)
+    map.on("load", () => emit("load"))
+    syncMarkers()
 
     map.on("moveend", () => {
       const c = map.getCenter()
       emit("move", { center: [c.lng, c.lat], zoom: map.getZoom() })
     })
   } catch {
-    webglAvailable.value = false
+    mapAvailable.value = false
     mapInstance = null
   }
 })
@@ -483,14 +549,10 @@ watch(resolvedStyle, (style) => {
   mapInstance?.setStyle(style)
 })
 
-watch(
-  () => [props.markers, props.polylines, props.polygons, props.cluster] as const,
-  () => {
-    syncShapesAndClusters()
-    syncMarkers()
-  },
-  { deep: true }
-)
+watch(() => [props.markers, props.polylines, props.polygons, props.cluster], syncOverlay, {
+  deep: true
+})
+watch(() => [props.markers, props.cluster], syncMarkers, { deep: true })
 
 watch(
   () => [props.center[0], props.center[1], props.zoom] as const,
@@ -515,12 +577,12 @@ onBeforeUnmount(() => {
     ref="rootRef"
     role="region"
     class="tact-map border-border-200 bg-surface-50 relative w-full min-w-0 overflow-hidden rounded-(--ui-card-radius) border"
-    :aria-label="props.ariaLabel"
+    :aria-label="mapLabel"
     :style="{ height: props.height }"
     :data-scheme="isDark ? 'dark' : 'light'"
   >
     <div
-      v-if="webglAvailable"
+      v-if="mapAvailable"
       ref="containerRef"
       class="size-full"
     />
@@ -537,7 +599,7 @@ onBeforeUnmount(() => {
             aria-hidden="true"
           />
           <span class="text-fg text-sm font-semibold">
-            {{ props.ariaLabel }}
+            {{ mapLabel }}
           </span>
         </div>
         <tact-status-badge
@@ -578,24 +640,24 @@ onBeforeUnmount(() => {
     </div>
 
     <div
-      v-if="props.searchable && webglAvailable"
+      v-if="props.searchable && mapAvailable"
       class="absolute start-3 top-3 z-10"
     >
       <map-search-bar @select="handleSelectLocation" />
     </div>
 
     <div
-      v-if="props.showLayerSwitcher && webglAvailable"
+      v-if="props.showLayerSwitcher && mapAvailable"
       role="group"
       :aria-label="mapText?.mapLayer ?? 'Map layer'"
-      class="border-border-200 bg-surface/95 absolute start-3 bottom-3 z-10 inline-flex items-center gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-2 backdrop-blur-sm"
+      class="border-border-200 bg-surface absolute start-3 bottom-3 z-10 inline-flex items-center gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-2"
     >
       <layers
         class="text-fg-500 mx-1 size-3.5 shrink-0"
         aria-hidden="true"
       />
       <button
-        v-for="opt in LAYER_OPTIONS"
+        v-for="opt in layerOptions"
         :key="opt.value"
         type="button"
         class="cursor-pointer rounded-(--ui-radius-sm) px-2 py-0.5 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
@@ -611,8 +673,8 @@ onBeforeUnmount(() => {
     </div>
 
     <div
-      v-if="props.showControls && webglAvailable"
-      class="border-border-200 bg-surface/95 absolute end-3 top-3 z-10 flex flex-col gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-2 backdrop-blur-sm"
+      v-if="props.showControls && mapAvailable"
+      class="border-border-200 bg-surface absolute end-3 top-3 z-10 flex flex-col gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-2"
     >
       <tact-button
         size="xs"

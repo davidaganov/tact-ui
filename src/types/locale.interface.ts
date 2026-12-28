@@ -165,6 +165,13 @@ export interface UiKitMessages {
     notes: string
     notesPlaceholder: string
     color: string
+    label?: string
+    resize?: string
+    more?: string
+    resources?: string
+    unassigned?: string
+    noLocation?: string
+    schedule?: string
   }
   editor?: {
     modeRich: string
@@ -190,6 +197,40 @@ export interface UiKitMessages {
     inlineCode: string
     addLink: string
     slashCommands: string
+    label?: string
+    heading2?: string
+    heading2Hint?: string
+    heading3?: string
+    heading3Hint?: string
+    bulletList?: string
+    bulletListHint?: string
+    orderedList?: string
+    orderedListHint?: string
+    taskList?: string
+    taskListHint?: string
+    callout?: string
+    calloutHint?: string
+    blockquote?: string
+    blockquoteHint?: string
+    codeBlock?: string
+    codeBlockHint?: string
+    table?: string
+    tableHint?: string
+    image?: string
+    imageHint?: string
+    divider?: string
+    dividerHint?: string
+    insertLink?: string
+    insertImage?: string
+    insertTable?: string
+    removeLink?: string
+    addRow?: string
+    addColumn?: string
+    deleteRow?: string
+    deleteColumn?: string
+    noCommand?: string
+    sampleColumn?: string
+    sampleValue?: string
   }
   code?: {
     copyCode: string
@@ -213,6 +254,9 @@ export interface UiKitMessages {
     pin: string
     pinnedLeft: string
     pinnedRight: string
+    selected?: string
+    exportSelected?: string
+    details?: string
   }
   forms?: {
     back: string
@@ -224,6 +268,11 @@ export interface UiKitMessages {
     moveUp: string
     moveDown: string
     resetDraft: string
+    enter?: string
+    notSelected?: string
+    steps?: string
+    fixErrors?: string
+    draftSaved?: string
   }
   kanban?: {
     filterPlaceholder: string
@@ -246,6 +295,33 @@ export interface UiKitMessages {
     moveNextColumn: string
     moveUp: string
     moveDown: string
+    label?: string
+    add?: string
+    delete?: string
+    addCard?: string
+    column?: string
+    renameColumn?: string
+    moveColumnLeft?: string
+    moveColumnRight?: string
+    title?: string
+    titleRequired?: string
+    description?: string
+    priority?: string
+    low?: string
+    medium?: string
+    high?: string
+    lowPriority?: string
+    mediumPriority?: string
+    highPriority?: string
+    assignee?: string
+    assigneePlaceholder?: string
+    unassigned?: string
+    tags?: string
+    tagFilter?: string
+    assigneeFilter?: string
+    swimlanes?: string
+    byPriority?: string
+    byAssignee?: string
   }
   maps?: {
     searchPlaceholder: string
@@ -256,6 +332,39 @@ export interface UiKitMessages {
     zoomOut: string
     recenter: string
     locateMe: string
+    label?: string
+    layerAuto?: string
+    layerStreets?: string
+    layerSatellite?: string
+    layerDark?: string
+  }
+  charts?: {
+    label?: string
+    loading?: string
+    empty?: string
+    export?: string
+    area?: string
+    bar?: string
+    donut?: string
+    funnel?: string
+    gauge?: string
+    heatmap?: string
+    line?: string
+    radar?: string
+    sparkline?: string
+  }
+  motion?: {
+    notifications?: string
+    empty?: string
+    restore?: string
+    stack?: string
+    fanOut?: string
+    dismiss?: string
+    more?: string
+    marquee?: string
+    progress?: string
+    tabs?: string
+    move?: string
   }
 }
 
