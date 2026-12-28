@@ -107,7 +107,7 @@ watch(count, (nextCount) => {
 
 <template>
   <section
-    aria-roledescription="carousel"
+    :aria-roledescription="messages.screenReader?.carouselRoleDescription ?? 'carousel'"
     tabindex="0"
     :aria-label="props.label"
     :class="
@@ -133,7 +133,7 @@ watch(count, (nextCount) => {
           v-for="(item, index) in props.items"
           :key="index"
           role="group"
-          aria-roledescription="slide"
+          :aria-roledescription="messages.screenReader?.carouselSlideRoleDescription ?? 'slide'"
           class="w-full shrink-0"
           :aria-label="`${index + 1} / ${count}`"
           :aria-hidden="index !== current"

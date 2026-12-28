@@ -1,7 +1,7 @@
 export type UiKitDirection = "ltr" | "rtl"
 
 export type DeepPartial<T> = {
-  [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K]
+  [K in keyof T]?: NonNullable<T[K]> extends object ? DeepPartial<NonNullable<T[K]>> : T[K]
 }
 
 export interface UiKitMessages {
@@ -54,6 +54,29 @@ export interface UiKitMessages {
     newItem: string
     typeMessage: string
     resize: string
+  }
+  /** What screen readers say, with the keys of `translations` from the `ConfigProvider` of Reka UI */
+  screenReader?: {
+    calendarLabel?: string
+    carouselRoleDescription?: string
+    carouselSlideRoleDescription?: string
+    colorAreaRoleDescription?: string
+    colorAreaThumbRoleDescription?: string
+    colorChannelRed?: string
+    colorChannelGreen?: string
+    colorChannelBlue?: string
+    colorChannelHue?: string
+    colorChannelSaturation?: string
+    colorChannelLightness?: string
+    colorChannelBrightness?: string
+    colorChannelAlpha?: string
+    colorSwatchRoleDescription?: string
+    colorSwatchTransparent?: string
+    dateFieldEmpty?: string
+    numberFieldRoleDescription?: string
+    numberFieldIncrement?: string
+    numberFieldDecrement?: string
+    stepperAnnouncement?: string
   }
   avatar: {
     change: string

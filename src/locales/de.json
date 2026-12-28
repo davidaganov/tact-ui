@@ -49,6 +49,28 @@
     "typeMessage": "Nachricht eingeben...",
     "resize": "Größe ändern"
   },
+  "screenReader": {
+    "calendarLabel": "Kalender",
+    "carouselRoleDescription": "Karussell",
+    "carouselSlideRoleDescription": "Folie",
+    "colorAreaRoleDescription": "Farbwähler",
+    "colorAreaThumbRoleDescription": "Farbmarkierung",
+    "colorChannelRed": "Rot",
+    "colorChannelGreen": "Grün",
+    "colorChannelBlue": "Blau",
+    "colorChannelHue": "Farbton",
+    "colorChannelSaturation": "Sättigung",
+    "colorChannelLightness": "Helligkeit",
+    "colorChannelBrightness": "Helligkeit",
+    "colorChannelAlpha": "Deckkraft",
+    "colorSwatchRoleDescription": "Farbmuster",
+    "colorSwatchTransparent": "transparent",
+    "dateFieldEmpty": "Leer",
+    "numberFieldRoleDescription": "Zahlenfeld",
+    "numberFieldIncrement": "Erhöhen",
+    "numberFieldDecrement": "Verringern",
+    "stepperAnnouncement": "Schritt {step} von {total}"
+  },
   "avatar": {
     "change": "Profilbild ändern",
     "view": "Profilbild",

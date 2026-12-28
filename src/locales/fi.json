@@ -49,6 +49,28 @@
     "typeMessage": "Kirjoita viesti...",
     "resize": "Muuta kokoa"
   },
+  "screenReader": {
+    "calendarLabel": "Kalenteri",
+    "carouselRoleDescription": "karuselli",
+    "carouselSlideRoleDescription": "dia",
+    "colorAreaRoleDescription": "Värivalitsin",
+    "colorAreaThumbRoleDescription": "Värin osoitin",
+    "colorChannelRed": "Punainen",
+    "colorChannelGreen": "Vihreä",
+    "colorChannelBlue": "Sininen",
+    "colorChannelHue": "Värisävy",
+    "colorChannelSaturation": "Värikylläisyys",
+    "colorChannelLightness": "Valoisuus",
+    "colorChannelBrightness": "Kirkkaus",
+    "colorChannelAlpha": "Peittävyys",
+    "colorSwatchRoleDescription": "värinäyte",
+    "colorSwatchTransparent": "läpinäkyvä",
+    "dateFieldEmpty": "Tyhjä",
+    "numberFieldRoleDescription": "Numerokenttä",
+    "numberFieldIncrement": "Suurenna",
+    "numberFieldDecrement": "Pienennä",
+    "stepperAnnouncement": "Vaihe {step}/{total}"
+  },
   "avatar": {
     "change": "Vaihda avatar",
     "view": "Avatar",

@@ -49,6 +49,28 @@
     "typeMessage": "Skriv ett meddelande...",
     "resize": "Ändra storlek"
   },
+  "screenReader": {
+    "calendarLabel": "Kalender",
+    "carouselRoleDescription": "karusell",
+    "carouselSlideRoleDescription": "bild",
+    "colorAreaRoleDescription": "Färgväljare",
+    "colorAreaThumbRoleDescription": "Färgmarkör",
+    "colorChannelRed": "Röd",
+    "colorChannelGreen": "Grön",
+    "colorChannelBlue": "Blå",
+    "colorChannelHue": "Nyans",
+    "colorChannelSaturation": "Mättnad",
+    "colorChannelLightness": "Ljushet",
+    "colorChannelBrightness": "Ljusstyrka",
+    "colorChannelAlpha": "Opacitet",
+    "colorSwatchRoleDescription": "färgprov",
+    "colorSwatchTransparent": "genomskinlig",
+    "dateFieldEmpty": "Tom",
+    "numberFieldRoleDescription": "Nummerfält",
+    "numberFieldIncrement": "Öka",
+    "numberFieldDecrement": "Minska",
+    "stepperAnnouncement": "Steg {step} av {total}"
+  },
   "avatar": {
     "change": "Byt avatar",
     "view": "Avatar",

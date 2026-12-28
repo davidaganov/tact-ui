@@ -7,6 +7,7 @@ import {
   useUiKitConfig
 } from "../../composables/useUiKitConfig"
 import { definedValues } from "../../lib/design"
+import { screenReaderTexts } from "../../lib/screenReaderTexts"
 import { resolveUiTheme, uiThemeTokens } from "../../lib/theme"
 import type { UiComponentDefaults, UiThemeOptions } from "../../types"
 import type { UiKitConfig } from "../../types/provider.interface"
@@ -67,6 +68,10 @@ const tokens = computed(() =>
 const wrapperStyle = computed(() => tokens.value ?? { display: "contents" })
 const portalTarget = computed(() => portal.value ?? parent.portalTarget.value)
 const resolvedLocale = computed(() => props.locale ?? parent.locale.value)
+const messages = computed(() =>
+  deepMergeMessages(props.locale?.messages ?? parent.messages.value, props.messages)
+)
+const translations = computed(() => screenReaderTexts(resolvedLocale.value.code, messages.value))
 const resolvedDir = computed(() => props.dir ?? props.locale?.dir ?? parent.dir.value)
 const resolvedNonce = computed(() => props.nonce ?? parent.nonce.value)
 const hasExplicitDir = computed(() => props.dir !== undefined || props.locale?.dir !== undefined)
@@ -105,9 +110,7 @@ provide(UI_KIT_CONFIG_KEY, {
   locale: resolvedLocale,
   dir: resolvedDir,
   nonce: resolvedNonce,
-  messages: computed(() =>
-    deepMergeMessages(props.locale?.messages ?? parent.messages.value, props.messages)
-  ),
+  messages,
   linkComponent: computed(() => props.linkComponent ?? parent.linkComponent.value),
   resolveMediaUrl: computed(() => props.resolveMediaUrl ?? parent.resolveMediaUrl.value),
   tooltipDelayDuration: delay,
@@ -126,6 +129,7 @@ onMounted(() => {
     :locale="resolvedLocale.code"
     :dir="resolvedDir"
     :nonce="resolvedNonce"
+    :translations="translations"
     :scroll-body="false"
   >
     <tooltip-provider

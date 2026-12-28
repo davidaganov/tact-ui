@@ -1,7 +1,13 @@
 import { mount } from "@vue/test-utils"
 import { describe, expect, it, vi } from "vitest"
 import { defineComponent, h, ref } from "vue"
-import { TactButton, TactProvider, useUiKitConfig } from "../src"
+import {
+  type DeepPartial,
+  TactButton,
+  TactProvider,
+  type UiKitMessages,
+  useUiKitConfig
+} from "../src"
 import { en, resolveUiKitLocale, ru, tr, uiKitLocales } from "../src/locales"
 
 describe("TactProvider", () => {
@@ -30,6 +36,7 @@ describe("TactProvider", () => {
         Object.keys(en.messages.localePicker).sort()
       )
       expect(Object.keys(messages.toast).sort()).toEqual(Object.keys(en.messages.toast).sort())
+      expect(Object.keys(messages.screenReader!)).toEqual(Object.keys(en.messages.screenReader!))
     }
     expect(resolveUiKitLocale("fr-FR").code).toBe("fr")
   })
@@ -108,6 +115,21 @@ describe("TactProvider", () => {
     })
 
     expect(wrapper.text()).toBe("Dismiss|Cancel")
+  })
+
+  it("keeps the other sections when only some texts are overridden", () => {
+    const Consumer = defineComponent({
+      setup: () => useUiKitConfig(),
+      template: "<span>{{ messages.editor?.modeRich }}|{{ messages.editor?.undo }}</span>"
+    })
+    const textWith = (messages: DeepPartial<UiKitMessages>) =>
+      mount(TactProvider, {
+        props: { locale: ru, messages },
+        slots: { default: () => h(Consumer) }
+      }).text()
+    const { modeRich, undo } = ru.messages.editor!
+    expect(textWith({ common: { close: "Убрать" } })).toBe(`${modeRich}|${undo}`)
+    expect(textWith({ editor: { modeRich: "Текст" } })).toBe(`Текст|${undo}`)
   })
 
   it("uses injected linkComponent inside TactButton when `to` is provided", () => {

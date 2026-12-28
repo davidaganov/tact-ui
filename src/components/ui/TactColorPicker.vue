@@ -34,7 +34,7 @@ const INSET_VAR: Record<InputSize, string> = {
   lg: "--ui-control-inset-lg"
 }
 
-const { components, messages } = useUiKitConfig()
+const { components, locale, messages } = useUiKitConfig()
 const props = withDefaults(
   defineProps<{
     ui?: UiParts<"ColorPicker">
@@ -69,6 +69,9 @@ const normalizedHex = computed(() => modelValue.value || "#7251b5")
 const swatchRadius = computed(
   () => `max(0px, calc(var(--ui-input-radius) - var(${INSET_VAR[props.size]})))`
 )
+
+// Reka UI has names for colors, like "vibrant light red", but only in English
+const colorName = (color: string) => (locale.value.code.startsWith("en") ? undefined : color)
 
 const handleUpdateColor = (value: unknown) => {
   if (typeof value === "string" && value.length > 0) {
@@ -116,6 +119,7 @@ const handleUpdateColor = (value: unknown) => {
               class="border-border-200 aspect-square h-full shrink-0 border bg-(--reka-color-swatch-color)"
               :style="{ borderRadius: swatchRadius }"
               :color="normalizedHex"
+              :label="colorName(normalizedHex)"
             />
             <span class="font-mono text-xs uppercase">{{ normalizedHex }}</span>
           </button>
@@ -154,6 +158,7 @@ const handleUpdateColor = (value: unknown) => {
               <color-swatch
                 class="border-border-200 size-8 shrink-0 rounded-md border bg-(--reka-color-swatch-color)"
                 :color="normalizedHex"
+                :label="colorName(normalizedHex)"
               />
               <color-field-root
                 class="flex-1"
@@ -206,6 +211,7 @@ const handleUpdateColor = (value: unknown) => {
               >
                 <color-swatch-picker-item-swatch
                   class="border-border-200 size-full rounded-md border bg-(--reka-color-swatch-color)"
+                  :label="colorName(preset)"
                 />
                 <tact-icon
                   v-if="normalizedHex.toLowerCase() === preset.toLowerCase()"

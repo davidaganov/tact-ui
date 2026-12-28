@@ -49,6 +49,28 @@
     "typeMessage": "Type a message...",
     "resize": "Resize"
   },
+  "screenReader": {
+    "calendarLabel": "Calendar",
+    "carouselRoleDescription": "carousel",
+    "carouselSlideRoleDescription": "slide",
+    "colorAreaRoleDescription": "Color picker",
+    "colorAreaThumbRoleDescription": "Color thumb",
+    "colorChannelRed": "Red",
+    "colorChannelGreen": "Green",
+    "colorChannelBlue": "Blue",
+    "colorChannelHue": "Hue",
+    "colorChannelSaturation": "Saturation",
+    "colorChannelLightness": "Lightness",
+    "colorChannelBrightness": "Brightness",
+    "colorChannelAlpha": "Alpha",
+    "colorSwatchRoleDescription": "color swatch",
+    "colorSwatchTransparent": "transparent",
+    "dateFieldEmpty": "Empty",
+    "numberFieldRoleDescription": "Number field",
+    "numberFieldIncrement": "Increase",
+    "numberFieldDecrement": "Decrease",
+    "stepperAnnouncement": "Step {step} of {total}"
+  },
   "avatar": {
     "change": "Change avatar",
     "view": "Avatar",

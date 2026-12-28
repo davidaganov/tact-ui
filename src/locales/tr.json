@@ -49,6 +49,28 @@
     "typeMessage": "Bir mesaj yazın...",
     "resize": "Yeniden boyutlandır"
   },
+  "screenReader": {
+    "calendarLabel": "Takvim",
+    "carouselRoleDescription": "karusel",
+    "carouselSlideRoleDescription": "slayt",
+    "colorAreaRoleDescription": "Renk seçici",
+    "colorAreaThumbRoleDescription": "Renk işaretçisi",
+    "colorChannelRed": "Kırmızı",
+    "colorChannelGreen": "Yeşil",
+    "colorChannelBlue": "Mavi",
+    "colorChannelHue": "Ton",
+    "colorChannelSaturation": "Doygunluk",
+    "colorChannelLightness": "Açıklık",
+    "colorChannelBrightness": "Parlaklık",
+    "colorChannelAlpha": "Opaklık",
+    "colorSwatchRoleDescription": "renk örneği",
+    "colorSwatchTransparent": "saydam",
+    "dateFieldEmpty": "Boş",
+    "numberFieldRoleDescription": "Sayı alanı",
+    "numberFieldIncrement": "Artır",
+    "numberFieldDecrement": "Azalt",
+    "stepperAnnouncement": "Adım {step}/{total}"
+  },
   "avatar": {
     "change": "Avatarı değiştir",
     "view": "Avatar",

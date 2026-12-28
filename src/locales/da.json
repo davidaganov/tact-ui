@@ -49,6 +49,28 @@
     "typeMessage": "Skriv en besked...",
     "resize": "Tilpas størrelse"
   },
+  "screenReader": {
+    "calendarLabel": "Kalender",
+    "carouselRoleDescription": "karrusel",
+    "carouselSlideRoleDescription": "slide",
+    "colorAreaRoleDescription": "Farvevælger",
+    "colorAreaThumbRoleDescription": "Farvemarkør",
+    "colorChannelRed": "Rød",
+    "colorChannelGreen": "Grøn",
+    "colorChannelBlue": "Blå",
+    "colorChannelHue": "Farvetone",
+    "colorChannelSaturation": "Mætning",
+    "colorChannelLightness": "Lyshed",
+    "colorChannelBrightness": "Lysstyrke",
+    "colorChannelAlpha": "Opacitet",
+    "colorSwatchRoleDescription": "farveprøve",
+    "colorSwatchTransparent": "gennemsigtig",
+    "dateFieldEmpty": "Tom",
+    "numberFieldRoleDescription": "Talfelt",
+    "numberFieldIncrement": "Forøg",
+    "numberFieldDecrement": "Formindsk",
+    "stepperAnnouncement": "Trin {step} af {total}"
+  },
   "avatar": {
     "change": "Skift profilbillede",
     "view": "Profilbillede",

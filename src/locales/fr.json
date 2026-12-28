@@ -49,6 +49,28 @@
     "typeMessage": "Écrire un message...",
     "resize": "Redimensionner"
   },
+  "screenReader": {
+    "calendarLabel": "Calendrier",
+    "carouselRoleDescription": "carrousel",
+    "carouselSlideRoleDescription": "diapositive",
+    "colorAreaRoleDescription": "Sélecteur de couleur",
+    "colorAreaThumbRoleDescription": "Curseur de couleur",
+    "colorChannelRed": "Rouge",
+    "colorChannelGreen": "Vert",
+    "colorChannelBlue": "Bleu",
+    "colorChannelHue": "Teinte",
+    "colorChannelSaturation": "Saturation",
+    "colorChannelLightness": "Luminosité",
+    "colorChannelBrightness": "Luminosité",
+    "colorChannelAlpha": "Opacité",
+    "colorSwatchRoleDescription": "échantillon de couleur",
+    "colorSwatchTransparent": "transparent",
+    "dateFieldEmpty": "Vide",
+    "numberFieldRoleDescription": "Champ numérique",
+    "numberFieldIncrement": "Augmenter",
+    "numberFieldDecrement": "Diminuer",
+    "stepperAnnouncement": "Étape {step} sur {total}"
+  },
   "avatar": {
     "change": "Modifier l’avatar",
     "view": "Avatar",

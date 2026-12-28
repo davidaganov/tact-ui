@@ -49,6 +49,28 @@
     "typeMessage": "Введите сообщение...",
     "resize": "Изменить размер"
   },
+  "screenReader": {
+    "calendarLabel": "Календарь",
+    "carouselRoleDescription": "карусель",
+    "carouselSlideRoleDescription": "слайд",
+    "colorAreaRoleDescription": "Выбор цвета",
+    "colorAreaThumbRoleDescription": "Указатель цвета",
+    "colorChannelRed": "Красный",
+    "colorChannelGreen": "Зелёный",
+    "colorChannelBlue": "Синий",
+    "colorChannelHue": "Оттенок",
+    "colorChannelSaturation": "Насыщенность",
+    "colorChannelLightness": "Светлота",
+    "colorChannelBrightness": "Яркость",
+    "colorChannelAlpha": "Непрозрачность",
+    "colorSwatchRoleDescription": "образец цвета",
+    "colorSwatchTransparent": "прозрачный",
+    "dateFieldEmpty": "Не заполнено",
+    "numberFieldRoleDescription": "Числовое поле",
+    "numberFieldIncrement": "Увеличить",
+    "numberFieldDecrement": "Уменьшить",
+    "stepperAnnouncement": "Шаг {step} из {total}"
+  },
   "avatar": {
     "change": "Изменить аватар",
     "view": "Аватар",

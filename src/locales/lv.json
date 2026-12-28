@@ -49,6 +49,28 @@
     "typeMessage": "Ierakstiet ziņojumu...",
     "resize": "Mainīt izmēru"
   },
+  "screenReader": {
+    "calendarLabel": "Kalendārs",
+    "carouselRoleDescription": "karuselis",
+    "carouselSlideRoleDescription": "slaids",
+    "colorAreaRoleDescription": "Krāsu atlasītājs",
+    "colorAreaThumbRoleDescription": "Krāsas marķieris",
+    "colorChannelRed": "Sarkana",
+    "colorChannelGreen": "Zaļa",
+    "colorChannelBlue": "Zila",
+    "colorChannelHue": "Nokrāsa",
+    "colorChannelSaturation": "Piesātinājums",
+    "colorChannelLightness": "Gaišums",
+    "colorChannelBrightness": "Spilgtums",
+    "colorChannelAlpha": "Necaurredzamība",
+    "colorSwatchRoleDescription": "krāsas paraugs",
+    "colorSwatchTransparent": "caurspīdīgs",
+    "dateFieldEmpty": "Tukšs",
+    "numberFieldRoleDescription": "Skaitļu lauks",
+    "numberFieldIncrement": "Palielināt",
+    "numberFieldDecrement": "Samazināt",
+    "stepperAnnouncement": "{step}. solis no {total}"
+  },
   "avatar": {
     "change": "Mainīt avatāru",
     "view": "Avatārs",

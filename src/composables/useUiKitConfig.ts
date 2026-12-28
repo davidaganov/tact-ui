@@ -23,45 +23,11 @@ export const deepMergeMessages = (
   override?: DeepPartial<UiKitMessages>
 ): UiKitMessages => {
   if (!override) return base
-
-  return {
-    common: {
-      ...base.common,
-      ...override.common
-    },
-    avatar: {
-      ...base.avatar,
-      ...override.avatar
-    },
-    media: {
-      ...base.media,
-      ...override.media
-    },
-    dateRange: {
-      ...base.dateRange,
-      ...override.dateRange
-    },
-    localePicker: {
-      ...base.localePicker,
-      ...override.localePicker
-    },
-    toast: {
-      ...base.toast,
-      ...override.toast
-    },
-    statusPage: {
-      ...base.statusPage,
-      ...override.statusPage
-    },
-    offlineBanner: {
-      ...base.offlineBanner,
-      ...override.offlineBanner
-    },
-    unsavedChangesDialog: {
-      ...base.unsavedChangesDialog,
-      ...override.unsavedChangesDialog
-    }
-  }
+  const sections = Object.entries(override).map(([section, texts]) => [
+    section,
+    { ...base[section as keyof UiKitMessages], ...texts }
+  ])
+  return { ...base, ...Object.fromEntries(sections) }
 }
 
 export const useUiKitConfig = (): UiKitConfigContext => {
