@@ -24,6 +24,8 @@
     "playground/**/*.ts",
     "playground/**/*.vue",
     "__tests__/**/*.ts",
+    "e2e/**/*.ts",
+    "playwright.config.ts",
     "vite.config.ts",
     "vitest.config.ts",
     "eslint.config.mjs"

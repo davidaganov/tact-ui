@@ -23,7 +23,7 @@ Determine which mode applies before writing code:
 2. Read `tokens.json` to port any of the 12 presets (`minimal`, `soft`, `glass`, `bold`, `studio`, `terminal`, `native`, `neuroslop`, `win95`, `luxury`, `web3`, `cockpit`), semantic colors, radius scales, or control height tokens to the target stack (React, Svelte, Angular, CSS variables, Tailwind).
 3. Enforce these non-negotiable invariants in the target codebase:
    - Unified control heights on a `4px` grid (`xxs / xs / sm / md / lg`), with `xs >= 24px` (WCAG 2.2 SC 2.5.8) and `md >= 32px`.
-   - Split control horizontal padding into `inset` (`4px` for embedded swatches/pills/flags) vs `px` (`10–20px` for text).
+   - Split control horizontal padding into `inset` (`2–6px` by density, for embedded swatches/pills/flags) vs `px` (`10–20px` for text).
    - Concentric border radii (`Outer = Inner + Inset`, card radius capped `<= 24px`, `cardPadding >= 0.45 * cardRadius`).
    - Dual contrast in both light and dark modes: WCAG 2.2 AA (`4.5:1` text, `3.0:1` UI surface separation) + APCA (`Lc >= 58`).
    - `focus-visible:` on triggers + suppress pointer `closeAutoFocus` on popups; overlay scrollbars inside `overflow-hidden` cards; `cursor-pointer` / `cursor-grab` / `cursor-not-allowed`.

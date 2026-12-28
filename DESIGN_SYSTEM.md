@@ -37,7 +37,7 @@ All interactive controls sharing a size token (`xxs`, `xs`, `sm`, `md`, `lg`) **
 - Outer container padding is always tighter-proof: `card-padding >= gap`, `card-padding >= cell-padding`, and `card-padding-wide > card-padding`.
 - **Content-type horizontal padding split:**
   - `--ui-control-px-{sm|md|lg}` (`10..20px`) for soft text edges.
-  - `--ui-control-inset-{sm|md|lg}` (`4px` for `sm`/`md`, `6px` for `lg`) for solid embedded shapes (color swatches, flags, active tab pills), ensuring `left === top === bottom`.
+  - `--ui-control-inset-{sm|md|lg}` (`2`/`2`/`4px` in `compact`, `2`/`4`/`4px` in `normal`, `4`/`4`/`6px` in `comfortable`) for solid embedded shapes (color swatches, flags, active tab pills), ensuring `left === top === bottom`.
   - Embedded shape sizing derives from parent height (`h-full aspect-square` inside `p-(--ui-control-inset-*)`), leaving `>= 16px` inner height.
 
 ---
