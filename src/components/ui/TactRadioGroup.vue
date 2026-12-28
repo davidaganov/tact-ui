@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { RadioGroupRoot } from "reka-ui"
+import { useFormControl } from "../../composables/useFormControl"
+
+defineOptions({ inheritAttrs: false })
 
 const props = defineProps<{
   label?: string
@@ -7,9 +10,12 @@ const props = defineProps<{
   orientation?: "horizontal" | "vertical"
 }>()
 const model = defineModel<string | null>({ default: null })
+const { controlId, fieldAttrs } = useFormControl(model, { isRoot: true })
 </script>
 <template>
   <radio-group-root
+    v-bind="{ ...$attrs, ...fieldAttrs }"
+    :id="controlId"
     v-model="model"
     :aria-label="props.label"
     :disabled="props.disabled"

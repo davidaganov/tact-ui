@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, provide, ref, useId } from "vue"
+import { computed, ref, useId } from "vue"
 import { PopoverAnchor, PopoverRoot, PopoverTrigger } from "reka-ui"
 import { ChevronDown, Loader2, X } from "@lucide/vue"
 import { useFieldError } from "../../composables/useFieldError"
-import { fieldKey, useFormControl } from "../../composables/useFormControl"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -49,8 +49,6 @@ const props = withDefaults(
 )
 const part = useUiParts("SearchSelect", props)
 
-// The popup's search query must not replace the selected value of a surrounding field.
-provide(fieldKey, null)
 const selectedValues = defineModel<string[]>("selectedValues")
 const multiple = computed(() => selectedValues.value !== undefined)
 const model = defineModel<string>({ default: "" })
@@ -73,7 +71,7 @@ const fieldValue = computed<string | string[]>({
     else model.value = value
   }
 })
-const { controlId, fieldAttrs } = useFormControl(fieldValue, () => props.id)
+const { controlId, fieldAttrs } = useFormControl(fieldValue, { id: () => props.id })
 const resolvedId = computed(() => controlId.value ?? generatedId)
 const { errorId, errorAttrs } = useFieldError(
   resolvedId,

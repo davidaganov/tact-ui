@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from "vue"
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui"
 import { Check, ChevronDown, Loader2, Search, X } from "@lucide/vue"
 import { useFieldError } from "../../composables/useFieldError"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -68,9 +69,24 @@ const searchQuery = ref("")
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null
 
-const resolvedId = computed(() => props.id ?? generatedId)
+const phone = computed({
+  get: () => ({ code: code.value, number: number.value }),
+  set: (value) => {
+    code.value = value.code
+    number.value = value.number
+  }
+})
+const { controlId, fieldAttrs } = useFormControl(phone, {
+  id: () => props.id,
+  isEmpty: () => !code.value || !number.value.trim()
+})
+const resolvedId = computed(() => controlId.value ?? generatedId)
 const resolvedError = computed(() => props.numberError || props.codeError || "")
-const { errorId, errorAttrs } = useFieldError(resolvedId, resolvedError)
+const { errorId, errorAttrs } = useFieldError(
+  resolvedId,
+  resolvedError,
+  () => fieldAttrs.value["aria-describedby"]
+)
 
 const resolvedCode = computed<T | null>(() => code.value ?? props.options[0] ?? null)
 
@@ -211,7 +227,7 @@ onBeforeUnmount(() => {
           </popover-trigger>
 
           <input
-            v-bind="errorAttrs"
+            v-bind="{ ...fieldAttrs, ...errorAttrs }"
             type="tel"
             inputmode="tel"
             autocomplete="tel-national"

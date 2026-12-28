@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, provide, useId } from "vue"
-import { fieldKey, useFormControl } from "../../composables/useFormControl"
+import { computed, useId } from "vue"
+import { useFormControl } from "../../composables/useFormControl"
 import TactDateField from "./TactDateField.vue"
 
 const props = defineProps<{
@@ -13,8 +13,7 @@ const props = defineProps<{
 const model = defineModel<{ start: string; end: string }>({
   default: () => ({ start: "", end: "" })
 })
-const { controlId, fieldAttrs } = useFormControl(model, () => undefined)
-provide(fieldKey, null)
+const { controlId, fieldAttrs } = useFormControl(model)
 const id = useId()
 const reversed = computed(() =>
   Boolean(model.value.start && model.value.end && model.value.start > model.value.end)

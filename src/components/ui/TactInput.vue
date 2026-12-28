@@ -76,7 +76,7 @@ const generatedId = useId()
 const inputRef = ref<HTMLInputElement | ComponentPublicInstance | null>(null)
 const inputFocused = ref(false)
 
-const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
+const { controlId, fieldAttrs } = useFormControl(model, { id: () => props.id })
 const resolvedId = computed(() => controlId.value ?? generatedId)
 const labelPosition = computed(
   () => props.labelPosition ?? components.value.Input?.labelPosition ?? "above"

@@ -42,7 +42,7 @@ const props = withDefaults(
 )
 const model = defineModel<number | null>({ default: null })
 const part = useUiParts("NumberField", props)
-const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
+const { controlId, fieldAttrs } = useFormControl(model, { id: () => props.id })
 const height = computed(
   () =>
     ({

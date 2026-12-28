@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ListboxContent, ListboxItem, ListboxItemIndicator, ListboxRoot } from "reka-ui"
 import { Check } from "@lucide/vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import type { UiParts } from "../../types"
@@ -14,6 +15,7 @@ const props = defineProps<{
   ui?: UiParts<"Listbox">
 }>()
 const model = defineModel<string | string[]>()
+const { controlId, fieldAttrs } = useFormControl(model)
 const part = useUiParts("Listbox", props)
 const { messages } = useUiKitConfig()
 </script>
@@ -32,6 +34,8 @@ const { messages } = useUiKitConfig()
   >
     <tact-scroll-block class="max-h-64">
       <listbox-content
+        v-bind="fieldAttrs"
+        :id="controlId"
         :aria-label="props.label"
         class="space-y-1"
       >

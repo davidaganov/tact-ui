@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, type HTMLAttributes } from "vue"
 import { SliderRange, SliderRoot, SliderThumb, SliderTrack } from "reka-ui"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import type { UiParts } from "../../types"
@@ -42,6 +43,7 @@ const emit = defineEmits<{
 }>()
 
 const model = defineModel<number | [number, number]>({ required: true })
+const { fieldAttrs } = useFormControl(model)
 
 const sliderValue = computed<number[]>({
   get: () => {
@@ -115,6 +117,7 @@ const handleValueCommit = (values: number[]) => {
       as-child
     >
       <span
+        v-bind="fieldAttrs"
         :aria-label="thumbLabel"
         :aria-valuenow="sliderValue[index]"
         :class="

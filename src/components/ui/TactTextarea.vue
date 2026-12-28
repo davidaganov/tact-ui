@@ -84,7 +84,7 @@ const focus = () => {
   getTextareaElement()?.focus()
 }
 
-const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
+const { controlId, fieldAttrs } = useFormControl(model, { id: () => props.id })
 const resolvedId = computed(() => controlId.value ?? generatedId)
 const { errorId, errorAttrs } = useFieldError(
   resolvedId,

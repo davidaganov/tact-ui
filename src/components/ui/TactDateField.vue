@@ -22,7 +22,7 @@ const props = defineProps<{
 const model = defineModel<string>({ default: "" })
 const part = useUiParts("DateField", props)
 const { locale: kitLocale } = useUiKitConfig()
-const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
+const { controlId, fieldAttrs } = useFormControl(model, { id: () => props.id })
 const value = computed(() => parseSafeDate(model.value))
 const min = computed(() => parseSafeDate(props.min))
 const max = computed(() => parseSafeDate(props.max))

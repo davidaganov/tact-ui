@@ -31,7 +31,7 @@ const slots = useSlots()
 
 const model = defineModel<boolean>({ default: false })
 
-const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
+const { controlId, fieldAttrs } = useFormControl(model, { id: () => props.id })
 const handleChange = (value: boolean | "indeterminate") => {
   model.value = value === true
 }

@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ColorSwatchPickerItem, ColorSwatchPickerItemSwatch, ColorSwatchPickerRoot } from "reka-ui"
+import { useFormControl } from "../../composables/useFormControl"
+
+defineOptions({ inheritAttrs: false })
 
 const props = defineProps<{
   label: string
@@ -7,9 +10,12 @@ const props = defineProps<{
   disabled?: boolean
 }>()
 const model = defineModel<string>()
+const { controlId, fieldAttrs } = useFormControl(model, { isRoot: true })
 </script>
 <template>
   <color-swatch-picker-root
+    v-bind="{ ...$attrs, ...fieldAttrs }"
+    :id="controlId"
     v-model="model"
     :aria-label="props.label"
     :disabled="props.disabled"

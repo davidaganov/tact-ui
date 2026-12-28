@@ -13,6 +13,7 @@ import {
   PopoverTrigger
 } from "reka-ui"
 import { Check } from "@lucide/vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
@@ -61,6 +62,7 @@ const props = withDefaults(
 const part = useUiParts("ColorPicker", props)
 
 const modelValue = defineModel<string>({ default: "#7251b5" })
+const { groupAttrs } = useFormControl(modelValue)
 
 const open = ref(false)
 const normalizedHex = computed(() => modelValue.value || "#7251b5")
@@ -98,6 +100,7 @@ const handleUpdateColor = (value: unknown) => {
           :open="open"
         >
           <button
+            v-bind="groupAttrs"
             type="button"
             :class="
               part(

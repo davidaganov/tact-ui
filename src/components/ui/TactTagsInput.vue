@@ -47,7 +47,10 @@ const focusInput = () => input.value?.$el.focus()
 const resetDraft = () => {
   if (input.value) input.value.$el.value = ""
 }
-const { controlId, fieldAttrs } = useFormControl(model, () => props.id, resetDraft)
+const { controlId, fieldAttrs } = useFormControl(model, {
+  id: () => props.id,
+  reset: resetDraft
+})
 const sizing = computed(
   () =>
     ({

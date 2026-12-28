@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, type HTMLAttributes, ref } from "vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { cn } from "../../lib/cn"
 import type { SliderAreaValue } from "../../types"
 
@@ -34,6 +35,8 @@ const props = withDefaults(
 const model = defineModel<SliderAreaValue>({
   default: () => ({ x: 50, y: 50 })
 })
+
+const { fieldAttrs } = useFormControl(model)
 
 const areaRef = ref<HTMLElement | null>(null)
 const thumbRef = ref<HTMLElement | null>(null)
@@ -160,6 +163,7 @@ const handleKeydown = (event: KeyboardEvent) => {
     />
 
     <div
+      v-bind="fieldAttrs"
       ref="thumbRef"
       role="slider"
       :tabindex="props.disabled ? -1 : 0"

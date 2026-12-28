@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { cn } from "../../lib/cn"
 import { formatMessage } from "../../lib/formatMessage"
@@ -152,6 +153,20 @@ defineExpose({
 
 syncDigitsFromValue(props.modelValue)
 
+const code = computed({
+  get: () => fullCode.value,
+  set: (value) => {
+    syncDigitsFromValue(value)
+    emit("update:modelValue", value)
+  }
+})
+const { controlId, fieldAttrs } = useFormControl(code, {
+  isEmpty: () => fullCode.value.length < props.length
+})
+// One digit is enough to read the hint or the error
+const inputAttrs = (index: number) =>
+  index ? { ...fieldAttrs.value, "aria-describedby": undefined } : fieldAttrs.value
+
 onMounted(() => {
   if (props.autofocus) {
     nextTick(() => {
@@ -165,13 +180,15 @@ onMounted(() => {
   <div class="flex flex-wrap justify-center gap-2">
     <input
       v-for="(_, index) in props.length"
+      v-bind="inputAttrs(index)"
+      :id="index ? undefined : controlId"
       :value="digits[index]"
       :autocomplete="index === 0 ? 'one-time-code' : 'off'"
       :maxlength="index === 0 ? props.length : 1"
       type="tel"
       :pattern="props.alphanumeric ? '[a-zA-Z0-9]*' : '[0-9]*'"
       :inputmode="props.alphanumeric ? 'text' : 'numeric'"
-      :aria-invalid="props.error"
+      :aria-invalid="props.error || Boolean(fieldAttrs['aria-invalid'])"
       :aria-label="formatMessage(messages.common.digit, { index: index + 1, count: props.length })"
       :class="
         cn(

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef } from "vue"
 import { Check, Pencil, X } from "@lucide/vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import type { UiParts } from "../../types"
@@ -16,6 +17,7 @@ const props = defineProps<{
   ui?: UiParts<"Editable">
 }>()
 const model = defineModel<string>({ default: "" })
+const { controlId, fieldAttrs, groupAttrs } = useFormControl(model)
 const emit = defineEmits<{ commit: [value: string]; cancel: []; error: [reason: unknown] }>()
 const { messages } = useUiKitConfig()
 const part = useUiParts("Editable", props)
@@ -71,6 +73,7 @@ const commit = async (event: Event) => {
   <div :class="part('root', 'min-w-0 text-sm text-fg')">
     <button
       v-if="!editing"
+      v-bind="groupAttrs"
       ref="trigger"
       type="button"
       :disabled="props.disabled"
@@ -91,6 +94,8 @@ const commit = async (event: Event) => {
       @keydown.esc.stop.prevent="cancel"
     >
       <tact-input
+        v-bind="fieldAttrs"
+        :id="controlId"
         ref="input"
         v-model="draft"
         size="sm"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useAttrs, useId } from "vue"
 import { SwitchRoot, SwitchThumb } from "reka-ui"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiParts } from "../../composables/useUiParts"
 import type { UiParts } from "../../types"
 
@@ -26,7 +27,8 @@ const part = useUiParts("Switch", props)
 
 const model = defineModel<boolean>({ default: false })
 const generatedId = useId()
-const id = computed(() => props.id ?? generatedId)
+const { controlId, fieldAttrs } = useFormControl(model, { id: () => props.id })
+const resolvedId = computed(() => controlId.value ?? generatedId)
 
 const attrs = useAttrs()
 // `aria-label` and similar describe the switch itself, the rest belongs to the wrapper
@@ -42,8 +44,8 @@ const pickAttrs = (isForSwitch: boolean) =>
     :class="part('root', 'inline-flex items-center gap-2.5')"
   >
     <switch-root
-      v-bind="pickAttrs(true)"
-      :id="id"
+      v-bind="{ ...pickAttrs(true), ...fieldAttrs }"
+      :id="resolvedId"
       v-model="model"
       :disabled="props.disabled"
       :class="
@@ -72,7 +74,7 @@ const pickAttrs = (isForSwitch: boolean) =>
           'cursor-pointer select-none text-body-md text-fg peer-disabled:cursor-not-allowed peer-disabled:opacity-50'
         )
       "
-      :for="id"
+      :for="resolvedId"
     >
       <slot>{{ props.label }}</slot>
     </label>

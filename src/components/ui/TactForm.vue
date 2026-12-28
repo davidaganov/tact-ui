@@ -16,9 +16,13 @@ const emit = defineEmits<{
 const form = ref<HTMLFormElement>()
 const fields = new Set<FormField>()
 const validate = () => Array.from(fields, (field) => field.validate()).every(Boolean)
+const FOCUSABLE = "button, input, select, textarea, a[href], [tabindex]"
 const focusInvalid = async () => {
   await nextTick()
-  form.value?.querySelector<HTMLElement>('[aria-invalid="true"]:not(:disabled)')?.focus()
+  const invalid = form.value?.querySelector<HTMLElement>('[aria-invalid="true"]:not(:disabled)')
+  // A group of buttons takes no focus itself
+  const target = invalid?.matches(FOCUSABLE) ? invalid : invalid?.querySelector(FOCUSABLE)
+  if (target instanceof HTMLElement) target.focus()
 }
 let awaitingErrors = false
 watch(

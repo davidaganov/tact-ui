@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
 import { Plus } from "@lucide/vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import type { UiSelectOption } from "../../types"
 import TactButton from "./TactButton.vue"
@@ -38,6 +39,7 @@ const props = withDefaults(
 )
 
 const selected = defineModel<string[]>({ default: () => [] })
+const { groupAttrs } = useFormControl(selected)
 const open = defineModel<boolean>("open", { default: false })
 
 const emit = defineEmits<{
@@ -97,6 +99,7 @@ const handleCreate = () => {
         :open="open"
       >
         <tact-button
+          v-bind="groupAttrs"
           color="neutral"
           variant="outline"
           size="sm"

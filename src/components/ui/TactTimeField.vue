@@ -22,7 +22,7 @@ const props = defineProps<{
 const model = defineModel<string>({ default: "" })
 const part = useUiParts("TimeField", props)
 const { locale: kitLocale } = useUiKitConfig()
-const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
+const { controlId, fieldAttrs } = useFormControl(model, { id: () => props.id })
 const value = computed(() => parseSafeTime(model.value))
 const min = computed(() => parseSafeTime(props.min))
 const max = computed(() => parseSafeTime(props.max))

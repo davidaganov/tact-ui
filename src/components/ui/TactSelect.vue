@@ -93,7 +93,7 @@ const isOpen = defineModel<boolean>("open", { default: false })
 
 const attrs = useAttrs()
 const generatedId = useId()
-const { controlId, fieldAttrs } = useFormControl(model, () => props.id)
+const { controlId, fieldAttrs } = useFormControl(model, { id: () => props.id })
 const resolvedId = computed(() => controlId.value ?? generatedId)
 const { errorId, errorAttrs } = useFieldError(
   resolvedId,

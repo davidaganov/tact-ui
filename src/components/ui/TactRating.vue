@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed, type HTMLAttributes, ref } from "vue"
 import { Star } from "@lucide/vue"
+import { useFormControl } from "../../composables/useFormControl"
 import { cn } from "../../lib/cn"
 import TactIcon from "./TactIcon.vue"
+
+defineOptions({ inheritAttrs: false })
 
 const SIZE_MAP = {
   sm: { button: "size-6", icon: 14 },
@@ -31,6 +34,10 @@ const props = withDefaults(
 )
 
 const model = defineModel<number>({ default: 0 })
+const { controlId, fieldAttrs } = useFormControl(model, {
+  isRoot: true,
+  isEmpty: () => !model.value
+})
 
 const hoverValue = ref<number | null>(null)
 const buttonRefs = ref<HTMLButtonElement[]>([])
@@ -98,6 +105,7 @@ const handleKeydown = (event: KeyboardEvent, star: number) => {
 <template>
   <div
     v-if="props.readonly"
+    v-bind="$attrs"
     role="img"
     :aria-label="`${props.label}: ${model} / ${props.max}`"
     :class="cn('inline-flex items-center gap-0.5', props.class)"
@@ -118,6 +126,8 @@ const handleKeydown = (event: KeyboardEvent, star: number) => {
 
   <div
     v-else
+    v-bind="{ ...$attrs, ...fieldAttrs }"
+    :id="controlId"
     role="radiogroup"
     :aria-label="props.label"
     :class="cn('inline-flex items-center gap-0.5', props.class)"

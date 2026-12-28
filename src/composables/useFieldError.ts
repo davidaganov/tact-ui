@@ -1,13 +1,5 @@
-import { computed, inject, type InjectionKey, type MaybeRefOrGetter, type Ref, toValue } from "vue"
-
-interface FormFieldContext {
-  /** Id of the hint or the error under the control */
-  describedBy: Readonly<Ref<string | undefined>>
-  invalid: Readonly<Ref<boolean>>
-}
-
-/** What `TactFormField` tells the control inside it */
-export const FORM_FIELD_KEY: InjectionKey<FormFieldContext> = Symbol("ui-form-field")
+import { computed, inject, type MaybeRefOrGetter, toValue } from "vue"
+import { fieldKey } from "./useFormControl"
 
 /** Links a form control to its error message and to the `TactFormField` around it. */
 export const useFieldError = (
@@ -15,22 +7,23 @@ export const useFieldError = (
   error: MaybeRefOrGetter<string | undefined>,
   describedBy?: MaybeRefOrGetter<unknown>
 ) => {
-  const formField = inject(FORM_FIELD_KEY, undefined)
+  const field = inject(fieldKey, null)
   const errorId = computed(() => `${toValue(fieldId)}-error`)
 
   // Keys are added only when needed: an explicit `undefined` would erase attributes set elsewhere.
   const errorAttrs = computed(() => {
     const hasError = Boolean(toValue(error))
+    const links = field?.attrs.value
     const ids = [
       ...new Set(
-        [toValue(describedBy), formField?.describedBy.value, hasError && errorId.value]
+        [toValue(describedBy), links?.["aria-describedby"], hasError && errorId.value]
           .filter(Boolean)
           .flatMap((value) => String(value).trim().split(/\s+/))
           .filter(Boolean)
       )
     ].join(" ")
     return {
-      ...((hasError || formField?.invalid.value) && { "aria-invalid": true }),
+      ...((hasError || links?.["aria-invalid"]) && { "aria-invalid": true }),
       ...(ids && { "aria-describedby": ids })
     }
   })
