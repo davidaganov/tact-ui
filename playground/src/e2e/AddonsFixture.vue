@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue"
-import { TactModal } from "../../../src"
+import { TactModal, TactProvider, uiPresets } from "../../../src"
+import { TactCodeBlock } from "../../../src/code"
 import { TactScheduler } from "../../../src/dates-adv"
 import { TactRichEditor } from "../../../src/editor"
 import { TactKanbanBoard } from "../../../src/kanban"
@@ -33,6 +34,14 @@ const gridColumns = ["name", "city", "address", "sum"].map((key) => ({
   accessorKey: key,
   header: key[0]!.toUpperCase() + key.slice(1)
 }))
+// A color of each kind, on plain and on marked lines
+const code = [
+  "// Shows a name",
+  "const limit = 5",
+  "export const Name = (props: { name: string }) => (",
+  '  <b class="name">{props.name.replace(/\\s+/g, " ").slice(0, limit)}</b>',
+  ")"
+]
 </script>
 
 <template>
@@ -71,5 +80,18 @@ const gridColumns = ["name", "city", "address", "sum"].map((key) => ({
         :columns="gridColumns"
       />
     </div>
+    <template v-else-if="props.scenario === 'addon-code'">
+      <tact-provider
+        v-for="(_, preset) in uiPresets"
+        :key="preset"
+        :preset="preset"
+      >
+        <tact-code-block
+          :code="[...code, ...code].join('\n')"
+          lang="tsx"
+          :highlight-lines="code.map((_, index) => index + 1)"
+        />
+      </tact-provider>
+    </template>
   </div>
 </template>

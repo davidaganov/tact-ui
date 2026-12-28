@@ -255,15 +255,22 @@ watch([activeCode, activeLang, highlightSet], () => {
   width: 1.75rem;
   margin-inline-end: 1rem;
   text-align: end;
-  color: var(--ui-fg-400);
+  color: var(--ui-fg-500);
   user-select: none;
   font-variant-numeric: tabular-nums;
 }
 </style>
 
 <style>
-/* Like the tokens: a light part of a dark page is light as well */
+/* Like the tokens: a light part of a dark page is light as well. The colors are made for the background
+   of GitHub. On the surfaces of the presets some are too pale, so their lightness has a limit. What gets
+   darker also loses chroma, like with black mixed in, otherwise orange would turn into red. */
 .tact-shiki .shiki span {
-  color: light-dark(var(--shiki-light), var(--shiki-dark));
+  color: light-dark(
+    oklab(
+      from var(--shiki-light) min(l, 0.46) calc(a * min(1, 0.46 / l)) calc(b * min(1, 0.46 / l))
+    ),
+    oklab(from var(--shiki-dark) max(l, 0.7) a b)
+  );
 }
 </style>

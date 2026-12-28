@@ -604,6 +604,16 @@ test.describe("accessibility", () => {
       }
     })
 
+    test(`highlighted code is readable in every preset in the ${scheme} theme`, async ({
+      page
+    }) => {
+      await openCase(page, "addon-code", { scheme })
+      // The colors of the code come later than the code
+      await expect(page.locator(".shiki").first()).toBeVisible({ timeout: 20_000 })
+      await expect(page.locator("pre:not(.shiki)")).toHaveCount(0)
+      expect(await findUnreadableText(page)).toEqual([])
+    })
+
     test(`text is readable on both ends of a gradient card in the ${scheme} theme`, async ({
       page
     }) => {
@@ -644,6 +654,8 @@ test.describe("accessibility", () => {
       test.slow()
       await openCase(page, "catalog", { scheme })
       await expect(page.locator("section[data-component]")).not.toHaveCount(0, { timeout: 60_000 })
+      const plainCode = page.locator('[data-component="TactCodeBlock"] pre:not(.shiki)')
+      await expect(plainCode).toHaveCount(0, { timeout: 30_000 })
       expect(await findUnreadableText(page)).toEqual([])
     })
   }
