@@ -44,6 +44,13 @@ All notable changes to **tact-ui** are documented in this file.
 * **tab-strip:** scroll tabs that do not fit ([5f098a7](https://github.com/davidaganov/tact-ui/commit/5f098a7e329847c660868f2fc96d1c83a4cec360))
 * wrap TactSchemaForm preview action buttons on narrow viewports ([52d7fe4](https://github.com/davidaganov/tact-ui/commit/52d7fe421f5d225a0cbd3f8abd8542b31882f7c4))
 
+
+### Removed
+
+* `TactLocaleButton`: use a `TactButton` that opens `TactOptionPickerDialog`.
+* `TactLocaleFlag`: the library has no pictures of flags any more, use your own.
+* the `paper` preset: `{ preset: "minimal", accent: "#a3583c", neutral: "stone", radius: "sm", density: "comfortable", elevation: "flat", typography: { preset: "editorial" }, motion: { preset: "smooth" }, background: { style: "noise" } }` looks almost the same.
+
 ## [1.1.1](https://github.com/davidaganov/tact-ui/compare/v1.1.0...v1.1.1) (2026-12-26)
 
 
