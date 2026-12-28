@@ -1,3 +1,4 @@
+import { peerDependencies } from "../../package.json"
 import type { UiTheme } from "../../src/types/theme.interface"
 import { isViewportIsolated } from "./samples"
 
@@ -21,33 +22,48 @@ export const previewLayout = (component: string): "centered" | "padded" | "fulls
   return "centered"
 }
 
-const PACKAGE_JSON = JSON.stringify(
-  {
-    name: "tact-ui-sandbox",
-    private: true,
-    type: "module",
-    scripts: {
-      dev: "vite",
-      build: "vite build"
+const ADDON_PACKAGES: Record<string, (keyof typeof peerDependencies)[]> = {
+  charts: ["echarts"],
+  code: ["shiki"],
+  editor: ["@tiptap/vue-3", "@tiptap/starter-kit"],
+  forms: ["vee-validate", "zod"],
+  maps: ["maplibre-gl"],
+  motion: ["motion-v"],
+  table: ["@tanstack/vue-table"]
+}
+
+const packageJson = (appCode: string) => {
+  const addon = /"tact-ui\/([\w-]+)"/.exec(appCode)?.[1] ?? ""
+  const packages = ADDON_PACKAGES[addon] ?? []
+  return JSON.stringify(
+    {
+      name: "tact-ui-sandbox",
+      private: true,
+      type: "module",
+      scripts: {
+        dev: "vite",
+        build: "vite build"
+      },
+      dependencies: {
+        "@internationalized/date": "^3.12.0",
+        "@lucide/vue": "^1.75.0",
+        "@vueuse/core": "^14.0.0",
+        "reka-ui": "^2.12.0",
+        "tact-ui": "latest",
+        vue: "^3.5.0",
+        ...Object.fromEntries(packages.map((name) => [name, peerDependencies[name]]))
+      },
+      devDependencies: {
+        "@tailwindcss/vite": "^4.0.0",
+        "@vitejs/plugin-vue": "^6.0.0",
+        tailwindcss: "^4.0.0",
+        vite: "^8.0.0"
+      }
     },
-    dependencies: {
-      "@internationalized/date": "^3.12.0",
-      "@lucide/vue": "^1.75.0",
-      "@vueuse/core": "^14.0.0",
-      "reka-ui": "^2.12.0",
-      "tact-ui": "latest",
-      vue: "^3.5.0"
-    },
-    devDependencies: {
-      "@tailwindcss/vite": "^4.0.0",
-      "@vitejs/plugin-vue": "^6.0.0",
-      tailwindcss: "^4.0.0",
-      vite: "^8.0.0"
-    }
-  },
-  null,
-  2
-)
+    null,
+    2
+  )
+}
 
 const VITE_CONFIG = `import tailwindcss from "@tailwindcss/vite"
 import vue from "@vitejs/plugin-vue"
@@ -144,7 +160,7 @@ export const openInStackBlitz = ({
   addField(form, "project[template]", "node")
   addField(form, "project[title]", title)
   addField(form, "project[description]", description ?? "TactUI live example")
-  addField(form, "project[files][package.json]", PACKAGE_JSON)
+  addField(form, "project[files][package.json]", packageJson(appCode))
   addField(form, "project[files][vite.config.ts]", VITE_CONFIG)
   addField(form, "project[files][index.html]", INDEX_HTML)
   addField(form, "project[files][src/main.ts]", MAIN_TS)
