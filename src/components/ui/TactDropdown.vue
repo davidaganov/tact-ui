@@ -18,6 +18,7 @@ import { Check, ChevronRight, MoreVertical } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
+import { checkedItemAttrs } from "../../lib/menuItem"
 import { ScrollUnderMenu } from "../../lib/scrollUnderMenu"
 import type {
   UiDropdownAlign,
@@ -119,15 +120,8 @@ const handleSelect = (value: string) => {
 const selectionComponent = (item: UiDropdownItem) =>
   item.selection === "checkbox" ? DropdownMenuCheckboxItem : DropdownMenuItem
 
-// The check mark alone says nothing to a screen reader. The keys are added only when needed: an
-// explicit `undefined` would erase the role that Reka UI sets.
-const selectionAttrs = (item: UiDropdownItem) => {
-  if (item.selection === "checkbox") return { modelValue: Boolean(item.checked) }
-  if (item.selection === "radio")
-    return { role: "menuitemradio", "aria-checked": Boolean(item.checked) }
-  if (item.checked !== undefined) return { role: "menuitemcheckbox", "aria-checked": item.checked }
-  return {}
-}
+const selectionAttrs = (item: UiDropdownItem) =>
+  item.selection === "checkbox" ? { modelValue: Boolean(item.checked) } : checkedItemAttrs(item)
 const handleItemSelect = (event: Event, item: UiDropdownItem) => {
   if (item.selection === "checkbox") event.preventDefault()
   handleSelect(item.value)

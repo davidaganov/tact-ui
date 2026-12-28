@@ -17,6 +17,7 @@ import { unrefElement } from "@vueuse/core"
 import { Check, ChevronRight } from "@lucide/vue"
 import { cn } from "../../lib/cn"
 import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
+import { checkedItemAttrs } from "../../lib/menuItem"
 import type { TactMenubarMenu, UiDropdownItem, UiDropdownItemColor } from "../../types"
 import TactIcon from "./TactIcon.vue"
 
@@ -44,9 +45,6 @@ const itemClass = (color: UiDropdownItemColor | undefined) =>
       ? "text-danger-ink data-highlighted:bg-danger-light"
       : "text-fg data-highlighted:bg-surface-200"
   )
-
-const selectionAttrs = (item: UiDropdownItem) =>
-  item.selection ? { role: "menuitem" + item.selection, "aria-checked": Boolean(item.checked) } : {}
 
 const handleItemSelect = (event: Event, item: UiDropdownItem) => {
   if (item.selection === "checkbox") event.preventDefault()
@@ -158,7 +156,7 @@ const handleValueChange = (value: unknown) => {
                     <menubar-item
                       :class="itemClass(child.color)"
                       :disabled="child.disabled"
-                      v-bind="selectionAttrs(child)"
+                      v-bind="checkedItemAttrs(child)"
                       @select="(event) => handleItemSelect(event, child)"
                     >
                       <tact-icon
@@ -178,7 +176,7 @@ const handleValueChange = (value: unknown) => {
               v-else
               :class="itemClass(item.color)"
               :disabled="item.disabled"
-              v-bind="selectionAttrs(item)"
+              v-bind="checkedItemAttrs(item)"
               @select="(event) => handleItemSelect(event, item)"
             >
               <tact-icon
