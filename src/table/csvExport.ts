@@ -16,7 +16,8 @@ export const buildCsv = (headers: readonly string[], rows: readonly (readonly un
 
 export const downloadCsv = (csv: string, filename = "export.csv") => {
   if (typeof document === "undefined" || typeof URL === "undefined") return
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
+  // Without the mark Excel does not recognize UTF-8 and garbles everything but English
+  const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" })
   const url = URL.createObjectURL(blob)
   const link = document.createElement("a")
   link.href = url

@@ -211,7 +211,10 @@
     "toggleDetails": "Toggle row details",
     "pin": "Pin {column}",
     "pinnedLeft": "Pinned left",
-    "pinnedRight": "Pinned right"
+    "pinnedRight": "Pinned right",
+    "selected": "{count} selected",
+    "exportSelected": "Export selected",
+    "details": "Details"
   },
   "forms": {
     "back": "Back",

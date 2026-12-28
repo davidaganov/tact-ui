@@ -211,7 +211,10 @@
     "toggleDetails": "Показать или скрыть детали строки",
     "pin": "Закрепить {column}",
     "pinnedLeft": "Закреплено слева",
-    "pinnedRight": "Закреплено справа"
+    "pinnedRight": "Закреплено справа",
+    "selected": "Выбрано: {count}",
+    "exportSelected": "Выгрузить выбранные",
+    "details": "Детали"
   },
   "forms": {
     "back": "Назад",

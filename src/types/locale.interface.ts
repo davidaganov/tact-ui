@@ -218,6 +218,9 @@ export interface UiKitMessages {
     pin: string
     pinnedLeft: string
     pinnedRight: string
+    selected?: string
+    exportSelected?: string
+    details?: string
   }
   forms?: {
     back: string
