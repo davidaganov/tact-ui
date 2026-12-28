@@ -112,7 +112,9 @@ const swimlanes = ref<KanbanSwimlaneMode>("none")
 const editingCard = ref<{ card: KanbanCard; columnId: string } | null>(null)
 const editOpen = ref(false)
 const { tilt, start: startTilt, move: moveTilt, stop: stopTilt } = useDragTilt()
-const { hold, release, hasMovedAway } = useTouchHold(boardRef, () => Boolean(drag.value?.active))
+const { hold, release, hasMovedAway, keepStill } = useTouchHold(boardRef, () =>
+  Boolean(drag.value?.active)
+)
 const addCardLabel = computed(() => props.addLabel ?? kb.value?.addCard ?? "Add card")
 const priorityLabels = computed(() => ({
   low: kb.value?.low ?? "Low",
@@ -893,6 +895,7 @@ onBeforeUnmount(() => {
                     class="[-webkit-touch-callout:none]"
                     :data-kanban-card="card.id"
                     @pointerdown="(event) => handleCardPointerDown(event, card)"
+                    @touchmove="keepStill"
                   >
                     <kanban-card-item
                       :card="card"

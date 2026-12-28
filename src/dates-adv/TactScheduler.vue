@@ -143,7 +143,9 @@ const draftHour = ref(props.startHour)
 const draftResourceId = ref<string | undefined>(undefined)
 const liveNowHour = ref<number | null>(null)
 const { tilt, start: startTilt, move: moveTilt, stop: stopTilt } = useDragTilt()
-const { hold, release, hasMovedAway } = useTouchHold(gridRef, () => Boolean(drag.value?.active))
+const { hold, release, hasMovedAway, keepStill } = useTouchHold(gridRef, () =>
+  Boolean(drag.value?.active)
+)
 const focusedSlot = ref(0)
 let suppressNextClick = false
 let nowTimer: ReturnType<typeof setInterval> | null = null
@@ -910,6 +912,7 @@ onBeforeUnmount(() => {
                   :data-scheduler-event="item.id"
                   @click="() => handleEventClick(item)"
                   @pointerdown.stop="(event) => handleEventPointerDown(event, item)"
+                  @touchmove="keepStill"
                   @keydown="(event) => handleEventKeydown(event, item)"
                 >
                   <span

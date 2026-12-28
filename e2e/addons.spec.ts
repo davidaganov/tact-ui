@@ -44,27 +44,34 @@ test.describe("on a phone", () => {
 
   const ORDER = "One Two Three Four | Five"
 
-  const touchCard = async (page: Page) => {
-    await open(page, "addon-kanban")
-    const card = page.locator('[data-kanban-card="Two"]')
-    const { x, y, width, height } = await boxOf(card)
+  const touch = async (page: Page, element: Locator) => {
+    const { x, y, width, height } = await boxOf(element)
     const session = await page.context().newCDPSession(page)
     const send = (type: string, touchPoints: { x: number; y: number }[]) =>
       session.send("Input.dispatchTouchEvent", { type: type as "touchStart", touchPoints })
-    const point = (offset: number) => [{ x: x + width / 2, y: y + height / 2 + offset }]
-    await send("touchStart", point(0))
+    const point = (right: number, down: number) => [
+      { x: x + width / 2 + right, y: y + height / 2 + down }
+    ]
+    await send("touchStart", point(0, 0))
     return {
-      moveTo: async (distance: number) => {
-        for (let i = 1; i <= 10; i++) await send("touchMove", point((distance * i) / 10))
+      moveBy: async (right: number, down: number) => {
+        for (let i = 1; i <= 10; i++) {
+          await send("touchMove", point((right * i) / 10, (down * i) / 10))
+        }
       },
       end: () => send("touchEnd", [])
     }
   }
+  const touchCard = async (page: Page) => {
+    await open(page, "addon-kanban")
+    return touch(page, page.locator('[data-kanban-card="Two"]'))
+  }
+  const lifted = (page: Page, title: string) => page.locator("div.fixed", { hasText: title })
   const scrolled = (page: Page) => page.evaluate(() => window.scrollY)
 
   test("a swipe over a card scrolls the page", async ({ page }) => {
     const finger = await touchCard(page)
-    await finger.moveTo(-200)
+    await finger.moveBy(0, -200)
     await finger.end()
     await expect.poll(() => scrolled(page)).toBeGreaterThan(50)
     await expect(page.getByTestId("order")).toHaveText(ORDER)
@@ -72,11 +79,40 @@ test.describe("on a phone", () => {
 
   test("a card is picked up after a hold", async ({ page }) => {
     const finger = await touchCard(page)
-    await expect(page.locator("div.fixed", { hasText: "Two" })).toBeVisible()
-    await finger.moveTo(150)
+    await expect(lifted(page, "Two")).toBeVisible()
+    await finger.moveBy(0, 150)
     await finger.end()
     await expect(page.getByTestId("order")).toHaveText("One Three Four Two | Five")
     expect(await scrolled(page)).toBe(0)
+  })
+
+  // In another column or cell Vue creates the element again, and the touch still belongs to the old one
+  test("a card is carried to another column", async ({ page }) => {
+    const finger = await touchCard(page)
+    await expect(lifted(page, "Two")).toBeVisible()
+    await finger.moveBy(200, -50)
+    await finger.end()
+    await expect(lifted(page, "Two")).toHaveCount(0)
+    await expect(page.getByTestId("order")).toHaveText("One Three Four | Five Two")
+  })
+
+  test("an event is carried to another hour", async ({ page }) => {
+    await open(page, "addon-scheduler")
+    const event = page.locator('[data-scheduler-event="call"]')
+    await event.scrollIntoViewIfNeeded()
+    const finger = await touch(page, event)
+    await expect(lifted(page, "Call")).toBeVisible()
+    const { height } = await boxOf(page.locator('[data-slot="2026-12-29:12"]'))
+    await finger.moveBy(0, 2 * height)
+    await finger.end()
+    await expect(lifted(page, "Call")).toHaveCount(0)
+    await expect(page.getByTestId("call")).toHaveText("2026-12-29 11.5")
+
+    // A click is ignored for a moment after the drop, but the calendar still works
+    await expect(async () => {
+      await event.tap()
+      await expect(page.getByRole("dialog")).toBeVisible({ timeout: 500 })
+    }).toPass()
   })
 })
 

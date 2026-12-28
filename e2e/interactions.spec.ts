@@ -35,12 +35,14 @@ const openCase = async (page: Page, name: string, params: Record<string, string>
 const events = (page: Page) => page.getByTestId("events")
 const popper = (page: Page) => page.locator("[data-reka-popper-content-wrapper]")
 
+// Reka UI starts to listen for clicks outside in the next task
+const nextTask = (page: Page) => page.evaluate(() => new Promise((resolve) => setTimeout(resolve)))
+
 const openPopup = async (page: Page, popup: string) => {
   const buttons = page.getByTestId("fields").locator('button:not([aria-label="Clear"])')
   await (popup === "TactSelect" ? buttons.first() : buttons.last()).click()
   await expect(popper(page)).toBeVisible()
-  // Reka UI starts to listen for clicks outside in the next task
-  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)))
+  await nextTask(page)
 }
 
 const isOnTop = (element: Locator) =>
@@ -566,6 +568,72 @@ test("solid buttons stay readable under the pointer", async ({ page }) => {
       expect(await findUnreadableText(page), `${accent} ${scheme}`).toEqual([])
     }
   }
+})
+
+test.describe("a tap outside", () => {
+  test.use({ hasTouch: true })
+
+  test.beforeEach(({ page }) =>
+    // Chrome sends a click after every tap, iOS only when the element or one around it can be clicked.
+    // Safari also leaves the focus where it is when a button is pressed.
+    page.addInitScript(() => {
+      const clickable = new WeakSet<EventTarget>()
+      const { addEventListener } = EventTarget.prototype
+      const isClickable = (target: EventTarget) =>
+        target instanceof Element && (clickable.has(target) || target.matches("a, button, input"))
+      EventTarget.prototype.addEventListener = function (this: EventTarget, ...args) {
+        if (args[0] === "click") clickable.add(this)
+        addEventListener.apply(this, args)
+      }
+      const stopUnlessClickable = (event: Event) => {
+        if (!event.composedPath().some(isClickable)) event.stopImmediatePropagation()
+      }
+      addEventListener.call(window, "click", stopUnlessClickable, true)
+      addEventListener.call(window, "mousedown", (event) => event.preventDefault(), true)
+    })
+  )
+
+  test("closes a popup and then the dialog around it", async ({ page }) => {
+    test.setTimeout(60_000)
+    for (const popup of POPUPS) {
+      await openCase(page, "dialog", { popup })
+      await openPopup(page, popup)
+      await page.touchscreen.tap(20, 700)
+      await expect(popper(page), popup).toBeHidden()
+      await expect(page.getByTestId("dialog"), popup).toBeVisible()
+      await page.touchscreen.tap(20, 700)
+      await expect(page.getByTestId("dialog"), popup).toBeHidden()
+    }
+  })
+
+  test("closes a drawer and the command palette", async ({ page }) => {
+    for (const name of ["drawer", "palette"]) {
+      await openCase(page, name)
+      const modal = page.locator("[data-ui-modal]")
+      await expect(modal).toBeVisible()
+      await nextTask(page)
+      await page.touchscreen.tap(20, 700)
+      await expect(modal, name).toBeHidden()
+    }
+  })
+
+  test("closes a list on a page without a dialog", async ({ page }) => {
+    await openCase(page, "selects")
+    await page.getByRole("combobox", { name: "Team" }).tap()
+    await expect(popper(page)).toBeVisible()
+    await nextTask(page)
+    await page.touchscreen.tap(700, 800)
+    await expect(popper(page)).toBeHidden()
+  })
+
+  test("closes the help of a field", async ({ page }) => {
+    await openCase(page, "help")
+    await page.getByRole("button", { name: "Only for invoices" }).tap()
+    await expect(page.getByRole("tooltip")).toHaveCount(1)
+    await nextTask(page)
+    await page.touchscreen.tap(400, 500)
+    await expect(page.getByRole("tooltip")).toHaveCount(0)
+  })
 })
 
 test.describe("help of a field", () => {

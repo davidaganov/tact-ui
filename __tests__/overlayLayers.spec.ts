@@ -23,7 +23,9 @@ const components = readdirSync(join(srcDir, "components"), { recursive: true, en
   .filter((file) => file.endsWith(".vue"))
   .map((file) => ({ file, source: readFileSync(join(srcDir, "components", file), "utf8") }))
   .filter(({ source }) =>
-    /<(popover|dropdown-menu|select|date-picker|tooltip|dialog)-content\b/.test(source)
+    /<(popover|dropdown-menu|context-menu|menubar|navigation-menu|select|date-picker|hover-card|tooltip|dialog)-content\b/.test(
+      source
+    )
   )
 const modals = components.filter(({ source }) => source.includes("<dialog-content"))
 const popups = components.filter((component) => !modals.includes(component))
@@ -73,6 +75,13 @@ describe("overlay layers", () => {
     }
     for (const { file, source } of components) {
       expect(source.replace(MODAL_LAYER, ""), file).not.toMatch(/\bz-(?:[4-9]\d|\d{3,}|\[)/)
+    }
+  })
+
+  // Modals do it in `useModalLayer`
+  it("lets a tap outside close every popup on an iPhone", () => {
+    for (const { file, source } of popups) {
+      expect(source, file).toMatch(/initFocusModality\(\)|="initFocusModality"/)
     }
   })
 

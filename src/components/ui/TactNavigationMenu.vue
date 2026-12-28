@@ -11,6 +11,7 @@ import {
 import { unrefElement, useEventListener } from "@vueuse/core"
 import { ChevronDown } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { initFocusModality } from "../../lib/focusModality"
 import type { ButtonRouteLocation } from "../../types"
 
 interface NavigationLink {
@@ -47,8 +48,11 @@ const keepPanelInside = () => {
   const beyond = start + panel.offsetWidth + MARGIN - clientWidth
   panel.style.marginInlineStart = `${Math.min(0, -beyond)}px`
 }
-// Reka UI adds the panel only a few ticks after the event
-const handleChange = () => requestAnimationFrame(keepPanelInside)
+const handleChange = () => {
+  initFocusModality()
+  // Reka UI adds the panel only a few ticks after the event
+  requestAnimationFrame(keepPanelInside)
+}
 useEventListener("resize", keepPanelInside)
 </script>
 <template>

@@ -1,4 +1,5 @@
 import { type Ref, shallowRef, watch } from "vue"
+import { initFocusModality } from "../lib/focusModality"
 
 const getZIndex = (element: Element) => Number(getComputedStyle(element).zIndex) || 0
 
@@ -19,6 +20,7 @@ export const useModalLayer = (open: Ref<boolean>) => {
     (isOpen) => {
       // A modal that closes keeps its level until it is gone
       if (!isOpen || typeof document === "undefined") return
+      initFocusModality()
       const levels = [...document.querySelectorAll("[data-ui-modal]")].map(getZIndex)
       layerStyle.value = levels.length > 0 ? { "--ui-z-layer": Math.max(...levels) + 1 } : undefined
     },
