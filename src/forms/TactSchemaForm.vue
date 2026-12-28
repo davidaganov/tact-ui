@@ -43,6 +43,16 @@ const { values, errors, meta, isSubmitting, handleSubmit, resetForm, setErrors, 
     validateOnMount: props.validateOnMount
   })
 
+// Data that is loaded later. An object literal in a template is a new one on every render, so only
+// other contents count. What somebody has typed already stays.
+watch(
+  () => JSON.stringify(props.initialValues),
+  () => {
+    if (meta.value.dirty) return
+    resetForm({ values: { ...props.initialValues } as GenericObject }, { force: true })
+  }
+)
+
 const focusFirstInvalid = async () => {
   await nextTick()
   const invalid = formRef.value?.querySelector<HTMLElement>(
