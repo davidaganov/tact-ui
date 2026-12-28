@@ -1,7 +1,20 @@
 import { expect, type Locator, type Page, test } from "@playwright/test"
 import axe from "axe-core"
 
-const PRESETS = ["minimal", "soft", "glass", "studio", "terminal", "bold", "native"]
+const PRESETS = [
+  "minimal",
+  "soft",
+  "glass",
+  "studio",
+  "terminal",
+  "bold",
+  "native",
+  "luxury",
+  "cockpit",
+  "win95",
+  "web3",
+  "neuroslop"
+]
 const POPUPS = [
   "TactSelect",
   "TactSearchSelect",
@@ -486,6 +499,10 @@ test("tabs that do not fit scroll inside their strip", async ({ page }) => {
   const expectSelected = async (name: string) => {
     for (const strip of strips) {
       const variant = (await strip.getAttribute("aria-label"))!
+      const cutLabels = await strip
+        .locator('[role="tab"] > span')
+        .evaluateAll((labels) => labels.filter((label) => label.scrollWidth > label.clientWidth))
+      expect(cutLabels, variant).toEqual([])
       const tab = strip.getByRole("tab", { selected: true })
       await expect(tab, variant).toHaveText(name)
       await expect(tab, variant).toBeInViewport({ ratio: 0.99 })
@@ -516,6 +533,55 @@ test("tabs that do not fit scroll inside their strip", async ({ page }) => {
   await expectSelected("Option 0")
   await strips[0]!.getByRole("tab", { name: "Option 2", exact: true }).click()
   await expectSelected("Option 2")
+})
+
+test("many tabs squeeze neither the page header nor the page", async ({ page }) => {
+  await openCase(page, "page-header", { selected: "v7" })
+  const title = page.getByRole("heading", { name: "Project settings" })
+  const selected = page.getByRole("tab", { selected: true })
+  for (const width of [800, 1000, 1280]) {
+    await page.setViewportSize({ width, height: 700 })
+    await expect(selected).toBeInViewport({ ratio: 0.99 })
+    const { height } = (await title.boundingBox())!
+    expect(height, `one line at ${width}px`).toBeLessThan(40)
+    const strip = (await page.getByRole("tablist").boundingBox())!
+    expect(strip.width).toBeGreaterThan(200)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    ).toBeLessThanOrEqual(0)
+  }
+})
+
+test("solid buttons stay readable under the pointer", async ({ page }) => {
+  for (const accent of ["#8b5cf6", "#1677c8"]) {
+    for (const scheme of ["light", "dark"]) {
+      await openCase(page, "gallery", { accent, scheme })
+      const button = page.getByRole("button", { name: "primary", exact: true }).first()
+      const color = () => button.evaluate((node) => getComputedStyle(node).backgroundColor)
+      const before = await color()
+      await button.hover()
+      await expect.poll(color).not.toBe(before)
+      expect(await findUnreadableText(page), `${accent} ${scheme}`).toEqual([])
+    }
+  }
+})
+
+test.describe("help of a field", () => {
+  test.use({ hasTouch: true })
+
+  test("opens with a tap and closes with the next one", async ({ page }) => {
+    await openCase(page, "help")
+    const button = page.getByRole("button", { name: "Only for invoices" })
+    const help = page.getByRole("tooltip")
+    await button.tap()
+    await expect(help).toHaveCount(1)
+    await button.tap()
+    await expect(help).toHaveCount(0)
+    await button.tap()
+    await expect(help).toHaveCount(1)
+    await page.touchscreen.tap(400, 500)
+    await expect(help).toHaveCount(0)
+  })
 })
 
 test.describe("resize handle", () => {

@@ -1,0 +1,111 @@
+import { expect, type Page, test } from "@playwright/test"
+
+const open = async (page: Page, scenario: string) => {
+  await page.goto(`/e2e.html?case=control-${scenario}`)
+}
+const widerThanWindow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+
+test("the autocomplete shows its option and lets go of the focus", async ({ page }) => {
+  await open(page, "autocomplete")
+  const dialog = page.getByRole("dialog")
+  const field = page.getByRole("combobox", { name: "City" })
+  const list = page.getByRole("listbox")
+  await field.focus()
+  await expect(list).toBeVisible()
+  // While the list grows into place, scrolling to an option is a few pixels off
+  await list.evaluate((node) =>
+    Promise.allSettled(node.getAnimations().map(({ finished }) => finished))
+  )
+  for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowDown")
+  const option = page.getByRole("option", { name: "City 12", exact: true })
+  await expect(option).toBeInViewport({ ratio: 0.99 })
+  await expect(field).toHaveAttribute("aria-activedescendant", (await option.getAttribute("id"))!)
+
+  await page.keyboard.press("Escape")
+  await expect(list).toHaveCount(0)
+  await expect(dialog).toBeVisible()
+
+  await page.keyboard.press("ArrowDown")
+  await expect(list).toBeVisible()
+  await page.keyboard.press("Tab")
+  await expect(page.getByRole("button", { name: "Find me" })).toBeFocused()
+  await expect(list).toHaveCount(0)
+
+  await page.keyboard.press("Escape")
+  await expect(dialog).toHaveCount(0)
+})
+
+test("a carousel leaves the keys to a field inside of a slide", async ({ page }) => {
+  await open(page, "carousel")
+  const note = page.getByRole("textbox", { name: "Note of Second" })
+  await note.fill("ab")
+  for (const key of ["ArrowLeft", "Home", "End", "ArrowRight"]) await page.keyboard.press(key)
+  await expect(note).toBeInViewport({ ratio: 0.99 })
+  await expect(page.getByRole("button", { name: "2 / 3" })).toHaveAttribute("aria-current", "true")
+})
+
+test("a carousel works from right to left", async ({ page }) => {
+  await open(page, "carousel")
+  const carousel = page.getByRole("region", { name: "Tour" })
+  await expect(carousel).toBeVisible()
+  await page.evaluate(() => {
+    document.documentElement.dir = "rtl"
+  })
+  await expect(page.getByText("Second slide")).toBeInViewport({ ratio: 0.99 })
+  await carousel.focus()
+  await page.keyboard.press("ArrowLeft")
+  await expect(page.getByText("Third slide")).toBeInViewport({ ratio: 0.99 })
+  await page.keyboard.press("ArrowRight")
+  await expect(page.getByText("Second slide")).toBeInViewport({ ratio: 0.99 })
+})
+
+test("the month picker opens at its month and draws only what is visible", async ({ page }) => {
+  await open(page, "month")
+  await page.getByRole("combobox", { name: "Month" }).click()
+  const selected = page.getByRole("option", { selected: true })
+  await expect(selected).toHaveText("May 2026")
+  await expect(selected).toBeInViewport({ ratio: 0.99 })
+  expect(await page.getByRole("option").count()).toBeLessThan(40)
+
+  await page.keyboard.type("december 2031")
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("combobox", { name: "Month" })).toHaveText("December 2031")
+})
+
+test("the panels of the navigation menu stay inside the window", async ({ page }) => {
+  for (const width of [375, 900]) {
+    await page.setViewportSize({ width, height: 600 })
+    for (const name of ["Products", "Company"]) {
+      await open(page, "navigation")
+      await page.getByRole("button", { name }).click()
+      await expect(page.getByRole("link", { name: `${name}: News` })).toBeInViewport({ ratio: 1 })
+      expect(await widerThanWindow(page), `${name} at ${width}px`).toBeLessThanOrEqual(0)
+    }
+  }
+})
+
+test("the menus tell what is checked", async ({ page }) => {
+  await open(page, "menus")
+  const openings = {
+    menubar: () => page.getByRole("menuitem", { name: "View" }).click(),
+    "context menu": () => page.getByRole("group", { name: "Canvas" }).click({ button: "right" })
+  }
+  for (const [name, openMenu] of Object.entries(openings)) {
+    await openMenu()
+    const menu = page.getByRole("menu")
+    const gridBox = menu.getByRole("menuitemcheckbox", { name: "Grid" })
+    await expect(gridBox, name).toBeChecked()
+    await expect(menu.getByRole("menuitemcheckbox", { name: "Ruler" }), name).not.toBeChecked()
+    await expect(menu.getByRole("menuitemradio", { name: "List" }), name).toBeChecked()
+    await expect(menu.getByRole("menuitem", { name: "Delete" }), name).toBeVisible()
+
+    // A box can be checked without opening the menu once more
+    await gridBox.click()
+    await expect(gridBox, name).not.toBeChecked()
+    await gridBox.click()
+    await expect(gridBox, name).toBeChecked()
+    await page.keyboard.press("Escape")
+    await expect(menu, name).toHaveCount(0)
+  }
+})
