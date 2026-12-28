@@ -80,4 +80,25 @@ describe("TactConfirmDialog", () => {
     expect(description?.textContent).toContain("This cannot be undone.")
     wrapper.unmount()
   })
+
+  it("stays open while it is loading", async () => {
+    const wrapper = mount(TactConfirmDialog, {
+      props: { modelValue: true, title: "Delete?", loading: true },
+      attachTo: document.body
+    })
+    await flushPromises()
+    const pressEscape = () =>
+      document.body.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })
+      )
+    pressEscape()
+    await flushPromises()
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined()
+
+    await wrapper.setProps({ loading: false })
+    pressEscape()
+    await flushPromises()
+    expect(wrapper.emitted("update:modelValue")).toEqual([[false]])
+    wrapper.unmount()
+  })
 })

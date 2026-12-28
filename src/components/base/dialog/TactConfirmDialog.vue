@@ -59,6 +59,7 @@ const handleConfirm = () => {
   <tact-dialog
     v-model="open"
     :critical="props.critical"
+    :persistent="props.loading"
     :max-width="props.maxWidth"
   >
     <div class="flex flex-col items-center text-center">
