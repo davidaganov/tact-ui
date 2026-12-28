@@ -197,9 +197,12 @@ export interface UiKitMessages {
     insertLink?: string
     insertImage?: string
     insertTable?: string
+    removeLink?: string
+    addRow?: string
+    addColumn?: string
+    deleteRow?: string
+    deleteColumn?: string
     noCommand?: string
-    sampleTask?: string
-    sampleCallout?: string
     sampleColumn?: string
     sampleValue?: string
   }

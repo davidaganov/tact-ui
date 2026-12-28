@@ -1,7 +1,7 @@
 import StarterKit from "@tiptap/starter-kit"
-import { Editor } from "@tiptap/vue-3"
+import { Editor, EditorContent, type JSONContent } from "@tiptap/vue-3"
 import { mount } from "@vue/test-utils"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { TactRichEditor } from "../src/editor"
 import {
   CalloutNode,
@@ -14,6 +14,12 @@ import {
   TaskListNode
 } from "../src/editor/editorExtensions"
 import { docToMarkdown, markdownToHtml } from "../src/editor/editorMarkdown"
+import {
+  addTableColumn,
+  addTableRow,
+  deleteTableColumn,
+  deleteTableRow
+} from "../src/editor/editorTable"
 
 const createEditor = (content: string) =>
   new Editor({
@@ -31,6 +37,25 @@ const createEditor = (content: string) =>
       SimpleTableCellNode
     ]
   })
+
+const blocks = (editor: Editor) => (editor.getJSON() as JSONContent).content!
+
+/** Puts the cursor behind a text and presses a key */
+const press = (editor: Editor, after: string, key: string) => {
+  let position = 0
+  editor.state.doc.descendants((node, at) => {
+    if (node.isText && node.text === after) position = at + node.nodeSize
+  })
+  if (position) editor.commands.setTextSelection(position)
+  editor.view.dom.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: key.replace("Shift-", ""),
+      shiftKey: key.startsWith("Shift-"),
+      bubbles: true,
+      cancelable: true
+    })
+  )
+}
 
 const mountEditor = (modelValue: string) =>
   mount(TactRichEditor, { props: { modelValue }, attachTo: document.body })
@@ -103,7 +128,141 @@ describe("Markdown of the editor", () => {
   })
 })
 
+describe("Keys in lists and tables", () => {
+  const table =
+    "<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table><p>after</p>"
+  const rows = (editor: Editor) =>
+    blocks(editor)[0]!.content!.map((row) =>
+      row.content!.map((cell) => cell.content?.[0]?.text ?? "")
+    )
+
+  it("starts the next task with Enter and ends the list on an empty one", () => {
+    const editor = createEditor(
+      '<ul data-type="taskList"><li data-type="taskItem" data-checked="true"><p>done</p></li></ul>'
+    )
+    press(editor, "done", "Enter")
+    const items = () => blocks(editor)[0]!.content!
+    expect(items().map((item) => item.attrs!.checked)).toEqual([true, false])
+
+    press(editor, "", "Enter")
+    expect(items()).toHaveLength(1)
+    expect(blocks(editor).at(-1)!.type).toBe("paragraph")
+    editor.destroy()
+  })
+
+  it("moves through the cells of a table and adds a row at its end", () => {
+    const editor = createEditor(table)
+    press(editor, "A", "Enter")
+    editor.commands.insertContent("a")
+    press(editor, "1a", "Tab")
+    editor.commands.insertContent("b")
+    press(editor, "2b", "Shift-Tab")
+    editor.commands.insertContent("c")
+    expect(rows(editor)).toEqual([
+      ["A", "B"],
+      ["1ac", "2b"]
+    ])
+
+    press(editor, "2b", "Enter")
+    editor.commands.insertContent("below")
+    press(editor, "below", "Tab")
+    editor.commands.insertContent("first")
+    expect(rows(editor).slice(2)).toEqual([
+      ["", "below"],
+      ["first", ""]
+    ])
+    editor.destroy()
+  })
+
+  it("adds and deletes rows and columns", () => {
+    const editor = createEditor(table)
+    press(editor, "A", "")
+    addTableColumn(editor)
+    editor.commands.insertContent("new")
+    expect(rows(editor)).toEqual([
+      ["A", "new", "B"],
+      ["1", "", "2"]
+    ])
+    addTableRow(editor)
+    editor.commands.insertContent("row")
+    expect(rows(editor)[1]).toEqual(["", "row", ""])
+
+    deleteTableRow(editor)
+    press(editor, "new", "")
+    deleteTableColumn(editor)
+    expect(rows(editor)).toEqual([
+      ["A", "B"],
+      ["1", "2"]
+    ])
+
+    press(editor, "A", "")
+    deleteTableRow(editor)
+    expect(rows(editor)).toEqual([["1", "2"]])
+    press(editor, "1", "")
+    deleteTableRow(editor)
+    expect(blocks(editor).map((node) => node.type)).toEqual(["paragraph"])
+    editor.destroy()
+  })
+})
+
 describe("TactRichEditor", () => {
+  it("turns task lists and callouts on and off", async () => {
+    const wrapper = mountEditor("<p>text</p>")
+    await wrapper.vm.$nextTick()
+    const html = () => wrapper.emitted("update:modelValue")!.at(-1)![0] as string
+    for (const [name, type] of [
+      ["Task list", "taskList"],
+      ["Callout", "callout"]
+    ]) {
+      const button = wrapper.get(`button[aria-label="${name}"]`)
+      await button.trigger("click")
+      expect(html().split(`data-type="${type}"`)).toHaveLength(2)
+      await button.trigger("click")
+      expect(html()).toMatch(/^<p>text<\/p>/)
+    }
+    wrapper.unmount()
+  })
+
+  it("offers in a table only what a cell can hold", async () => {
+    const wrapper = mountEditor("<table><tr><td>1</td></tr></table>")
+    await wrapper.vm.$nextTick()
+    const names = () =>
+      wrapper.findAll('[role="toolbar"] button').map((button) => button.attributes("aria-label"))
+    const { editor } = wrapper.getComponent(EditorContent).props() as { editor: Editor }
+    editor.commands.setTextSelection(4)
+    await vi.waitFor(() => expect(names()).toContain("Add column"))
+    expect(names()).toContain("Bold")
+    expect(names()).not.toContain("Insert table")
+
+    editor.commands.insertContent(" /")
+    await wrapper.vm.$nextTick()
+    expect(document.querySelector("[data-editor-slash-menu]")).toBeNull()
+    wrapper.unmount()
+  })
+
+  it("adds a link without a selection and removes it again", async () => {
+    const wrapper = mountEditor("<p></p>")
+    await wrapper.vm.$nextTick()
+    const html = () => wrapper.emitted("update:modelValue")!.at(-1)![0] as string
+    const button = (name: string) =>
+      wrapper
+        .findAll("button")
+        .find((item) => item.attributes("aria-label") === name || item.text() === name)!
+
+    await button("Insert link").trigger("click")
+    await wrapper.get("form input").setValue("https://a.b")
+    await wrapper.get("form").trigger("submit")
+    expect(html()).toMatch(/<a [^>]*href="https:\/\/a\.b"[^>]*>https:\/\/a\.b<\/a> /)
+
+    const { editor } = wrapper.getComponent(EditorContent).props() as { editor: Editor }
+    editor.commands.setTextSelection(4)
+    await button("Insert link").trigger("click")
+    await button("Remove link").trigger("click")
+    expect(html()).not.toContain("<a ")
+    expect(wrapper.find("form").exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it("previews only what the editor supports", async () => {
     const wrapper = mountEditor(
       '<p>Hi<img src="x" onerror="alert(1)"> <a href="javascript:alert(1)">link</a></p><div onclick="alert(1)">block</div>'

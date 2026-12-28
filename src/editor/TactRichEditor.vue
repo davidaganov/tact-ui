@@ -3,10 +3,14 @@ import StarterKit from "@tiptap/starter-kit"
 import { EditorContent, useEditor } from "@tiptap/vue-3"
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import {
+  BetweenHorizontalEnd,
+  BetweenVerticalEnd,
   Bold,
   CheckSquare,
   Code,
   FileCode2,
+  FoldHorizontal,
+  FoldVertical,
   Heading2,
   Heading3,
   Image as ImageIcon,
@@ -42,6 +46,7 @@ import {
 } from "./editorExtensions"
 import { docToMarkdown, markdownToHtml } from "./editorMarkdown"
 import EditorSlashMenu, { type SlashCommandItem } from "./EditorSlashMenu.vue"
+import { addTableColumn, addTableRow, deleteTableColumn, deleteTableRow } from "./editorTable"
 
 const props = withDefaults(
   defineProps<{
@@ -91,35 +96,8 @@ const activeInsertBar = ref<"link" | "image" | null>(null)
 const insertUrl = ref("")
 const insertAlt = ref("")
 
-const paragraph = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] })
-
-const insertTaskList = () => {
-  editor.value
-    ?.chain()
-    .focus()
-    .insertContent({
-      type: "taskList",
-      content: [
-        {
-          type: "taskItem",
-          attrs: { checked: false },
-          content: [paragraph(editorText.value?.sampleTask ?? "Checklist item")]
-        }
-      ]
-    })
-    .run()
-}
-
-const insertCallout = () => {
-  editor.value
-    ?.chain()
-    .focus()
-    .insertContent({
-      type: "callout",
-      content: [paragraph(editorText.value?.sampleCallout ?? "Helpful note...")]
-    })
-    .run()
-}
+const toggleTaskList = () => editor.value?.chain().focus().toggleList("taskList", "taskItem").run()
+const toggleCallout = () => editor.value?.chain().focus().toggleWrap("callout").run()
 
 const insertTable = () => {
   const row = (type: string, texts: string[]) => ({
@@ -186,14 +164,14 @@ const slashCommands = computed<SlashCommandItem[]>(() => [
     label: editorText.value?.taskList ?? "Task list",
     description: editorText.value?.taskListHint ?? "Interactive checklist",
     icon: CheckSquare,
-    run: insertTaskList
+    run: toggleTaskList
   },
   {
     id: "callout",
     label: editorText.value?.callout ?? "Callout",
     description: editorText.value?.calloutHint ?? "Highlighted note block",
     icon: Info,
-    run: insertCallout
+    run: toggleCallout
   },
   {
     id: "quote",
@@ -288,7 +266,7 @@ const syncFloatingMenus = () => {
   const $from = inst.state.selection.$from
   const textBefore = $from.parent.textBetween(0, $from.parentOffset, undefined, "\ufffc")
   const match = textBefore.match(/(?:^|\s)\/([\p{L}\p{N}-]*)$/u)
-  if (!match) {
+  if (!match || inst.isActive("simpleTable")) {
     slashState.value = null
     return
   }
@@ -419,11 +397,36 @@ const handleMarkdownInput = (value: string) => {
   model.value = editor.value.getHTML()
 }
 
+const removeLink = () => {
+  editor.value?.chain().focus().extendMarkRange("link").unsetLink().run()
+  activeInsertBar.value = null
+}
+
+const setLink = (url: string) => {
+  const inst = editor.value
+  if (!inst) return
+  if (!inst.state.selection.empty || inst.isActive("link")) {
+    inst.chain().focus().extendMarkRange("link").setLink({ href: url }).run()
+    return
+  }
+  // Nothing is selected, so the address is the text. The space ends the link for what comes next.
+  const link = { type: "text", text: url, marks: [{ type: "link", attrs: { href: url } }] }
+  inst
+    .chain()
+    .focus()
+    .insertContent([link, { type: "text", text: " " }])
+    .run()
+}
+
 const handleApplyInsert = () => {
-  const url = insertUrl.value.trim()
-  if (!url) return
+  // The field starts with the beginning of an address
+  const url = insertUrl.value.trim().replace(/^https?:\/\/$/, "")
+  if (!url) {
+    if (activeInsertBar.value === "link" && editor.value?.isActive("link")) removeLink()
+    return
+  }
   if (activeInsertBar.value === "link") {
-    editor.value?.chain().focus().extendMarkRange("link").setLink({ href: url }).run()
+    setLink(url)
   } else if (activeInsertBar.value === "image") {
     editor.value
       ?.chain()
@@ -439,6 +442,33 @@ const handleApplyInsert = () => {
 const handleCancelInsert = () => {
   activeInsertBar.value = null
 }
+
+const tableActions = computed(() => [
+  {
+    key: "addRow",
+    label: editorText.value?.addRow ?? "Add row",
+    icon: BetweenHorizontalEnd,
+    run: () => editor.value && addTableRow(editor.value)
+  },
+  {
+    key: "addColumn",
+    label: editorText.value?.addColumn ?? "Add column",
+    icon: BetweenVerticalEnd,
+    run: () => editor.value && addTableColumn(editor.value)
+  },
+  {
+    key: "deleteRow",
+    label: editorText.value?.deleteRow ?? "Delete row",
+    icon: FoldVertical,
+    run: () => editor.value && deleteTableRow(editor.value)
+  },
+  {
+    key: "deleteColumn",
+    label: editorText.value?.deleteColumn ?? "Delete column",
+    icon: FoldHorizontal,
+    run: () => editor.value && deleteTableColumn(editor.value)
+  }
+])
 
 const actions = computed(() => [
   {
@@ -495,7 +525,7 @@ const actions = computed(() => [
     label: editorText.value?.taskList ?? "Task list",
     icon: CheckSquare,
     active: () => editor.value?.isActive("taskList") ?? false,
-    run: insertTaskList
+    run: toggleTaskList
   },
   {
     key: "blockquote",
@@ -509,7 +539,7 @@ const actions = computed(() => [
     label: editorText.value?.callout ?? "Callout",
     icon: Info,
     active: () => editor.value?.isActive("callout") ?? false,
-    run: insertCallout
+    run: toggleCallout
   },
   {
     key: "code",
@@ -536,10 +566,18 @@ const actions = computed(() => [
     key: "table",
     label: editorText.value?.insertTable ?? "Insert table",
     icon: Table2,
-    active: () => editor.value?.isActive("simpleTable") ?? false,
+    active: () => false,
     run: insertTable
   }
 ])
+// A cell holds only text, everything else would cut the table in two
+const TEXT_ACTIONS = ["bold", "italic", "underline", "strike", "code", "link"]
+const isInTable = computed(() => editor.value?.isActive("simpleTable") ?? false)
+const visibleActions = computed(() =>
+  isInTable.value
+    ? actions.value.filter((action) => TEXT_ACTIONS.includes(action.key))
+    : actions.value
+)
 
 watch(model, (value) => {
   if (!editor.value) return
@@ -600,7 +638,7 @@ onBeforeUnmount(() => {
       class="border-border-200 bg-surface-50 flex flex-wrap items-center gap-0.5 border-b px-2 py-1.5"
     >
       <tact-button
-        v-for="action in actions"
+        v-for="action in visibleActions"
         :key="action.key"
         size="xs"
         :icon="action.icon"
@@ -615,6 +653,23 @@ onBeforeUnmount(() => {
         class="bg-border-200 mx-1 h-4 w-px"
         aria-hidden="true"
       />
+      <template v-if="isInTable">
+        <tact-button
+          v-for="action in tableActions"
+          :key="action.key"
+          size="xs"
+          color="neutral"
+          variant="ghost"
+          :icon="action.icon"
+          :aria-label="action.label"
+          :title="action.label"
+          @click="action.run"
+        />
+        <span
+          class="bg-border-200 mx-1 h-4 w-px"
+          aria-hidden="true"
+        />
+      </template>
       <tact-button
         size="xs"
         color="neutral"
@@ -664,6 +719,16 @@ onBeforeUnmount(() => {
         size="xs"
       >
         {{ editorText?.apply ?? "Apply" }}
+      </tact-button>
+      <tact-button
+        v-if="activeInsertBar === 'link' && editor?.isActive('link')"
+        type="button"
+        size="xs"
+        color="danger"
+        variant="soft"
+        @click="removeLink"
+      >
+        {{ editorText?.removeLink ?? "Remove link" }}
       </tact-button>
       <tact-button
         type="button"
@@ -743,6 +808,13 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.tact-editor-prose :deep(h1) {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 0.6rem;
+  color: var(--ui-fg-900);
+}
 .tact-editor-prose :deep(h2) {
   font-size: 1.25rem;
   font-weight: 600;
@@ -756,6 +828,19 @@ onBeforeUnmount(() => {
   line-height: 1.35;
   margin-bottom: 0.4rem;
   color: var(--ui-fg-900);
+}
+.tact-editor-prose :deep(:is(h4, h5, h6)) {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 0.35rem;
+  color: var(--ui-fg-900);
+}
+.tact-editor-prose :deep(:is(h5, h6)) {
+  font-size: 0.875rem;
+}
+.tact-editor-prose :deep(h6) {
+  color: var(--ui-fg-500);
 }
 .tact-editor-prose :deep(p) {
   margin-bottom: 0.5rem;
@@ -782,7 +867,7 @@ onBeforeUnmount(() => {
   gap: 0.5rem;
   margin-bottom: 0.25rem;
 }
-.tact-editor-prose :deep(li[data-type="taskItem"][data-checked="true"] .tact-task-content) {
+.tact-editor-prose :deep(li[data-type="taskItem"][data-checked="true"] > .tact-task-content > p) {
   text-decoration: line-through;
   color: var(--ui-fg-500);
 }

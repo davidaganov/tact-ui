@@ -20,6 +20,25 @@ test("the preview of the editor runs no scripts", async ({ page }) => {
   expect(await page.evaluate(() => "executed" in window)).toBe(false)
 })
 
+test("the menus of the editor work inside a modal", async ({ page }) => {
+  await open(page, "addon-editor-modal")
+  const editor = page.locator(".ProseMirror")
+  await editor.getByText("Stored text").dblclick()
+  await page
+    .getByRole("toolbar", { name: "Selection formatting" })
+    .getByRole("button", { name: "Bold" })
+    .click()
+  await expect(editor.locator("strong")).toHaveText(/Stored|text/)
+
+  await page.keyboard.press("End")
+  await page.keyboard.press("Enter")
+  await page.keyboard.type("/")
+  await page.getByRole("option", { name: "Bullet list" }).click()
+  await page.keyboard.type("point")
+  await expect(editor.locator("li")).toHaveText("point")
+  await expect(page.getByRole("dialog")).toBeVisible()
+})
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 375, height: 700 }, hasTouch: true, isMobile: true })
 

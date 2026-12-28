@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue"
+import { TactModal } from "../../../src"
 import { TactScheduler } from "../../../src/dates-adv"
 import { TactRichEditor } from "../../../src/editor"
 import { TactKanbanBoard } from "../../../src/kanban"
@@ -8,6 +9,7 @@ import { TactDataGrid } from "../../../src/table"
 // Scenarios for `e2e/addons.spec.ts`
 const props = defineProps<{ scenario: string }>()
 
+const isOpen = ref(true)
 const html = ref('<p>Stored text<img src="x" onerror="window.executed = true"></p>')
 const columns = ref([
   {
@@ -39,6 +41,13 @@ const gridColumns = ["name", "city", "address", "sum"].map((key) => ({
       v-if="props.scenario === 'addon-editor'"
       v-model="html"
     />
+    <tact-modal
+      v-else-if="props.scenario === 'addon-editor-modal'"
+      v-model="isOpen"
+      title="Edit the page"
+    >
+      <tact-rich-editor v-model="html" />
+    </tact-modal>
     <template v-else-if="props.scenario === 'addon-kanban'">
       <tact-kanban-board v-model="columns" />
       <output data-testid="order">
