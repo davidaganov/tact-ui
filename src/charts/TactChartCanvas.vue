@@ -19,9 +19,11 @@ import {
 } from "echarts/components"
 import type { EChartsCoreOption, EChartsType } from "echarts/core"
 import { CanvasRenderer, SVGRenderer } from "echarts/renderers"
-import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue"
 import { BarChart3, Download } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { formatMessage } from "../lib/formatMessage"
 import ChartSkeleton from "./ChartSkeleton.vue"
 import type { ChartRenderer, ChartSkeletonType } from "./types"
 
@@ -60,12 +62,12 @@ const props = withDefaults(
   {
     renderer: "svg",
     height: "240px",
-    ariaLabel: "Chart",
+    ariaLabel: undefined,
     loading: false,
     skeletonType: "bar",
     horizontal: false,
     empty: false,
-    emptyText: "No data to display",
+    emptyText: undefined,
     exportable: false,
     exportFilename: "chart"
   }
@@ -74,6 +76,11 @@ const props = withDefaults(
 const emit = defineEmits<{
   export: [payload: { format: "png" | "svg"; dataUrl: string }]
 }>()
+
+const { messages } = useUiKitConfig()
+const text = computed(() => messages.value.charts)
+const exportLabel = (format: string) =>
+  formatMessage(text.value?.export ?? "Export {format}", { format })
 
 const containerRef = ref<HTMLElement | null>(null)
 const instance = shallowRef<EChartsType | null>(null)
@@ -199,8 +206,8 @@ defineExpose({ chart: instance, container: containerRef, exportImage })
         color="neutral"
         variant="outline"
         :prepend-icon="Download"
-        aria-label="Export PNG"
-        title="Export PNG"
+        :aria-label="exportLabel('PNG')"
+        :title="exportLabel('PNG')"
         @click="handleExportPng"
       >
         PNG
@@ -211,8 +218,8 @@ defineExpose({ chart: instance, container: containerRef, exportImage })
         color="neutral"
         variant="outline"
         :prepend-icon="Download"
-        aria-label="Export SVG"
-        title="Export SVG"
+        :aria-label="exportLabel('SVG')"
+        :title="exportLabel('SVG')"
         @click="handleExportSvg"
       >
         SVG
@@ -240,13 +247,13 @@ defineExpose({ chart: instance, container: containerRef, exportImage })
         class="text-fg-400 size-5"
         aria-hidden="true"
       />
-      <span>{{ props.emptyText }}</span>
+      <span>{{ props.emptyText ?? text?.empty ?? "No data to display" }}</span>
     </div>
 
     <div
       v-else
       role="img"
-      :aria-label="props.ariaLabel"
+      :aria-label="props.ariaLabel ?? text?.label ?? 'Chart'"
       class="w-full min-w-0"
       :style="{ height: props.height }"
     >

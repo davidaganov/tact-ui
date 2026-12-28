@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { EChartsCoreOption } from "echarts/core"
 import { computed, ref } from "vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import TactChartCanvas from "./TactChartCanvas.vue"
 import type { ChartColorRole, ChartRenderer } from "./types"
 import { hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
@@ -29,9 +30,11 @@ const props = withDefaults(
     loading: false,
     exportable: false,
     renderer: "svg",
-    ariaLabel: "Gauge chart"
+    ariaLabel: undefined
   }
 )
+
+const { messages } = useUiKitConfig()
 
 const rootRef = ref<HTMLElement | null>(null)
 const { palette } = useChartTheme(rootRef)
@@ -105,7 +108,7 @@ const option = computed<EChartsCoreOption>(() => {
       skeleton-type="gauge"
       :exportable="props.exportable"
       export-filename="gauge-chart"
-      :aria-label="props.ariaLabel"
+      :aria-label="props.ariaLabel ?? messages.charts?.gauge ?? 'Gauge chart'"
     />
   </div>
 </template>

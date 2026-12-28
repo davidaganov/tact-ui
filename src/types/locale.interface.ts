@@ -309,6 +309,33 @@ export interface UiKitMessages {
     layerSatellite?: string
     layerDark?: string
   }
+  charts?: {
+    label?: string
+    loading?: string
+    empty?: string
+    export?: string
+    area?: string
+    bar?: string
+    donut?: string
+    funnel?: string
+    gauge?: string
+    heatmap?: string
+    line?: string
+    radar?: string
+    sparkline?: string
+  }
+  motion?: {
+    notifications?: string
+    empty?: string
+    restore?: string
+    stack?: string
+    fanOut?: string
+    dismiss?: string
+    more?: string
+    marquee?: string
+    progress?: string
+    tabs?: string
+  }
 }
 
 export interface UiKitLocale {

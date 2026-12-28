@@ -2,6 +2,7 @@
 import type { EChartsCoreOption } from "echarts/core"
 import { graphic } from "echarts/core"
 import { computed, ref } from "vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import TactChartCanvas from "./TactChartCanvas.vue"
 import type { ChartColorRole, ChartRenderer } from "./types"
 import { hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
@@ -26,9 +27,11 @@ const props = withDefaults(
     showTooltip: true,
     loading: false,
     renderer: "svg",
-    ariaLabel: "Sparkline"
+    ariaLabel: undefined
   }
 )
+
+const { messages } = useUiKitConfig()
 
 const rootRef = ref<HTMLElement | null>(null)
 const { palette } = useChartTheme(rootRef)
@@ -112,7 +115,7 @@ const option = computed<EChartsCoreOption>(() => {
       :loading="props.loading"
       skeleton-type="sparkline"
       :empty="!props.data.length"
-      :aria-label="props.ariaLabel"
+      :aria-label="props.ariaLabel ?? messages.charts?.sparkline ?? 'Sparkline'"
     />
   </div>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { EChartsCoreOption } from "echarts/core"
 import { computed, ref } from "vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import TactChartCanvas from "./TactChartCanvas.vue"
 import type { ChartColorRole, ChartRenderer, HeatmapEntry } from "./types"
 import { hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
@@ -27,8 +28,29 @@ const props = withDefaults(
     emptyText: undefined,
     exportable: false,
     renderer: "svg",
-    ariaLabel: "Activity heatmap"
+    ariaLabel: undefined
   }
+)
+
+const { locale, messages } = useUiKitConfig()
+
+// ECharts itself knows only the English and the Chinese names
+const formatDates = (options: Intl.DateTimeFormatOptions, dates: number[]) => {
+  const formatter = new Intl.DateTimeFormat(locale.value.code, { ...options, timeZone: "UTC" })
+  return dates.map((date) => formatter.format(date))
+}
+const months = computed(() =>
+  formatDates(
+    { month: "short" },
+    Array.from({ length: 12 }, (_, month) => Date.UTC(2026, month, 1))
+  )
+)
+// The week starts with a Sunday, 4 January 2026
+const weekdays = computed(() =>
+  formatDates(
+    { weekday: "narrow" },
+    Array.from({ length: 7 }, (_, day) => Date.UTC(2026, 0, 4 + day))
+  )
 )
 
 const rootRef = ref<HTMLElement | null>(null)
@@ -92,12 +114,14 @@ const option = computed<EChartsCoreOption>(() => {
       },
       yearLabel: { show: false },
       monthLabel: {
+        nameMap: months.value,
         color: p.muted,
         fontFamily: p.fontFamily,
         fontSize: 11
       },
       dayLabel: {
         firstDay: 1,
+        nameMap: weekdays.value,
         color: p.muted,
         fontFamily: p.fontFamily,
         fontSize: 10
@@ -129,7 +153,7 @@ const option = computed<EChartsCoreOption>(() => {
       :empty-text="props.emptyText"
       :exportable="props.exportable"
       export-filename="heatmap-chart"
-      :aria-label="props.ariaLabel"
+      :aria-label="props.ariaLabel ?? messages.charts?.heatmap ?? 'Activity heatmap'"
     />
   </div>
 </template>

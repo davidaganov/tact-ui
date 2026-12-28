@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import type { ChartSkeletonType } from "./types"
 
 const props = withDefaults(
@@ -12,6 +13,8 @@ const props = withDefaults(
   }
 )
 
+const { messages } = useUiKitConfig()
+
 const VERTICAL_BARS = [46, 78, 58, 92, 66, 84]
 const HORIZONTAL_BARS = [82, 64, 92, 54, 74]
 const FUNNEL_WIDTHS = ["92%", "70%", "48%", "28%"]
@@ -22,7 +25,7 @@ const HEATMAP_CELLS = Array.from({ length: 60 }, (_, idx) => (idx * 7 + (idx % 4
   <div
     role="status"
     aria-busy="true"
-    aria-label="Loading chart"
+    :aria-label="messages.charts?.loading ?? 'Loading chart'"
     class="border-border-200 bg-surface flex h-full w-full flex-col justify-between overflow-hidden rounded-(--ui-radius-md) border p-3.5"
     :data-chart-skeleton="props.type"
   >

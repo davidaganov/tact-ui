@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 
 export interface MotionMarqueeItem {
   id: string
@@ -24,9 +25,11 @@ const props = withDefaults(
     pauseOnHover: true,
     gradientFade: true,
     gap: 12,
-    ariaLabel: "Scrolling marquee"
+    ariaLabel: undefined
   }
 )
+
+const { messages } = useUiKitConfig()
 
 const normalizedItems = computed<MotionMarqueeItem[]>(() =>
   props.items.map((entry, idx) =>
@@ -49,7 +52,7 @@ const trackStyle = computed(() => ({
       props.gradientFade ? 'tact-marquee-fade' : '',
       props.pauseOnHover ? 'tact-marquee-pausable' : ''
     ]"
-    :aria-label="props.ariaLabel"
+    :aria-label="props.ariaLabel ?? messages.motion?.marquee ?? 'Scrolling marquee'"
   >
     <div
       class="tact-marquee-track flex w-max items-center"

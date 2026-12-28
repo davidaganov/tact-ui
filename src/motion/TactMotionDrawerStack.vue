@@ -4,7 +4,9 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { Bell, ChevronDown, ChevronUp, RotateCcw, X } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import { colorClasses, toneStyle } from "../lib/appearance"
+import { formatMessage } from "../lib/formatMessage"
 import type { UiColor } from "../types"
 
 export interface MotionStackItem {
@@ -27,10 +29,16 @@ const props = withDefaults(
     fanMode: "click",
     dismissible: true,
     maxVisible: 4,
-    title: "Notifications",
-    emptyText: "All caught up"
+    title: undefined,
+    emptyText: undefined
   }
 )
+
+const { messages } = useUiKitConfig()
+const text = computed(() => messages.value.motion)
+const stackTitle = computed(() => props.title ?? text.value?.notifications ?? "Notifications")
+const dismissLabel = (item: MotionStackItem) =>
+  formatMessage(text.value?.dismiss ?? "Dismiss {title}", { title: item.title })
 
 const items = defineModel<MotionStackItem[]>({ default: () => [] })
 const expanded = defineModel<boolean>("expanded", { default: false })
@@ -143,13 +151,13 @@ watch(
     ref="rootRef"
     role="region"
     class="w-full max-w-md min-w-0"
-    :aria-label="props.title"
+    :aria-label="stackTitle"
     data-motion-drawer-stack
   >
     <div class="mb-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="text-fg text-xs font-semibold">
-          {{ props.title }}
+          {{ stackTitle }}
         </span>
         <tact-status-badge
           size="xxs"
@@ -168,7 +176,7 @@ watch(
           :prepend-icon="RotateCcw"
           @click="handleRestore"
         >
-          Restore
+          {{ text?.restore ?? "Restore" }}
         </tact-button>
         <tact-button
           v-if="props.fanMode !== 'always' && items.length > 1"
@@ -179,7 +187,7 @@ watch(
           :aria-expanded="isFanned"
           @click="handleToggleExpand"
         >
-          {{ isFanned ? "Stack" : "Fan out" }}
+          {{ isFanned ? (text?.stack ?? "Stack") : (text?.fanOut ?? "Fan out") }}
         </tact-button>
       </div>
     </div>
@@ -193,7 +201,7 @@ watch(
           class="text-fg-400 size-5"
           aria-hidden="true"
         />
-        <span>{{ props.emptyText }}</span>
+        <span>{{ props.emptyText ?? text?.empty ?? "All caught up" }}</span>
       </div>
 
       <div
@@ -254,8 +262,8 @@ watch(
               color="neutral"
               variant="ghost"
               :icon="X"
-              :aria-label="`Dismiss ${item.title}`"
-              :title="`Dismiss ${item.title}`"
+              :aria-label="dismissLabel(item)"
+              :title="dismissLabel(item)"
               @click.stop="() => handleDismiss(item)"
             />
           </motion>
@@ -266,7 +274,7 @@ watch(
         v-if="!isFanned && hiddenCount > 0"
         class="text-fg-500 mt-2 text-center text-[11px]"
       >
-        +{{ hiddenCount }} more in stack
+        {{ formatMessage(text?.more ?? "+{count} more in stack", { count: hiddenCount }) }}
       </p>
     </motion-config>
   </div>

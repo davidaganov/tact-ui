@@ -302,5 +302,32 @@
     "layerStreets": "Streets",
     "layerSatellite": "Satellite",
     "layerDark": "Dark"
+  },
+  "charts": {
+    "label": "Chart",
+    "loading": "Loading chart",
+    "empty": "No data to display",
+    "export": "Export {format}",
+    "area": "Area chart",
+    "bar": "Bar chart",
+    "donut": "Donut chart",
+    "funnel": "Funnel chart",
+    "gauge": "Gauge chart",
+    "heatmap": "Activity heatmap",
+    "line": "Line chart",
+    "radar": "Radar chart",
+    "sparkline": "Sparkline"
+  },
+  "motion": {
+    "notifications": "Notifications",
+    "empty": "All caught up",
+    "restore": "Restore",
+    "stack": "Stack",
+    "fanOut": "Fan out",
+    "dismiss": "Dismiss {title}",
+    "more": "+{count} more in stack",
+    "marquee": "Scrolling marquee",
+    "progress": "Reading progress",
+    "tabs": "Animated tabs"
   }
 }

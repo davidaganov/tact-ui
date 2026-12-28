@@ -2,6 +2,7 @@
 import { AnimatePresence, Motion, MotionConfig } from "motion-v"
 import { computed, useId } from "vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 
 export interface MotionTabItem {
   value: string
@@ -20,9 +21,11 @@ const props = withDefaults(
   {
     variant: "pill",
     layoutId: undefined,
-    ariaLabel: "Animated tabs"
+    ariaLabel: undefined
   }
 )
+
+const { messages } = useUiKitConfig()
 
 const activeValue = defineModel<string>({ default: "" })
 
@@ -45,7 +48,7 @@ const handleSelect = (value: string) => {
     <div class="w-full min-w-0 space-y-3">
       <div
         role="tablist"
-        :aria-label="props.ariaLabel"
+        :aria-label="props.ariaLabel ?? messages.motion?.tabs ?? 'Animated tabs'"
         class="relative inline-flex max-w-full flex-wrap items-center gap-1"
         :class="
           props.variant === 'pill'
