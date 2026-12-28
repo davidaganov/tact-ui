@@ -2,6 +2,14 @@
 
 All notable changes to **tact-ui** are documented in this file.
 
+## [1.2.5](https://github.com/davidaganov/tact-ui/compare/v1.2.4...v1.2.5) (2026-12-28)
+
+
+### Bug Fixes
+
+* refine brand themes, remove web3 preset, and polish controls ([#30](https://github.com/davidaganov/tact-ui/issues/30)) ([6c21ff2](https://github.com/davidaganov/tact-ui/commit/6c21ff21bfcb0a63d3d8b3ceff2ee9116a64ef8a))
+* repair dragging by touch and closing popups on iPhones ([#28](https://github.com/davidaganov/tact-ui/issues/28)) ([bd56409](https://github.com/davidaganov/tact-ui/commit/bd56409ecc2e893b7afe8f3a27cdae4968adc48a))
+
 ## [1.2.4](https://github.com/davidaganov/tact-ui/compare/v1.2.3...v1.2.4) (2026-12-28)
 
 
