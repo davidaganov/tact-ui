@@ -2,6 +2,14 @@
 
 All notable changes to **tact-ui** are documented in this file.
 
+## [1.2.4](https://github.com/davidaganov/tact-ui/compare/v1.2.3...v1.2.4) (2026-12-28)
+
+
+### Bug Fixes
+
+* correct the addons of 1.2 ([#25](https://github.com/davidaganov/tact-ui/issues/25)) ([af7b88c](https://github.com/davidaganov/tact-ui/commit/af7b88c58d1e9cbb21b55cc14c14d72ebea685f6))
+* correct the core components of 1.2 ([#26](https://github.com/davidaganov/tact-ui/issues/26)) ([cb6bbd3](https://github.com/davidaganov/tact-ui/commit/cb6bbd3d4008567af07db5d924a45b956135622b))
+
 ## [1.2.3](https://github.com/davidaganov/tact-ui/compare/v1.2.2...v1.2.3) (2026-12-28)
 
 
