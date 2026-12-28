@@ -31,11 +31,11 @@ export const dateRangeConnectorClass = (state: DateRangeDayCellState) => {
   return cn(
     "pointer-events-none absolute inset-y-0.5",
     isSelectedBand ? "bg-primary-100/75" : "bg-primary-50",
-    isStart && "left-1/2 right-0",
-    isEnd && "left-0 right-1/2",
+    isStart && "start-1/2 end-0",
+    isEnd && "start-0 end-1/2",
     !isStart && !isEnd && "inset-x-0",
-    !isStart && state.dayIndex === 0 && "rounded-l-(--ui-radius-control)",
-    !isEnd && state.dayIndex === 6 && "rounded-r-(--ui-radius-control)"
+    !isStart && state.dayIndex === 0 && "rounded-s-(--ui-radius-control)",
+    !isEnd && state.dayIndex === 6 && "rounded-e-(--ui-radius-control)"
   )
 }
 

@@ -101,7 +101,7 @@ const handleClick = (event: MouseEvent) => {
           v-bind="actionAttrs"
           :is="actionTag"
           v-if="isInteractive"
-          class="resource-card__action focus-visible:after:ring-primary block w-full cursor-pointer truncate text-left outline-none after:absolute after:inset-0 after:rounded-(--ui-card-radius) focus-visible:after:ring-2 focus-visible:after:ring-inset"
+          class="resource-card__action focus-visible:after:ring-primary block w-full cursor-pointer truncate text-start outline-none after:absolute after:inset-0 after:rounded-(--ui-card-radius) focus-visible:after:ring-2 focus-visible:after:ring-inset"
           @click="handleClick"
         >
           <slot name="title">{{ props.title }}</slot>
@@ -121,7 +121,7 @@ const handleClick = (event: MouseEvent) => {
         <slot name="headerRight">
           <tact-icon
             v-if="hasRoute"
-            class="text-fg-500 transition-colors group-hover:text-fg"
+            class="text-fg-500 transition-colors group-hover:text-fg rtl:rotate-180"
             :icon="ChevronRight"
             :size="16"
           />

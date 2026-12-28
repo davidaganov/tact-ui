@@ -14,7 +14,7 @@ const part = useUiParts("CodePreview", props)
       :class="
         part(
           'actions',
-          'absolute top-3 right-3 z-10 flex gap-2 transition-opacity lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100'
+          'absolute top-3 end-3 z-10 flex gap-2 transition-opacity lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100'
         )
       "
     >

@@ -134,7 +134,7 @@ watch(open, (isOpen) => {
         :placeholder="resolvedSearchPlaceholder"
       />
 
-      <div class="min-h-0 flex-1 overflow-y-auto pr-1">
+      <div class="min-h-0 flex-1 overflow-y-auto pe-1">
         <div
           v-if="!hasResults"
           class="border-border-300 text-body-sm text-fg-500 rounded-lg border border-dashed px-4 py-8 text-center"
@@ -163,7 +163,7 @@ watch(open, (isOpen) => {
                 v-for="item in group.items"
                 :key="item.value"
                 type="button"
-                class="flex min-w-0 cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors"
+                class="flex min-w-0 cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-start transition-colors"
                 :class="
                   isSelected(item.value)
                     ? 'bg-primary-50 hover:bg-primary-100'
@@ -203,7 +203,7 @@ watch(open, (isOpen) => {
             v-for="item in sortedItems"
             :key="item.value"
             type="button"
-            class="flex min-w-0 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2.5 text-left transition-colors"
+            class="flex min-w-0 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2.5 text-start transition-colors"
             :class="
               isSelected(item.value) ? 'bg-primary-50 hover:bg-primary-100' : 'hover:bg-surface-100'
             "

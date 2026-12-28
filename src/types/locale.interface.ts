@@ -44,6 +44,8 @@ export interface UiKitMessages {
     breadcrumb: string
     panel: string
     hexColor: string
+    accentColor?: string
+    customColor?: string
     digit: string
     copy: string
     edit: string
@@ -103,7 +105,8 @@ export interface UiKitMessages {
     preset1Week: string
     preset1Month: string
   }
-  localePicker: {
+  /** @deprecated No component shows these texts any more */
+  localePicker?: {
     title: string
     hint: string
     searchPlaceholder: string

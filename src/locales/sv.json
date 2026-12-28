@@ -38,6 +38,8 @@
     "breadcrumb": "Brödsmulor",
     "panel": "Panel",
     "hexColor": "Hexfärg",
+    "accentColor": "Accentfärg",
+    "customColor": "Välj en egen färg",
     "digit": "Siffra {index} av {count}",
     "copy": "Kopiera",
     "edit": "Redigera",
@@ -95,15 +97,6 @@
     "preset3Days": "3 dagar",
     "preset1Week": "1 vecka",
     "preset1Month": "1 månad"
-  },
-  "localePicker": {
-    "title": "Välj språk",
-    "hint": "Välj ett språk bland de tillgängliga språkgrupperna.",
-    "searchPlaceholder": "Sök språk…",
-    "empty": "Inga språk hittades.",
-    "switchLanguage": "Byt språk",
-    "enableLocale": "Aktivera språk",
-    "disableLocale": "Inaktivera språk"
   },
   "toast": {
     "success": "Klart",

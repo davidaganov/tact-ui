@@ -56,7 +56,7 @@ const handleShowMore = () => {
         :class="open ? 'rotate-0' : '-rotate-90'"
       />
 
-      <span class="flex-1 truncate text-left">{{ props.label }}</span>
+      <span class="flex-1 truncate text-start">{{ props.label }}</span>
 
       <span
         class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-(--ui-badge-radius) px-1.5 text-[11px] leading-none font-semibold transition-colors"
@@ -80,7 +80,7 @@ const handleShowMore = () => {
       :inert="!open"
     >
       <div class="sidebar-collapse__inner">
-        <div class="flex flex-col gap-0.5 pt-0.5 pb-1 pl-2">
+        <div class="flex flex-col gap-0.5 pt-0.5 pb-1 ps-2">
           <tact-search-field
             v-if="props.showFilter && (!props.loading || props.count > 0)"
             v-model="filter"
@@ -91,7 +91,7 @@ const handleShowMore = () => {
 
           <div
             v-if="props.loading && props.count === 0"
-            class="flex flex-col gap-1.5 py-1 pr-2"
+            class="flex flex-col gap-1.5 py-1 pe-2"
           >
             <tact-skeleton-line
               v-for="s in 3"

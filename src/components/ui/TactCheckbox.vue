@@ -45,7 +45,7 @@ const hasLabel = () => Boolean(props.label || props.description || slots.default
     v-if="hasLabel()"
     :class="
       cn(
-        'inline-flex gap-2 text-left text-sm text-fg select-none',
+        'inline-flex gap-2 text-start text-sm text-fg select-none',
         props.description ? 'items-start' : 'items-center',
         props.disabled ? 'cursor-not-allowed text-fg-500' : 'cursor-pointer',
         props.class

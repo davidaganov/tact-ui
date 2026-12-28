@@ -211,7 +211,7 @@ const handleInteractOutside = (event: Event) => {
                 :disabled="item.disabled || props.locked"
                 :class="
                   cn(
-                    'flex min-h-(--ui-control-h-lg) w-full cursor-pointer items-center justify-between gap-3 rounded-(--ui-radius-md) px-3 py-2.5 text-left text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                    'flex min-h-(--ui-control-h-lg) w-full cursor-pointer items-center justify-between gap-3 rounded-(--ui-radius-md) px-3 py-2.5 text-start text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                     item.danger
                       ? 'text-danger-ink hover:bg-danger-light'
                       : item.active

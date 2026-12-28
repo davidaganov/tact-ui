@@ -38,6 +38,8 @@
     "breadcrumb": "Navigācijas ceļš",
     "panel": "Panelis",
     "hexColor": "Hex krāsa",
+    "accentColor": "Akcenta krāsa",
+    "customColor": "Izvēlēties citu krāsu",
     "digit": "Cipars {index} no {count}",
     "copy": "Kopēt",
     "edit": "Rediģēt",
@@ -95,15 +97,6 @@
     "preset3Days": "3 dienas",
     "preset1Week": "1 nedēļa",
     "preset1Month": "1 mēnesis"
-  },
-  "localePicker": {
-    "title": "Atlasīt valodu",
-    "hint": "Izvēlieties valodu no pieejamajām valodu grupām.",
-    "searchPlaceholder": "Meklēt valodas…",
-    "empty": "Valodas nav atrastas.",
-    "switchLanguage": "Mainīt valodu",
-    "enableLocale": "Iespējot valodu",
-    "disableLocale": "Atspējot valodu"
   },
   "toast": {
     "success": "Izdevās",

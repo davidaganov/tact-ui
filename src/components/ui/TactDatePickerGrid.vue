@@ -133,6 +133,7 @@ watch(
           :aria-label="messages.common.previous"
         >
           <tact-icon
+            class="rtl:rotate-180"
             :icon="ChevronLeft"
             :size="16"
           />
@@ -142,6 +143,7 @@ watch(
           :aria-label="messages.common.next"
         >
           <tact-icon
+            class="rtl:rotate-180"
             :icon="ChevronRight"
             :size="16"
           />
@@ -176,6 +178,7 @@ watch(
           @click="handleShiftYear(viewMode === 'month' ? -1 : -10)"
         >
           <tact-icon
+            class="rtl:rotate-180"
             :icon="ChevronLeft"
             :size="16"
           />
@@ -187,6 +190,7 @@ watch(
           @click="handleShiftYear(viewMode === 'month' ? 1 : 10)"
         >
           <tact-icon
+            class="rtl:rotate-180"
             :icon="ChevronRight"
             :size="16"
           />

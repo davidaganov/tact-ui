@@ -72,18 +72,18 @@ onBeforeUnmount(() => {
   <nav
     ref="nav"
     :aria-label="props.label"
-    :class="part('root', 'relative pl-4')"
+    :class="part('root', 'relative ps-4')"
   >
     <div
       aria-hidden="true"
-      :class="part('rail', 'bg-border-200 absolute inset-y-0 left-1 w-px')"
+      :class="part('rail', 'bg-border-200 absolute inset-y-0 start-1 w-px')"
     />
     <div
       aria-hidden="true"
       :class="
         part(
           'indicator',
-          'bg-primary absolute left-1 w-px motion-safe:transition-[top,height] duration-fast'
+          'bg-primary absolute start-1 w-px motion-safe:transition-[top,height] duration-fast'
         )
       "
       :style="marker"

@@ -38,6 +38,8 @@
     "breadcrumb": "Breadcrumb",
     "panel": "Panel",
     "hexColor": "Hex color",
+    "accentColor": "Accent color",
+    "customColor": "Pick custom color",
     "digit": "Digit {index} of {count}",
     "copy": "Copy",
     "edit": "Edit",
@@ -95,15 +97,6 @@
     "preset3Days": "3 days",
     "preset1Week": "1 week",
     "preset1Month": "1 month"
-  },
-  "localePicker": {
-    "title": "Select language",
-    "hint": "Choose a language from the available language groups.",
-    "searchPlaceholder": "Search languages…",
-    "empty": "No languages found.",
-    "switchLanguage": "Switch language",
-    "enableLocale": "Enable locale",
-    "disableLocale": "Disable locale"
   },
   "toast": {
     "success": "Success",

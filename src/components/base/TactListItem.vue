@@ -92,7 +92,7 @@ const handleClick = (event: MouseEvent) => {
       v-bind="mainBindings"
       :class="
         cn(
-          'flex min-w-0 flex-1 items-center gap-3 text-left outline-none',
+          'flex min-w-0 flex-1 items-center gap-3 text-start outline-none',
           isInteractive &&
             'focus-visible:ring-primary cursor-pointer rounded-(--ui-radius-sm) focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none',
           isBlocked && 'cursor-not-allowed',
@@ -137,7 +137,7 @@ const handleClick = (event: MouseEvent) => {
       />
       <tact-icon
         v-else-if="props.chevron && !hasTrailing"
-        class="text-fg-400 shrink-0"
+        class="text-fg-400 shrink-0 rtl:rotate-180"
         :icon="ChevronRight"
         :size="16"
       />

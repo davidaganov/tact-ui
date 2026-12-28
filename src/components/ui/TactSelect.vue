@@ -323,7 +323,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
             >
               <div class="relative flex items-center">
                 <tact-icon
-                  class="text-fg-400 pointer-events-none absolute left-2"
+                  class="text-fg-400 pointer-events-none absolute start-2"
                   :icon="Search"
                   :size="13"
                 />
@@ -331,7 +331,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                   ref="searchInputRef"
                   v-model="searchQuery"
                   type="text"
-                  class="ios-field-text border-border-200 bg-surface-50 text-fg placeholder:text-fg-500 focus:border-primary focus:bg-surface focus:ring-primary h-(--ui-control-h-xs) w-full rounded-(--ui-input-radius) border pr-6 pl-7 text-xs focus:ring-1 focus:outline-none"
+                  class="ios-field-text border-border-200 bg-surface-50 text-fg placeholder:text-fg-500 focus:border-primary focus:bg-surface focus:ring-primary h-(--ui-control-h-xs) w-full rounded-(--ui-input-radius) border pe-6 ps-7 text-xs focus:ring-1 focus:outline-none"
                   :aria-label="resolvedSearchPlaceholder"
                   :placeholder="resolvedSearchPlaceholder"
                   @pointerdown.stop
@@ -366,7 +366,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                   :class="
                     part(
                       'option',
-                      'text-body-md focus:bg-surface-hover focus:text-fg focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset relative flex w-full cursor-pointer items-center rounded-[max(0px,calc(var(--ui-dropdown-radius)-4px))] py-2 pr-8 pl-2.5 outline-none select-none data-[state=checked]:font-semibold data-[state=checked]:bg-surface-100 data-[state=checked]:text-fg data-[highlighted]:bg-surface-hover hover:bg-surface-hover data-disabled:pointer-events-none data-disabled:opacity-50'
+                      'text-body-md focus:bg-surface-hover focus:text-fg focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset relative flex w-full cursor-pointer items-center rounded-[max(0px,calc(var(--ui-dropdown-radius)-4px))] py-2 pe-8 ps-2.5 outline-none select-none data-[state=checked]:font-semibold data-[state=checked]:bg-surface-100 data-[state=checked]:text-fg data-[highlighted]:bg-surface-hover hover:bg-surface-hover data-disabled:pointer-events-none data-disabled:opacity-50'
                     )
                   "
                   :value="toItemValue(opt.value)"
@@ -388,7 +388,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                     :class="
                       part(
                         'indicator',
-                        'absolute top-1/2 right-2.5 flex h-3.5 w-3.5 -translate-y-1/2 items-center justify-center'
+                        'absolute top-1/2 end-2.5 flex h-3.5 w-3.5 -translate-y-1/2 items-center justify-center'
                       )
                     "
                   >

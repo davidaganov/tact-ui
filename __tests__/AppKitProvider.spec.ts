@@ -32,9 +32,6 @@ describe("TactProvider", () => {
       expect(Object.keys(messages.dateRange).sort()).toEqual(
         Object.keys(en.messages.dateRange).sort()
       )
-      expect(Object.keys(messages.localePicker).sort()).toEqual(
-        Object.keys(en.messages.localePicker).sort()
-      )
       expect(Object.keys(messages.toast).sort()).toEqual(Object.keys(en.messages.toast).sort())
       expect(Object.keys(messages.screenReader!)).toEqual(Object.keys(en.messages.screenReader!))
     }

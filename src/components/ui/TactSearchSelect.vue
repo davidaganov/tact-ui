@@ -170,7 +170,7 @@ const handleClear = () => {
               ref="triggerRef"
               type="button"
               role="combobox"
-              class="flex h-full w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[inherit] px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset disabled:cursor-not-allowed"
+              class="flex h-full w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[inherit] px-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset disabled:cursor-not-allowed"
               :aria-label="props.label || labelId ? undefined : resolvedPlaceholder"
               :disabled="props.disabled"
               @keydown.down.prevent="handleArrowOpen"
@@ -178,7 +178,7 @@ const handleClear = () => {
             >
               <span
                 class="flex min-w-0 flex-1 items-center gap-2"
-                :class="isClearable && 'pr-6'"
+                :class="isClearable && 'pe-6'"
               >
                 <span
                   v-if="selectedOption?.swatchHex"

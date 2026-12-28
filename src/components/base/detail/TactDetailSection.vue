@@ -40,7 +40,7 @@ const props = withDefaults(
       </h3>
       <div
         v-if="$slots.action"
-        class="ml-auto shrink-0"
+        class="ms-auto shrink-0"
       >
         <slot name="action" />
       </div>

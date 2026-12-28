@@ -38,6 +38,8 @@
     "breadcrumb": "Murupolku",
     "panel": "Paneeli",
     "hexColor": "Heksaväri",
+    "accentColor": "Korostusväri",
+    "customColor": "Valitse oma väri",
     "digit": "Numero {index}/{count}",
     "copy": "Kopioi",
     "edit": "Muokkaa",
@@ -95,15 +97,6 @@
     "preset3Days": "3 päivää",
     "preset1Week": "1 viikko",
     "preset1Month": "1 kuukausi"
-  },
-  "localePicker": {
-    "title": "Valitse kieli",
-    "hint": "Valitse kieli käytettävissä olevista kieliryhmistä.",
-    "searchPlaceholder": "Hae kieliä…",
-    "empty": "Kieliä ei löytynyt.",
-    "switchLanguage": "Vaihda kieltä",
-    "enableLocale": "Ota kieli käyttöön",
-    "disableLocale": "Poista kieli käytöstä"
   },
   "toast": {
     "success": "Onnistui",

@@ -92,7 +92,7 @@ const handleConfirm = () => {
 
       <div
         v-if="$slots.default"
-        class="mt-4 w-full text-left"
+        class="mt-4 w-full text-start"
       >
         <slot />
       </div>

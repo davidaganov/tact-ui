@@ -250,7 +250,7 @@ defineExpose({
           :class="
             part(
               'label',
-              'floating-label text-fg-500 cursor-text absolute inset-x-0 truncate text-left leading-none transition-[top,transform,font-size] duration-(--ui-dur-fast) motion-reduce:transition-none',
+              'floating-label text-fg-500 cursor-text absolute inset-x-0 truncate text-start leading-none transition-[top,transform,font-size] duration-(--ui-dur-fast) motion-reduce:transition-none',
               isFloated ? 'top-0.5 translate-y-0 text-[10px]' : 'top-1/2 -translate-y-1/2 text-sm'
             )
           "

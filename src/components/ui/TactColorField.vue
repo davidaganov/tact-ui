@@ -33,7 +33,7 @@ const update = (value: string) => {
       v-bind="fieldAttrs"
       :id="controlId"
       :aria-label="props.label ?? (labelId ? undefined : messages.common.hexColor)"
-      class="ios-field-text min-w-0 flex-1 bg-transparent pr-1 font-mono text-sm text-fg outline-none disabled:cursor-not-allowed"
+      class="ios-field-text min-w-0 flex-1 bg-transparent pe-1 font-mono text-sm text-fg outline-none disabled:cursor-not-allowed"
     />
   </color-field-root>
 </template>

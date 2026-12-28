@@ -38,6 +38,8 @@
     "breadcrumb": "Fil d’Ariane",
     "panel": "Panneau",
     "hexColor": "Couleur hexadécimale",
+    "accentColor": "Couleur d’accentuation",
+    "customColor": "Choisir une autre couleur",
     "digit": "Chiffre {index} sur {count}",
     "copy": "Copier",
     "edit": "Modifier",
@@ -95,15 +97,6 @@
     "preset3Days": "3 jours",
     "preset1Week": "1 semaine",
     "preset1Month": "1 mois"
-  },
-  "localePicker": {
-    "title": "Sélectionner la langue",
-    "hint": "Choisissez une langue parmi les groupes disponibles.",
-    "searchPlaceholder": "Rechercher des langues…",
-    "empty": "Aucune langue trouvée.",
-    "switchLanguage": "Changer de langue",
-    "enableLocale": "Activer la langue",
-    "disableLocale": "Désactiver la langue"
   },
   "toast": {
     "success": "Succès",

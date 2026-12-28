@@ -33,7 +33,7 @@ const handleHover = () => {
 
 <template>
   <button
-    class="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left outline-none transition-colors duration-fast"
+    class="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-start outline-none transition-colors duration-fast"
     type="button"
     role="option"
     tabindex="-1"

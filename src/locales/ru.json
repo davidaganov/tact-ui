@@ -38,6 +38,8 @@
     "breadcrumb": "Навигационная цепочка",
     "panel": "Панель",
     "hexColor": "Цвет в формате HEX",
+    "accentColor": "Акцентный цвет",
+    "customColor": "Выбрать свой цвет",
     "digit": "Цифра {index} из {count}",
     "copy": "Копировать",
     "edit": "Редактировать",
@@ -95,15 +97,6 @@
     "preset3Days": "3 дня",
     "preset1Week": "1 неделя",
     "preset1Month": "1 месяц"
-  },
-  "localePicker": {
-    "title": "Выберите язык",
-    "hint": "Выберите язык из доступных языковых групп",
-    "searchPlaceholder": "Искать языки…",
-    "empty": "Языки не найдены",
-    "switchLanguage": "Переключить язык",
-    "enableLocale": "Включить региональные настройки",
-    "disableLocale": "Отключить локализацию"
   },
   "toast": {
     "success": "Успешно",

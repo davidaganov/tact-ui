@@ -38,6 +38,8 @@
     "breadcrumb": "Brødkrummesti",
     "panel": "Panel",
     "hexColor": "Hex-farve",
+    "accentColor": "Accentfarve",
+    "customColor": "Vælg en anden farve",
     "digit": "Ciffer {index} af {count}",
     "copy": "Kopiér",
     "edit": "Rediger",
@@ -95,15 +97,6 @@
     "preset3Days": "3 dage",
     "preset1Week": "1 uge",
     "preset1Month": "1 måned"
-  },
-  "localePicker": {
-    "title": "Vælg sprog",
-    "hint": "Vælg et sprog blandt de tilgængelige sproggrupper.",
-    "searchPlaceholder": "Søg efter sprog…",
-    "empty": "Ingen sprog fundet.",
-    "switchLanguage": "Skift sprog",
-    "enableLocale": "Aktivér sprog",
-    "disableLocale": "Deaktivér sprog"
   },
   "toast": {
     "success": "Gennemført",
