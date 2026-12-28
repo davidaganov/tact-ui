@@ -151,6 +151,8 @@ import { TactAreaChart } from "tact-ui/charts"
 import { TactKanbanBoard } from "tact-ui/kanban"
 ```
 
+`TactDataGrid` keeps its selection with the row objects. Pass `row-key="id"` if the app loads the same records again as new objects.
+
 MapLibre 6 cannot find its worker in a bundle, so `TactMap` needs the address. With Vite and Nuxt:
 
 ```vue
