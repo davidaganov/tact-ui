@@ -3,7 +3,6 @@ import type catalog from "virtual:pure-catalog"
 import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef } from "vue"
 import { Globe, Menu, Moon, Sun } from "@lucide/vue"
 import {
-  isUiThemeOptions,
   resolveUiTheme,
   TactButton,
   TactCommandPaletteTrigger,
@@ -13,13 +12,13 @@ import {
   TactToastContainer,
   type UiDropdownItem,
   type UiPreset,
-  type UiTheme,
   useTheme
 } from "../../src"
 import { type PlaygroundLang, usePlaygroundI18n } from "./i18n"
 import { THEME_TABS, type ThemeTab, TOP_NAV, type TopSection } from "./navigation"
 import ThemeStudio from "./sections/ThemeStudio.vue"
 import { type CuratedTheme, resolveCuratedTheme } from "./themeStudio/curatedThemes"
+import { parseSiteTheme, resolveSiteTheme, type SiteTheme } from "./themeStudio/siteTheme"
 import uiConfig from "./ui.config"
 
 const PlaygroundCommandPalette = defineAsyncComponent(
@@ -42,13 +41,12 @@ const DEFAULT_SITE_THEME = resolveUiTheme({
   elevation: "subtle"
 })
 
-const loadSiteTheme = (): UiTheme => {
+const loadSiteTheme = (): SiteTheme => {
   if (typeof window === "undefined") return DEFAULT_SITE_THEME
   try {
     const raw = window.localStorage.getItem(SITE_THEME_KEY)
     if (!raw) return DEFAULT_SITE_THEME
-    const saved: unknown = JSON.parse(raw)
-    return isUiThemeOptions(saved) ? resolveUiTheme(saved) : DEFAULT_SITE_THEME
+    return parseSiteTheme(JSON.parse(raw)) ?? DEFAULT_SITE_THEME
   } catch {
     return DEFAULT_SITE_THEME
   }
@@ -57,8 +55,8 @@ const loadSiteTheme = (): UiTheme => {
 const { lang, t, kitLocale, setLang } = usePlaygroundI18n()
 const mobileSidebarOpen = ref(false)
 const commandPaletteOpen = ref(false)
-const siteTheme = ref<UiTheme>(loadSiteTheme())
-const theme = ref(resolveUiTheme({ preset: "soft" }))
+const siteTheme = ref<SiteTheme>(loadSiteTheme())
+const theme = ref<SiteTheme>(resolveUiTheme({ preset: "soft" }))
 const activeCuratedId = ref("")
 const pendingPreset = ref<UiPreset | null>(null)
 const pendingCurated = ref<CuratedTheme | null>(null)
@@ -77,17 +75,17 @@ const handleSelectPreviewCurated = (entry: CuratedTheme) => {
   if (topSection.value === "themes") {
     pendingCurated.value = entry
   } else {
-    theme.value = resolveCuratedTheme(entry)
+    theme.value = { ...resolveCuratedTheme(entry), tokens: entry.draft.overrides.tokens }
   }
 }
 const config = computed(() => ({
   ...uiConfig,
-  ...resolveUiTheme(siteTheme.value),
+  ...siteTheme.value,
   locale: kitLocale.value
 }))
 
-const handleApplySiteTheme = (next: UiTheme) => {
-  const resolved = resolveUiTheme(next)
+const handleApplySiteTheme = (next: SiteTheme) => {
+  const resolved = resolveSiteTheme(next)
   siteTheme.value = resolved
   try {
     window.localStorage.setItem(SITE_THEME_KEY, JSON.stringify(resolved))

@@ -36,6 +36,12 @@ export const buildShareUrl = (draft: ThemeStudioDraft): string => {
   return `${window.location.origin}${window.location.pathname}#/themes?t=${encoded}`
 }
 
+/** A reload would bring the shared theme back and replace what was changed since */
+export const clearShareParam = () => {
+  const { pathname, search, hash } = window.location
+  window.history.replaceState(window.history.state, "", pathname + search + hash.split("?")[0])
+}
+
 export const readShareParam = (hash = window.location.hash): string | null => {
   const queryIndex = hash.indexOf("?")
   if (queryIndex === -1) return null

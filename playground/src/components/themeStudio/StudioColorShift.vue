@@ -3,7 +3,7 @@ import { converter, formatHex, type Oklch } from "culori"
 import { ref, watch } from "vue"
 import { RotateCcw } from "@lucide/vue"
 import { TactButton } from "../../../../src"
-import type { useThemeStudioDraft } from "../../themeStudio/draft"
+import type { ThemeStudioDraft, useThemeStudioDraft } from "../../themeStudio/draft"
 import RangeSetting from "../RangeSetting.vue"
 
 type Editor = ReturnType<typeof useThemeStudioDraft>
@@ -23,6 +23,7 @@ interface ColorCheckpoint {
 }
 
 const checkpoint = ref<ColorCheckpoint | null>(null)
+let before: ThemeStudioDraft | null = null
 
 const QUICK_PRESETS = [
   { label: "Muted", h: 0, c: 0.6, l: 0 },
@@ -48,6 +49,7 @@ const shiftHex = (hex: string, hDelta: number, cScale: number, lDelta: number): 
 const ensureCheckpoint = (): ColorCheckpoint => {
   if (!checkpoint.value) {
     const t = props.editor.theme.value
+    before = props.editor.draft.value
     checkpoint.value = {
       accent: t.accent,
       colors: { ...t.colors },
@@ -78,8 +80,15 @@ const handlePreset = (preset: (typeof QUICK_PRESETS)[number]) => {
 }
 
 const handleReset = () => {
-  if (checkpoint.value) {
-    applyShift(0, 1, 0)
+  if (before) {
+    // Back to what was set before, without writing down the colors of the preset
+    const { accent, colors, darkColors } = before.overrides
+    const { draft } = props.editor
+    props.editor.replace({
+      ...draft.value,
+      overrides: { ...draft.value.overrides, accent, colors, darkColors }
+    })
+    before = null
   }
   hueShift.value = 0
   chromaScale.value = 1
@@ -94,6 +103,7 @@ watch(
     chromaScale.value = 1
     lightnessShift.value = 0
     checkpoint.value = null
+    before = null
   }
 )
 </script>
