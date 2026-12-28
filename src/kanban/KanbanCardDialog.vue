@@ -12,14 +12,13 @@ import TactTextarea from "../components/ui/TactTextarea.vue"
 import { useUiKitConfig } from "../composables/useUiKitConfig"
 import type { KanbanCard, KanbanColumn } from "./types"
 
-const PRIORITY_OPTIONS = [
-  { value: "low", label: "Low" },
-  { value: "medium", label: "Medium" },
-  { value: "high", label: "High" }
-]
-
 const { messages } = useUiKitConfig()
 const kb = computed(() => messages.value.kanban)
+const priorityOptions = computed(() => [
+  { value: "low", label: kb.value?.low ?? "Low" },
+  { value: "medium", label: kb.value?.medium ?? "Medium" },
+  { value: "high", label: kb.value?.high ?? "High" }
+])
 const props = defineProps<{
   card: KanbanCard | null
   columnId: string
@@ -60,7 +59,7 @@ const handleSave = () => {
   if (!props.card) return
   const trimmed = title.value.trim()
   if (!trimmed) {
-    titleError.value = "Enter a title"
+    titleError.value = kb.value?.titleRequired ?? "Enter a title"
     return
   }
   emit("save", {
@@ -96,7 +95,6 @@ watch([open, () => props.card], ([isOpen]) => {
   <tact-dialog
     v-model="open"
     max-width="max-w-md"
-    :sr-title="kb?.editCard ?? 'Edit card'"
   >
     <form
       class="space-y-3.5"
@@ -107,7 +105,7 @@ watch([open, () => props.card], ([isOpen]) => {
       </dialog-title>
 
       <tact-form-field
-        label="Title"
+        :label="kb?.title ?? 'Title'"
         required
         :error="titleError || undefined"
       >
@@ -119,7 +117,7 @@ watch([open, () => props.card], ([isOpen]) => {
         />
       </tact-form-field>
 
-      <tact-form-field label="Description">
+      <tact-form-field :label="kb?.description ?? 'Description'">
         <tact-textarea
           v-model="description"
           :rows="3"
@@ -128,37 +126,37 @@ watch([open, () => props.card], ([isOpen]) => {
       </tact-form-field>
 
       <div class="grid grid-cols-2 gap-3">
-        <tact-form-field label="Column">
+        <tact-form-field :label="kb?.column ?? 'Column'">
           <tact-select
             v-model="targetColumnId"
             size="sm"
             width="w-full"
-            label="Column"
+            :label="kb?.column ?? 'Column'"
             hide-label
             :options="columnOptions"
           />
         </tact-form-field>
-        <tact-form-field label="Priority">
+        <tact-form-field :label="kb?.priority ?? 'Priority'">
           <tact-select
             v-model="priority"
             size="sm"
             width="w-full"
-            label="Priority"
+            :label="kb?.priority ?? 'Priority'"
             hide-label
-            :options="PRIORITY_OPTIONS"
+            :options="priorityOptions"
           />
         </tact-form-field>
       </div>
 
-      <tact-form-field label="Assignee">
+      <tact-form-field :label="kb?.assignee ?? 'Assignee'">
         <tact-input
           v-model="assignee"
           size="sm"
-          placeholder="Maya Lin"
+          :placeholder="kb?.assigneePlaceholder ?? 'Maya Lin'"
         />
       </tact-form-field>
 
-      <tact-form-field label="Tags">
+      <tact-form-field :label="kb?.tags ?? 'Tags'">
         <tact-tags-input
           v-model="tags"
           :placeholder="kb?.tagPlaceholder ?? 'Add tag...'"
@@ -174,7 +172,7 @@ watch([open, () => props.card], ([isOpen]) => {
           :prepend-icon="Trash2"
           @click="handleDelete"
         >
-          Delete
+          {{ kb?.delete ?? "Delete" }}
         </tact-button>
 
         <div class="flex items-center gap-2">
@@ -185,13 +183,13 @@ watch([open, () => props.card], ([isOpen]) => {
             variant="ghost"
             @click="handleCancel"
           >
-            Cancel
+            {{ messages.common.cancel }}
           </tact-button>
           <tact-button
             type="submit"
             size="sm"
           >
-            Save
+            {{ messages.common.save }}
           </tact-button>
         </div>
       </div>

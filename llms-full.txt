@@ -1,6 +1,6 @@
 # TactUI — Full Component API Reference
 
-> Auto-generated from `src/index.ts` and component SFCs via `pnpm build:ai`.
+> Auto-generated from `src/index.ts` and component SFCs via `pnpm build:ai`. The optional addons come last.
 
 ## TactAccordion
 Source: `src/components/ui/TactAccordion.vue` | Group: `ui`
@@ -1895,3 +1895,469 @@ Props:
 - `disabled`: `boolean` = false
 - `modelValue`: `{ start: string; end: string }`
 Events: `update:modelValue`
+
+## TactAreaChart
+Source: `src/charts/TactAreaChart.vue` | Import: `tact-ui/charts`
+Props:
+- `labels` (required): `readonly string[]`
+- `series` (required): `readonly ChartSeries[]`
+- `height`: `string` = "240px"
+- `smooth`: `boolean | number` = 0.42
+- `stacked`: `boolean` = false
+- `showLegend`: `boolean` = false
+- `showYAxis`: `boolean` = false
+- `loading`: `boolean` = false
+- `empty`: `boolean` = false
+- `emptyText`: `string`
+- `exportable`: `boolean` = false
+- `renderer`: `ChartRenderer` = "svg"
+- `ariaLabel`: `string`
+Events: `export: [payload: ChartExport]`
+
+## TactBarChart
+Source: `src/charts/TactBarChart.vue` | Import: `tact-ui/charts`
+Props:
+- `labels` (required): `readonly string[]`
+- `series` (required): `readonly ChartSeries[]`
+- `height`: `string` = "240px"
+- `stacked`: `boolean` = false
+- `horizontal`: `boolean` = false
+- `showLegend`: `boolean` = false
+- `showYAxis`: `boolean` = false
+- `loading`: `boolean` = false
+- `empty`: `boolean` = false
+- `emptyText`: `string`
+- `exportable`: `boolean` = false
+- `renderer`: `ChartRenderer` = "svg"
+- `ariaLabel`: `string`
+Events: `export: [payload: ChartExport]`
+
+## TactChartCanvas
+Source: `src/charts/TactChartCanvas.vue` | Import: `tact-ui/charts`
+Props:
+- `option` (required): `EChartsCoreOption`
+- `renderer`: `ChartRenderer` = "svg"
+- `height`: `string` = "240px"
+- `ariaLabel`: `string`
+- `loading`: `boolean` = false
+- `skeletonType`: `ChartSkeletonType` = "bar"
+- `horizontal`: `boolean` = false
+- `empty`: `boolean` = false
+- `emptyText`: `string`
+- `exportable`: `boolean` = false
+- `exportFilename`: `string` = "chart"
+Events: `export: [payload: ChartExport]`
+
+## TactDonutChart
+Source: `src/charts/TactDonutChart.vue` | Import: `tact-ui/charts`
+Props:
+- `data` (required): `readonly DonutDatum[]`
+- `height`: `string` = "240px"
+- `showLegend`: `boolean` = true
+- `loading`: `boolean` = false
+- `empty`: `boolean` = false
+- `emptyText`: `string`
+- `exportable`: `boolean` = false
+- `renderer`: `ChartRenderer` = "svg"
+- `ariaLabel`: `string`
+Events: `export: [payload: ChartExport]`
+
+## TactFunnelChart
+Source: `src/charts/TactFunnelChart.vue` | Import: `tact-ui/charts`
+Props:
+- `data` (required): `readonly FunnelDatum[]`
+- `sort`: `"descending" | "ascending" | "none"` = "descending"
+- `height`: `string` = "240px"
+- `showLegend`: `boolean` = false
+- `loading`: `boolean` = false
+- `empty`: `boolean` = false
+- `emptyText`: `string`
+- `exportable`: `boolean` = false
+- `renderer`: `ChartRenderer` = "svg"
+- `ariaLabel`: `string`
+Events: `export: [payload: ChartExport]`
+
+## TactGaugeChart
+Source: `src/charts/TactGaugeChart.vue` | Import: `tact-ui/charts`
+Props:
+- `value` (required): `number`
+- `min`: `number` = 0
+- `max`: `number` = 100
+- `unit`: `string` = "%"
+- `label`: `string`
+- `color`: `ChartColorRole | string` = "primary"
+- `height`: `string` = "220px"
+- `loading`: `boolean` = false
+- `exportable`: `boolean` = false
+- `renderer`: `ChartRenderer` = "svg"
+- `ariaLabel`: `string`
+Events: `export: [payload: ChartExport]`
+
+## TactHeatmapChart
+Source: `src/charts/TactHeatmapChart.vue` | Import: `tact-ui/charts`
+Props:
+- `data` (required): `readonly HeatmapEntry[]`
+- `range`: `string | readonly [string, string]`
+- `color`: `ChartColorRole | string` = "success"
+- `height`: `string` = "180px"
+- `loading`: `boolean` = false
+- `empty`: `boolean` = false
+- `emptyText`: `string`
+- `exportable`: `boolean` = false
+- `renderer`: `ChartRenderer` = "svg"
+- `ariaLabel`: `string`
+Events: `export: [payload: ChartExport]`
+
+## TactLineChart
+Source: `src/charts/TactLineChart.vue` | Import: `tact-ui/charts`
+Props:
+- `labels` (required): `readonly string[]`
+- `series` (required): `readonly ChartSeries[]`
+- `height`: `string` = "240px"
+- `smooth`: `boolean | number` = 0.35
+- `showDots`: `boolean` = false
+- `showLegend`: `boolean` = false
+- `showYAxis`: `boolean` = false
+- `loading`: `boolean` = false
+- `empty`: `boolean` = false
+- `emptyText`: `string`
+- `exportable`: `boolean` = false
+- `renderer`: `ChartRenderer` = "svg"
+- `ariaLabel`: `string`
+Events: `export: [payload: ChartExport]`
+
+## TactRadarChart
+Source: `src/charts/TactRadarChart.vue` | Import: `tact-ui/charts`
+Props:
+- `indicators` (required): `readonly RadarIndicator[]`
+- `series` (required): `readonly RadarSeries[]`
+- `height`: `string` = "250px"
+- `showLegend`: `boolean` = true
+- `loading`: `boolean` = false
+- `empty`: `boolean` = false
+- `emptyText`: `string`
+- `exportable`: `boolean` = false
+- `renderer`: `ChartRenderer` = "svg"
+- `ariaLabel`: `string`
+Events: `export: [payload: ChartExport]`
+
+## TactSparkline
+Source: `src/charts/TactSparkline.vue` | Import: `tact-ui/charts`
+Props:
+- `data` (required): `readonly number[]`
+- `type`: `"area" | "line" | "bar"` = "area"
+- `color`: `ChartColorRole | string` = "primary"
+- `height`: `string` = "48px"
+- `smooth`: `boolean | number` = 0.4
+- `showTooltip`: `boolean` = true
+- `loading`: `boolean` = false
+- `renderer`: `ChartRenderer` = "svg"
+- `ariaLabel`: `string`
+
+## TactAutoForm
+Source: `src/forms/TactAutoForm.vue` | Import: `tact-ui/forms`
+Props:
+- `schema` (required): `ZodLikeSchema<Record<string, unknown>>`
+- `initialValues`: `Record<string, unknown>` = () => ({})
+- `serverErrors`: `Record<string, string | undefined>`
+- `submitLabel`: `string`
+- `showReset`: `boolean` = true
+Events: `submit: [values: Record<string, unknown>]`, `invalid: [errors: Partial<Record<string, string>>]`
+
+## TactFieldArray
+Source: `src/forms/TactFieldArray.vue` | Import: `tact-ui/forms`
+Props:
+- `label`: `string`
+- `addLabel`: `string`
+- `minItems`: `number` = 0
+- `maxItems`: `number` = 20
+- `reorderable`: `boolean` = true
+- `defaultItem`: `() => TItem` = () => ({}) as TItem
+- `modelValue`: `TItem[]`
+Events: `update:modelValue`
+Slots: `item`
+
+## TactFormWizard
+Source: `src/forms/TactFormWizard.vue` | Import: `tact-ui/forms`
+Props:
+- `steps` (required): `readonly FormWizardStep[]`
+- `initialValues`: `Record<string, unknown>` = () => ({})
+- `draftKey`: `string`
+- `submitLabel`: `string`
+- `nextLabel`: `string`
+- `backLabel`: `string`
+Events: `submit: [values: Record<string, unknown>]`, `"step-change": [index: number]`
+Slots: `step`
+
+## TactSchemaForm
+Source: `src/forms/TactSchemaForm.vue` | Import: `tact-ui/forms`
+Props:
+- `schema` (required): `ZodLikeSchema<TValues> | TypedSchema<TValues, TValues>`
+- `initialValues`: `Partial<TValues>`
+- `serverErrors`: `Record<string, string | undefined>`
+- `validateOnMount`: `boolean` = false
+- `ariaLabel`: `string`
+Events: `submit: [values: TValues]`, `invalid: [errors: Partial<Record<string, string>>]`, `reset: []`
+Slots: `default`
+
+## TactCodeBlock
+Source: `src/code/TactCodeBlock.vue` | Import: `tact-ui/code`
+Props:
+- `code`: `string` = ""
+- `lang`: `string` = "ts"
+- `filename`: `string`
+- `tabs`: `readonly CodeBlockTab[]` = () => []
+- `showCopy`: `boolean` = true
+- `showLineNumbers`: `boolean` = false
+- `highlightLines`: `readonly number[]` = () => []
+- `collapsible`: `boolean` = false
+- `collapsedHeight`: `string` = "180px"
+
+## TactCodeDiff
+Source: `src/code/TactCodeDiff.vue` | Import: `tact-ui/code`
+Props:
+- `before` (required): `string`
+- `after` (required): `string`
+- `filename`: `string`
+- `showLineNumbers`: `boolean` = true
+- `showModeToggle`: `boolean` = true
+- `mode`: `"split" | "unified"`
+Events: `update:mode`
+
+## TactTerminalBlock
+Source: `src/code/TactTerminalBlock.vue` | Import: `tact-ui/code`
+Props:
+- `packageName`: `string` = "tact-ui"
+- `dev`: `boolean` = false
+- `commands`: `Partial<Record<PackageManager, string>>`
+- `title`: `string`
+- `showCopy`: `boolean` = true
+- `manager`: `PackageManager`
+Events: `update:manager`
+
+## TactDataGrid
+Source: `src/table/TactDataGrid.vue` | Import: `tact-ui/table`
+Props:
+- `data` (required): `readonly TData[]`
+- `columns` (required): `readonly ColumnDef<TableFeatures, TData, unknown>[]`
+- `rowKey`: `(keyof TData & string) | ((row: TData) => string | number)`
+- `pageSize`: `number` = 10
+- `searchable`: `boolean` = true
+- `searchPlaceholder`: `string`
+- `emptyText`: `string`
+- `selectable`: `boolean` = true
+- `expandable`: `boolean` = false
+- `resizable`: `boolean` = true
+- `pinnable`: `boolean` = true
+- `exportable`: `boolean` = true
+- `exportFilename`: `string` = "table-export.csv"
+- `virtual`: `boolean` = false
+- `rowHeight`: `number` = 42
+- `virtualHeight`: `string` = "340px"
+Events: `"selection-change": [rows: TData[]]`, `"export-csv": [csv: string]`
+Slots: `bulk-actions`, `expanded`
+
+## TactKanbanBoard
+Source: `src/kanban/TactKanbanBoard.vue` | Import: `tact-ui/kanban`
+Props:
+- `disabled`: `boolean` = false
+- `showAddButton`: `boolean` = true
+- `showToolbar`: `boolean` = true
+- `allowAddColumn`: `boolean` = true
+- `addLabel`: `string`
+- `dragEffect`: `"smooth" | "none"` = "smooth"
+- `ariaLabel`: `string`
+- `modelValue`: `KanbanColumn[]`
+Events: `update:modelValue`, `move: [payload: KanbanMovePayload]`, `"card-click": [card: KanbanCard, column: KanbanColumn]`, `"add-card": [column: KanbanColumn, card?: KanbanCard]`, `"update-card": [card: KanbanCard, columnId: string]`, `"delete-card": [cardId: string]`, `"add-column": [column: KanbanColumn]`
+
+## TactMap
+Source: `src/maps/TactMap.vue` | Import: `tact-ui/maps`
+Props:
+- `center`: `readonly [number, number]` = () => [13.405, 52.52] as const
+- `zoom`: `number` = 11
+- `height`: `string` = "340px"
+- `scheme`: `MapColorScheme` = "auto"
+- `markers`: `readonly MapMarker[]` = () => []
+- `polylines`: `readonly MapPolyline[]` = () => []
+- `polygons`: `readonly MapPolygon[]` = () => []
+- `cluster`: `boolean` = false
+- `searchable`: `boolean` = true
+- `showLayerSwitcher`: `boolean` = true
+- `showGeolocate`: `boolean` = true
+- `lightStyle`: `MapStyleInput`
+- `darkStyle`: `MapStyleInput`
+- `interactive`: `boolean` = true
+- `showControls`: `boolean` = true
+- `workerUrl`: `string`
+- `ariaLabel`: `string`
+Events: `"marker-click": [marker: MapMarker]`, `"select-location": [location: MapLocationResult]`, `geolocate: [coords: { lng: number; lat: number }]`, `move: [payload: { center: [number, number]; zoom: number }]`, `load: []`
+
+## TactMotionCard
+Source: `src/motion/TactMotionCard.vue` | Import: `tact-ui/motion`
+Props:
+- `tilt3d`: `boolean` = true
+- `spotlight`: `boolean` = true
+- `hoverLift`: `boolean` = true
+- `pressScale`: `boolean` = true
+- `maxTilt`: `number` = 8
+Slots: `default`
+
+## TactMotionCounter
+Source: `src/motion/TactMotionCounter.vue` | Import: `tact-ui/motion`
+Props:
+- `value` (required): `number`
+- `prefix`: `string` = ""
+- `suffix`: `string` = ""
+- `decimals`: `number` = 0
+- `duration`: `number` = 0.7
+- `label`: `string`
+
+## TactMotionDrawerStack
+Source: `src/motion/TactMotionDrawerStack.vue` | Import: `tact-ui/motion`
+Props:
+- `fanMode`: `"click" | "hover" | "always"` = "click"
+- `dismissible`: `boolean` = true
+- `maxVisible`: `number` = 4
+- `title`: `string`
+- `emptyText`: `string`
+- `modelValue`: `MotionStackItem[]`
+- `expanded`: `boolean`
+Events: `update:modelValue`, `update:expanded`, `select: [item: MotionStackItem]`, `dismiss: [item: MotionStackItem]`, `restore: []`
+
+## TactMotionExpandCard
+Source: `src/motion/TactMotionExpandCard.vue` | Import: `tact-ui/motion`
+Props:
+- `title` (required): `string`
+- `subtitle`: `string`
+- `badge`: `string`
+- `details`: `string`
+- `highlights`: `readonly string[]` = () => []
+- `expanded`: `boolean`
+Events: `update:expanded`
+Slots: `default`
+
+## TactMotionMarquee
+Source: `src/motion/TactMotionMarquee.vue` | Import: `tact-ui/motion`
+Props:
+- `items`: `readonly (MotionMarqueeItem | string)[]` = () => []
+- `speed`: `number` = 24
+- `direction`: `"left" | "right"` = "left"
+- `pauseOnHover`: `boolean` = true
+- `gradientFade`: `boolean` = true
+- `gap`: `number` = 12
+- `ariaLabel`: `string`
+Slots: `default`, `item`
+
+## TactMotionPresence
+Source: `src/motion/TactMotionPresence.vue` | Import: `tact-ui/motion`
+Props:
+- `show`: `boolean` = true
+- `preset`: `MotionPresetName` = "fadeUp"
+- `duration`: `MotionDurationToken | number`
+- `delay`: `number` = 0
+- `layout`: `boolean` = false
+- `layoutId`: `string`
+- `hoverLift`: `boolean` = false
+- `tag`: `"div" | "section" | "article" | "span" | "aside" | "header" | "footer"` = "div"
+Slots: `default`
+
+## TactMotionReorder
+Source: `src/motion/TactMotionReorder.vue` | Import: `tact-ui/motion`
+Props:
+- `keyField`: `string` = "id"
+- `labelField`: `string` = "label"
+- `metaField`: `string` = "meta"
+- `axis`: `"y" | "x"` = "y"
+- `modelValue`: `TItem[]`
+Events: `update:modelValue`
+Slots: `default`
+
+## TactMotionScrollProgress
+Source: `src/motion/TactMotionScrollProgress.vue` | Import: `tact-ui/motion`
+Props:
+- `container`: `HTMLElement | null` = null
+- `position`: `MotionScrollProgressPosition` = "top"
+- `height`: `number` = 3
+- `color`: `| "secondary" | (string & Record<never, never>) | "primary" | "neutral" | "success" | "warning" | "danger" | "info"` = "primary"
+- `stiffness`: `number` = 220
+- `damping`: `number` = 30
+- `showPercent`: `boolean` = false
+- `ariaLabel`: `string`
+
+## TactMotionScrollReveal
+Source: `src/motion/TactMotionScrollReveal.vue` | Import: `tact-ui/motion`
+Props:
+- `preset`: `MotionPresetName` = "fadeUp"
+- `duration`: `MotionDurationToken | number`
+- `delay`: `number` = 0
+- `once`: `boolean` = true
+- `amount`: `"some" | "all" | number` = "some"
+Slots: `default`
+
+## TactMotionTabs
+Source: `src/motion/TactMotionTabs.vue` | Import: `tact-ui/motion`
+Props:
+- `items` (required): `readonly MotionTabItem[]`
+- `variant`: `"pill" | "underline"` = "pill"
+- `layoutId`: `string`
+- `ariaLabel`: `string`
+- `modelValue`: `string`
+Events: `update:modelValue`
+Slots: `panel`
+
+## TactMotionTextReveal
+Source: `src/motion/TactMotionTextReveal.vue` | Import: `tact-ui/motion`
+Props:
+- `text` (required): `string`
+- `by`: `MotionTextRevealBy` = "word"
+- `preset`: `MotionTextRevealPreset` = "fadeUp"
+- `stagger`: `number`
+- `duration`: `MotionDurationToken | number`
+- `delay`: `number` = 0
+- `tag`: `"h1" | "h2" | "h3" | "p" | "span"` = "h2"
+- `once`: `boolean` = true
+- `replayKey`: `number | string` = 0
+
+## TactStaggerList
+Source: `src/motion/TactStaggerList.vue` | Import: `tact-ui/motion`
+Props:
+- `items` (required): `readonly TItem[]`
+- `keyField`: `string` = "id"
+- `preset`: `MotionPresetName` = "fadeUp"
+- `duration`: `MotionDurationToken | number`
+- `stagger`: `number` = 0.05
+- `layout`: `boolean` = true
+- `tag`: `"ul" | "ol" | "div"` = "ul"
+Slots: `default`
+
+## TactRichEditor
+Source: `src/editor/TactRichEditor.vue` | Import: `tact-ui/editor`
+Props:
+- `editable`: `boolean` = true
+- `minHeight`: `string` = "200px"
+- `showModeSwitch`: `boolean` = true
+- `showWordCount`: `boolean` = true
+- `ariaLabel`: `string`
+- `modelValue`: `string`
+Events: `update:modelValue`
+
+## TactScheduler
+Source: `src/dates-adv/TactScheduler.vue` | Import: `tact-ui/dates-adv`
+Props:
+- `startHour`: `number` = 8
+- `endHour`: `number` = 18
+- `draggable`: `boolean` = true
+- `resizable`: `boolean` = true
+- `editable`: `boolean` = true
+- `dragEffect`: `"smooth" | "none"` = "smooth"
+- `showNowIndicator`: `boolean` = true
+- `currentTimeHour`: `number`
+- `showAddButton`: `boolean` = true
+- `addLabel`: `string`
+- `resources`: `readonly SchedulerResource[]` = () => []
+- `ariaLabel`: `string`
+- `events`: `SchedulerEvent[]`
+- `date`: `string`
+- `view`: `SchedulerView`
+Events: `update:events`, `update:date`, `update:view`, `"event-click": [event: SchedulerEvent]`, `"slot-click": [payload: { date: string; hour: number; resourceId?: string }]`, `"event-move": [payload: SchedulerEventMovePayload]`, `"event-resize": [payload: SchedulerEventResizePayload]`, `"create-event": [event: SchedulerEvent]`, `"update-event": [event: SchedulerEvent]`, `"delete-event": [eventId: string]`
+Slots: `header-actions`

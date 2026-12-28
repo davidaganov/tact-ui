@@ -151,6 +151,23 @@ import { TactAreaChart } from "tact-ui/charts"
 import { TactKanbanBoard } from "tact-ui/kanban"
 ```
 
+`TactDataGrid` keeps its selection with the row objects. Pass `row-key="id"` if the app loads the same records again as new objects.
+
+MapLibre 6 cannot find its worker in a bundle, so `TactMap` needs the address. With Vite and Nuxt:
+
+```vue
+<script setup lang="ts">
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
+import { TactMap } from "tact-ui/maps"
+</script>
+
+<template>
+  <TactMap :worker-url="workerUrl" />
+</template>
+```
+
+A Vite app with its own server rendering also needs `ssr: { noExternal: ["tact-ui"] }`, because Node cannot import the styles of MapLibre. The Nuxt module takes care of that itself.
+
 Because each subpath and component is isolated, bundlers (Vite, Rollup, Rolldown, Webpack) tree-shake unused components cleanly and keep the core `tact-ui` bundle within its strict size budget (`pnpm check:size`). For Vite auto-imports without Nuxt, `tact-ui/resolver` provides a resolver for `unplugin-vue-components`.
 
 ## Figma Export

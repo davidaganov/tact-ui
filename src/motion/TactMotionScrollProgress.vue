@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Motion, MotionConfig, useMotionValueEvent, useScroll, useSpring } from "motion-v"
 import { computed, ref } from "vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import { colorClasses, toneStyle } from "../lib/appearance"
 import type { UiColor } from "../types"
 
@@ -25,9 +26,11 @@ const props = withDefaults(
     stiffness: 220,
     damping: 30,
     showPercent: false,
-    ariaLabel: "Reading progress"
+    ariaLabel: undefined
   }
 )
+
+const { messages } = useUiKitConfig()
 
 const percent = ref(0)
 
@@ -62,7 +65,7 @@ const barHeightStyle = computed(() => ({
     aria-valuemin="0"
     aria-valuemax="100"
     :aria-valuenow="percent"
-    :aria-label="props.ariaLabel"
+    :aria-label="props.ariaLabel ?? messages.motion?.progress ?? 'Reading progress'"
     :class="wrapperClasses"
     data-motion-scroll-progress
   >
@@ -84,7 +87,7 @@ const barHeightStyle = computed(() => ({
         class="mt-1.5 flex justify-end px-2"
       >
         <span
-          class="border-border-200 bg-surface/90 text-fg-600 rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums shadow-1 backdrop-blur-sm"
+          class="border-border-200 bg-surface/90 text-fg-500 rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums shadow-1 backdrop-blur-sm"
         >
           {{ percent }}%
         </span>

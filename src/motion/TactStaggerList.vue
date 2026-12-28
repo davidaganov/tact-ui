@@ -42,7 +42,8 @@ const keyOf = (item: TItem, index: number) => {
 
 const transitionFor = (index: number) => ({
   duration: typeof props.duration === "number" ? props.duration : resolvedDuration.value,
-  delay: Math.min(index * props.stagger, 0.4),
+  // Without motion the items do not come one after another either
+  delay: resolvedDuration.value ? Math.min(index * props.stagger, 0.4) : 0,
   ease: [0.22, 1, 0.36, 1] as [number, number, number, number]
 })
 

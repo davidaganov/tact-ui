@@ -15,25 +15,24 @@ const mapText = computed(() => messages.value.maps)
 const query = ref("")
 const results = ref<MapLocationResult[]>([])
 const loading = ref(false)
-let timer: ReturnType<typeof setTimeout> | undefined
+const searched = ref(false)
 let abortController: AbortController | null = null
 
-const searchAddress = async (text: string) => {
-  const trimmed = text.trim()
-  if (trimmed.length < 3) {
-    results.value = []
-    return
-  }
+// OpenStreetMap forbids searching while someone types and bans the apps that do it:
+// https://operations.osmfoundation.org/policies/nominatim/
+const handleSearch = async () => {
+  const trimmed = query.value.trim()
+  if (!trimmed) return
   abortController?.abort()
-  abortController = new AbortController()
+  const { signal } = (abortController = new AbortController())
   loading.value = true
   try {
     const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(trimmed)}`
     const response = await fetch(url, {
-      signal: abortController.signal,
+      signal,
       headers: { Accept: "application/json" }
     })
-    if (!response.ok) return
+    if (!response.ok) throw new Error(response.statusText)
     const raw = (await response.json()) as Array<{
       display_name: string
       lon: string
@@ -45,55 +44,59 @@ const searchAddress = async (text: string) => {
       lat: Number(item.lat)
     }))
   } catch {
+    if (signal.aborted) return
     results.value = []
-  } finally {
-    loading.value = false
   }
+  loading.value = false
+  searched.value = true
+}
+
+const reset = () => {
+  abortController?.abort()
+  results.value = []
+  loading.value = false
+  searched.value = false
 }
 
 const handleSelect = (item: MapLocationResult) => {
   emit("select", item)
   query.value = item.label.split(",")[0] ?? item.label
-  results.value = []
+  reset()
 }
 
-watch(query, (val) => {
-  clearTimeout(timer)
-  if (!val.trim()) {
-    results.value = []
-    return
-  }
-  timer = setTimeout(() => {
-    void searchAddress(val)
-  }, 350)
-})
+// The results belong to another text now
+watch(query, reset)
 
 onBeforeUnmount(() => {
-  clearTimeout(timer)
   abortController?.abort()
 })
 </script>
 
 <template>
-  <div class="relative w-56 sm:w-64">
+  <form
+    role="search"
+    class="relative w-56 sm:w-64"
+    @submit.prevent="handleSearch"
+  >
     <tact-search-field
       v-model="query"
       size="sm"
       :placeholder="mapText?.searchPlaceholder ?? 'Search address...'"
     />
 
+    <p
+      v-if="loading || (searched && !results.length)"
+      role="status"
+      class="border-border-200 bg-surface/95 text-fg-500 absolute inset-x-0 top-full z-20 mt-1 rounded-(--ui-dropdown-radius) border px-3.5 py-3 text-xs shadow-3 backdrop-blur-sm"
+    >
+      {{ loading ? (mapText?.searching ?? "Searching...") : messages.common.noResults }}
+    </p>
     <div
-      v-if="results.length || loading"
+      v-else-if="results.length"
       role="listbox"
       :aria-label="mapText?.addressSuggestions ?? 'Address suggestions'"
       class="border-border-200 bg-surface/95 absolute inset-x-0 top-full z-20 mt-1 max-h-48 overflow-auto rounded-(--ui-dropdown-radius) border p-1 shadow-3 backdrop-blur-sm"
     >
-      <p
-        v-if="loading && !results.length"
-        class="text-fg-500 px-2.5 py-2 text-xs"
-      >
-        {{ mapText?.searching ?? "Searching..." }}
-      </p>
       <button
         v-for="(item, idx) in results"
         :key="idx"
@@ -110,5 +113,5 @@ onBeforeUnmount(() => {
         <span class="line-clamp-2 leading-snug">{{ item.label }}</span>
       </button>
     </div>
-  </div>
+  </form>
 </template>

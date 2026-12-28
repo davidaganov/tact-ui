@@ -24,6 +24,9 @@ export default defineConfig({
   build: {
     emptyOutDir: true,
     cssCodeSplit: false,
+    // The browsers that know `light-dark()`, the tokens need it anyway. For older ones Vite replaces it
+    // with variables that only the styles of its own build have, so an app would see no color at all.
+    cssTarget: ["chrome123", "edge123", "firefox128", "safari17.5"],
     sourcemap: true,
     lib: {
       entry: {

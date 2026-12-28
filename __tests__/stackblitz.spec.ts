@@ -9,6 +9,28 @@ describe("StackBlitz previews", () => {
     expect(previewLayout("TactAppShell")).toBe("fullscreen")
   })
 
+  it("installs what the addon of the example needs", () => {
+    const submit = vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => {})
+    const dependenciesOf = (source: string) => {
+      openInStackBlitz({
+        title: "Example",
+        component: "TactMap",
+        appCode: `<script setup>\nimport { X } from "${source}"\n</script>`,
+        theme: resolveUiTheme({}),
+        dark: false
+      })
+      const fields = new FormData(submit.mock.instances.at(-1) as unknown as HTMLFormElement)
+      return JSON.parse(String(fields.get("project[files][package.json]"))).dependencies
+    }
+    try {
+      expect(dependenciesOf("tact-ui/maps")).toHaveProperty("maplibre-gl")
+      expect(dependenciesOf("tact-ui/editor")).toHaveProperty(["@tiptap/starter-kit"])
+      expect(dependenciesOf("tact-ui")).not.toHaveProperty("maplibre-gl")
+    } finally {
+      submit.mockRestore()
+    }
+  })
+
   it("includes the current theme and scheme in the exported sandbox", () => {
     const submit = vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => {})
     const theme = resolveUiTheme({ preset: "bold" })

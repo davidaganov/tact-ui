@@ -30,7 +30,8 @@ const emit = defineEmits<{
 
 const { messages } = useUiKitConfig()
 const listRef = ref<HTMLElement | null>(null)
-const slashLabel = computed(() => messages.value.editor?.slashCommands ?? "Slash commands")
+const editorText = computed(() => messages.value.editor)
+const slashLabel = computed(() => editorText.value?.slashCommands ?? "Slash commands")
 
 const handleSelect = (item: SlashCommandItem) => {
   emit("select", item)
@@ -50,10 +51,11 @@ watch(
     ref="listRef"
     role="listbox"
     :aria-label="slashLabel"
-    class="border-border-200 bg-surface fixed z-60 max-h-64 w-60 overflow-y-auto rounded-(--ui-dropdown-radius) border p-1 shadow-3"
+    class="border-border-200 bg-surface pointer-events-auto fixed z-(--ui-z-popover) max-h-64 w-60 overflow-y-auto rounded-(--ui-dropdown-radius) border p-1 shadow-3"
     :class="props.placement === 'top' ? '-translate-y-full' : ''"
     :style="{ left: `${props.x}px`, top: `${props.y}px` }"
     data-editor-slash-menu
+    data-dismissable-layer
     @mousedown.prevent
   >
     <button
@@ -80,7 +82,7 @@ watch(
       v-if="!props.items.length"
       class="text-fg-500 px-2.5 py-2 text-xs"
     >
-      No matching command
+      {{ editorText?.noCommand ?? "No matching command" }}
     </p>
   </div>
 </template>

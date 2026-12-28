@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import mapWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import catalog from "virtual:pure-catalog"
 import { type Component, computed, onUnmounted, ref, watch } from "vue"
 import { DialogRoot, DialogTitle } from "reka-ui"
@@ -300,6 +301,7 @@ const bindings = computed(() => {
     data.onDeleteCard = () => toast.info("Card deleted")
   }
   if (props.name === "TactMap") {
+    data.workerUrl ||= mapWorkerUrl
     data.onMarkerClick = (marker: { title: string }) => toast.info(marker.title)
   }
   if (props.name === "TactScheduler") {
@@ -309,26 +311,8 @@ const bindings = computed(() => {
     data.onDeleteEvent = () => toast.info("Event deleted")
     data.onEventResize = (payload: { event: { title: string }; durationHours: number }) =>
       toast.success(`Resized "${payload.event.title}" to ${payload.durationHours}h`)
-    data.onEventMove = (payload: {
-      event: { id: string; title: string }
-      date: string
-      startHour: number
-    }) => {
-      const current = (localModel.value.events ?? examples.TactScheduler.events) as Array<{
-        id: string
-        date: string
-        startHour: number
-      }>
-      localModel.value = {
-        ...localModel.value,
-        events: current.map((ev) =>
-          ev.id === payload.event.id
-            ? { ...ev, date: payload.date, startHour: payload.startHour }
-            : ev
-        )
-      }
-      toast.success(`Moved ${payload.event.title} to ${payload.date} ${payload.startHour}:00`)
-    }
+    data.onEventMove = (payload: { event: { title: string }; date: string }) =>
+      toast.success(`Moved ${payload.event.title} to ${payload.date}`)
   }
   if (isOverlay(props.name)) {
     data.modelValue = open.value

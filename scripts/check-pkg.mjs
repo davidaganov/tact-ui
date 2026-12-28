@@ -48,6 +48,15 @@ try {
     console.log("Resolver entrypoint verified")
   }
 
+  console.log("\n> component styles")
+  const styles = readFileSync(resolve(root, "dist/styles/components.css"), "utf8")
+  if (styles.includes("--lightningcss-")) {
+    console.error("`light-dark()` was replaced with variables that an app does not have")
+    failures.push("component styles")
+  } else {
+    console.log("Component styles verified")
+  }
+
   // Pack tarball (without re-running prepack build since dist is already built)
   if (
     run("npm pack", "npm", ["pack", "--ignore-scripts", "--silent", "--pack-destination", temp])

@@ -64,6 +64,7 @@ export function hexWithAlpha(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
+/** The text color that is easier to read on a color */
 export function contrastOnColor(hex: string): "#ffffff" | "#0f172a" {
   const parsed = parse(hex)
   const normalized = parsed ? (formatHex(parsed) ?? hex) : hex
@@ -76,7 +77,8 @@ export function contrastOnColor(hex: string): "#ffffff" | "#0f172a" {
   const g = toLinear(Number.parseInt(normalized.slice(3, 5), 16))
   const b = toLinear(Number.parseInt(normalized.slice(5, 7), 16))
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-  return luminance > 0.42 ? "#0f172a" : "#ffffff"
+  // Both colors have the same contrast here
+  return luminance > 0.2 ? "#0f172a" : "#ffffff"
 }
 
 export function resolveSeriesColor(
@@ -107,7 +109,7 @@ export function useChartTheme(hostRef: Ref<HTMLElement | null>) {
     if (!host || typeof window === "undefined") return
     const cs = getComputedStyle(host)
     const radiusRaw = Number.parseFloat(cs.getPropertyValue("--ui-dropdown-radius"))
-    palette.value = {
+    const next: ChartThemePalette = {
       primary: resolveColorFromDom(host, "--ui-primary", DEFAULT_PALETTE.primary),
       secondary: resolveColorFromDom(host, "--ui-secondary", DEFAULT_PALETTE.secondary),
       success: resolveColorFromDom(host, "--ui-success", DEFAULT_PALETTE.success),
@@ -121,6 +123,9 @@ export function useChartTheme(hostRef: Ref<HTMLElement | null>) {
       fontFamily: cs.fontFamily || DEFAULT_PALETTE.fontFamily,
       tooltipRadius: Number.isFinite(radiusRaw) ? radiusRaw : DEFAULT_PALETTE.tooltipRadius
     }
+    // The same colors again would redraw the chart and end its first animation at once
+    const keys = Object.keys(next) as (keyof ChartThemePalette)[]
+    if (keys.some((key) => next[key] !== palette.value[key])) palette.value = next
   }
 
   const scheduleRead = () => {

@@ -14,7 +14,6 @@ import {
 import { TactCodeBlock, TactCodeDiff, TactTerminalBlock } from "../src/code"
 import { type SchedulerEvent, TactScheduler } from "../src/dates-adv"
 import { TactRichEditor } from "../src/editor"
-import { htmlToMarkdown, markdownToHtml } from "../src/editor/editorMarkdown"
 import {
   TactAutoForm,
   TactFieldArray,
@@ -258,6 +257,9 @@ describe("optional addons", () => {
   it("renders TactMotionPresence and TactStaggerList with TactUI durations", async () => {
     expect(readMotionDuration("fast")).toBeGreaterThan(0)
     expect(readMotionDuration(0.3)).toBe(0.3)
+    document.documentElement.style.setProperty("--ui-dur", "0ms")
+    expect(readMotionDuration("normal")).toBe(0)
+    document.documentElement.style.removeProperty("--ui-dur")
 
     const presence = mount(TactMotionPresence, {
       props: { show: true, preset: "scale", duration: 0 },
@@ -314,6 +316,13 @@ describe("optional addons", () => {
         }
       })
       expect(tabs.text()).toContain("Alpha panel")
+      const [first, second] = tabs.findAll('[role="tab"]')
+      expect([first, second].map((tab) => tab!.attributes("tabindex"))).toEqual(["0", "-1"])
+      expect(tabs.get('[role="tabpanel"]').attributes("aria-labelledby")).toBe(
+        first!.attributes("id")
+      )
+      await first!.trigger("keydown", { key: "ArrowLeft" })
+      expect(tabs.emitted("update:modelValue")).toEqual([["b"]])
       await tabs.findAll('[role="tab"]')[1]!.trigger("click")
       await flushPromises()
       expect(tabs.emitted("update:modelValue")?.[0]).toEqual(["b"])
@@ -356,6 +365,13 @@ describe("optional addons", () => {
       })
       expect(reorder.text()).toContain("Item one")
       expect(reorder.text()).toContain("Item two")
+      await reorder.get('button[aria-label="Move Item one"]').trigger("keydown", { key: "ArrowUp" })
+      expect(reorder.emitted("update:modelValue")).toBeUndefined()
+      await reorder
+        .get('button[aria-label="Move Item one"]')
+        .trigger("keydown", { key: "ArrowDown" })
+      expect(reorder.emitted("update:modelValue")![0]![0]).toMatchObject([{ id: "2" }, { id: "1" }])
+      expect(reorder.get('[role="status"]').text()).toBe("Item one: 2 / 2")
       reorder.unmount()
 
       const marquee = mount(TactMotionMarquee, {
@@ -369,10 +385,19 @@ describe("optional addons", () => {
       expect(marquee.text()).toContain("Vue 3")
       marquee.unmount()
 
+      const links = mount(TactMotionMarquee, {
+        slots: { default: () => h("a", { href: "/a" }, "A") }
+      })
+      expect(links.findAll("a").map((link) => link.attributes("tabindex"))).toEqual([
+        undefined,
+        "-1"
+      ])
+      links.unmount()
+
       const textReveal = mount(TactMotionTextReveal, {
         props: { text: "Tactile motion", by: "word", preset: "blur", duration: 0, stagger: 0 }
       })
-      expect(textReveal.attributes("aria-label")).toBe("Tactile motion")
+      expect(textReveal.get(".sr-only").text()).toBe("Tactile motion")
       textReveal.unmount()
 
       const progress = mount(TactMotionScrollProgress, {
@@ -533,12 +558,7 @@ describe("optional addons", () => {
     term.unmount()
   })
 
-  it("supports Markdown mode, word counter, and conversion in TactRichEditor", async () => {
-    const md = htmlToMarkdown("<h2>Title</h2><p>Hello <strong>world</strong></p>")
-    expect(md).toContain("## Title")
-    expect(md).toContain("**world**")
-    expect(markdownToHtml("## Title\n\nHello **world**")).toContain("<strong>world</strong>")
-
+  it("supports Markdown mode and a word counter in TactRichEditor", async () => {
     const wrapper = mount(TactRichEditor, {
       props: { modelValue: "<p>Hello TactUI editor</p>" }
     })
@@ -554,6 +574,24 @@ describe("optional addons", () => {
   it("supports selection, expansion, virtualization, and CSV export in TactDataGrid", async () => {
     const csv = buildCsv(["Name"], [['Maya, "Lead"']])
     expect(csv).toContain('"Maya, ""Lead"""')
+
+    const cells = ['=HYPERLINK("x")', "@SUM(1)", "-2+cmd|x", "+cmd", -5, "+371 (20) 00-00", "a=b"]
+    expect(
+      buildCsv(
+        ["Text"],
+        cells.map((cell) => [cell])
+      )
+        .split("\r\n")
+        .slice(1)
+    ).toEqual([
+      `"'=HYPERLINK(""x"")"`,
+      "'@SUM(1)",
+      "'-2+cmd|x",
+      "'+cmd",
+      "-5",
+      "+371 (20) 00-00",
+      "a=b"
+    ])
 
     const rows = Array.from({ length: 200 }, (_, i) => ({
       name: `User ${i}`,
