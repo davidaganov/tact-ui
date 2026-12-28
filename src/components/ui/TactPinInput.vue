@@ -160,7 +160,7 @@ const code = computed({
     emit("update:modelValue", value)
   }
 })
-const { controlId, fieldAttrs } = useFormControl(code, {
+const { controlId, labelId, fieldAttrs } = useFormControl(code, {
   isEmpty: () => fullCode.value.length < props.length
 })
 // One digit is enough to read the hint or the error
@@ -177,7 +177,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-wrap justify-center gap-2">
+  <div
+    role="group"
+    class="flex flex-wrap justify-center gap-2"
+    :aria-labelledby="labelId"
+  >
     <input
       v-for="(_, index) in props.length"
       v-bind="inputAttrs(index)"
@@ -193,6 +197,7 @@ onMounted(() => {
       :class="
         cn(
           'border-border-200 bg-surface focus-visible:ring-primary aspect-square w-11 min-w-9 max-w-12 shrink-0 rounded-(--ui-input-radius) border text-center text-lg font-semibold focus-visible:ring-2 focus-visible:outline-none sm:w-12 sm:text-xl',
+          'aria-invalid:border-danger',
           props.error && 'border-danger bg-danger-light text-danger-ink',
           props.success && 'border-success bg-success-light text-success-ink'
         )

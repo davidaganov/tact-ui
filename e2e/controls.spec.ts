@@ -109,3 +109,45 @@ test("the menus tell what is checked", async ({ page }) => {
     await expect(menu, name).toHaveCount(0)
   }
 })
+
+test("a field names its control and leaves the value readable", async ({ page }) => {
+  await open(page, "fields")
+  // A `<label>` alone would replace what these buttons show
+  for (const name of [
+    "Period May 1 – May 9, 2026",
+    "Months Feb – Apr",
+    "Labels Select 1",
+    /^Color .*#ff0000$/i
+  ]) {
+    await expect(page.getByRole("button", { name, exact: true })).toBeVisible()
+  }
+  // And these are no inputs, which a `<label>` does not name at all
+  for (const name of ["Day", "Birthday", "Time", "Code", "Days", "View"]) {
+    await expect(page.getByRole("group", { name, exact: true })).toBeVisible()
+  }
+  await expect(page.getByRole("radiogroup", { name: "Size", exact: true })).toBeVisible()
+  await expect(page.getByRole("slider", { name: "Tone Hue", exact: true })).toBeVisible()
+  for (const name of ["City", "Street"]) {
+    await expect(page.getByRole("combobox", { name, exact: true })).toHaveText("Alpha")
+  }
+  await expect(page.getByRole("textbox", { name: "Paint", exact: true })).toHaveValue("#ff0000")
+})
+
+test("every control of a field with an error is red", async ({ page }) => {
+  await open(page, "fields")
+  await expect(page.getByText("Wrong")).toHaveCount(16)
+  const plain = await page.locator("[data-field]").evaluateAll((fields) => {
+    // The theme of the page sets the color, not the document
+    const probe = fields[0]!.appendChild(document.createElement("i"))
+    probe.style.color = "var(--ui-danger)"
+    const danger = getComputedStyle(probe).color
+    const isRed = (element: Element) => {
+      const { borderTopColor, borderTopWidth } = getComputedStyle(element)
+      return borderTopColor === danger && parseFloat(borderTopWidth) > 0
+    }
+    return fields
+      .filter((field) => ![...field.querySelectorAll("*")].some(isRed))
+      .map((field) => field.getAttribute("data-field"))
+  })
+  expect(plain).toEqual([])
+})

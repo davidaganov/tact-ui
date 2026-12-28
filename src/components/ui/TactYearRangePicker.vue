@@ -29,7 +29,6 @@ const model = defineModel<{ start: string; end: string }>({
 })
 
 const { messages } = useUiKitConfig()
-const { controlId, fieldAttrs } = useFormControl(model)
 
 const errorId = useId()
 const resolvedStartLabel = computed(() => props.startLabel ?? messages.value.common.min)
@@ -40,6 +39,11 @@ const reversed = computed(() =>
     model.value.start && model.value.end && Number(model.value.start) > Number(model.value.end)
   )
 )
+
+const { controlId, fieldAttrs } = useFormControl(model, {
+  isInvalid: () => reversed.value && Boolean(props.orderError),
+  isNamed: () => true
+})
 
 const links = computed(
   () =>

@@ -77,7 +77,7 @@ const handleChange = (value: number | null | undefined) => {
     :class="
       part(
         'root',
-        'flex min-w-0 items-center overflow-hidden rounded-(--ui-input-radius) border border-border-200 bg-surface focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 has-aria-invalid:border-danger',
+        'flex min-w-0 items-center overflow-hidden rounded-(--ui-input-radius) border border-border-200 bg-surface focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 has-aria-invalid:border-danger has-aria-invalid:bg-danger-light',
         height,
         props.class
       )

@@ -89,14 +89,17 @@ const minuteOptions = computed(() => {
   return items
 })
 
-const { controlId, fieldAttrs } = useFormControl(model, { id: () => props.id })
+const { controlId, labelId, fieldAttrs } = useFormControl(model, {
+  id: () => props.id,
+  labelId: () => (props.label ? `${generatedId}-label` : undefined)
+})
 const resolvedId = computed(() => controlId.value ?? generatedId)
-const { errorId, errorAttrs } = useFieldError(
+const { errorId, errorAttrs, isInvalid } = useFieldError(
   resolvedId,
   () => props.error,
   () => fieldAttrs.value["aria-describedby"]
 )
-const hasError = computed(() => Boolean(props.error) || props.invalid)
+const hasError = computed(() => isInvalid.value || props.invalid)
 const isInteractive = computed(() => !props.disabled && !props.readonly)
 
 const triggerBoxClasses = computed(() =>
@@ -152,6 +155,7 @@ const handleSelectMinute = (minute: number) => {
   >
     <label
       v-if="props.label"
+      :id="labelId"
       :class="part('label', 'text-body-sm text-fg-500 leading-none font-semibold')"
       :for="resolvedId"
     >
@@ -164,6 +168,7 @@ const handleSelectMinute = (minute: number) => {
           <time-field-root
             :id="resolvedId"
             v-slot="{ segments }"
+            :aria-labelledby="labelId"
             class="text-fg ios-field-text flex min-w-0 flex-1 items-center text-sm select-none"
             granularity="minute"
             :model-value="timeValue"

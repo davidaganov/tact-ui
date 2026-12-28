@@ -21,6 +21,8 @@ export interface FormControl {
   id: () => string | undefined
   value: () => unknown
   isEmpty: () => boolean
+  /** The control shows an error of its own, like an end before the start */
+  isInvalid: () => boolean
   reset: () => void
 }
 
@@ -34,6 +36,8 @@ export const formKey: InjectionKey<{
 export const fieldKey: InjectionKey<{
   /** An id for the control that the label belongs to */
   idFor: (control: FormControl) => string | undefined
+  /** The id of that label */
+  labelFor: (control: FormControl) => string | undefined
   attrs: Ref<Record<string, string | boolean>>
   connect: (control: FormControl) => () => void
   change: () => void
@@ -48,11 +52,18 @@ const isEmptyValue = (value: unknown): boolean => {
 
 interface FormControlOptions {
   id?: () => string | undefined
+  /** An id for a control outside of a field */
+  fallbackId?: string
   /** The control is the root element, so an `id` attribute of the component is its id */
   isRoot?: boolean
   /** Clears what the model does not hold, like a tag that is being typed */
   reset?: () => void
   isEmpty?: () => boolean
+  isInvalid?: () => boolean
+  /** The id of a label that the control shows itself, it comes before the one of the field */
+  labelId?: () => string | undefined
+  /** The control has a name already, like an `aria-label` */
+  isNamed?: () => boolean
 }
 
 /** Connects a control to the `TactFormField` around it: its value, its id and the messages. */
@@ -64,6 +75,7 @@ export const useFormControl = <T>(model: Ref<T>, options: FormControlOptions = {
     id: () => (options.isRoot ? (attrs.id as string | undefined) : options.id?.()),
     value: () => model.value,
     isEmpty: options.isEmpty ?? (() => isEmptyValue(model.value)),
+    isInvalid: options.isInvalid ?? (() => false),
     reset: () => {
       options.reset?.()
       model.value = initial
@@ -84,18 +96,39 @@ export const useFormControl = <T>(model: Ref<T>, options: FormControlOptions = {
     return { ...links, ...(ids && { "aria-describedby": ids }) }
   })
 
-  const controlId = computed(() => control.id() ?? field?.idFor(control))
+  const controlId = computed(() => control.id() ?? field?.idFor(control) ?? options.fallbackId)
+  const labelId = computed(() => {
+    const isNamed = options.isNamed?.() || attrs["aria-label"] || attrs["aria-labelledby"]
+    return isNamed ? undefined : (options.labelId?.() ?? field?.labelFor(control))
+  })
+
+  /**
+   * With the id and the name, for the role `group`, which cannot be `aria-required` and which a
+   * `<label>` does not name. Without a field there is no key `id`: `undefined` would erase the id
+   * that Reka UI gives to a trigger.
+   */
+  const groupAttrs = computed(() => {
+    const { "aria-required": _required, ...links } = fieldAttrs.value
+    return {
+      ...links,
+      ...(controlId.value && { id: controlId.value }),
+      ...(labelId.value && { "aria-labelledby": labelId.value })
+    }
+  })
 
   return {
     controlId,
+    labelId,
     fieldAttrs,
+    groupAttrs,
     /**
-     * With the id, for the role `group` and for buttons, which cannot be `aria-required`. Without a
-     * field there is no key `id`: `undefined` would erase the id that Reka UI gives to a trigger.
+     * For what has a name already, like a button that shows the value. The label comes before it,
+     * a `<label>` alone would replace it.
      */
-    groupAttrs: computed(() => {
-      const { "aria-required": _required, ...links } = fieldAttrs.value
-      return controlId.value ? { ...links, id: controlId.value } : links
-    })
+    buttonAttrs: computed(() =>
+      labelId.value && controlId.value
+        ? { ...groupAttrs.value, "aria-labelledby": `${labelId.value} ${controlId.value}` }
+        : groupAttrs.value
+    )
   }
 }

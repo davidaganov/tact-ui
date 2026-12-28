@@ -17,7 +17,7 @@ const props = defineProps<{
   ui?: UiParts<"Editable">
 }>()
 const model = defineModel<string>({ default: "" })
-const { controlId, fieldAttrs, groupAttrs } = useFormControl(model)
+const { controlId, fieldAttrs, groupAttrs } = useFormControl(model, { isNamed: () => true })
 const emit = defineEmits<{ commit: [value: string]; cancel: []; error: [reason: unknown] }>()
 const { messages } = useUiKitConfig()
 const part = useUiParts("Editable", props)

@@ -71,9 +71,9 @@ const fieldValue = computed<string | string[]>({
     else model.value = value
   }
 })
-const { controlId, fieldAttrs } = useFormControl(fieldValue, { id: () => props.id })
+const { controlId, labelId, fieldAttrs } = useFormControl(fieldValue, { id: () => props.id })
 const resolvedId = computed(() => controlId.value ?? generatedId)
-const { errorId, errorAttrs } = useFieldError(
+const { errorId, errorAttrs, isInvalid } = useFieldError(
   resolvedId,
   () => props.error,
   () => fieldAttrs.value["aria-describedby"]
@@ -155,7 +155,7 @@ const handleClear = () => {
               'bg-surface',
               props.disabled
                 ? 'border-border-200 cursor-not-allowed opacity-50'
-                : props.error
+                : isInvalid
                   ? 'border-danger bg-danger-light focus-within:border-danger focus-within:ring-danger/20 focus-within:ring-2'
                   : isOpen
                     ? 'border-primary ring-primary/20 ring-2'
@@ -171,7 +171,7 @@ const handleClear = () => {
               type="button"
               role="combobox"
               class="flex h-full w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[inherit] px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset disabled:cursor-not-allowed"
-              :aria-label="props.label ? undefined : resolvedPlaceholder"
+              :aria-label="props.label || labelId ? undefined : resolvedPlaceholder"
               :disabled="props.disabled"
               @keydown.down.prevent="handleArrowOpen"
               @keydown.up.prevent="handleArrowOpen"

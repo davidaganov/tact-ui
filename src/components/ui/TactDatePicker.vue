@@ -83,9 +83,12 @@ const openDate = computed(() => {
 })
 const placeholderDate = shallowRef<DateValue>(parseSafeDate(model.value) ?? openDate.value)
 
-const { controlId, fieldAttrs } = useFormControl(model, { id: () => props.id })
+const { controlId, labelId, fieldAttrs } = useFormControl(model, {
+  id: () => props.id,
+  labelId: () => (props.label ? `${generatedId}-label` : undefined)
+})
 const resolvedId = computed(() => controlId.value ?? generatedId)
-const { errorId, errorAttrs } = useFieldError(
+const { errorId, errorAttrs, isInvalid } = useFieldError(
   resolvedId,
   () => props.error,
   () => fieldAttrs.value["aria-describedby"]
@@ -103,7 +106,7 @@ const triggerBoxClasses = computed(() =>
         : "h-(--ui-input-height-md)",
     props.disabled
       ? "cursor-not-allowed border-border-200 opacity-50"
-      : hasError.value
+      : isInvalid.value
         ? "border-danger bg-danger-light focus-within:border-danger focus-within:ring-2 focus-within:ring-danger/20"
         : "border-border-200 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
   )
@@ -134,6 +137,7 @@ watch(open, (isOpen) => {
   <div :class="part('root', 'flex flex-col gap-1.5', props.class)">
     <label
       v-if="props.label"
+      :id="labelId"
       :class="part('label', 'text-body-sm text-fg-500 leading-none font-semibold')"
       :for="resolvedId"
     >
@@ -157,6 +161,7 @@ watch(open, (isOpen) => {
         <div :class="part('trigger', triggerBoxClasses)">
           <date-picker-field
             v-slot="{ segments }"
+            :aria-labelledby="labelId"
             class="text-fg ios-field-text flex min-w-0 flex-1 items-center text-sm select-none"
           >
             <template

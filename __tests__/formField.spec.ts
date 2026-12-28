@@ -215,6 +215,31 @@ describe("Controls in a form", () => {
     form.unmount()
   })
 
+  it.each([
+    [TactDateRangeField, { start: "2026-05-09", end: "2026-05-01" }],
+    [TactTimeRangeField, { start: "18:00", end: "09:00" }],
+    [TactYearRangePicker, { start: "2030", end: "2020" }]
+  ])("does not submit a range that ends before it starts", async (component, modelValue) => {
+    const props = {
+      ...{ label: "x", startLabel: "from", endLabel: "to", minYear: 2000, maxYear: 2040 },
+      orderError: "The end is before the start"
+    }
+    const form = mountField(component, { ...props, modelValue }, { required: false })
+    await submit(form)
+    expect(form.emitted("submit")).toBeUndefined()
+    expect(form.get('[role="alert"]').text()).toBe(props.orderError)
+    form.unmount()
+
+    const overnight = mountField(TactTimeRangeField, {
+      ...props,
+      modelValue: { start: "22:00", end: "06:00" },
+      allowOvernight: true
+    })
+    await submit(overnight)
+    expect(overnight.emitted("submit")).toHaveLength(1)
+    overnight.unmount()
+  })
+
   it("leaves a control it does not know to the app", async () => {
     const form = mount(TactForm, {
       slots: { default: () => h(TactFormField, { required: true }, () => h("input")) }

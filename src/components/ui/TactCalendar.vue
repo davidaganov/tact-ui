@@ -20,7 +20,7 @@ const props = defineProps<{
   ui?: UiParts<"Calendar">
 }>()
 const model = defineModel<string>({ default: "" })
-const { groupAttrs } = useFormControl(model, { isRoot: true })
+const { buttonAttrs } = useFormControl(model, { isRoot: true })
 const { locale: kitLocale } = useUiKitConfig()
 const part = useUiParts("Calendar", props)
 const language = computed(() => props.locale ?? kitLocale.value.code)
@@ -60,7 +60,7 @@ const selectToday = () => {
 </script>
 <template>
   <div
-    v-bind="{ ...$attrs, ...groupAttrs }"
+    v-bind="{ ...$attrs, ...buttonAttrs }"
     role="group"
     :class="
       part(

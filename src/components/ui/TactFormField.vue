@@ -33,6 +33,7 @@ const form = inject(formKey, null)
 const slots = useSlots()
 const generated = useId()
 const id = computed(() => props.forId ?? generated)
+const labelId = `${generated}-label`
 const controls = shallowRef<FormControl[]>([])
 // The label belongs to the first control, whose id the app may have chosen
 const labelTarget = computed(() => controls.value[0]?.id() ?? id.value)
@@ -50,8 +51,10 @@ const error = computed(
 const invalid = computed(() => Boolean(error.value))
 // The slot may be empty as long as there is no error
 const hasErrorSlot = ref(Boolean(slots.error))
+const hasLabelSlot = ref(Boolean(slots.label))
 onBeforeUpdate(() => {
   hasErrorSlot.value = Boolean(slots.error)
+  hasLabelSlot.value = Boolean(slots.label)
 })
 const describedBy = computed(
   () =>
@@ -77,7 +80,7 @@ const validate = () => {
   localError.value =
     props.validate?.(readValue()) ||
     (props.required && isIncomplete ? messages.value.common.required : undefined)
-  return !error.value
+  return !error.value && !controls.value.some((control) => control.isInvalid())
 }
 const handleBlur = (event: FocusEvent) => {
   if (
@@ -90,6 +93,8 @@ const handleBlur = (event: FocusEvent) => {
 }
 provide(fieldKey, {
   idFor: (control) => (controls.value[0] === control ? id.value : undefined),
+  labelFor: (control) =>
+    controls.value[0] === control && (props.label || hasLabelSlot.value) ? labelId : undefined,
   attrs,
   connect: (control) => {
     controls.value = [...controls.value, control]
@@ -131,6 +136,7 @@ onBeforeUnmount(() => unregister?.())
       class="flex items-center gap-1.5"
     >
       <label
+        :id="labelId"
         class="text-fg-500 text-xs font-medium tracking-wide"
         :for="labelTarget"
       >
@@ -139,7 +145,7 @@ onBeforeUnmount(() => unregister?.())
         </slot>
         <span
           v-if="props.required"
-          class="text-danger-ink ml-0.5"
+          class="text-danger-ink ms-0.5"
         >
           *
         </span>

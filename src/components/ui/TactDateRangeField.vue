@@ -13,11 +13,14 @@ const props = defineProps<{
 const model = defineModel<{ start: string; end: string }>({
   default: () => ({ start: "", end: "" })
 })
-const { controlId, fieldAttrs } = useFormControl(model)
 const id = useId()
 const reversed = computed(() =>
   Boolean(model.value.start && model.value.end && model.value.start > model.value.end)
 )
+const { controlId, fieldAttrs } = useFormControl(model, {
+  isInvalid: () => reversed.value,
+  isNamed: () => true
+})
 const links = computed(
   () =>
     [fieldAttrs.value["aria-describedby"], reversed.value ? id : undefined]

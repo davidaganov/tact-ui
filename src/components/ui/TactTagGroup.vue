@@ -11,7 +11,7 @@ defineOptions({ inheritAttrs: false })
 
 const props = defineProps<{ label: string; disabled?: boolean; ui?: UiParts<"TagGroup"> }>()
 const tags = defineModel<string[]>({ default: () => [] })
-const { groupAttrs } = useFormControl(tags, { isRoot: true })
+const { groupAttrs } = useFormControl(tags, { isRoot: true, isNamed: () => true })
 const emit = defineEmits<{ remove: [tags: string[]] }>()
 const { messages } = useUiKitConfig()
 const part = useUiParts("TagGroup", props)

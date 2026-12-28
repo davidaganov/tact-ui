@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, useId } from "vue"
 import {
   ColorFieldInput,
   ColorFieldRoot,
@@ -62,7 +62,12 @@ const props = withDefaults(
 const part = useUiParts("ColorPicker", props)
 
 const modelValue = defineModel<string>({ default: "#7251b5" })
-const { groupAttrs } = useFormControl(modelValue)
+const triggerId = useId()
+const labelId = `${triggerId}-label`
+const { buttonAttrs } = useFormControl(modelValue, {
+  fallbackId: triggerId,
+  labelId: () => (props.label ? labelId : undefined)
+})
 
 const open = ref(false)
 const normalizedHex = computed(() => modelValue.value || "#7251b5")
@@ -84,6 +89,7 @@ const handleUpdateColor = (value: unknown) => {
   <div class="inline-flex flex-col gap-1.5">
     <span
       v-if="props.label"
+      :id="labelId"
       :class="part('label', 'text-body-sm text-fg-700 font-medium')"
     >
       {{ props.label }}
@@ -103,12 +109,12 @@ const handleUpdateColor = (value: unknown) => {
           :open="open"
         >
           <button
-            v-bind="groupAttrs"
+            v-bind="buttonAttrs"
             type="button"
             :class="
               part(
                 'trigger',
-                'border-border-200 bg-surface text-fg hover:border-border-300 focus-visible:ring-primary inline-flex cursor-pointer items-center gap-2.5 rounded-(--ui-input-radius) border font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+                'border-border-200 bg-surface text-fg hover:border-border-300 focus-visible:ring-primary inline-flex cursor-pointer items-center gap-2.5 rounded-(--ui-input-radius) border font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger',
                 SIZE_CLASSES[props.size]
               )
             "

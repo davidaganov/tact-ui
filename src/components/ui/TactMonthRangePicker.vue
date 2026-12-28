@@ -141,7 +141,7 @@ const months = computed({
     }
   }
 })
-const { groupAttrs } = useFormControl(months)
+const { groupAttrs, buttonAttrs } = useFormControl(months)
 const updatePeriod = (key: "start" | "end", value: string) => {
   if (!period.value) return
   const next = { ...period.value, [key]: value }
@@ -183,13 +183,13 @@ const updatePeriod = (key: "start" | "end", value: string) => {
   >
     <template #trigger>
       <tact-button
-        v-bind="groupAttrs"
+        v-bind="buttonAttrs"
         type="button"
         color="neutral"
         variant="outline"
         size="sm"
         :disabled="props.disabled"
-        :class="cn('gap-1.5 font-mono text-xs', props.triggerClass)"
+        :class="cn('gap-1.5 font-mono text-xs aria-invalid:border-danger', props.triggerClass)"
       >
         <tact-icon
           :icon="CalendarDays"

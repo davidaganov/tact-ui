@@ -15,7 +15,10 @@ const props = defineProps<{
 }>()
 const model = defineModel<string[]>({ default: () => [] })
 const part = useUiParts("CheckboxGroup", props)
-const { groupAttrs } = useFormControl(model, { id: () => props.id })
+const { groupAttrs } = useFormControl(model, {
+  id: () => props.id,
+  isNamed: () => Boolean(props.label)
+})
 const enabled = computed(() =>
   props.options.filter((option) => !option.disabled).map((option) => option.value)
 )

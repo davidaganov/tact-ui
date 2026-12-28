@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { Time } from "@internationalized/date"
-import { ref, watch } from "vue"
+import { computed, ref, watch } from "vue"
 import { PopoverContent, PopoverPortal } from "reka-ui"
+import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
+import { screenReaderTexts } from "../../lib/screenReaderTexts"
 import {
   findAvailableHour,
   findAvailableMinute,
@@ -31,6 +33,9 @@ const emit = defineEmits<{
   (e: "select-hour", hour: number): void
   (e: "select-minute", minute: number): void
 }>()
+
+const { locale, messages } = useUiKitConfig()
+const texts = computed(() => screenReaderTexts(locale.value.code, messages.value))
 
 const hourScrollRef = ref<ScrollBlockInstance | null>(null)
 const minuteScrollRef = ref<ScrollBlockInstance | null>(null)
@@ -100,13 +105,18 @@ watch([hourScrollRef, minuteScrollRef], (lists) => lists.forEach(scrollToSelecte
           height="208px"
           :offset-x="8"
         >
-          <div class="space-y-0.5">
+          <div
+            role="group"
+            class="space-y-0.5"
+            :aria-label="texts.dateFieldHour ?? 'hour'"
+          >
             <button
               v-for="hour in HOURS"
               :key="hour"
               type="button"
               class="flex h-(--ui-control-h-xs) w-full cursor-pointer items-center justify-center rounded-xs text-xs font-medium tabular-nums transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35"
               :data-selected="props.hoursSelected === hour"
+              :aria-pressed="props.hoursSelected === hour"
               :disabled="isHourDisabled(hour)"
               :class="
                 props.hoursSelected === hour
@@ -120,19 +130,24 @@ watch([hourScrollRef, minuteScrollRef], (lists) => lists.forEach(scrollToSelecte
           </div>
         </tact-scroll-block>
 
-        <div class="border-border-100 border-l pl-1.5">
+        <div class="border-border-100 border-s ps-1.5">
           <tact-scroll-block
             ref="minuteScrollRef"
             height="208px"
             :offset-x="8"
           >
-            <div class="space-y-0.5">
+            <div
+              role="group"
+              class="space-y-0.5"
+              :aria-label="texts.dateFieldMinute ?? 'minute'"
+            >
               <button
                 v-for="minute in props.minuteOptions"
                 :key="minute"
                 type="button"
                 class="flex h-(--ui-control-h-xs) w-full cursor-pointer items-center justify-center rounded-xs text-xs font-medium tabular-nums transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35"
                 :data-selected="props.minuteSelected === minute"
+                :aria-pressed="props.minuteSelected === minute"
                 :disabled="isMinuteDisabled(minute)"
                 :class="
                   props.minuteSelected === minute

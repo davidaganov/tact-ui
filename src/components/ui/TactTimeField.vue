@@ -22,7 +22,10 @@ const props = defineProps<{
 const model = defineModel<string>({ default: "" })
 const part = useUiParts("TimeField", props)
 const { locale: kitLocale } = useUiKitConfig()
-const { controlId, fieldAttrs } = useFormControl(model, { id: () => props.id })
+const { controlId, labelId, fieldAttrs } = useFormControl(model, {
+  id: () => props.id,
+  isNamed: () => Boolean(props.label)
+})
 const value = computed(() => parseSafeTime(model.value))
 const min = computed(() => parseSafeTime(props.min))
 const max = computed(() => parseSafeTime(props.max))
@@ -35,6 +38,7 @@ const update = (next: TimeValue | undefined) => {
     v-slot="{ segments }"
     :id="controlId"
     :aria-label="props.label"
+    :aria-labelledby="labelId"
     :model-value="value"
     :min-value="min"
     :max-value="max"
@@ -46,7 +50,7 @@ const update = (next: TimeValue | undefined) => {
     :class="
       part(
         'root',
-        'flex min-w-0 items-center rounded-(--ui-input-radius) border border-border-200 bg-surface text-sm ios-field-text text-fg select-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 has-aria-invalid:border-danger',
+        'flex min-w-0 items-center rounded-(--ui-input-radius) border border-border-200 bg-surface text-sm ios-field-text text-fg select-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 has-aria-invalid:border-danger has-aria-invalid:bg-danger-light',
         props.size === 'sm'
           ? 'h-(--ui-control-h-sm) px-(--ui-control-px-sm)'
           : props.size === 'lg'

@@ -10,14 +10,21 @@ const props = defineProps<{
   orientation?: "horizontal" | "vertical"
 }>()
 const model = defineModel<string | null>({ default: null })
-const { controlId, fieldAttrs } = useFormControl(model, { isRoot: true })
+const { controlId, fieldAttrs, groupAttrs } = useFormControl(model, {
+  isRoot: true,
+  isNamed: () => Boolean(props.label)
+})
 </script>
 <template>
   <radio-group-root
-    v-bind="{ ...$attrs, ...fieldAttrs }"
+    v-bind="{
+      ...$attrs,
+      ...groupAttrs,
+      ...fieldAttrs,
+      ...(props.label && { 'aria-label': props.label })
+    }"
     :id="controlId"
     v-model="model"
-    :aria-label="props.label"
     :disabled="props.disabled"
     :orientation="props.orientation"
     :class="

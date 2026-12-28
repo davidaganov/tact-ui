@@ -9,6 +9,10 @@ export const useFieldError = (
 ) => {
   const field = inject(fieldKey, null)
   const errorId = computed(() => `${toValue(fieldId)}-error`)
+  /** Also when it is the `TactFormField` that shows the message */
+  const isInvalid = computed(
+    () => Boolean(toValue(error)) || field?.attrs.value["aria-invalid"] === true
+  )
 
   // Keys are added only when needed: an explicit `undefined` would erase attributes set elsewhere.
   const errorAttrs = computed(() => {
@@ -23,10 +27,10 @@ export const useFieldError = (
       )
     ].join(" ")
     return {
-      ...((hasError || links?.["aria-invalid"]) && { "aria-invalid": true }),
+      ...(isInvalid.value && { "aria-invalid": true }),
       ...(ids && { "aria-describedby": ids })
     }
   })
 
-  return { errorId, errorAttrs }
+  return { errorId, errorAttrs, isInvalid }
 }

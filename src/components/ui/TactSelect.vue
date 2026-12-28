@@ -93,9 +93,9 @@ const isOpen = defineModel<boolean>("open", { default: false })
 
 const attrs = useAttrs()
 const generatedId = useId()
-const { controlId, fieldAttrs } = useFormControl(model, { id: () => props.id })
+const { controlId, labelId, fieldAttrs } = useFormControl(model, { id: () => props.id })
 const resolvedId = computed(() => controlId.value ?? generatedId)
-const { errorId, errorAttrs } = useFieldError(
+const { errorId, errorAttrs, isInvalid } = useFieldError(
   resolvedId,
   () => props.error,
   () => fieldAttrs.value["aria-describedby"]
@@ -174,14 +174,17 @@ const triggerClasses = computed(() => {
     resolvedWidth.value,
     part("trigger"),
     props.triggerClass,
-    props.error && "border-danger",
+    isInvalid.value && "border-danger bg-danger-light",
     attrs.class
   )
 })
 
 const triggerAttrs = computed(() => {
   const { class: _class, ...rest } = attrs
-  return rest
+  // The shown value is not a name. An app that gives an id has a label of its own.
+  const isNamed =
+    props.label || props.id || labelId.value || rest["aria-labelledby"] || rest["title"]
+  return isNamed ? rest : { "aria-label": listLabel.value, ...rest }
 })
 
 const handleCloseAutoFocus = (event: Event) => {
@@ -249,37 +252,45 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
       :disabled="props.disabled"
       @update:open="handleOpenChange"
     >
+      <!-- An own button: Reka UI sets `aria-required` itself, and `required` would add a hidden field
+        that keeps the browser from sending the form -->
       <select-trigger
-        v-bind="{ ...triggerAttrs, ...fieldAttrs, ...errorAttrs }"
-        :id="resolvedId"
-        :aria-haspopup="props.searchable ? 'dialog' : undefined"
-        :class="triggerClasses"
+        as-child
         :disabled="props.disabled"
       >
-        <span
-          class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden"
-          :class="{ 'text-fg-500': !model && !selectedOption }"
+        <button
+          v-bind="{ ...triggerAttrs, ...fieldAttrs, ...errorAttrs }"
+          :id="resolvedId"
+          type="button"
+          :aria-haspopup="props.searchable ? 'dialog' : undefined"
+          :class="triggerClasses"
+          :disabled="props.disabled"
         >
+          <span
+            class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden"
+            :class="{ 'text-fg-500': !model && !selectedOption }"
+          >
+            <tact-icon
+              v-if="props.prependIcon"
+              class="text-fg-500 shrink-0"
+              :icon="props.prependIcon"
+              :size="16"
+            />
+            <img
+              v-if="selectedOption?.avatarUrl"
+              alt=""
+              class="size-4 shrink-0 rounded-(--ui-avatar-radius) object-cover"
+              :src="selectedOption.avatarUrl"
+            />
+            <span class="min-w-0 truncate">{{ currentLabel }}</span>
+          </span>
           <tact-icon
-            v-if="props.prependIcon"
-            class="text-fg-500 shrink-0"
-            :icon="props.prependIcon"
-            :size="16"
+            class="text-fg-500 shrink-0 transition-transform"
+            :class="{ 'rotate-180': isOpen }"
+            :icon="ChevronDown"
+            :size="iconSize"
           />
-          <img
-            v-if="selectedOption?.avatarUrl"
-            alt=""
-            class="size-4 shrink-0 rounded-(--ui-avatar-radius) object-cover"
-            :src="selectedOption.avatarUrl"
-          />
-          <span class="min-w-0 truncate">{{ currentLabel }}</span>
-        </span>
-        <tact-icon
-          class="text-fg-500 shrink-0 transition-transform"
-          :class="{ 'rotate-180': isOpen }"
-          :icon="ChevronDown"
-          :size="iconSize"
-        />
+        </button>
       </select-trigger>
 
       <select-portal :to="props.portalTarget">

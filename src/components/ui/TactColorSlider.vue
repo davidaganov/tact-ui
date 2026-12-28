@@ -27,7 +27,7 @@ const props = withDefaults(
 )
 
 const model = defineModel<string>({ default: "#7251b5" })
-const { fieldAttrs } = useFormControl(model)
+const { fieldAttrs, buttonAttrs } = useFormControl(model, { isNamed: () => Boolean(props.label) })
 
 const normalizedHex = computed(() => model.value || "#7251b5")
 // Without a label Reka UI names the channel
@@ -65,7 +65,7 @@ const handleUpdateColor = (value: unknown) => {
       "
     />
     <color-slider-thumb
-      v-bind="{ ...labelAttrs, ...fieldAttrs }"
+      v-bind="{ ...labelAttrs, ...buttonAttrs, ...fieldAttrs }"
       class="block size-4 cursor-grab rounded-xs border-2 border-surface ring-1 ring-fg active:cursor-grabbing data-disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
     />
   </color-slider-root>

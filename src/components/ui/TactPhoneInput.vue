@@ -82,7 +82,7 @@ const { controlId, fieldAttrs } = useFormControl(phone, {
 })
 const resolvedId = computed(() => controlId.value ?? generatedId)
 const resolvedError = computed(() => props.numberError || props.codeError || "")
-const { errorId, errorAttrs } = useFieldError(
+const { errorId, errorAttrs, isInvalid } = useFieldError(
   resolvedId,
   resolvedError,
   () => fieldAttrs.value["aria-describedby"]
@@ -198,7 +198,7 @@ onBeforeUnmount(() => {
               'flex h-(--ui-input-height-md) min-w-0 items-center rounded-(--ui-input-radius) border bg-(--ui-input-bg) transition-[border-color,box-shadow] duration-fast',
               props.disabled
                 ? 'cursor-not-allowed border-border-200 opacity-50'
-                : resolvedError
+                : isInvalid
                   ? 'border-danger bg-danger-light focus-within:border-danger focus-within:ring-2 focus-within:ring-danger/20'
                   : isOpen
                     ? 'border-primary ring-2 ring-primary/20'
