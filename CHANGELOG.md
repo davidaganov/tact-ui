@@ -2,7 +2,7 @@
 
 All notable changes to **tact-ui** are documented in this file.
 
-## [1.3.0](https://github.com/davidaganov/tact-ui/compare/v1.2.2...v1.3.0) (2026-12-28)
+## [1.2.3](https://github.com/davidaganov/tact-ui/compare/v1.2.2...v1.2.3) (2026-12-28)
 
 
 ### Features
