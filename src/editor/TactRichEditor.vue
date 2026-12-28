@@ -28,6 +28,7 @@ import TactInput from "../components/ui/TactInput.vue"
 import TactTabStrip from "../components/ui/TactTabStrip.vue"
 import TactTextarea from "../components/ui/TactTextarea.vue"
 import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { formatMessage } from "../lib/formatMessage"
 import EditorBubbleMenu from "./EditorBubbleMenu.vue"
 import {
   CalloutNode,
@@ -39,7 +40,7 @@ import {
   TaskItemNode,
   TaskListNode
 } from "./editorExtensions"
-import { htmlToMarkdown, markdownToHtml } from "./editorMarkdown"
+import { docToMarkdown, markdownToHtml } from "./editorMarkdown"
 import EditorSlashMenu, { type SlashCommandItem } from "./EditorSlashMenu.vue"
 
 const props = withDefaults(
@@ -55,7 +56,7 @@ const props = withDefaults(
     minHeight: "200px",
     showModeSwitch: true,
     showWordCount: true,
-    ariaLabel: "Rich text editor"
+    ariaLabel: undefined
   }
 )
 
@@ -90,6 +91,8 @@ const activeInsertBar = ref<"link" | "image" | null>(null)
 const insertUrl = ref("")
 const insertAlt = ref("")
 
+const paragraph = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] })
+
 const insertTaskList = () => {
   editor.value
     ?.chain()
@@ -100,7 +103,7 @@ const insertTaskList = () => {
         {
           type: "taskItem",
           attrs: { checked: false },
-          content: [{ type: "paragraph", content: [{ type: "text", text: "Checklist item" }] }]
+          content: [paragraph(editorText.value?.sampleTask ?? "Checklist item")]
         }
       ]
     })
@@ -113,32 +116,29 @@ const insertCallout = () => {
     .focus()
     .insertContent({
       type: "callout",
-      content: [{ type: "paragraph", content: [{ type: "text", text: "Helpful note..." }] }]
+      content: [paragraph(editorText.value?.sampleCallout ?? "Helpful note...")]
     })
     .run()
 }
 
 const insertTable = () => {
+  const row = (type: string, texts: string[]) => ({
+    type: "simpleTableRow",
+    content: texts.map((text) => ({ type, content: [{ type: "text", text }] }))
+  })
+  const column = editorText.value?.sampleColumn ?? "Column {name}"
+  const cell = editorText.value?.sampleValue ?? "Value {name}"
   editor.value
     ?.chain()
     .focus()
     .insertContent({
       type: "simpleTable",
       content: [
-        {
-          type: "simpleTableRow",
-          content: [
-            { type: "simpleTableHeader", content: [{ type: "text", text: "Column A" }] },
-            { type: "simpleTableHeader", content: [{ type: "text", text: "Column B" }] }
-          ]
-        },
-        {
-          type: "simpleTableRow",
-          content: [
-            { type: "simpleTableCell", content: [{ type: "text", text: "Value 1" }] },
-            { type: "simpleTableCell", content: [{ type: "text", text: "Value 2" }] }
-          ]
-        }
+        row("simpleTableHeader", [
+          formatMessage(column, { name: "A" }),
+          formatMessage(column, { name: "B" })
+        ]),
+        row("simpleTableCell", [formatMessage(cell, { name: 1 }), formatMessage(cell, { name: 2 })])
       ]
     })
     .run()
@@ -155,78 +155,78 @@ const openInsertBar = (kind: "link" | "image") => {
 const slashCommands = computed<SlashCommandItem[]>(() => [
   {
     id: "h2",
-    label: "Heading 2",
-    description: "Section heading",
+    label: editorText.value?.heading2 ?? "Heading 2",
+    description: editorText.value?.heading2Hint ?? "Section heading",
     icon: Heading2,
     run: () => editor.value?.chain().focus().toggleHeading({ level: 2 }).run()
   },
   {
     id: "h3",
-    label: "Heading 3",
-    description: "Subsection heading",
+    label: editorText.value?.heading3 ?? "Heading 3",
+    description: editorText.value?.heading3Hint ?? "Subsection heading",
     icon: Heading3,
     run: () => editor.value?.chain().focus().toggleHeading({ level: 3 }).run()
   },
   {
     id: "bullet",
-    label: "Bullet list",
-    description: "Unordered list",
+    label: editorText.value?.bulletList ?? "Bullet list",
+    description: editorText.value?.bulletListHint ?? "Unordered list",
     icon: List,
     run: () => editor.value?.chain().focus().toggleBulletList().run()
   },
   {
     id: "ordered",
-    label: "Numbered list",
-    description: "Ordered steps",
+    label: editorText.value?.orderedList ?? "Numbered list",
+    description: editorText.value?.orderedListHint ?? "Ordered steps",
     icon: ListOrdered,
     run: () => editor.value?.chain().focus().toggleOrderedList().run()
   },
   {
     id: "tasks",
-    label: "Task list",
-    description: "Interactive checklist",
+    label: editorText.value?.taskList ?? "Task list",
+    description: editorText.value?.taskListHint ?? "Interactive checklist",
     icon: CheckSquare,
     run: insertTaskList
   },
   {
     id: "callout",
-    label: "Callout",
-    description: "Highlighted note block",
+    label: editorText.value?.callout ?? "Callout",
+    description: editorText.value?.calloutHint ?? "Highlighted note block",
     icon: Info,
     run: insertCallout
   },
   {
     id: "quote",
-    label: "Blockquote",
-    description: "Quoted text",
+    label: editorText.value?.blockquote ?? "Blockquote",
+    description: editorText.value?.blockquoteHint ?? "Quoted text",
     icon: Quote,
     run: () => editor.value?.chain().focus().toggleBlockquote().run()
   },
   {
     id: "codeblock",
-    label: "Code block",
-    description: "Fenced code snippet",
+    label: editorText.value?.codeBlock ?? "Code block",
+    description: editorText.value?.codeBlockHint ?? "Fenced code snippet",
     icon: FileCode2,
     run: () => editor.value?.chain().focus().toggleCodeBlock().run()
   },
   {
     id: "table",
-    label: "Table",
-    description: "2x2 data table",
+    label: editorText.value?.table ?? "Table",
+    description: editorText.value?.tableHint ?? "2x2 data table",
     icon: Table2,
     run: insertTable
   },
   {
     id: "image",
-    label: "Image",
-    description: "Embed image by URL",
+    label: editorText.value?.image ?? "Image",
+    description: editorText.value?.imageHint ?? "Embed image by URL",
     icon: ImageIcon,
     run: () => openInsertBar("image")
   },
   {
     id: "divider",
-    label: "Divider",
-    description: "Horizontal rule",
+    label: editorText.value?.divider ?? "Divider",
+    description: editorText.value?.dividerHint ?? "Horizontal rule",
     icon: Minus,
     run: () => editor.value?.chain().focus().setHorizontalRule().run()
   }
@@ -287,7 +287,7 @@ const syncFloatingMenus = () => {
   bubblePos.value = null
   const $from = inst.state.selection.$from
   const textBefore = $from.parent.textBetween(0, $from.parentOffset, undefined, "\ufffc")
-  const match = textBefore.match(/(?:^|\s)\/([a-z0-9-]*)$/i)
+  const match = textBefore.match(/(?:^|\s)\/([\p{L}\p{N}-]*)$/u)
   if (!match) {
     slashState.value = null
     return
@@ -340,10 +340,10 @@ const editor = useEditor({
     SimpleTableCellNode
   ],
   editorProps: {
-    attributes: {
-      "aria-label": props.ariaLabel,
+    attributes: () => ({
+      "aria-label": props.ariaLabel ?? editorText.value?.label ?? "Rich text editor",
       class: "tact-editor-prose outline-none"
-    },
+    }),
     handleKeyDown: (_view, event) => {
       if (!slashState.value) return false
       const list = filteredSlash.value
@@ -394,23 +394,29 @@ const stats = computed(() => {
   return { words, chars: trimmed.length }
 })
 
+const readMarkdown = () => {
+  markdownSource.value = editor.value ? docToMarkdown(editor.value.getJSON()) : ""
+}
+
+// The model may hold any HTML. The document of the editor has only what its schema allows, so
+// nothing in it can run a script.
+const previewHtml = computed(() =>
+  mode.value === "preview" ? (editor.value?.getHTML() ?? "") : ""
+)
+
 const handleModeChange = (next: string) => {
   if (next !== "rich" && next !== "markdown" && next !== "preview") return
-  if (mode.value === "markdown" && next !== "markdown") {
-    const html = markdownToHtml(markdownSource.value)
-    model.value = html
-    editor.value?.commands.setContent(html, { emitUpdate: false })
-  } else if (next === "markdown") {
-    markdownSource.value = htmlToMarkdown(model.value)
-  }
+  if (next === "markdown" && mode.value !== "markdown") readMarkdown()
   bubblePos.value = null
   slashState.value = null
   mode.value = next
 }
 
 const handleMarkdownInput = (value: string) => {
+  if (!editor.value || value === markdownSource.value) return
   markdownSource.value = value
-  model.value = markdownToHtml(value)
+  editor.value.commands.setContent(markdownToHtml(value), { emitUpdate: false })
+  model.value = editor.value.getHTML()
 }
 
 const handleApplyInsert = () => {
@@ -434,111 +440,112 @@ const handleCancelInsert = () => {
   activeInsertBar.value = null
 }
 
-const actions = [
+const actions = computed(() => [
   {
     key: "bold",
-    label: "Bold",
+    label: editorText.value?.bold ?? "Bold",
     icon: Bold,
     active: () => editor.value?.isActive("bold") ?? false,
     run: () => editor.value?.chain().focus().toggleBold().run()
   },
   {
     key: "italic",
-    label: "Italic",
+    label: editorText.value?.italic ?? "Italic",
     icon: Italic,
     active: () => editor.value?.isActive("italic") ?? false,
     run: () => editor.value?.chain().focus().toggleItalic().run()
   },
   {
     key: "underline",
-    label: "Underline",
+    label: editorText.value?.underline ?? "Underline",
     icon: Underline,
     active: () => editor.value?.isActive("underline") ?? false,
     run: () => editor.value?.chain().focus().toggleUnderline().run()
   },
   {
     key: "strike",
-    label: "Strikethrough",
+    label: editorText.value?.strikethrough ?? "Strikethrough",
     icon: Strikethrough,
     active: () => editor.value?.isActive("strike") ?? false,
     run: () => editor.value?.chain().focus().toggleStrike().run()
   },
   {
     key: "h2",
-    label: "Heading 2",
+    label: editorText.value?.heading2 ?? "Heading 2",
     icon: Heading2,
     active: () => editor.value?.isActive("heading", { level: 2 }) ?? false,
     run: () => editor.value?.chain().focus().toggleHeading({ level: 2 }).run()
   },
   {
     key: "bulletList",
-    label: "Bullet list",
+    label: editorText.value?.bulletList ?? "Bullet list",
     icon: List,
     active: () => editor.value?.isActive("bulletList") ?? false,
     run: () => editor.value?.chain().focus().toggleBulletList().run()
   },
   {
     key: "orderedList",
-    label: "Ordered list",
+    label: editorText.value?.orderedList ?? "Numbered list",
     icon: ListOrdered,
     active: () => editor.value?.isActive("orderedList") ?? false,
     run: () => editor.value?.chain().focus().toggleOrderedList().run()
   },
   {
     key: "taskList",
-    label: "Task list",
+    label: editorText.value?.taskList ?? "Task list",
     icon: CheckSquare,
     active: () => editor.value?.isActive("taskList") ?? false,
     run: insertTaskList
   },
   {
     key: "blockquote",
-    label: "Blockquote",
+    label: editorText.value?.blockquote ?? "Blockquote",
     icon: Quote,
     active: () => editor.value?.isActive("blockquote") ?? false,
     run: () => editor.value?.chain().focus().toggleBlockquote().run()
   },
   {
     key: "callout",
-    label: "Callout",
+    label: editorText.value?.callout ?? "Callout",
     icon: Info,
     active: () => editor.value?.isActive("callout") ?? false,
     run: insertCallout
   },
   {
     key: "code",
-    label: "Inline code",
+    label: editorText.value?.inlineCode ?? "Inline code",
     icon: Code,
     active: () => editor.value?.isActive("code") ?? false,
     run: () => editor.value?.chain().focus().toggleCode().run()
   },
   {
     key: "link",
-    label: "Insert link",
+    label: editorText.value?.insertLink ?? "Insert link",
     icon: Link2,
     active: () => editor.value?.isActive("link") ?? false,
     run: () => openInsertBar("link")
   },
   {
     key: "image",
-    label: "Insert image",
+    label: editorText.value?.insertImage ?? "Insert image",
     icon: ImageIcon,
     active: () => false,
     run: () => openInsertBar("image")
   },
   {
     key: "table",
-    label: "Insert table",
+    label: editorText.value?.insertTable ?? "Insert table",
     icon: Table2,
     active: () => editor.value?.isActive("simpleTable") ?? false,
     run: insertTable
   }
-]
+])
 
 watch(model, (value) => {
   if (!editor.value) return
   if (editor.value.getHTML() !== value) {
     editor.value.commands.setContent(value, { emitUpdate: false })
+    if (mode.value === "markdown") readMarkdown()
   }
 })
 
@@ -702,6 +709,8 @@ onBeforeUnmount(() => {
       <tact-textarea
         v-else-if="mode === 'markdown'"
         :model-value="markdownSource"
+        :readonly="!props.editable"
+        :aria-label="props.ariaLabel ?? editorText?.label ?? 'Rich text editor'"
         :rows="8"
         :placeholder="editorText?.markdownPlaceholder ?? 'Write Markdown...'"
         @update:model-value="handleMarkdownInput"
@@ -710,7 +719,7 @@ onBeforeUnmount(() => {
       <div
         v-else
         class="tact-editor-prose"
-        v-html="model"
+        v-html="previewHtml"
       />
     </div>
 

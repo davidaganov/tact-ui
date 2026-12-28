@@ -164,6 +164,37 @@ export interface UiKitMessages {
     inlineCode: string
     addLink: string
     slashCommands: string
+    label?: string
+    heading2?: string
+    heading2Hint?: string
+    heading3?: string
+    heading3Hint?: string
+    bulletList?: string
+    bulletListHint?: string
+    orderedList?: string
+    orderedListHint?: string
+    taskList?: string
+    taskListHint?: string
+    callout?: string
+    calloutHint?: string
+    blockquote?: string
+    blockquoteHint?: string
+    codeBlock?: string
+    codeBlockHint?: string
+    table?: string
+    tableHint?: string
+    image?: string
+    imageHint?: string
+    divider?: string
+    dividerHint?: string
+    insertLink?: string
+    insertImage?: string
+    insertTable?: string
+    noCommand?: string
+    sampleTask?: string
+    sampleCallout?: string
+    sampleColumn?: string
+    sampleValue?: string
   }
   code?: {
     copyCode: string

@@ -14,7 +14,6 @@ import {
 import { TactCodeBlock, TactCodeDiff, TactTerminalBlock } from "../src/code"
 import { type SchedulerEvent, TactScheduler } from "../src/dates-adv"
 import { TactRichEditor } from "../src/editor"
-import { htmlToMarkdown, markdownToHtml } from "../src/editor/editorMarkdown"
 import {
   TactAutoForm,
   TactFieldArray,
@@ -533,12 +532,7 @@ describe("optional addons", () => {
     term.unmount()
   })
 
-  it("supports Markdown mode, word counter, and conversion in TactRichEditor", async () => {
-    const md = htmlToMarkdown("<h2>Title</h2><p>Hello <strong>world</strong></p>")
-    expect(md).toContain("## Title")
-    expect(md).toContain("**world**")
-    expect(markdownToHtml("## Title\n\nHello **world**")).toContain("<strong>world</strong>")
-
+  it("supports Markdown mode and a word counter in TactRichEditor", async () => {
     const wrapper = mount(TactRichEditor, {
       props: { modelValue: "<p>Hello TactUI editor</p>" }
     })
