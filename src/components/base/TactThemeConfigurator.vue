@@ -79,7 +79,7 @@ const handleReset = (event: MouseEvent) => {
         </span>
       </div>
 
-      <div class="flex shrink-0 items-center gap-1.5">
+      <div class="flex flex-wrap items-center gap-1.5">
         <tact-button
           v-if="props.showReset && isCustomAccent"
           color="neutral"
