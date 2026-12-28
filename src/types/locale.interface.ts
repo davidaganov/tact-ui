@@ -239,6 +239,11 @@ export interface UiKitMessages {
     moveUp: string
     moveDown: string
     resetDraft: string
+    enter?: string
+    notSelected?: string
+    steps?: string
+    fixErrors?: string
+    draftSaved?: string
   }
   kanban?: {
     filterPlaceholder: string

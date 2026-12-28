@@ -232,7 +232,12 @@
     "remove": "Удалить элемент {index}",
     "moveUp": "Переместить элемент {index} вверх",
     "moveDown": "Переместить элемент {index} вниз",
-    "resetDraft": "Сбросить черновик"
+    "resetDraft": "Сбросить черновик",
+    "enter": "Введите {field}...",
+    "notSelected": "Не выбрано",
+    "steps": "Шаги формы",
+    "fixErrors": "Исправьте ошибки, чтобы продолжить",
+    "draftSaved": "Черновик сохранён"
   },
   "kanban": {
     "filterPlaceholder": "Фильтр карточек...",

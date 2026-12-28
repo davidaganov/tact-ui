@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed } from "vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactFormField from "../components/ui/TactFormField.vue"
 import TactInput from "../components/ui/TactInput.vue"
@@ -7,6 +7,7 @@ import TactNumberField from "../components/ui/TactNumberField.vue"
 import TactSelect from "../components/ui/TactSelect.vue"
 import TactSwitch from "../components/ui/TactSwitch.vue"
 import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { formatMessage } from "../lib/formatMessage"
 import TactSchemaForm from "./TactSchemaForm.vue"
 import type { ZodLikeSchema } from "./zodSchema"
 
@@ -15,6 +16,9 @@ interface AutoFieldDescriptor {
   label: string
   kind: "text" | "email" | "number" | "boolean" | "select"
   required: boolean
+  /** What an empty optional field gives to the schema, an empty string would not pass it */
+  empty: null | undefined
+  initial?: unknown
   hint?: string
   options?: { value: string; label: string }[]
 }
@@ -36,9 +40,8 @@ const props = withDefaults(
 )
 
 const { messages } = useUiKitConfig()
-const resolvedSubmitLabel = computed(
-  () => props.submitLabel ?? messages.value.forms?.submit ?? "Submit"
-)
+const formsText = computed(() => messages.value.forms)
+const resolvedSubmitLabel = computed(() => props.submitLabel ?? formsText.value?.submit ?? "Submit")
 
 const emit = defineEmits<{
   submit: [values: Record<string, unknown>]
@@ -54,6 +57,8 @@ const humanize = (key: string) =>
 const unwrapField = (raw: unknown) => {
   let current = raw as Record<string, unknown> | undefined
   let required = true
+  let empty: null | undefined
+  let initial: unknown
   let hint: string | undefined
 
   for (let i = 0; i < 6 && current; i++) {
@@ -70,17 +75,21 @@ const unwrapField = (raw: unknown) => {
       typeName === "ZodNullable"
     ) {
       required = false
+      if (/nullable/i.test(typeName)) empty = null
       current = (def?.innerType ?? def?.in) as Record<string, unknown> | undefined
       continue
     }
     if (typeName === "default" || typeName === "ZodDefault") {
       required = false
+      // Zod 3 has a function here
+      const value = def?.defaultValue
+      initial = typeof value === "function" ? value() : value
       current = def?.innerType as Record<string, unknown> | undefined
       continue
     }
     break
   }
-  return { node: current, required, hint }
+  return { node: current, settings: { required, empty, initial, hint } }
 }
 
 const fields = computed<AutoFieldDescriptor[]>(() => {
@@ -96,17 +105,17 @@ const fields = computed<AutoFieldDescriptor[]>(() => {
     {}
 
   return Object.entries(shape).map(([name, raw]) => {
-    const { node, required, hint } = unwrapField(raw)
+    const { node, settings } = unwrapField(raw)
     const def =
       (node?._zod as { def?: Record<string, unknown> } | undefined)?.def ??
       (node?._def as Record<string, unknown> | undefined)
     const typeName = String(def?.type ?? def?.typeName ?? "string")
 
     if (typeName === "boolean" || typeName === "ZodBoolean") {
-      return { name, label: humanize(name), kind: "boolean", required, hint }
+      return { name, label: humanize(name), kind: "boolean", ...settings }
     }
     if (typeName === "number" || typeName === "ZodNumber" || typeName === "int") {
-      return { name, label: humanize(name), kind: "number", required, hint }
+      return { name, label: humanize(name), kind: "number", ...settings }
     }
     if (typeName === "enum" || typeName === "ZodEnum") {
       const entries = def?.entries as Record<string, string> | undefined
@@ -117,8 +126,7 @@ const fields = computed<AutoFieldDescriptor[]>(() => {
         name,
         label: humanize(name),
         kind: "select",
-        required,
-        hint,
+        ...settings,
         options: rawValues.map((v) => ({ value: String(v), label: humanize(String(v)) }))
       }
     }
@@ -127,8 +135,7 @@ const fields = computed<AutoFieldDescriptor[]>(() => {
       name,
       label: humanize(name),
       kind: isEmail ? "email" : "text",
-      required,
-      hint
+      ...settings
     }
   })
 })
@@ -136,7 +143,9 @@ const fields = computed<AutoFieldDescriptor[]>(() => {
 const mergedInitial = computed(() => {
   const base: Record<string, unknown> = {}
   for (const f of fields.value) {
-    if (f.kind === "boolean") base[f.name] = false
+    if (f.initial !== undefined) base[f.name] = f.initial
+    else if (f.kind === "boolean") base[f.name] = false
+    else if (!f.required) base[f.name] = f.empty
     else if (f.kind === "select") base[f.name] = f.options?.[0]?.value ?? ""
     else if (f.kind === "number") base[f.name] = 0
     else base[f.name] = ""
@@ -144,10 +153,15 @@ const mergedInitial = computed(() => {
   return { ...base, ...props.initialValues }
 })
 
-const submittedCount = ref(0)
+const optionsOf = ({ required, options = [] }: AutoFieldDescriptor) =>
+  required
+    ? options
+    : [{ value: "", label: formsText.value?.notSelected ?? "Not selected" }, ...options]
+
+const readValue = (field: AutoFieldDescriptor, value: string | number | null) =>
+  !field.required && (value === "" || value === null) ? field.empty : value
 
 const handleSubmit = (values: Record<string, unknown>) => {
-  submittedCount.value += 1
   emit("submit", values)
 }
 
@@ -183,8 +197,8 @@ const handleInvalid = (errors: Partial<Record<string, string>>) => {
           />
           <tact-number-field
             v-else-if="field.kind === 'number'"
-            :model-value="Number(values[field.name] ?? 0)"
-            @update:model-value="(val) => setFieldValue(field.name, val)"
+            :model-value="values[field.name] == null ? null : Number(values[field.name])"
+            @update:model-value="(val) => setFieldValue(field.name, readValue(field, val))"
           />
           <tact-select
             v-else-if="field.kind === 'select'"
@@ -192,15 +206,19 @@ const handleInvalid = (errors: Partial<Record<string, string>>) => {
             :label="field.label"
             hide-label
             :model-value="String(values[field.name] ?? '')"
-            :options="field.options ?? []"
-            @update:model-value="(val) => setFieldValue(field.name, val)"
+            :options="optionsOf(field)"
+            @update:model-value="(val) => setFieldValue(field.name, readValue(field, val))"
           />
           <tact-input
             v-else
             :type="field.kind === 'email' ? 'email' : 'text'"
             :model-value="String(values[field.name] ?? '')"
-            :placeholder="`Enter ${field.label.toLowerCase()}...`"
-            @update:model-value="(val) => setFieldValue(field.name, val)"
+            :placeholder="
+              formatMessage(formsText?.enter ?? 'Enter {field}...', {
+                field: field.label.toLowerCase()
+              })
+            "
+            @update:model-value="(val) => setFieldValue(field.name, readValue(field, val))"
           />
         </tact-form-field>
 
@@ -214,7 +232,7 @@ const handleInvalid = (errors: Partial<Record<string, string>>) => {
             color="neutral"
             variant="outline"
           >
-            Reset
+            {{ messages.common.reset }}
           </tact-button>
         </div>
       </div>

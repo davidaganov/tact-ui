@@ -232,7 +232,12 @@
     "remove": "Remove item {index}",
     "moveUp": "Move item {index} up",
     "moveDown": "Move item {index} down",
-    "resetDraft": "Reset draft"
+    "resetDraft": "Reset draft",
+    "enter": "Enter {field}...",
+    "notSelected": "Not selected",
+    "steps": "Form steps",
+    "fixErrors": "Fix errors to continue",
+    "draftSaved": "Draft saved"
   },
   "kanban": {
     "filterPlaceholder": "Filter cards...",

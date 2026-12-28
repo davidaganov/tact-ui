@@ -72,7 +72,7 @@ const stepperItems = computed(() =>
     disabled: index > highestStep.value,
     error:
       index === activeStep.value && Object.values(errors.value).some(Boolean)
-        ? "Fix errors to continue"
+        ? (formsText.value?.fixErrors ?? "Fix errors to continue")
         : undefined
   }))
 )
@@ -275,7 +275,7 @@ watch(
     <div class="flex flex-wrap items-center justify-between gap-2">
       <tact-stepper
         v-model="stepperModel"
-        label="Form steps"
+        :label="formsText?.steps ?? 'Form steps'"
         :linear="false"
         :steps="stepperItems"
         class="flex-1"
@@ -285,7 +285,7 @@ watch(
         size="xxs"
         color="info"
         variant="soft"
-        label="Draft saved"
+        :label="formsText?.draftSaved ?? 'Draft saved'"
       />
     </div>
 
