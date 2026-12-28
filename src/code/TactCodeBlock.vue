@@ -55,8 +55,11 @@ const highlightSet = computed(() => new Set(props.highlightLines))
 const plainLines = computed(() => activeCode.value.split("\n"))
 const isCollapsed = computed(() => props.collapsible && !expanded.value)
 
+let lastRequest = 0
 const highlight = async () => {
   if (typeof window === "undefined") return
+  const request = ++lastRequest
+  let result = ""
   try {
     const highlighted = highlightSet.value
     const rendered = await codeToHtml(activeCode.value, {
@@ -76,13 +79,16 @@ const highlight = async () => {
         }
       ]
     })
-    html.value = rendered.replace(/<\/span>\r?\n<span class="line"/g, '</span><span class="line"')
+    result = rendered.replace(/<\/span>\r?\n<span class="line"/g, '</span><span class="line"')
   } catch {
-    html.value = ""
+    // An unknown language stays plain text
   }
+  // The first use of a language takes longer, its result may come after the one of the next code
+  if (request === lastRequest) html.value = result
 }
 
 const handleSelectTab = (idx: number) => {
+  if (idx !== activeIndex.value) html.value = ""
   activeIndex.value = idx
 }
 
