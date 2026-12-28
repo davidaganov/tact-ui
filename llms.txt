@@ -103,7 +103,7 @@ import { TactProvider, TactButton, resolveUiTheme } from "tact-ui"
 - [TactTimePicker](./src/components/ui/TactTimePicker.vue): Props: label, min, max, disabled, readonly, error; ui parts: label, error, root, trigger.
 - [TactTimeRangeField](./src/components/ui/TactTimeRangeField.vue): Props: label, startLabel, endLabel, orderError, disabled, allowOvernight.
 - [TactToolbar](./src/components/ui/TactToolbar.vue): Props: label, items.
-- [TactTooltip](./src/components/ui/TactTooltip.vue): Props: content, side, delayDuration.
+- [TactTooltip](./src/components/ui/TactTooltip.vue): Props: content, side, delayDuration, tap.
 - [TactTransition](./src/components/ui/TactTransition.vue): Props: name, appear.
 - [TactTree](./src/components/ui/TactTree.vue): Props: items, label, disabled, modelValue, expanded; ui parts: root, item.
 - [TactVisuallyHidden](./src/components/ui/TactVisuallyHidden.vue): Props: as, asChild, feature.

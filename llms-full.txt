@@ -1803,6 +1803,7 @@ Props:
 - `content`: `string`
 - `side`: `"top" | "bottom" | "left" | "right"` = "top"
 - `delayDuration`: `number`
+- `tap`: `boolean` = false
 - `testId`: `string`
 Slots: `default`, `content`
 
