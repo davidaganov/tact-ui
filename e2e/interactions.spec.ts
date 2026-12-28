@@ -652,6 +652,8 @@ test.describe("accessibility", () => {
     test(`every component is readable in the ${scheme} theme`, async ({ page }) => {
       test.setTimeout(60_000)
       test.slow()
+      // The scheduler draws the current time across its events, the test would depend on the hour
+      await page.clock.setFixedTime(new Date("2026-06-15T12:00:00"))
       await openCase(page, "catalog", { scheme })
       await expect(page.locator("section[data-component]")).not.toHaveCount(0, { timeout: 60_000 })
       const plainCode = page.locator('[data-component="TactCodeBlock"] pre:not(.shiki)')
