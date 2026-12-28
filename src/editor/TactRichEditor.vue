@@ -42,12 +42,6 @@ import {
 import { htmlToMarkdown, markdownToHtml } from "./editorMarkdown"
 import EditorSlashMenu, { type SlashCommandItem } from "./EditorSlashMenu.vue"
 
-const MODE_OPTIONS = [
-  { value: "rich", label: "Rich" },
-  { value: "markdown", label: "Markdown" },
-  { value: "preview", label: "Preview" }
-]
-
 const props = withDefaults(
   defineProps<{
     editable?: boolean
@@ -67,7 +61,18 @@ const props = withDefaults(
 
 const model = defineModel<string>({ default: "" })
 
-const { portalTarget } = useUiKitConfig()
+const { portalTarget, messages } = useUiKitConfig()
+const editorText = computed(() => messages.value.editor)
+const modeOptions = computed(() => [
+  { value: "rich", label: editorText.value?.modeRich ?? "Rich" },
+  { value: "markdown", label: editorText.value?.modeMarkdown ?? "Markdown" },
+  { value: "preview", label: editorText.value?.modePreview ?? "Preview" }
+])
+const modeLabel = computed(() => {
+  if (mode.value === "markdown") return editorText.value?.modeMarkdown ?? "Markdown"
+  if (mode.value === "preview") return editorText.value?.modePreview ?? "Preview"
+  return editorText.value?.modeRich ?? "Rich"
+})
 const surfaceRef = ref<HTMLElement | null>(null)
 const mode = ref<"rich" | "markdown" | "preview">("rich")
 const markdownSource = ref("")
@@ -570,21 +575,21 @@ onBeforeUnmount(() => {
       <tact-tab-strip
         size="sm"
         :model-value="mode"
-        :options="MODE_OPTIONS"
+        :options="modeOptions"
         @update:model-value="handleModeChange"
       />
       <span
         v-if="props.showWordCount"
         class="text-fg-500 hidden text-[11px] tabular-nums sm:inline"
       >
-        {{ stats.words }} words
+        {{ stats.words }} {{ editorText?.words ?? "words" }}
       </span>
     </div>
 
     <div
       v-if="props.editable && editor && mode === 'rich'"
       role="toolbar"
-      aria-label="Formatting"
+      :aria-label="editorText?.formatting ?? 'Formatting'"
       class="border-border-200 bg-surface-50 flex flex-wrap items-center gap-0.5 border-b px-2 py-1.5"
     >
       <tact-button
@@ -608,8 +613,8 @@ onBeforeUnmount(() => {
         color="neutral"
         variant="ghost"
         :icon="Undo2"
-        aria-label="Undo"
-        title="Undo"
+        :aria-label="editorText?.undo ?? 'Undo'"
+        :title="editorText?.undo ?? 'Undo'"
         :disabled="!editor.can().undo()"
         @click="editor.chain().focus().undo().run()"
       />
@@ -618,8 +623,8 @@ onBeforeUnmount(() => {
         color="neutral"
         variant="ghost"
         :icon="Redo2"
-        aria-label="Redo"
-        title="Redo"
+        :aria-label="editorText?.redo ?? 'Redo'"
+        :title="editorText?.redo ?? 'Redo'"
         :disabled="!editor.can().redo()"
         @click="editor.chain().focus().redo().run()"
       />
@@ -634,20 +639,24 @@ onBeforeUnmount(() => {
         v-model="insertUrl"
         size="sm"
         class="min-w-44 flex-1"
-        :placeholder="activeInsertBar === 'link' ? 'https://example.com' : 'Image URL'"
+        :placeholder="
+          activeInsertBar === 'link'
+            ? (editorText?.linkPlaceholder ?? 'https://example.com')
+            : (editorText?.imageUrlPlaceholder ?? 'Image URL')
+        "
       />
       <tact-input
         v-if="activeInsertBar === 'image'"
         v-model="insertAlt"
         size="sm"
         class="w-36"
-        placeholder="Alt text"
+        :placeholder="editorText?.altPlaceholder ?? 'Alt text'"
       />
       <tact-button
         type="submit"
         size="xs"
       >
-        Apply
+        {{ editorText?.apply ?? "Apply" }}
       </tact-button>
       <tact-button
         type="button"
@@ -656,7 +665,7 @@ onBeforeUnmount(() => {
         variant="ghost"
         @click="handleCancelInsert"
       >
-        Cancel
+        {{ editorText?.cancel ?? "Cancel" }}
       </tact-button>
     </form>
 
@@ -694,7 +703,7 @@ onBeforeUnmount(() => {
         v-else-if="mode === 'markdown'"
         :model-value="markdownSource"
         :rows="8"
-        placeholder="Write Markdown..."
+        :placeholder="editorText?.markdownPlaceholder ?? 'Write Markdown...'"
         @update:model-value="handleMarkdownInput"
       />
 
@@ -710,9 +719,16 @@ onBeforeUnmount(() => {
       class="border-border-100 bg-surface-50/60 text-fg-500 flex items-center justify-between gap-2 border-t px-3 py-1.5 text-[11px]"
     >
       <span>
-        {{ mode === "rich" ? "Type / for commands · Select text for bubble menu" : mode }}
+        {{
+          mode === "rich"
+            ? (editorText?.richHint ?? "Type / for commands · Select text for bubble menu")
+            : modeLabel
+        }}
       </span>
-      <span class="tabular-nums">{{ stats.words }} words · {{ stats.chars }} chars</span>
+      <span class="tabular-nums">
+        {{ stats.words }} {{ editorText?.words ?? "words" }} · {{ stats.chars }}
+        {{ editorText?.chars ?? "chars" }}
+      </span>
     </div>
   </div>
 </template>

@@ -5,6 +5,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { Layers, LocateFixed, MapPin, Minus, Navigation, Plus } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import { colorClasses, toneStyle } from "../lib/appearance"
 import MapSearchBar from "./MapSearchBar.vue"
 import { DEFAULT_DARK_STYLE, DEFAULT_LIGHT_STYLE, DEFAULT_SATELLITE_STYLE } from "./mapStyles"
@@ -74,6 +75,8 @@ const emit = defineEmits<{
   load: []
 }>()
 
+const { messages } = useUiKitConfig()
+const mapText = computed(() => messages.value.maps)
 const rootRef = ref<HTMLElement | null>(null)
 const containerRef = ref<HTMLElement | null>(null)
 const detectedDark = ref(false)
@@ -584,7 +587,7 @@ onBeforeUnmount(() => {
     <div
       v-if="props.showLayerSwitcher && webglAvailable"
       role="group"
-      aria-label="Map layer"
+      :aria-label="mapText?.mapLayer ?? 'Map layer'"
       class="border-border-200 bg-surface/95 absolute start-3 bottom-3 z-10 inline-flex items-center gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-2 backdrop-blur-sm"
     >
       <layers
@@ -616,8 +619,8 @@ onBeforeUnmount(() => {
         color="neutral"
         variant="ghost"
         :icon="Plus"
-        aria-label="Zoom in"
-        title="Zoom in"
+        :aria-label="mapText?.zoomIn ?? 'Zoom in'"
+        :title="mapText?.zoomIn ?? 'Zoom in'"
         @click="handleZoomIn"
       />
       <tact-button
@@ -625,8 +628,8 @@ onBeforeUnmount(() => {
         color="neutral"
         variant="ghost"
         :icon="Minus"
-        aria-label="Zoom out"
-        title="Zoom out"
+        :aria-label="mapText?.zoomOut ?? 'Zoom out'"
+        :title="mapText?.zoomOut ?? 'Zoom out'"
         @click="handleZoomOut"
       />
       <tact-button
@@ -634,8 +637,8 @@ onBeforeUnmount(() => {
         color="neutral"
         variant="ghost"
         :icon="LocateFixed"
-        aria-label="Recenter map"
-        title="Recenter map"
+        :aria-label="mapText?.recenter ?? 'Recenter map'"
+        :title="mapText?.recenter ?? 'Recenter map'"
         @click="handleRecenter"
       />
       <tact-button
@@ -645,8 +648,8 @@ onBeforeUnmount(() => {
         variant="ghost"
         :icon="Navigation"
         :loading="locating"
-        aria-label="Locate me"
-        title="Locate me"
+        :aria-label="mapText?.locateMe ?? 'Locate me'"
+        :title="mapText?.locateMe ?? 'Locate me'"
         @click="handleGeolocate"
       />
     </div>

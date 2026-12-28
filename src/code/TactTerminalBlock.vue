@@ -2,6 +2,7 @@
 import { computed, ref } from "vue"
 import { Check, Copy, Terminal } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 
 export type PackageManager = "pnpm" | "npm" | "yarn" | "bun"
 
@@ -45,6 +46,9 @@ const resolvedCommands = computed<Record<PackageManager, string>>(() => {
       }
   return { ...defaults, ...props.commands }
 })
+
+const { messages } = useUiKitConfig()
+const codeText = computed(() => messages.value.code)
 
 const availableManagers = computed(() =>
   props.commands ? MANAGERS.filter((m) => Boolean(props.commands?.[m])) : MANAGERS
@@ -92,7 +96,7 @@ const handleCopy = async () => {
         </span>
         <div
           role="tablist"
-          aria-label="Package manager"
+          :aria-label="codeText?.packageManager ?? 'Package manager'"
           class="bg-surface-100 flex items-center gap-0.5 rounded-(--ui-radius-md) p-0.5"
         >
           <button
@@ -120,8 +124,10 @@ const handleCopy = async () => {
         color="neutral"
         variant="ghost"
         :icon="copied ? Check : Copy"
-        :aria-label="copied ? 'Copied' : 'Copy command'"
-        :title="copied ? 'Copied' : 'Copy command'"
+        :aria-label="
+          copied ? (codeText?.copied ?? 'Copied') : (codeText?.copyCommand ?? 'Copy command')
+        "
+        :title="copied ? (codeText?.copied ?? 'Copied') : (codeText?.copyCommand ?? 'Copy command')"
         @click="handleCopy"
       />
     </div>

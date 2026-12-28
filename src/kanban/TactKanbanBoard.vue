@@ -14,12 +14,14 @@ import TactDropdown from "../components/ui/TactDropdown.vue"
 import TactInput from "../components/ui/TactInput.vue"
 import TactScrollBlock from "../components/ui/TactScrollBlock.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import {
   animateCapturedHeights,
   animateCapturedPositions,
   captureHeights,
   captureRectsByKey
 } from "../lib/animateHeight"
+import { formatMessage } from "../lib/formatMessage"
 import { useDragTilt } from "../lib/useDragTilt"
 import KanbanCardDialog from "./KanbanCardDialog.vue"
 import KanbanCardItem from "./KanbanCardItem.vue"
@@ -55,6 +57,8 @@ interface DroppingCard {
 const DRAG_THRESHOLD = 5
 const PRIORITIES: readonly NonNullable<KanbanCard["priority"]>[] = ["low", "medium", "high"]
 
+const { messages } = useUiKitConfig()
+const kb = computed(() => messages.value.kanban)
 const props = withDefaults(
   defineProps<{
     disabled?: boolean
@@ -716,8 +720,12 @@ onBeforeUnmount(() => {
                   color="neutral"
                   variant="ghost"
                   :icon="PanelLeftOpen"
-                  :aria-label="`Expand ${column.title}`"
-                  :title="`Expand ${column.title}`"
+                  :aria-label="
+                    formatMessage(kb?.expandColumn ?? 'Expand {column}', { column: column.title })
+                  "
+                  :title="
+                    formatMessage(kb?.expandColumn ?? 'Expand {column}', { column: column.title })
+                  "
                   @click="() => handleToggleCollapse(column.id)"
                 />
                 <tact-status-badge
@@ -789,8 +797,16 @@ onBeforeUnmount(() => {
                       color="neutral"
                       variant="ghost"
                       :icon="PanelLeftClose"
-                      :aria-label="`Collapse ${column.title}`"
-                      :title="`Collapse ${column.title}`"
+                      :aria-label="
+                        formatMessage(kb?.collapseColumn ?? 'Collapse {column}', {
+                          column: column.title
+                        })
+                      "
+                      :title="
+                        formatMessage(kb?.collapseColumn ?? 'Collapse {column}', {
+                          column: column.title
+                        })
+                      "
                       @click="() => handleToggleCollapse(column.id)"
                     />
                     <tact-dropdown
@@ -805,8 +821,16 @@ onBeforeUnmount(() => {
                           color="neutral"
                           variant="ghost"
                           :icon="MoreVertical"
-                          :aria-label="`Column actions for ${column.title}`"
-                          :title="`Column actions for ${column.title}`"
+                          :aria-label="
+                            formatMessage(kb?.columnActions ?? 'Column actions for {column}', {
+                              column: column.title
+                            })
+                          "
+                          :title="
+                            formatMessage(kb?.columnActions ?? 'Column actions for {column}', {
+                              column: column.title
+                            })
+                          "
                         />
                       </template>
                     </tact-dropdown>
@@ -851,7 +875,7 @@ onBeforeUnmount(() => {
                   <tact-input
                     v-model="draftTitle"
                     size="sm"
-                    placeholder="Card title"
+                    :placeholder="kb?.cardTitlePlaceholder ?? 'Card title'"
                     @keydown.esc="closeComposer"
                   />
                   <div class="flex flex-wrap items-center gap-1">
@@ -900,7 +924,12 @@ onBeforeUnmount(() => {
                     variant="ghost"
                     class="text-fg-600 hover:bg-surface w-full justify-start"
                     :prepend-icon="Plus"
-                    :aria-label="`${props.addLabel} to ${column.title}`"
+                    :aria-label="
+                      formatMessage(kb?.addToColumn ?? '{action} to {column}', {
+                        action: props.addLabel,
+                        column: column.title
+                      })
+                    "
                     @click="() => openComposer(column.id)"
                   >
                     {{ props.addLabel }}

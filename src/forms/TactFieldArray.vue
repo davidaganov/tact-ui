@@ -1,6 +1,9 @@
 <script setup lang="ts" generic="TItem extends Record<string, unknown>">
+import { computed } from "vue"
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { formatMessage } from "../lib/formatMessage"
 
 const props = withDefaults(
   defineProps<{
@@ -13,13 +16,17 @@ const props = withDefaults(
   }>(),
   {
     label: undefined,
-    addLabel: "Add row",
+    addLabel: undefined,
     minItems: 0,
     maxItems: 20,
     reorderable: true,
     defaultItem: () => ({}) as TItem
   }
 )
+
+const { messages } = useUiKitConfig()
+const formsText = computed(() => messages.value.forms)
+const resolvedAddLabel = computed(() => props.addLabel ?? formsText.value?.add ?? "Add")
 
 const items = defineModel<TItem[]>({ default: () => [] })
 
@@ -85,8 +92,12 @@ const handleMove = (index: number, delta: -1 | 1) => {
               variant="ghost"
               :icon="ArrowUp"
               :disabled="index === 0"
-              :aria-label="`Move item ${index + 1} up`"
-              :title="`Move item ${index + 1} up`"
+              :aria-label="
+                formatMessage(formsText?.moveUp ?? 'Move item {index} up', { index: index + 1 })
+              "
+              :title="
+                formatMessage(formsText?.moveUp ?? 'Move item {index} up', { index: index + 1 })
+              "
               @click="() => handleMove(index, -1)"
             />
             <tact-button
@@ -96,8 +107,12 @@ const handleMove = (index: number, delta: -1 | 1) => {
               variant="ghost"
               :icon="ArrowDown"
               :disabled="index === items.length - 1"
-              :aria-label="`Move item ${index + 1} down`"
-              :title="`Move item ${index + 1} down`"
+              :aria-label="
+                formatMessage(formsText?.moveDown ?? 'Move item {index} down', { index: index + 1 })
+              "
+              :title="
+                formatMessage(formsText?.moveDown ?? 'Move item {index} down', { index: index + 1 })
+              "
               @click="() => handleMove(index, 1)"
             />
           </template>
@@ -108,8 +123,10 @@ const handleMove = (index: number, delta: -1 | 1) => {
             variant="ghost"
             :icon="Trash2"
             :disabled="items.length <= props.minItems"
-            :aria-label="`Remove item ${index + 1}`"
-            :title="`Remove item ${index + 1}`"
+            :aria-label="
+              formatMessage(formsText?.remove ?? 'Remove item {index}', { index: index + 1 })
+            "
+            :title="formatMessage(formsText?.remove ?? 'Remove item {index}', { index: index + 1 })"
             @click="() => handleRemove(index)"
           />
         </div>
@@ -125,7 +142,7 @@ const handleMove = (index: number, delta: -1 | 1) => {
       :disabled="items.length >= props.maxItems"
       @click="handleAdd"
     >
-      {{ props.addLabel }}
+      {{ resolvedAddLabel }}
     </tact-button>
   </div>
 </template>

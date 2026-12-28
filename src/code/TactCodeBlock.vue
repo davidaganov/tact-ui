@@ -4,6 +4,7 @@ import { computed, onMounted, ref, watch } from "vue"
 import { Check, ChevronDown, ChevronUp, Copy } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactScrollBlock from "../components/ui/TactScrollBlock.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 
 export interface CodeBlockTab {
   label: string
@@ -36,6 +37,8 @@ const props = withDefaults(
   }
 )
 
+const { messages } = useUiKitConfig()
+const codeText = computed(() => messages.value.code)
 const activeIndex = ref(0)
 const copied = ref(false)
 const expanded = ref(false)
@@ -154,8 +157,8 @@ watch([activeCode, activeLang, highlightSet], () => {
         color="neutral"
         variant="ghost"
         :icon="copied ? Check : Copy"
-        :aria-label="copied ? 'Copied' : 'Copy code'"
-        :title="copied ? 'Copied' : 'Copy code'"
+        :aria-label="copied ? (codeText?.copied ?? 'Copied') : (codeText?.copyCode ?? 'Copy code')"
+        :title="copied ? (codeText?.copied ?? 'Copied') : (codeText?.copyCode ?? 'Copy code')"
         @click="handleCopy"
       />
     </div>
@@ -208,7 +211,7 @@ watch([activeCode, activeLang, highlightSet], () => {
         :prepend-icon="expanded ? ChevronUp : ChevronDown"
         @click="handleToggleExpand"
       >
-        {{ expanded ? "Collapse" : "Expand" }}
+        {{ expanded ? (codeText?.collapse ?? "Collapse") : (codeText?.expand ?? "Expand") }}
       </tact-button>
     </div>
   </div>
@@ -250,11 +253,14 @@ watch([activeCode, activeLang, highlightSet], () => {
   user-select: none;
   font-variant-numeric: tabular-nums;
 }
-.tact-shiki :deep(.shiki span) {
+</style>
+
+<style>
+.tact-shiki .shiki span {
   color: var(--shiki-light);
 }
-:global(.dark) .tact-shiki :deep(.shiki span),
-:global([data-theme="dark"]) .tact-shiki :deep(.shiki span) {
+.dark .tact-shiki .shiki span,
+[data-theme="dark"] .tact-shiki .shiki span {
   color: var(--shiki-dark);
 }
 </style>

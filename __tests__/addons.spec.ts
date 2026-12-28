@@ -693,7 +693,7 @@ describe("optional addons", () => {
     })
     await array
       .findAll("button")
-      .find((b) => b.text().includes("Add row"))!
+      .find((b) => b.text().includes("Add"))!
       .trigger("click")
     expect((array.emitted("update:modelValue")?.at(-1)?.[0] as unknown[]).length).toBe(2)
     array.unmount()

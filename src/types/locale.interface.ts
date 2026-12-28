@@ -109,6 +109,128 @@ export interface UiKitMessages {
     discard: string
     stay: string
   }
+  scheduler?: {
+    today: string
+    add: string
+    save: string
+    delete: string
+    cancel: string
+    previousPeriod: string
+    nextPeriod: string
+    emptyPeriod: string
+    viewWeek: string
+    viewDay: string
+    viewMonth: string
+    viewTimeline: string
+    viewAgenda: string
+    newEvent: string
+    editEvent: string
+    title: string
+    titlePlaceholder: string
+    titleRequired: string
+    date: string
+    start: string
+    duration: string
+    hourUnit: string
+    location: string
+    locationPlaceholder: string
+    resource: string
+    none: string
+    notes: string
+    notesPlaceholder: string
+    color: string
+  }
+  editor?: {
+    modeRich: string
+    modeMarkdown: string
+    modePreview: string
+    formatting: string
+    undo: string
+    redo: string
+    linkPlaceholder: string
+    imageUrlPlaceholder: string
+    altPlaceholder: string
+    apply: string
+    cancel: string
+    markdownPlaceholder: string
+    richHint: string
+    words: string
+    chars: string
+    selectionFormatting: string
+    bold: string
+    italic: string
+    underline: string
+    strikethrough: string
+    inlineCode: string
+    addLink: string
+    slashCommands: string
+  }
+  code?: {
+    copyCode: string
+    copyCommand: string
+    copied: string
+    expand: string
+    collapse: string
+    split: string
+    unified: string
+    packageManager: string
+  }
+  table?: {
+    searchPlaceholder: string
+    emptyText: string
+    columns: string
+    exportCsv: string
+    clearSelection: string
+    selectAll: string
+    selectRow: string
+    toggleDetails: string
+    pin: string
+    pinnedLeft: string
+    pinnedRight: string
+  }
+  forms?: {
+    back: string
+    next: string
+    finish: string
+    submit: string
+    add: string
+    remove: string
+    moveUp: string
+    moveDown: string
+    resetDraft: string
+  }
+  kanban?: {
+    filterPlaceholder: string
+    clearFilters: string
+    allTags: string
+    allAssignees: string
+    noSwimlanes: string
+    columnNamePlaceholder: string
+    cancelAddColumn: string
+    editCard: string
+    taskTitlePlaceholder: string
+    detailsPlaceholder: string
+    tagPlaceholder: string
+    cardTitlePlaceholder: string
+    expandColumn: string
+    collapseColumn: string
+    columnActions: string
+    addToColumn: string
+    movePrevColumn: string
+    moveNextColumn: string
+    moveUp: string
+    moveDown: string
+  }
+  maps?: {
+    searchPlaceholder: string
+    addressSuggestions: string
+    searching: string
+    mapLayer: string
+    zoomIn: string
+    zoomOut: string
+    recenter: string
+    locateMe: string
+  }
 }
 
 export interface UiKitLocale {

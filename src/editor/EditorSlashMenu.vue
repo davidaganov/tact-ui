@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { type Component, ref, watch } from "vue"
+import { type Component, computed, ref, watch } from "vue"
 import TactIcon from "../components/ui/TactIcon.vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 
 export interface SlashCommandItem {
   id: string
@@ -27,7 +28,9 @@ const emit = defineEmits<{
   select: [item: SlashCommandItem]
 }>()
 
+const { messages } = useUiKitConfig()
 const listRef = ref<HTMLElement | null>(null)
+const slashLabel = computed(() => messages.value.editor?.slashCommands ?? "Slash commands")
 
 const handleSelect = (item: SlashCommandItem) => {
   emit("select", item)
@@ -46,7 +49,7 @@ watch(
   <div
     ref="listRef"
     role="listbox"
-    aria-label="Slash commands"
+    :aria-label="slashLabel"
     class="border-border-200 bg-surface fixed z-60 max-h-64 w-60 overflow-y-auto rounded-(--ui-dropdown-radius) border p-1 shadow-3"
     :class="props.placement === 'top' ? '-translate-y-full' : ''"
     :style="{ left: `${props.x}px`, top: `${props.y}px` }"
