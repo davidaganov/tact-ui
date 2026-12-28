@@ -162,7 +162,6 @@ watch(open, (isOpen) => {
   <tact-dialog
     v-model="open"
     max-width="max-w-md"
-    :sr-title="isEditing ? (text?.editEvent ?? 'Edit event') : (text?.newEvent ?? 'New event')"
   >
     <form
       class="space-y-4"
@@ -245,7 +244,6 @@ watch(open, (isOpen) => {
       <tact-form-field :label="text?.notes ?? 'Notes'">
         <tact-textarea
           v-model="description"
-          size="sm"
           :rows="2"
           :placeholder="text?.notesPlaceholder ?? 'Agenda or attendees...'"
         />

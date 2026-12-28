@@ -375,6 +375,11 @@ const handleMonthDayClick = (iso: string) => {
   handleSlotClick(iso, hours.value[0] ?? 9)
 }
 
+const handleShowDay = (iso: string) => {
+  dateModel.value = iso
+  viewModel.value = "day"
+}
+
 const handleTimelineSlotClick = (payload: { date: string; hour: number; resourceId?: string }) => {
   handleSlotClick(payload.date, payload.hour, payload.resourceId)
 }
@@ -425,8 +430,11 @@ const handleWindowPointerMove = (event: PointerEvent) => {
   const resizeState = resize.value
   if (resizeState) {
     const deltaHours = Math.round((event.clientY - resizeState.startY) / resizeState.rowHeight)
-    const maxDuration = Math.max(1, Math.min(8, lastHour.value + 1 - resizeState.event.startHour))
-    const nextDuration = Math.max(1, Math.min(maxDuration, resizeState.startDuration + deltaHours))
+    const { event: resized, startDuration } = resizeState
+    // The event may already be shorter or longer than that, and a mere touch must not change it
+    const longest = Math.max(startDuration, Math.min(8, lastHour.value + 1 - resized.startHour))
+    const shortest = Math.min(startDuration, 1)
+    const nextDuration = Math.max(shortest, Math.min(longest, startDuration + deltaHours))
     if (nextDuration !== resizeState.currentDuration) {
       const rowEls =
         props.dragEffect === "smooth" && gridRef.value
@@ -959,6 +967,7 @@ onBeforeUnmount(() => {
           :time-zone="timeZone"
           :events-by-date="eventsByDate"
           @select-day="handleMonthDayClick"
+          @show-day="handleShowDay"
           @select-event="handleEventClick"
         />
       </div>

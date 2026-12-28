@@ -97,4 +97,67 @@ describe("TactScheduler", () => {
     })
     wrapper.unmount()
   })
+
+  // A row is 56px high here
+  it.each([
+    [10, 1, 10],
+    [0.5, 1, 0.5],
+    [10, -56, 9],
+    [0.5, 56, 1.5],
+    [2, -500, 1]
+  ])("resizes an event of %s hours by %s pixels to %s hours", async (from, distance, to) => {
+    const item = { id: "long", title: "Shift", date: DAY, startHour: 8, durationHours: from }
+    const wrapper = mountScheduler({ events: [item] })
+    const send = (type: string, clientY: number, target: EventTarget = window) =>
+      target.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientY, bubbles: true }))
+    send("pointerdown", 100, wrapper.get('[data-resize-handle="long"]').element)
+    send("pointermove", 100 + distance)
+    send("pointerup", 100 + distance)
+    const change = wrapper.emitted("event-resize")?.[0]?.[0]
+    if (from === to) expect(change).toBeUndefined()
+    else expect(change).toMatchObject({ durationHours: to })
+    wrapper.unmount()
+  })
+
+  it("puts events of the same time below each other in the timeline", () => {
+    const at = (id: string, startHour: number, durationHours: number) => ({
+      ...{ id, title: id, date: DAY, startHour, durationHours },
+      resourceId: "room"
+    })
+    const wrapper = mountScheduler({
+      view: "timeline",
+      resources: [{ id: "room", name: "Room" }],
+      events: [at("a", 9, 3), at("b", 10, 1), at("c", 12, 1)]
+    })
+    const top = (id: string) => (event(wrapper, id).element as HTMLElement).style.top
+    expect(top("a")).not.toBe(top("b"))
+    expect(top("c")).toBe(top("a"))
+    const row = wrapper.get<HTMLElement>('[data-timeline-resource="room"]')
+    expect(row.element.style.minHeight).toBe("128px")
+    wrapper.unmount()
+  })
+
+  it("opens a day with more events than the month can show", async () => {
+    const wrapper = mountScheduler({
+      view: "month",
+      events: [1, 2, 3, 4, 5].map((id) => ({
+        ...{ id: String(id), title: "Event", date: DAY },
+        startHour: 8 + id
+      }))
+    })
+    const more = wrapper.findAll("button").find((button) => button.text() === "+2 more")!
+    expect(more.attributes("aria-label")).toContain("December 28, 2026")
+    await more.trigger("click")
+    expect(wrapper.emitted("update:view")).toEqual([["day"]])
+    wrapper.unmount()
+  })
+
+  it("has one title in the dialog of an event", async () => {
+    const wrapper = mountScheduler()
+    await event(wrapper, "half").trigger("click")
+    const ids = Array.from(document.querySelectorAll('[role="dialog"] [id]'), ({ id }) => id)
+    expect(ids.length).toBeGreaterThan(0)
+    expect(new Set(ids).size).toBe(ids.length)
+    wrapper.unmount()
+  })
 })

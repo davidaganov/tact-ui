@@ -23,6 +23,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   "select-day": [iso: string]
+  "show-day": [iso: string]
   "select-event": [event: SchedulerEvent]
 }>()
 
@@ -61,6 +62,8 @@ const monthCells = computed(() =>
 const handleDayClick = (iso: string) => {
   emit("select-day", iso)
 }
+
+const moreLabel = (count: number) => formatMessage(text.value?.more ?? "+{count} more", { count })
 
 const handleEventClick = (event: SchedulerEvent) => {
   emit("select-event", event)
@@ -136,12 +139,15 @@ const handleEventClick = (event: SchedulerEvent) => {
             <span class="truncate">{{ item.title }}</span>
           </button>
 
-          <span
+          <button
             v-if="cell.overflowCount > 0"
-            class="text-fg-500 px-1 text-[11px] font-medium"
+            type="button"
+            class="text-fg-500 hover:text-fg pointer-events-auto w-full cursor-pointer rounded-(--ui-radius-xs) px-1 py-0.5 text-start text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
+            :aria-label="`${moreLabel(cell.overflowCount)}, ${cell.label}`"
+            @click="() => emit('show-day', cell.iso)"
           >
-            {{ formatMessage(text?.more ?? "+{count} more", { count: cell.overflowCount }) }}
-          </span>
+            {{ moreLabel(cell.overflowCount) }}
+          </button>
         </div>
       </div>
     </div>

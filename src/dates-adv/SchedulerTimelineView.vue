@@ -87,6 +87,22 @@ const eventsForResource = (resourceId: string) => {
   return dayEvents.value.filter((item) => item.location?.trim() === resourceId)
 }
 
+const shownDuration = (item: SchedulerEvent) => Math.max(0.5, item.durationHours ?? 1)
+
+/** Events of the same time go below each other: every event takes the first lane that is free */
+const rows = computed(() =>
+  resolvedResources.value.map((resource) => {
+    const laneEnds: number[] = []
+    const bars = eventsForResource(resource.id).map((item) => {
+      const free = laneEnds.findIndex((end) => end <= item.startHour)
+      const lane = free === -1 ? laneEnds.length : free
+      laneEnds[lane] = item.startHour + shownDuration(item)
+      return { item, lane }
+    })
+    return { resource, bars, lanes: Math.max(1, laneEnds.length) }
+  })
+)
+
 const nowLinePercent = computed<number | null>(() => {
   if (!props.showNowIndicator || !isToday.value || props.nowHourDecimal === null) return null
   const offset = props.nowHourDecimal - firstHour.value
@@ -94,14 +110,18 @@ const nowLinePercent = computed<number | null>(() => {
   return (offset / totalHours.value) * 100
 })
 
-const eventBarStyle = (item: SchedulerEvent) => {
+const eventBarStyle = (item: SchedulerEvent, lane: number, lanes: number) => {
   const startOffset = Math.max(0, item.startHour - firstHour.value)
-  const duration = Math.max(0.5, item.durationHours ?? 1)
-  const clampedDuration = Math.min(duration, Math.max(0.5, totalHours.value - startOffset))
+  const clampedDuration = Math.min(
+    shownDuration(item),
+    Math.max(0.5, totalHours.value - startOffset)
+  )
   const left = (startOffset / totalHours.value) * 100
   const width = (clampedDuration / totalHours.value) * 100
   return {
     ...toneStyle(item.color ?? "primary"),
+    top: `calc(${(lane / lanes) * 100}% + 6px)`,
+    height: `calc(${100 / lanes}% - 12px)`,
     left: `calc(${left}% + 2px)`,
     width: `calc(${width}% - 4px)`
   }
@@ -150,9 +170,10 @@ const handleEventClick = (event: SchedulerEvent) => {
       data-slot-grid
     >
       <div
-        v-for="(resource, row) in resolvedResources"
+        v-for="({ resource, bars, lanes }, row) in rows"
         :key="resource.id"
-        class="flex min-h-16"
+        class="flex"
+        :style="{ minHeight: `${lanes * 64}px` }"
         :data-timeline-resource="resource.id"
       >
         <div
@@ -206,11 +227,11 @@ const handleEventClick = (event: SchedulerEvent) => {
           />
 
           <button
-            v-for="item in eventsForResource(resource.id)"
+            v-for="{ item, lane } in bars"
             :key="item.id"
             type="button"
-            class="absolute top-1.5 bottom-1.5 z-10 flex cursor-pointer flex-col justify-center overflow-hidden rounded-(--ui-radius-sm) border border-(--tone)/40 bg-(--soft) px-2 text-start text-(--ink) transition-shadow hover:shadow-1 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
-            :style="eventBarStyle(item)"
+            class="absolute z-10 flex cursor-pointer flex-col justify-center overflow-hidden rounded-(--ui-radius-sm) border border-(--tone)/40 bg-(--soft) px-2 text-start text-(--ink) transition-shadow hover:shadow-1 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
+            :style="eventBarStyle(item, lane, lanes)"
             :class="colorClasses[item.color ?? 'primary']"
             :data-scheduler-event="item.id"
             @click.stop="() => handleEventClick(item)"
