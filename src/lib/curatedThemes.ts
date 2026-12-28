@@ -8,6 +8,12 @@ export interface UiThemeCatalogEntry {
   tokens?: Record<string, string>
 }
 
+/** For themes whose own text is too light for the usual shades of it */
+const readableText = (strong: number, muted: number) => ({
+  "--ui-fg-700": `color-mix(in srgb, var(--ui-fg) ${strong}%, var(--ui-surface))`,
+  "--ui-fg-500": `color-mix(in srgb, var(--ui-fg) ${muted}%, var(--ui-surface))`
+})
+
 export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
   {
     id: "supabase",
@@ -71,7 +77,8 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
       "--ui-surface-200": "light-dark(#e3dfd3, #42423d)",
       "--ui-border-100": "light-dark(#e8e6de, #383834)",
       "--ui-border-200": "light-dark(#dad9d4, #45453f)",
-      "--ui-fg": "light-dark(#3d3929, #ecebe4)"
+      "--ui-fg": "light-dark(#3d3929, #ecebe4)",
+      ...readableText(88, 78)
     }
   },
   {
@@ -133,8 +140,8 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
       "--ui-surface-100": "light-dark(#ebe8dc, #2b2b2b)",
       "--ui-border-200": "light-dark(#000000, #f5f5f5)",
       "--ui-fg": "light-dark(#000000, #ffffff)",
-      "--ui-shadow-1": "light-dark(3px 3px 0 0 #000000, 3px 3px 0 0 #f5f5f5)",
-      "--ui-shadow-2": "light-dark(4px 4px 0 0 #000000, 4px 4px 0 0 #f5f5f5)"
+      "--ui-shadow-1": "3px 3px 0 0 light-dark(#000000, #f5f5f5)",
+      "--ui-shadow-2": "4px 4px 0 0 light-dark(#000000, #f5f5f5)"
     }
   },
   {
@@ -229,7 +236,8 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
       "--ui-surface-100": "light-dark(#dce0e8, #313244)",
       "--ui-border-100": "light-dark(#dce0e8, #313244)",
       "--ui-border-200": "light-dark(#ccd0da, #45475a)",
-      "--ui-fg": "light-dark(#4c4f69, #cdd6f4)"
+      "--ui-fg": "light-dark(#4c4f69, #cdd6f4)",
+      ...readableText(96, 90)
     }
   },
   {
@@ -294,7 +302,8 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
       "--ui-surface-200": "light-dark(#d8d8da, #3e4451)",
       "--ui-border-100": "light-dark(#e5e5e6, #333842)",
       "--ui-border-200": "light-dark(#d0d0d4, #3e4451)",
-      "--ui-fg": "light-dark(#383a42, #abb2bf)"
+      "--ui-fg": "light-dark(#383a42, #abb2bf)",
+      ...readableText(96, 90)
     }
   }
 ]

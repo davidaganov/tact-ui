@@ -193,4 +193,38 @@ describe("TactProvider", () => {
     })
     expect(wrapper.get("i").text()).toBe("1.2|800")
   })
+
+  describe("inside of another theme", () => {
+    /** The tokens of the inner provider */
+    const innerTokens = (outer: Record<string, unknown>, inner: Record<string, unknown>) => {
+      const wrapper = mount(TactProvider, {
+        props: outer,
+        slots: { default: () => h(TactProvider, inner, { default: () => h("i") }) }
+      })
+      const { style } = wrapper.get("i").element.parentElement!
+      return (name: string) => style.getPropertyValue(name)
+    }
+
+    it("keeps the tokens from outside", () => {
+      const tokens = { "--ui-surface": "#fffdf5", "--ui-card-padding": "20px", "--brand": "1" }
+      const token = innerTokens({ preset: "minimal", tokens }, { density: "compact" })
+      expect(token("--ui-surface")).toBe("#fffdf5")
+      expect(token("--brand")).toBe("1")
+      // The density sets this one itself
+      expect(token("--ui-card-padding")).not.toBe("20px")
+
+      const own = innerTokens({ tokens }, { radius: "none", tokens: { "--ui-surface": "#eeeeee" } })
+      expect(own("--ui-surface")).toBe("#eeeeee")
+      expect(own("--brand")).toBe("1")
+      expect(innerTokens({ tokens }, { preset: "bold" })("--brand")).toBe("")
+    })
+
+    it("uses its own colors in the dark scheme as well", () => {
+      const outer = { darkColors: { primary: "#e89a7f", success: "#4ade80", danger: "#fca5a5" } }
+      const token = innerTokens(outer, { accent: "#0f766e", colors: { success: "#166534" } })
+      expect(token("--ui-primary")).not.toContain("#e89a7f")
+      expect(token("--ui-success")).not.toContain("#4ade80")
+      expect(token("--ui-danger")).toContain("#fca5a5")
+    })
+  })
 })

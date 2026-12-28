@@ -46,6 +46,7 @@ export const useUiKitConfig = (): UiKitConfigContext => {
     tooltipDelayDuration: computed(() => 250),
     tooltipSkipDelayDuration: computed(() => 300),
     theme: computed(() => ({})),
+    tokens: computed(() => ({})),
     scheme: computed(() => undefined),
     portalTarget: computed(() => undefined),
     hasTooltipProvider: false

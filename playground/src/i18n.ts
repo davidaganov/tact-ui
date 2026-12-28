@@ -59,6 +59,11 @@ export const localizeAuditIssue = (
         title: `${role} сливается со ${surfaceName} поверхностью`,
         detail: `Залитые элементы ${role} слабо отделяются от фона карточек.`
       }
+    case "contrast-text":
+      return {
+        title: `Текст плохо читается в ${surfaceName} теме`,
+        detail: "Контраст основного или приглушённого текста с фоном ниже порога WCAG AA (4.5:1)."
+      }
     case "contrast-apca":
       return {
         title: `Низкий перцептивный контраст (APCA) у ${role}`,
