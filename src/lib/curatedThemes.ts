@@ -9,9 +9,14 @@ export interface UiThemeCatalogEntry {
 }
 
 /** For themes whose own text is too light for the usual shades of it */
-const readableText = (strong: number, muted: number) => ({
-  "--ui-fg-700": `color-mix(in srgb, var(--ui-fg) ${strong}%, var(--ui-surface))`,
-  "--ui-fg-500": `color-mix(in srgb, var(--ui-fg) ${muted}%, var(--ui-surface))`
+const readableText = (
+  lightStrong: number,
+  lightMuted: number,
+  darkStrong = 76,
+  darkMuted = 60
+) => ({
+  "--ui-fg-700": `light-dark(color-mix(in srgb, var(--ui-fg) ${lightStrong}%, var(--ui-surface)), color-mix(in srgb, var(--ui-fg) ${darkStrong}%, var(--ui-surface)))`,
+  "--ui-fg-500": `light-dark(color-mix(in srgb, var(--ui-fg) ${lightMuted}%, var(--ui-surface)), color-mix(in srgb, var(--ui-fg) ${darkMuted}%, var(--ui-surface)))`
 })
 
 export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
@@ -22,8 +27,9 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
       preset: "minimal",
       accent: "#0d7a47",
       neutral: "zinc",
-      radius: "md",
-      elevation: "subtle",
+      radius: "sm",
+      elevation: "flat",
+      shape: { button: "sm", input: "sm", card: "md", dialog: "md" },
       colors: {
         secondary: "#2563eb",
         success: "#15803d",
@@ -34,17 +40,18 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
         primary: "#3ecf8e",
         secondary: "#93c5fd",
         success: "#4ade80",
-        warning: "#fbbf24"
+        warning: "#fbbf24",
+        danger: "#fca5a5"
       },
-      typography: { preset: "clean" }
+      typography: { preset: "clean", headingWeight: 600, tracking: -0.01 }
     },
     tokens: {
-      "--ui-bg": "light-dark(#fcfcfc, #121212)",
-      "--ui-surface": "light-dark(#ffffff, #171717)",
-      "--ui-surface-50": "light-dark(#f8f8f8, #1c1c1c)",
-      "--ui-surface-100": "light-dark(#ededed, #242424)",
-      "--ui-surface-200": "light-dark(#e4e4e7, #2e2e2e)",
-      "--ui-border-100": "light-dark(#e8e8e8, #242424)",
+      "--ui-bg": "light-dark(#f8f9fa, #121212)",
+      "--ui-surface": "light-dark(#ffffff, #1c1c1c)",
+      "--ui-surface-50": "light-dark(#f3f4f6, #171717)",
+      "--ui-surface-100": "light-dark(#ededed, #232323)",
+      "--ui-surface-200": "light-dark(#e4e4e7, #2c2c2c)",
+      "--ui-border-100": "light-dark(#eaeaea, #262626)",
       "--ui-border-200": "light-dark(#dfdfdf, #2e2e2e)",
       "--ui-fg": "light-dark(#171717, #ededed)"
     }
@@ -54,31 +61,34 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
     label: "Claude",
     theme: {
       preset: "minimal",
-      accent: "#a84a2b",
+      accent: "#b8502e",
       neutral: "sand",
       radius: "md",
       elevation: "subtle",
+      shape: { button: "md", input: "md", card: "lg", dialog: "lg" },
       colors: {
-        secondary: "#6e5540",
+        secondary: "#6b6257",
+        info: "#2563eb",
         danger: "#b91c1c"
       },
       darkColors: {
-        primary: "#e89a7f",
-        secondary: "#cbbba7",
+        primary: "#ec9679",
+        secondary: "#c4bdb0",
+        info: "#78b4fb",
         danger: "#fca5a5"
       },
-      typography: { preset: "editorial" }
+      typography: { preset: "editorial", headingWeight: 500, tracking: -0.015 }
     },
     tokens: {
-      "--ui-bg": "light-dark(#faf9f5, #262624)",
-      "--ui-surface": "light-dark(#ffffff, #30302e)",
-      "--ui-surface-50": "light-dark(#f5f4ee, #2b2b29)",
-      "--ui-surface-100": "light-dark(#ede9de, #383834)",
-      "--ui-surface-200": "light-dark(#e3dfd3, #42423d)",
-      "--ui-border-100": "light-dark(#e8e6de, #383834)",
-      "--ui-border-200": "light-dark(#dad9d4, #45453f)",
-      "--ui-fg": "light-dark(#3d3929, #ecebe4)",
-      ...readableText(88, 78)
+      "--ui-bg": "light-dark(#faf9f5, #1f1e1d)",
+      "--ui-surface": "light-dark(#ffffff, #2b2b29)",
+      "--ui-surface-50": "light-dark(#f4f3ec, #262624)",
+      "--ui-surface-100": "light-dark(#eceae0, #333330)",
+      "--ui-surface-200": "light-dark(#e2dfd3, #3d3d39)",
+      "--ui-border-100": "light-dark(#e8e6dc, #32322f)",
+      "--ui-border-200": "light-dark(#d8d5c9, #3f3f3b)",
+      "--ui-fg": "light-dark(#141413, #f0eee6)",
+      ...readableText(84, 72, 78, 64)
     }
   },
   {
@@ -90,26 +100,29 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
       neutral: "zinc",
       radius: "md",
       elevation: "flat",
+      shape: { button: "md", input: "md", card: "md", dialog: "lg" },
       colors: {
         secondary: "#525252",
-        danger: "#c92a2a"
+        info: "#0068d6",
+        danger: "#cb2a2f"
       },
       darkColors: {
         primary: "#ededed",
-        secondary: "#c4c4cc",
+        secondary: "#b8b8b8",
+        info: "#72b8ff",
         danger: "#ff8787"
       },
-      typography: { preset: "modern" }
+      typography: { preset: "modern", headingWeight: 600, tracking: -0.03 }
     },
     tokens: {
       "--ui-bg": "light-dark(#fafafa, #000000)",
       "--ui-surface": "light-dark(#ffffff, #0a0a0a)",
-      "--ui-surface-50": "light-dark(#f7f7f7, #111111)",
-      "--ui-surface-100": "light-dark(#f0f0f0, #171717)",
-      "--ui-surface-200": "light-dark(#e5e5e5, #222222)",
+      "--ui-surface-50": "light-dark(#f5f5f5, #111111)",
+      "--ui-surface-100": "light-dark(#ebebeb, #1a1a1a)",
+      "--ui-surface-200": "light-dark(#e0e0e0, #262626)",
       "--ui-border-100": "light-dark(#eaeaea, #1f1f1f)",
       "--ui-border-200": "light-dark(#d4d4d4, #2e2e2e)",
-      "--ui-fg": "light-dark(#000000, #ededed)"
+      "--ui-fg": "light-dark(#171717, #ededed)"
     }
   },
   {
@@ -210,19 +223,19 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
     label: "Catppuccin",
     theme: {
       preset: "soft",
-      accent: "#7c2ae8",
+      accent: "#8839ef",
       neutral: "slate",
       radius: "lg",
       elevation: "subtle",
       colors: {
-        secondary: "#1d4ed8",
+        secondary: "#1e66f5",
         success: "#15803d",
         warning: "#a16207",
-        danger: "#c81e3a"
+        danger: "#d20f39"
       },
       darkColors: {
         primary: "#cba6f7",
-        secondary: "#93c5fd",
+        secondary: "#89b4fa",
         success: "#a6e3a1",
         warning: "#f9e2af",
         danger: "#f38ba8"
@@ -230,14 +243,15 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
       typography: { preset: "friendly" }
     },
     tokens: {
-      "--ui-bg": "light-dark(#eff1f5, #1e1e2e)",
-      "--ui-surface": "light-dark(#ffffff, #181825)",
-      "--ui-surface-50": "light-dark(#e6e9ef, #242437)",
+      "--ui-bg": "light-dark(#eff1f5, #181825)",
+      "--ui-surface": "light-dark(#ffffff, #1e1e2e)",
+      "--ui-surface-50": "light-dark(#e6e9ef, #242537)",
       "--ui-surface-100": "light-dark(#dce0e8, #313244)",
+      "--ui-surface-200": "light-dark(#ccd0da, #45475a)",
       "--ui-border-100": "light-dark(#dce0e8, #313244)",
-      "--ui-border-200": "light-dark(#ccd0da, #45475a)",
+      "--ui-border-200": "light-dark(#bcc0cc, #45475a)",
       "--ui-fg": "light-dark(#4c4f69, #cdd6f4)",
-      ...readableText(96, 90)
+      ...readableText(96, 90, 78, 66)
     }
   },
   {
@@ -245,65 +259,70 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
     label: "Twitter",
     theme: {
       preset: "minimal",
-      accent: "#0b6db8",
-      neutral: "slate",
-      radius: "full",
+      accent: "#0c7abf",
+      neutral: "zinc",
+      radius: "lg",
       elevation: "flat",
+      shape: { button: "pill", input: "pill", badge: "pill", card: "lg", dialog: "xl" },
       colors: {
         secondary: "#536471",
         danger: "#c81e2b"
       },
       darkColors: {
-        primary: "#60b8f7",
-        secondary: "#b0bcc8",
+        primary: "#62b8f6",
+        secondary: "#b4bcc6",
         danger: "#fca5a5"
       },
-      typography: { preset: "clean" }
+      typography: { preset: "clean", headingWeight: 700, tracking: -0.015 }
     },
     tokens: {
-      "--ui-bg": "light-dark(#ffffff, #15202b)",
-      "--ui-surface": "light-dark(#ffffff, #192734)",
-      "--ui-surface-50": "light-dark(#f7f9f9, #1e2d3d)",
-      "--ui-surface-100": "light-dark(#eff3f4, #22303c)",
-      "--ui-border-100": "light-dark(#eff3f4, #2f3e4e)",
-      "--ui-border-200": "light-dark(#cfd9de, #38444d)",
-      "--ui-fg": "light-dark(#0f1419, #f7f9f9)"
+      "--ui-bg": "light-dark(#ffffff, #000000)",
+      "--ui-surface": "light-dark(#f7f9f9, #16181c)",
+      "--ui-surface-50": "light-dark(#f7f9f9, #121417)",
+      "--ui-surface-100": "light-dark(#eff3f4, #202327)",
+      "--ui-surface-200": "light-dark(#e1e8ed, #2c3035)",
+      "--ui-border-100": "light-dark(#eff3f4, #26292d)",
+      "--ui-border-200": "light-dark(#cfd9de, #2f3336)",
+      "--ui-fg": "light-dark(#0f1419, #e7e9ea)"
     }
   },
   {
     id: "one-dark",
     label: "One Dark",
     theme: {
-      preset: "studio",
-      accent: "#2563eb",
+      preset: "minimal",
+      accent: "#3b6de0",
       neutral: "slate",
       radius: "sm",
+      density: "compact",
       elevation: "flat",
       colors: {
-        secondary: "#8b1d89",
-        success: "#15803d",
-        warning: "#a16207",
-        danger: "#c81e1e"
+        secondary: "#a626a4",
+        success: "#387c38",
+        warning: "#986801",
+        danger: "#c93b30",
+        info: "#0369a1"
       },
       darkColors: {
-        primary: "#7ec0f7",
-        secondary: "#d89fe8",
+        primary: "#65b2f0",
+        secondary: "#d597e8",
         success: "#98c379",
-        warning: "#f5c962",
-        danger: "#fca5a5"
+        warning: "#e5c07b",
+        danger: "#f2969e",
+        info: "#5bbac6"
       },
-      typography: { preset: "clean" }
+      typography: { preset: "clean", tabular: true }
     },
     tokens: {
-      "--ui-bg": "light-dark(#fafafa, #282c34)",
-      "--ui-surface": "light-dark(#ffffff, #21252b)",
-      "--ui-surface-50": "light-dark(#f0f0f1, #2c313c)",
+      "--ui-bg": "light-dark(#f0f0f1, #21252b)",
+      "--ui-surface": "light-dark(#fafafa, #282c34)",
+      "--ui-surface-50": "light-dark(#f4f4f5, #2c313a)",
       "--ui-surface-100": "light-dark(#e5e5e6, #333842)",
-      "--ui-surface-200": "light-dark(#d8d8da, #3e4451)",
-      "--ui-border-100": "light-dark(#e5e5e6, #333842)",
+      "--ui-surface-200": "light-dark(#dbdbdc, #3e4451)",
+      "--ui-border-100": "light-dark(#e5e5e6, #2c313c)",
       "--ui-border-200": "light-dark(#d0d0d4, #3e4451)",
       "--ui-fg": "light-dark(#383a42, #abb2bf)",
-      ...readableText(96, 90)
+      ...readableText(96, 90, 86, 78)
     }
   }
 ]

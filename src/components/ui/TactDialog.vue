@@ -113,7 +113,13 @@ const handleDismiss = (event: Event) => {
 }
 
 const handleInteractOutside = (event: Event) => {
-  if (props.critical || props.persistent || hasOpenPopup() || isToastInteraction(event))
+  if (
+    props.critical ||
+    props.persistent ||
+    hasOpenPopup() ||
+    isToastInteraction(event) ||
+    document.documentElement.classList.contains("ui-theme-transitioning")
+  )
     event.preventDefault()
 }
 

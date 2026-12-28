@@ -1243,7 +1243,7 @@ Props:
 - `colors`: `Record<string, string>`
 - `darkColors`: `Record<string, string>`
 - `saturation`: `number`
-- `preset`: `| "minimal" | "soft" | "glass" | "bold" | "studio" | "terminal" | "native" | "luxury" | "cockpit" | "win95" | "web3" | "neuroslop"`
+- `preset`: `| "minimal" | "soft" | "glass" | "bold" | "studio" | "terminal" | "native" | "luxury" | "cockpit" | "win95" | "neuroslop"`
 - `density`: `"compact" | "normal" | "comfortable"`
 - `radius`: `"none" | "sm" | "md" | "lg" | "xl" | "full"`
 - `neutral`: `"gray" | "zinc" | "slate" | "stone" | "sand" | "midnight"`
@@ -1586,6 +1586,7 @@ Source: `src/components/ui/TactSwitch.vue` | Group: `ui`
 Props:
 - `ui`: `UiParts<"Switch">`
 - `id`: `string`
+- `size`: `"sm" | "md" | "lg"`
 - `disabled`: `boolean` = false
 - `label`: `string`
 - `class`: `string`

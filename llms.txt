@@ -87,7 +87,7 @@ import { TactProvider, TactButton, resolveUiTheme } from "tact-ui"
 - [TactSplitter](./src/components/ui/TactSplitter.vue): Props: label, direction, defaultSize, min, max, collapsible; ui parts: root, panel, handle.
 - [TactStatusBadge](./src/components/ui/TactStatusBadge.vue): Props: label, color, variant, size; ui parts: root, dot.
 - [TactStepper](./src/components/ui/TactStepper.vue): Props: steps, label, vertical, linear, modelValue; ui parts: root, item, trigger.
-- [TactSwitch](./src/components/ui/TactSwitch.vue): Props: disabled, label, modelValue; ui parts: root, label, thumb, track.
+- [TactSwitch](./src/components/ui/TactSwitch.vue): Props: size, disabled, label, modelValue; ui parts: root, label, thumb, track.
 - [TactTable](./src/components/ui/table/TactTable.vue): Primitive component.
 - [TactTableBody](./src/components/ui/table/TactTableBody.vue): Primitive component.
 - [TactTableCell](./src/components/ui/table/TactTableCell.vue): Props: colspan.

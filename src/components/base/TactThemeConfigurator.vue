@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue"
+import { RotateCcw } from "@lucide/vue"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import TactButton from "../ui/TactButton.vue"
+import TactIcon from "../ui/TactIcon.vue"
 
 const props = withDefaults(
   defineProps<{
@@ -77,7 +79,24 @@ const handleReset = (event: MouseEvent) => {
         </span>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex shrink-0 items-center gap-1.5">
+        <tact-button
+          v-if="props.showReset && isCustomAccent"
+          color="neutral"
+          variant="ghost"
+          icon
+          size="xs"
+          type="button"
+          :title="props.resetLabel ?? text.reset"
+          :aria-label="props.resetLabel ?? text.reset"
+          @click="handleReset"
+        >
+          <tact-icon
+            :icon="RotateCcw"
+            :size="14"
+          />
+        </tact-button>
+
         <button
           v-for="hex in props.presets"
           :key="hex"
@@ -109,17 +128,6 @@ const handleReset = (event: MouseEvent) => {
             @input="handleCustomInput"
           />
         </label>
-
-        <tact-button
-          v-if="props.showReset && isCustomAccent"
-          color="neutral"
-          variant="ghost"
-          size="xs"
-          type="button"
-          @click="handleReset"
-        >
-          {{ props.resetLabel ?? text.reset }}
-        </tact-button>
       </div>
     </div>
 

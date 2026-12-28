@@ -149,7 +149,12 @@ const contentAttrs = (attrs: Record<string, unknown>) =>
   props.description ? attrs : { "aria-describedby": undefined, ...attrs }
 
 const handleInteractOutside = (event: Event) => {
-  if (hasOpenPopup() || isToastInteraction(event)) event.preventDefault()
+  if (
+    hasOpenPopup() ||
+    isToastInteraction(event) ||
+    document.documentElement.classList.contains("ui-theme-transitioning")
+  )
+    event.preventDefault()
 }
 
 watch(open, (isOpen) => {

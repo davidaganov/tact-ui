@@ -103,7 +103,12 @@ const handleSelect = (item: ActionSheetItem) => {
 }
 
 const handleInteractOutside = (event: Event) => {
-  if (hasOpenPopup() || isToastInteraction(event)) event.preventDefault()
+  if (
+    hasOpenPopup() ||
+    isToastInteraction(event) ||
+    document.documentElement.classList.contains("ui-theme-transitioning")
+  )
+    event.preventDefault()
 }
 </script>
 

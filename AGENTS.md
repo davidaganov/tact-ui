@@ -31,7 +31,7 @@ Run the relevant checks after changes (and all of them before a release):
 
 - `pnpm check:ci` — full local mirror of GitHub Actions CI (`scripts/verify-ci.mjs`, also run by `pre-push`)
 - `pnpm test` — unit & component tests (Vitest + happy-dom)
-- `pnpm test:ui` — 336-case design-system contract matrix (all 12 presets × radii × densities × neutrals × elevations must score 100/100)
+- `pnpm test:ui` — 308-case design-system contract matrix (all 11 presets × radii × densities × neutrals × elevations must score 100/100)
 - `pnpm test:a11y` — WAI-ARIA / WCAG 2.2 accessibility suite (`axe-core`)
 - `pnpm test:geometry` — real Chromium Playwright checks: layout across presets (light, dark, mobile), overlay, focus, keyboard, touch, axe, contrast, Theme Studio, and Figma export scenarios
 - `pnpm check:pkg` — package verification (`scripts/check-pkg.mjs`: `publint`, Nuxt component files, `resolver`, tarball unpack, source maps, `attw`)

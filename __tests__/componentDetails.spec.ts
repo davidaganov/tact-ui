@@ -193,7 +193,7 @@ describe("Tables, blocks and texts", () => {
       slots: { default: () => h(TactThemeConfigurator, { accent: "#123456" }) }
     })
     expect(wrapper.text()).toContain("Акцентный цвет")
-    expect(wrapper.text()).toContain("Сбросить")
+    expect(wrapper.find('button[aria-label="Сбросить"]').exists()).toBe(true)
     expect(wrapper.get('input[type="color"]').attributes("aria-label")).toBe("Выбрать свой цвет")
   })
 })

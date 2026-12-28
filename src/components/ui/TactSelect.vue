@@ -373,7 +373,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                   :data-testid="opt.testId"
                   @pointermove="handleOptionPointerMove"
                 >
-                  <select-item-text class="min-w-0">
+                  <select-item-text class="block min-w-0 flex-1 overflow-hidden">
                     <span class="flex min-w-0 items-center gap-2">
                       <img
                         v-if="opt.avatarUrl"
@@ -381,7 +381,12 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
                         class="size-4 shrink-0 rounded-(--ui-avatar-radius) object-cover"
                         :src="opt.avatarUrl"
                       />
-                      <span class="truncate">{{ opt.label }}</span>
+                      <span
+                        class="min-w-0 truncate"
+                        :title="opt.label"
+                      >
+                        {{ opt.label }}
+                      </span>
                     </span>
                   </select-item-text>
                   <span

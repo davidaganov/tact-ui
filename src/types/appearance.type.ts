@@ -18,6 +18,7 @@ export type CardVariant =
   "flat" | "outlined" | "elevated" | "tinted" | "glass" | "pastel" | "gradient"
 export type InputVariant = "outlined" | "filled" | "underlined" | "ghost"
 export type SelectVariant = "outlined" | "filled" | "ghost"
+export type SwitchSize = "sm" | "md" | "lg"
 
 export interface UiPartNames {
   DatePicker: "label" | "content" | "error" | "root" | "trigger"
@@ -92,6 +93,7 @@ interface ComponentOptions {
   Card: { variant?: CardVariant; color?: UiColor; padding?: boolean; spotlight?: boolean }
   Input: { variant?: InputVariant; size?: InputSize; labelPosition?: InputLabelPosition }
   Dialog: { maxWidth?: string; backdrop?: "dim" | "blur" }
+  Switch: { size?: SwitchSize }
 }
 
 export type UiComponentDefaults = {
