@@ -257,6 +257,9 @@ describe("optional addons", () => {
   it("renders TactMotionPresence and TactStaggerList with TactUI durations", async () => {
     expect(readMotionDuration("fast")).toBeGreaterThan(0)
     expect(readMotionDuration(0.3)).toBe(0.3)
+    document.documentElement.style.setProperty("--ui-dur", "0ms")
+    expect(readMotionDuration("normal")).toBe(0)
+    document.documentElement.style.removeProperty("--ui-dur")
 
     const presence = mount(TactMotionPresence, {
       props: { show: true, preset: "scale", duration: 0 },
@@ -313,6 +316,13 @@ describe("optional addons", () => {
         }
       })
       expect(tabs.text()).toContain("Alpha panel")
+      const [first, second] = tabs.findAll('[role="tab"]')
+      expect([first, second].map((tab) => tab!.attributes("tabindex"))).toEqual(["0", "-1"])
+      expect(tabs.get('[role="tabpanel"]').attributes("aria-labelledby")).toBe(
+        first!.attributes("id")
+      )
+      await first!.trigger("keydown", { key: "ArrowLeft" })
+      expect(tabs.emitted("update:modelValue")).toEqual([["b"]])
       await tabs.findAll('[role="tab"]')[1]!.trigger("click")
       await flushPromises()
       expect(tabs.emitted("update:modelValue")?.[0]).toEqual(["b"])
@@ -355,6 +365,13 @@ describe("optional addons", () => {
       })
       expect(reorder.text()).toContain("Item one")
       expect(reorder.text()).toContain("Item two")
+      await reorder.get('button[aria-label="Move Item one"]').trigger("keydown", { key: "ArrowUp" })
+      expect(reorder.emitted("update:modelValue")).toBeUndefined()
+      await reorder
+        .get('button[aria-label="Move Item one"]')
+        .trigger("keydown", { key: "ArrowDown" })
+      expect(reorder.emitted("update:modelValue")![0]![0]).toMatchObject([{ id: "2" }, { id: "1" }])
+      expect(reorder.get('[role="status"]').text()).toBe("Item one: 2 / 2")
       reorder.unmount()
 
       const marquee = mount(TactMotionMarquee, {
@@ -368,10 +385,19 @@ describe("optional addons", () => {
       expect(marquee.text()).toContain("Vue 3")
       marquee.unmount()
 
+      const links = mount(TactMotionMarquee, {
+        slots: { default: () => h("a", { href: "/a" }, "A") }
+      })
+      expect(links.findAll("a").map((link) => link.attributes("tabindex"))).toEqual([
+        undefined,
+        "-1"
+      ])
+      links.unmount()
+
       const textReveal = mount(TactMotionTextReveal, {
         props: { text: "Tactile motion", by: "word", preset: "blur", duration: 0, stagger: 0 }
       })
-      expect(textReveal.attributes("aria-label")).toBe("Tactile motion")
+      expect(textReveal.get(".sr-only").text()).toBe("Tactile motion")
       textReveal.unmount()
 
       const progress = mount(TactMotionScrollProgress, {

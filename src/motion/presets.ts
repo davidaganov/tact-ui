@@ -41,6 +41,13 @@ export const motionPresets: Record<MotionPresetName, MotionPresetDefinition> = {
   }
 }
 
+/** The tokens of the theme */
+const DURATION_VARIABLES: Record<MotionDurationToken, string> = {
+  fast: "--ui-dur-fast",
+  normal: "--ui-dur",
+  slow: "--ui-dur-slow"
+}
+
 const FALLBACK_SECONDS: Record<MotionDurationToken, number> = {
   fast: 0.15,
   normal: 0.24,
@@ -56,7 +63,7 @@ export const readMotionDuration = (
     return FALLBACK_SECONDS[token]
   }
   const raw = getComputedStyle(element ?? document.documentElement)
-    .getPropertyValue(`--ui-dur-${token}`)
+    .getPropertyValue(DURATION_VARIABLES[token])
     .trim()
   if (!raw) return FALLBACK_SECONDS[token]
   if (raw.endsWith("ms")) {

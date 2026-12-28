@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, onMounted, ref } from "vue"
+import { useMutationObserver, useResizeObserver } from "@vueuse/core"
 import { useUiKitConfig } from "../composables/useUiKitConfig"
 
 export interface MotionMarqueeItem {
@@ -37,7 +38,29 @@ const normalizedItems = computed<MotionMarqueeItem[]>(() =>
   )
 )
 
+const rootRef = ref<HTMLElement | null>(null)
+const trackRef = ref<HTMLElement | null>(null)
+/** As many as fill the whole width, and one more that comes in */
+const copies = ref(2)
+const measure = () => {
+  const width = trackRef.value?.firstElementChild?.getBoundingClientRect().width
+  if (!rootRef.value || !width) return
+  copies.value = Math.max(2, Math.min(50, Math.ceil(rootRef.value.clientWidth / width) + 1))
+}
+useResizeObserver([rootRef, trackRef], measure)
+
+// Links in the copies work with the mouse, so `inert` would be too much, but Tab should skip them
+const leaveTabOrder = () => {
+  const focusable = trackRef.value?.querySelectorAll<HTMLElement>(
+    '[aria-hidden="true"] :is(a, button, input, select, textarea, [tabindex])'
+  )
+  for (const element of focusable ?? []) element.tabIndex = -1
+}
+onMounted(leaveTabOrder)
+useMutationObserver(trackRef, leaveTabOrder, { childList: true, subtree: true })
+
 const trackStyle = computed(() => ({
+  "--marquee-copies": copies.value,
   "--marquee-duration": `${Math.max(4, props.speed)}s`,
   "--marquee-gap": `${Math.max(4, props.gap)}px`,
   animationDirection: props.direction === "right" ? "reverse" : "normal"
@@ -46,6 +69,7 @@ const trackStyle = computed(() => ({
 
 <template>
   <div
+    ref="rootRef"
     role="region"
     class="tact-marquee group relative w-full min-w-0 overflow-hidden select-none"
     :class="[
@@ -55,14 +79,15 @@ const trackStyle = computed(() => ({
     :aria-label="props.ariaLabel ?? messages.motion?.marquee ?? 'Scrolling marquee'"
   >
     <div
+      ref="trackRef"
       class="tact-marquee-track flex w-max items-center"
       :style="trackStyle"
     >
       <div
-        v-for="copy in 2"
+        v-for="copy in copies"
         :key="copy"
         class="tact-marquee-segment flex shrink-0 items-center"
-        :aria-hidden="copy === 2 ? 'true' : undefined"
+        :aria-hidden="copy > 1 ? 'true' : undefined"
       >
         <slot v-if="$slots.default" />
         <template v-else>
@@ -103,7 +128,7 @@ const trackStyle = computed(() => ({
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(calc(-100% / var(--marquee-copies, 2)), 0, 0);
   }
 }
 

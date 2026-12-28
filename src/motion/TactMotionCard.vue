@@ -93,7 +93,7 @@ const handlePointerLeave = () => {
       >
         <div
           aria-hidden="true"
-          class="pointer-events-none absolute inset-0 transition-opacity duration-(--ui-dur-normal)"
+          class="pointer-events-none absolute inset-0 transition-opacity duration-(--ui-dur)"
           :style="spotlightStyle"
         />
         <div class="relative z-10">

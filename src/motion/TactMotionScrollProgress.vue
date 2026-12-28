@@ -87,7 +87,7 @@ const barHeightStyle = computed(() => ({
         class="mt-1.5 flex justify-end px-2"
       >
         <span
-          class="border-border-200 bg-surface/90 text-fg-600 rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums shadow-1 backdrop-blur-sm"
+          class="border-border-200 bg-surface/90 text-fg-500 rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums shadow-1 backdrop-blur-sm"
         >
           {{ percent }}%
         </span>

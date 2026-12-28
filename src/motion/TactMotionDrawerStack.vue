@@ -206,7 +206,7 @@ watch(
 
       <div
         v-else
-        class="relative transition-[min-height] duration-(--ui-dur-normal) ease-(--ui-ease)"
+        class="relative transition-[min-height] duration-(--ui-dur) ease-(--ui-ease)"
         :class="isFanned ? 'flex flex-col gap-2' : ''"
         :style="isFanned ? undefined : { minHeight: `${collapsedHeightPx}px` }"
       >

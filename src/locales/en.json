@@ -331,6 +331,7 @@
     "more": "+{count} more in stack",
     "marquee": "Scrolling marquee",
     "progress": "Reading progress",
-    "tabs": "Animated tabs"
+    "tabs": "Animated tabs",
+    "move": "Move {title}"
   }
 }

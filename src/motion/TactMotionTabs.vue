@@ -41,6 +41,30 @@ const activeItem = computed(
 const handleSelect = (value: string) => {
   activeValue.value = value
 }
+
+const tabId = (value: string) => `${generatedId}-tab-${value}`
+const panelId = (value: string) => `${generatedId}-panel-${value}`
+
+/** The tabs are one tab stop, the arrow keys choose among them */
+const handleKeydown = (event: KeyboardEvent, index: number) => {
+  const list = (event.currentTarget as HTMLElement).parentElement
+  if (!list) return
+  const last = props.items.length - 1
+  const next = index === last ? 0 : index + 1
+  const previous = index === 0 ? last : index - 1
+  const isRtl = getComputedStyle(list).direction === "rtl"
+  const targets: Record<string, number> = {
+    ArrowRight: isRtl ? previous : next,
+    ArrowLeft: isRtl ? next : previous,
+    Home: 0,
+    End: last
+  }
+  const target = targets[event.key]
+  if (target === undefined) return
+  event.preventDefault()
+  handleSelect(props.items[target]!.value)
+  ;(list.children[target] as HTMLElement).focus()
+}
 </script>
 
 <template>
@@ -57,17 +81,21 @@ const handleSelect = (value: string) => {
         "
       >
         <button
-          v-for="item in props.items"
+          v-for="(item, index) in props.items"
+          :id="tabId(item.value)"
           :key="item.value"
           type="button"
           role="tab"
           :aria-selected="currentValue === item.value"
+          :aria-controls="currentValue === item.value ? panelId(item.value) : undefined"
+          :tabindex="activeItem?.value === item.value ? 0 : -1"
           class="relative isolate z-10 inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
           :class="[
             props.variant === 'pill' ? 'rounded-(--ui-radius-md)' : 'pb-2.5',
             currentValue === item.value ? 'text-fg-900' : 'text-fg-500 hover:text-fg'
           ]"
           @click="() => handleSelect(item.value)"
+          @keydown="(event) => handleKeydown(event, index)"
         >
           <motion
             v-if="currentValue === item.value"
@@ -97,9 +125,11 @@ const handleSelect = (value: string) => {
       <animate-presence mode="wait">
         <motion
           v-if="activeItem"
+          :id="panelId(activeItem.value)"
           :key="activeItem.value"
           as="div"
           role="tabpanel"
+          :aria-labelledby="tabId(activeItem.value)"
           :initial="{ opacity: 0, y: 6 }"
           :animate="{ opacity: 1, y: 0 }"
           :exit="{ opacity: 0, y: -4 }"

@@ -338,6 +338,7 @@ export interface UiKitMessages {
     marquee?: string
     progress?: string
     tabs?: string
+    move?: string
   }
 }
 
