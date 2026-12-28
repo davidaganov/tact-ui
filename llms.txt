@@ -183,3 +183,64 @@ import { TactProvider, TactButton, resolveUiTheme } from "tact-ui"
 ## Loading & Skeletons
 - [TactDataTableSkeleton](./src/components/skeleton/TactDataTableSkeleton.vue): Props: rows, cols, hasAvatar, mobileBreakpoint.
 - [TactSkeletonLine](./src/components/skeleton/TactSkeletonLine.vue): Props: rounded.
+
+## Optional: tact-ui/charts
+Import from `tact-ui/charts`, needs echarts.
+- [TactAreaChart](./src/charts/TactAreaChart.vue): Props: labels, series, height, smooth, stacked, showLegend.
+- [TactBarChart](./src/charts/TactBarChart.vue): Props: labels, series, height, stacked, horizontal, showLegend.
+- [TactChartCanvas](./src/charts/TactChartCanvas.vue): Props: option, renderer, height, ariaLabel, loading, skeletonType.
+- [TactDonutChart](./src/charts/TactDonutChart.vue): Props: data, height, showLegend, loading, empty, emptyText.
+- [TactFunnelChart](./src/charts/TactFunnelChart.vue): Props: data, sort, height, showLegend, loading, empty.
+- [TactGaugeChart](./src/charts/TactGaugeChart.vue): Props: value, min, max, unit, label, color.
+- [TactHeatmapChart](./src/charts/TactHeatmapChart.vue): Props: data, range, color, height, loading, empty.
+- [TactLineChart](./src/charts/TactLineChart.vue): Props: labels, series, height, smooth, showDots, showLegend.
+- [TactRadarChart](./src/charts/TactRadarChart.vue): Props: indicators, series, height, showLegend, loading, empty.
+- [TactSparkline](./src/charts/TactSparkline.vue): Props: data, type, color, height, smooth, showTooltip.
+
+## Optional: tact-ui/forms
+Import from `tact-ui/forms`, needs vee-validate.
+- [TactAutoForm](./src/forms/TactAutoForm.vue): Props: schema, initialValues, serverErrors, submitLabel, showReset.
+- [TactFieldArray](./src/forms/TactFieldArray.vue): Props: label, addLabel, minItems, maxItems, reorderable, defaultItem.
+- [TactFormWizard](./src/forms/TactFormWizard.vue): Props: steps, initialValues, draftKey, submitLabel, nextLabel, backLabel.
+- [TactSchemaForm](./src/forms/TactSchemaForm.vue): Props: schema, initialValues, serverErrors, validateOnMount, ariaLabel.
+
+## Optional: tact-ui/code
+Import from `tact-ui/code`, needs shiki.
+- [TactCodeBlock](./src/code/TactCodeBlock.vue): Props: code, lang, filename, tabs, showCopy, showLineNumbers.
+- [TactCodeDiff](./src/code/TactCodeDiff.vue): Props: before, after, filename, showLineNumbers, showModeToggle, mode.
+- [TactTerminalBlock](./src/code/TactTerminalBlock.vue): Props: packageName, dev, commands, title, showCopy, manager.
+
+## Optional: tact-ui/table
+Import from `tact-ui/table`, needs @tanstack/vue-table.
+- [TactDataGrid](./src/table/TactDataGrid.vue): Props: data, columns, rowKey, pageSize, searchable, searchPlaceholder.
+
+## Optional: tact-ui/kanban
+Import from `tact-ui/kanban`.
+- [TactKanbanBoard](./src/kanban/TactKanbanBoard.vue): Props: disabled, showAddButton, showToolbar, allowAddColumn, addLabel, dragEffect.
+
+## Optional: tact-ui/maps
+Import from `tact-ui/maps`, needs maplibre-gl.
+- [TactMap](./src/maps/TactMap.vue): Props: center, zoom, height, scheme, markers, polylines.
+
+## Optional: tact-ui/motion
+Import from `tact-ui/motion`, needs motion-v.
+- [TactMotionCard](./src/motion/TactMotionCard.vue): Props: tilt3d, spotlight, hoverLift, pressScale, maxTilt.
+- [TactMotionCounter](./src/motion/TactMotionCounter.vue): Props: value, prefix, suffix, decimals, duration, label.
+- [TactMotionDrawerStack](./src/motion/TactMotionDrawerStack.vue): Props: fanMode, dismissible, maxVisible, title, emptyText, modelValue.
+- [TactMotionExpandCard](./src/motion/TactMotionExpandCard.vue): Props: title, subtitle, badge, details, highlights, expanded.
+- [TactMotionMarquee](./src/motion/TactMotionMarquee.vue): Props: items, speed, direction, pauseOnHover, gradientFade, gap.
+- [TactMotionPresence](./src/motion/TactMotionPresence.vue): Props: show, preset, duration, delay, layout, layoutId.
+- [TactMotionReorder](./src/motion/TactMotionReorder.vue): Props: keyField, labelField, metaField, axis, modelValue.
+- [TactMotionScrollProgress](./src/motion/TactMotionScrollProgress.vue): Props: container, position, height, color, stiffness, damping.
+- [TactMotionScrollReveal](./src/motion/TactMotionScrollReveal.vue): Props: preset, duration, delay, once, amount.
+- [TactMotionTabs](./src/motion/TactMotionTabs.vue): Props: items, variant, layoutId, ariaLabel, modelValue.
+- [TactMotionTextReveal](./src/motion/TactMotionTextReveal.vue): Props: text, by, preset, stagger, duration, delay.
+- [TactStaggerList](./src/motion/TactStaggerList.vue): Props: items, keyField, preset, duration, stagger, layout.
+
+## Optional: tact-ui/editor
+Import from `tact-ui/editor`, needs @tiptap/vue-3 and @tiptap/starter-kit.
+- [TactRichEditor](./src/editor/TactRichEditor.vue): Props: editable, minHeight, showModeSwitch, showWordCount, ariaLabel, modelValue.
+
+## Optional: tact-ui/dates-adv
+Import from `tact-ui/dates-adv`.
+- [TactScheduler](./src/dates-adv/TactScheduler.vue): Props: startHour, endHour, draggable, resizable, editable, dragEffect.

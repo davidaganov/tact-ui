@@ -1,4 +1,4 @@
-import { existsSync, writeFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { buildCatalog } from "./component-catalog.mjs"
 
@@ -13,12 +13,37 @@ const GROUP_LABELS = {
   skeleton: "Loading & Skeletons"
 }
 
-const catalog = buildCatalog()
-const grouped = new Map()
-for (const entry of catalog) {
-  const list = grouped.get(entry.group) ?? []
-  list.push(entry)
-  grouped.set(entry.group, list)
+const all = buildCatalog({ includeAddons: true })
+const addons = Map.groupBy(
+  all.filter((entry) => entry.pkg),
+  (entry) => entry.pkg
+)
+const core = all.filter((entry) => !entry.pkg)
+const catalog = [...core, ...[...addons.values()].flat()]
+const grouped = Map.groupBy(core, (entry) => entry.group)
+
+/** The optional packages that the files of an addon import */
+const { peerDependenciesMeta } = JSON.parse(readFileSync(resolve(rootDir, "package.json"), "utf8"))
+const readRequirements = (group) => {
+  const dir = resolve(rootDir, "src", group)
+  const code = readdirSync(dir)
+    .map((file) => readFileSync(resolve(dir, file), "utf8"))
+    .join("\n")
+  return Object.keys(peerDependenciesMeta).filter((name) =>
+    new RegExp(`from "${name}["/]`).test(code)
+  )
+}
+
+const describe = (item) => {
+  const propNames = item.props
+    .filter((p) => !["ui", "class", "id", "testId"].includes(p.name))
+    .slice(0, 6)
+    .map((p) => p.name)
+  const partsHint = item.parts.length ? `; ui parts: ${item.parts.join(", ")}` : ""
+  const summary = propNames.length
+    ? `Props: ${propNames.join(", ")}${partsHint}.`
+    : "Primitive component."
+  return `- [${item.name}](./${item.source}): ${summary}`
 }
 
 const llmsLines = [
@@ -48,19 +73,14 @@ const llmsLines = [
 for (const groupKey of ["app", "ui", "base", "blocks", "layouts", "skeleton"]) {
   const list = grouped.get(groupKey)
   if (!list?.length) continue
-  llmsLines.push(`## ${GROUP_LABELS[groupKey] ?? groupKey}`)
-  for (const item of list) {
-    const propNames = item.props
-      .filter((p) => !["ui", "class", "id", "testId"].includes(p.name))
-      .slice(0, 6)
-      .map((p) => p.name)
-    const partsHint = item.parts.length ? `; ui parts: ${item.parts.join(", ")}` : ""
-    const summary = propNames.length
-      ? `Props: ${propNames.join(", ")}${partsHint}.`
-      : "Primitive component."
-    llmsLines.push(`- [${item.name}](./${item.source}): ${summary}`)
-  }
-  llmsLines.push("")
+  llmsLines.push(`## ${GROUP_LABELS[groupKey] ?? groupKey}`, ...list.map(describe), "")
+}
+
+for (const [pkg, list] of addons) {
+  const requirements = readRequirements(list[0].group)
+  const needs = requirements.length ? `, needs ${requirements.join(" and ")}` : ""
+  llmsLines.push(`## Optional: ${pkg}`)
+  llmsLines.push(`Import from \`${pkg}\`${needs}.`, ...list.map(describe), "")
 }
 
 writeFileSync(resolve(rootDir, "llms.txt"), llmsLines.join("\n"), "utf8")
@@ -68,13 +88,14 @@ writeFileSync(resolve(rootDir, "llms.txt"), llmsLines.join("\n"), "utf8")
 const fullLines = [
   "# TactUI — Full Component API Reference",
   "",
-  "> Auto-generated from `src/index.ts` and component SFCs via `pnpm build:ai`.",
+  "> Auto-generated from `src/index.ts` and component SFCs via `pnpm build:ai`. The optional addons come last.",
   ""
 ]
 
 for (const item of catalog) {
   fullLines.push(`## ${item.name}`)
-  fullLines.push(`Source: \`${item.source}\` | Group: \`${item.group}\``)
+  const origin = item.pkg ? `Import: \`${item.pkg}\`` : `Group: \`${item.group}\``
+  fullLines.push(`Source: \`${item.source}\` | ${origin}`)
   if (item.props.length) {
     fullLines.push("Props:")
     for (const p of item.props) {
