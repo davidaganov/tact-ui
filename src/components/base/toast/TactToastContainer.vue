@@ -46,6 +46,19 @@ const getTransitionName = (position: ToastPosition): string => TRANSITION_MAP[po
 const getContainerStyle = (position: ToastPosition): Record<string, string> =>
   CONTAINER_STYLE_MAP[position]
 
+// A message waits while the pointer or the focus is on it
+let hovered: string | undefined
+const pointerEnter = (id: string) => {
+  hovered = id
+  toastStore.pause(id)
+}
+const pointerLeave = (id: string, event: PointerEvent) => {
+  hovered = undefined
+  const toast = event.currentTarget
+  if (toast instanceof HTMLElement && toast.contains(document.activeElement)) return
+  toastStore.resume(id)
+}
+
 let previous: HTMLElement | undefined
 const focusIn = (id: string, event: FocusEvent) => {
   if (
@@ -62,7 +75,7 @@ const focusOut = (id: string, event: FocusEvent) => {
     event.currentTarget.contains(event.relatedTarget)
   )
     return
-  toastStore.resume(id)
+  if (hovered !== id) toastStore.resume(id)
 }
 const handleCloseToast = (id: string): void => {
   const inside = document.activeElement?.closest("[data-ui-toasts]")
@@ -93,6 +106,8 @@ const handleCloseToast = (id: string): void => {
           v-for="toast in getToastsByPosition(position)"
           :key="toast.id"
           :toast="toast"
+          @pointerenter="() => pointerEnter(toast.id)"
+          @pointerleave="(event: PointerEvent) => pointerLeave(toast.id, event)"
           @focusin="(event: FocusEvent) => focusIn(toast.id, event)"
           @focusout="(event: FocusEvent) => focusOut(toast.id, event)"
           @close="handleCloseToast"
