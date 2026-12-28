@@ -69,7 +69,11 @@ const handleSelectTab = (value: string) => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <!-- The columns of a grid share the free width evenly: the tabs scroll and the title wraps, but only
+  when there is no other way. In a flex row one of them would take it all. -->
+  <div
+    class="grid grid-cols-1 gap-3 sm:auto-cols-auto sm:grid-flow-col sm:grid-cols-none sm:items-center sm:justify-between"
+  >
     <div class="min-w-0 max-w-3xl">
       <div
         v-if="$slots.leading"
@@ -115,7 +119,7 @@ const handleSelectTab = (value: string) => {
 
     <div
       v-if="props.tabs?.length && effectiveMobileMode === 'segmented'"
-      class="md:hidden"
+      class="min-w-0 md:hidden"
     >
       <tact-tab-strip
         full-width
@@ -130,7 +134,7 @@ const handleSelectTab = (value: string) => {
 
     <div
       v-if="props.tabs?.length"
-      class="hidden shrink-0 md:flex md:items-center"
+      class="hidden min-w-0 md:flex md:items-center"
     >
       <tact-tab-strip
         variant="segmented"
