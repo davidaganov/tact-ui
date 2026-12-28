@@ -142,4 +142,6 @@ test("dropdown exposes checked actions", async ({ page }) => {
   await details.click()
   await expect(details).not.toBeChecked()
   await expect(page.getByRole("menuitemradio", { name: "List view" })).toBeChecked()
+  // A closing menu keeps its items until the end of the animation
+  await expect(page.getByRole("menu")).toHaveAttribute("data-state", "open")
 })
