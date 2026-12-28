@@ -269,7 +269,7 @@ watch(
             v-else-if="filteredOptions.length > 0"
             :id="listboxId"
             ref="listRef"
-            :class="virtual ? 'relative' : 'grid gap-0.5'"
+            :class="virtual ? 'relative' : 'flex flex-col gap-0.5'"
             :style="
               virtual && rowHeight
                 ? { height: filteredOptions.length * rowHeight + 'px' }
@@ -290,7 +290,7 @@ watch(
               "
               :id="optionId(index)"
               :key="opt.value"
-              class="data-highlighted:bg-primary-50 flex cursor-pointer items-center justify-between rounded-[max(0px,calc(var(--ui-dropdown-radius)-4px))] px-2.5 py-2 transition-colors"
+              class="data-highlighted:bg-primary-50 flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[max(0px,calc(var(--ui-dropdown-radius)-4px))] px-2.5 py-2 transition-colors"
               :class="[
                 selected.has(opt.value) && 'text-fg font-medium',
                 virtual &&
@@ -305,14 +305,19 @@ watch(
               @click="() => handleSelect(opt)"
               @pointermove="() => highlight(index)"
             >
-              <div class="flex min-w-0 flex-col gap-0.5">
-                <div class="flex items-center gap-2">
+              <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <div class="flex min-w-0 items-center gap-2">
                   <span
                     v-if="opt.swatchHex"
                     class="border-border-200 size-3.5 shrink-0 rounded-xs border"
                     :style="{ backgroundColor: opt.swatchHex }"
                   />
-                  <span class="truncate text-xs font-medium">{{ opt.label }}</span>
+                  <span
+                    class="min-w-0 truncate text-xs font-medium"
+                    :title="opt.label"
+                  >
+                    {{ opt.label }}
+                  </span>
                 </div>
                 <span
                   v-if="opt.description"

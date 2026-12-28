@@ -138,7 +138,7 @@ const handleSelectTab = (value: string) => {
     >
       <tact-tab-strip
         variant="segmented"
-        rounded="full"
+        rounded="sm"
         size="sm"
         :model-value="props.activeTab ?? ''"
         :options="tabStripOptions"

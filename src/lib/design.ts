@@ -30,7 +30,6 @@ const defaults: Record<UiPreset, [UiTypography, UiMotion]> = {
   luxury: ["editorial", "smooth"],
   cockpit: ["clean", "snappy"],
   win95: ["system", "instant"],
-  web3: ["expressive", "expressive"],
   neuroslop: ["technical", "expressive"]
 }
 
@@ -64,16 +63,6 @@ const presetDesign: Partial<Record<UiPreset, UiThemeOptions>> = {
     colors: { secondary: "#008080" },
     darkColors: { secondary: "#2dd4bf" },
     saturation: 0.9
-  },
-  web3: {
-    typography: { headingWeight: 800, tracking: -0.02, tabular: true },
-    motion: { hover: "lift", page: "slide" },
-    surface: { style: "outlined" },
-    background: { style: "grid", intensity: 0.34 },
-    icons: { style: "duotone", strokeWidth: 2, scale: 1.05 },
-    colors: { secondary: "#6d28d9", success: "#047857", info: "#0369a1" },
-    darkColors: { secondary: "#d8b4fe", success: "#4ade80", info: "#22d3ee" },
-    saturation: 1.5
   },
   neuroslop: {
     typography: { headingWeight: 800, tracking: -0.03 },
@@ -359,7 +348,11 @@ export const designTokens = (theme: UiTheme, foreground: (hex: string) => string
     "--ui-page-enter": transition(m.page),
     "--ui-dropdown-enter": transition(m.dropdown),
     "--ui-dialog-enter": transition(m.dialog),
-    "--ui-font-display": safeFont(t.display, display) + ', "Inter Variable", system-ui, sans-serif',
+    "--ui-font-display":
+      safeFont(t.display, display) +
+      (t.preset === "editorial"
+        ? ', Georgia, "Times New Roman", serif'
+        : ', "Inter Variable", system-ui, sans-serif'),
     "--ui-font-body": safeFont(t.body, body) + ', "Inter Variable", system-ui, sans-serif',
     "--ui-heading-scale": t.adaptive ? "clamp(0.82rem, 0.72rem + 0.4vw, 1rem)" : "1rem",
     "--ui-type-scale": String(clamp(t.scale, 0.75, 1.5)),

@@ -12,7 +12,6 @@ const PRESETS = [
   "luxury",
   "cockpit",
   "win95",
-  "web3",
   "neuroslop"
 ]
 const POPUPS = [

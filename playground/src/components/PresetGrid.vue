@@ -214,23 +214,6 @@ const handleSelect = (preset: UiPreset) => {
     inset -1px -1px 0 #808080;
 }
 
-.preset-tile[data-preset="web3"] {
-  background:
-    linear-gradient(rgb(34 211 238 / 0.16) 1px, transparent 1px) 0 0 / 9px 9px,
-    linear-gradient(90deg, rgb(34 211 238 / 0.16) 1px, transparent 1px) 0 0 / 9px 9px,
-    color-mix(in srgb, var(--swatch) 14%, var(--ui-surface-100));
-}
-
-[data-preset="web3"] .mini-panel {
-  border-color: rgb(14 116 144 / 0.55);
-  border-radius: 10px;
-  box-shadow: 0 4px 14px rgb(14 116 144 / 0.25);
-}
-
-[data-preset="web3"] .mini-cta {
-  border-radius: 999px;
-}
-
 .preset-tile[data-preset="neuroslop"] {
   background:
     radial-gradient(ellipse 80% 70% at 15% 15%, rgb(124 58 237 / 0.34), transparent 68%),

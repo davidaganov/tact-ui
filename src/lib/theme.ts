@@ -73,13 +73,6 @@ export const uiPresets: Record<UiPreset, Omit<UiTheme, "preset" | keyof UiDesign
     density: "compact",
     elevation: "raised"
   },
-  web3: {
-    accent: "#0e7490",
-    neutral: "midnight",
-    radius: "full",
-    density: "normal",
-    elevation: "raised"
-  },
   neuroslop: {
     accent: "#7c3aed",
     neutral: "slate",
@@ -311,7 +304,6 @@ export const uiThemeTokens = (options: UiThemeOptions) => {
   const glass = preset === "glass"
   const slop = preset === "neuroslop"
   const win95 = preset === "win95"
-  const web3 = preset === "web3"
   const flat = elevation === "flat"
   const raised = elevation === "raised"
   const shadow = (level: number) => {
@@ -322,11 +314,6 @@ export const uiThemeTokens = (options: UiThemeOptions) => {
     }
     if (win95) {
       return `inset 2px 2px 0 light-dark(#ffffff, #4e535c), inset -2px -2px 0 light-dark(#808080, #111317), 1px 1px 0 light-dark(#000000, #000000)`
-    }
-    if (web3) {
-      const alpha = (0.1 + level * 0.035).toFixed(2)
-      const darkAlpha = (0.22 + level * 0.05).toFixed(2)
-      return `0 ${px(level * 2)} ${px(level * 8)} light-dark(rgb(14 116 144 / ${alpha}), rgb(34 211 238 / ${darkAlpha}))`
     }
     if (slop) {
       const alpha = (0.1 + level * 0.04).toFixed(2)
@@ -356,9 +343,9 @@ export const uiThemeTokens = (options: UiThemeOptions) => {
     "--ui-border-400": tone(50, 75),
     "--ui-fg": `light-dark(color-mix(in srgb, ${hue} 24%, black), color-mix(in srgb, ${hue} 8%, white))`,
     "--ui-fg-900": "var(--ui-fg)",
-    // The gray surfaces of `win95` need a stronger text than white ones
-    "--ui-fg-700": `color-mix(in srgb, var(--ui-fg) ${win95 ? 90 : 78}%, var(--ui-surface))`,
-    "--ui-fg-500": `color-mix(in srgb, var(--ui-fg) ${win95 ? 80 : 68}%, var(--ui-surface))`,
+    // The gray surfaces of `win95` need a stronger text than white ones; dark surfaces need softer steps
+    "--ui-fg-700": `light-dark(color-mix(in srgb, var(--ui-fg) ${win95 ? 90 : 78}%, var(--ui-surface)), color-mix(in srgb, var(--ui-fg) ${win95 ? 82 : 76}%, var(--ui-surface)))`,
+    "--ui-fg-500": `light-dark(color-mix(in srgb, var(--ui-fg) ${win95 ? 80 : 68}%, var(--ui-surface)), color-mix(in srgb, var(--ui-fg) ${win95 ? 70 : 62}%, var(--ui-surface)))`,
     "--ui-radius-xs": px(rs.xs),
     "--ui-radius-sm": px(rs.sm),
     "--ui-radius-md": px(rs.md),
@@ -414,7 +401,7 @@ export const uiThemeTokens = (options: UiThemeOptions) => {
     "--ui-cell-padding": px(row),
     "--ui-gap": px(gap),
     "--ui-button-weight":
-      bold || slop || web3
+      bold || slop
         ? "800"
         : preset === "native" || win95
           ? "700"

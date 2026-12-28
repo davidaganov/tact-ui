@@ -17,6 +17,23 @@ import {
 } from "../src"
 import { hues } from "../src/lib/theme"
 
+const splitTopLevel = (text: string): string[] => {
+  const parts: string[] = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (ch === "(") depth++
+    else if (ch === ")") depth--
+    else if (ch === "," && depth === 0) {
+      parts.push(text.slice(start, i).trim())
+      start = i + 1
+    }
+  }
+  parts.push(text.slice(start).trim())
+  return parts
+}
+
 /** The color of a token, for the CSS functions that the theme uses. */
 const colorOf = (value: string, tokens: Record<string, string>, isDark: boolean): number[] => {
   const [, name, inner] = /^([\w-]+)\((.+)\)$/.exec(value) ?? []
@@ -25,7 +42,7 @@ const colorOf = (value: string, tokens: Record<string, string>, isDark: boolean)
     return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16))
   }
   if (name === "var") return colorOf(tokens[inner]!, tokens, isDark)
-  const parts = inner.split(/,\s*(?![^(]*\))/)
+  const parts = splitTopLevel(inner)
   if (name === "light-dark") return colorOf(parts[isDark ? 1 : 0]!, tokens, isDark)
   const [, first, percent] = /^(.+) ([\d.]+)%$/.exec(parts[1]!)!
   const end = colorOf(parts[2]!, tokens, isDark)
@@ -41,7 +58,7 @@ const hexOf = (...args: Parameters<typeof colorOf>) =>
 
 describe("theme presets", () => {
   it("resolves each preset with independent overrides", () => {
-    expect(Object.keys(uiPresets)).toHaveLength(12)
+    expect(Object.keys(uiPresets)).toHaveLength(11)
     for (const preset of Object.values(uiPresets)) {
       expect(contrastRatio(preset.accent, accentForeground(preset.accent))).toBeGreaterThanOrEqual(
         4.5

@@ -20,7 +20,6 @@ export type UiPreset =
   | "luxury"
   | "cockpit"
   | "win95"
-  | "web3"
   | "neuroslop"
 export type UiDensity = "compact" | "normal" | "comfortable"
 export type UiRadius = "none" | "sm" | "md" | "lg" | "xl" | "full"

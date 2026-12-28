@@ -19,7 +19,7 @@ import TactTooltip from "./TactTooltip.vue"
 defineOptions({ inheritAttrs: false })
 
 const buttonVariants = cva(
-  "inline-flex items-center cursor-pointer justify-center whitespace-nowrap rounded-(--ui-button-radius) text-sm font-[number:var(--ui-button-weight,600)] transition-[color,background-color,border-color,box-shadow,filter,translate,scale] duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50 shrink-0",
+  "inline-flex items-center cursor-pointer justify-center whitespace-nowrap leading-none rounded-(--ui-button-radius) text-sm font-[number:var(--ui-button-weight,600)] transition-[color,background-color,border-color,box-shadow,filter,translate,scale] duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50 shrink-0",
   {
     variants: {
       variant: {
