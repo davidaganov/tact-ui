@@ -9,6 +9,7 @@ import {
   TooltipTrigger
 } from "reka-ui"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
+import { initFocusModality } from "../../lib/focusModality"
 import type { TooltipSide } from "../../types"
 
 const PassThrough = defineComponent({
@@ -46,7 +47,10 @@ const handlePointerDown = (event: PointerEvent) => {
   isTap = props.tap && event.pointerType !== "mouse"
 }
 const handleClick = () => {
-  if (isTap) open.value = !open.value
+  if (isTap) {
+    initFocusModality()
+    open.value = !open.value
+  }
   isTap = false
 }
 </script>
