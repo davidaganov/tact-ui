@@ -132,7 +132,14 @@
     "none": "None",
     "notes": "Notes",
     "notesPlaceholder": "Agenda or attendees...",
-    "color": "Color"
+    "color": "Color",
+    "label": "Schedule calendar",
+    "resize": "Drag to resize duration",
+    "more": "+{count} more",
+    "resources": "Resources",
+    "unassigned": "Unassigned",
+    "noLocation": "No location",
+    "schedule": "Schedule"
   },
   "editor": {
     "modeRich": "Rich",

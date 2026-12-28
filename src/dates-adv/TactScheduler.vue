@@ -7,7 +7,7 @@ import {
   startOfWeek,
   today
 } from "@internationalized/date"
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue"
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue"
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, Plus } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactScrollBlock from "../components/ui/TactScrollBlock.vue"
@@ -17,9 +17,11 @@ import { useUiKitConfig } from "../composables/useUiKitConfig"
 import { animateCapturedHeights, captureHeights } from "../lib/animateHeight"
 import { colorClasses, toneStyle } from "../lib/appearance"
 import { useDragTilt } from "../lib/useDragTilt"
+import { useTouchHold } from "../lib/useTouchHold"
 import SchedulerEventDialog from "./SchedulerEventDialog.vue"
 import SchedulerMonthView from "./SchedulerMonthView.vue"
 import SchedulerTimelineView from "./SchedulerTimelineView.vue"
+import { formatHour, navigateSlots } from "./slots"
 import type {
   SchedulerEvent,
   SchedulerEventMovePayload,
@@ -30,6 +32,8 @@ import type {
 
 interface ActiveEventDrag {
   event: SchedulerEvent
+  pointerId: number
+  isTouch: boolean
   originDate: string
   originHour: number
   currentDate: string
@@ -46,6 +50,7 @@ interface ActiveEventDrag {
 
 interface ActiveEventResize {
   event: SchedulerEvent
+  pointerId: number
   startY: number
   startDuration: number
   currentDuration: number
@@ -92,7 +97,7 @@ const props = withDefaults(
     showAddButton: true,
     addLabel: undefined,
     resources: () => [],
-    ariaLabel: "Schedule calendar"
+    ariaLabel: undefined
   }
 )
 
@@ -110,7 +115,7 @@ const emit = defineEmits<{
   "delete-event": [eventId: string]
 }>()
 
-const { locale, messages } = useUiKitConfig()
+const { locale, messages, portalTarget } = useUiKitConfig()
 const schedulerText = computed(() => messages.value.scheduler)
 const viewOptions = computed(() => [
   { value: "week", label: schedulerText.value?.viewWeek ?? "Week" },
@@ -124,7 +129,8 @@ const todayLabel = computed(
 )
 const addButtonLabel = computed(() => props.addLabel ?? schedulerText.value?.add ?? "Add")
 const timeZone = getLocalTimeZone()
-const todayDate = today(timeZone)
+// The server may live in another day, so today is marked only in the browser
+const todayDate = shallowRef<CalendarDate | null>(null)
 const gridRef = ref<HTMLElement | null>(null)
 const drag = ref<ActiveEventDrag | null>(null)
 const dropping = ref<DroppingEvent | null>(null)
@@ -137,6 +143,8 @@ const draftHour = ref(props.startHour)
 const draftResourceId = ref<string | undefined>(undefined)
 const liveNowHour = ref<number | null>(null)
 const { tilt, start: startTilt, move: moveTilt, stop: stopTilt } = useDragTilt()
+const { hold, release, hasMovedAway } = useTouchHold(gridRef, () => Boolean(drag.value?.active))
+const focusedSlot = ref(0)
 let suppressNextClick = false
 let nowTimer: ReturnType<typeof setInterval> | null = null
 let dropAnim: Animation | null = null
@@ -149,11 +157,13 @@ const anchorDate = computed<CalendarDate>(() => {
     try {
       return parseDate(dateModel.value)
     } catch {
-      return todayDate
+      return today(timeZone)
     }
   }
-  return todayDate
+  return today(timeZone)
 })
+
+const isToday = (day: CalendarDate) => todayDate.value !== null && isSameDay(day, todayDate.value)
 
 const weekStart = computed(() => startOfWeek(anchorDate.value, activeLocale.value))
 
@@ -162,11 +172,22 @@ const visibleDays = computed<CalendarDate[]>(() => {
   return Array.from({ length: 7 }, (_, offset) => weekStart.value.add({ days: offset }))
 })
 
+// An event outside of the usual hours widens the grid, otherwise nobody would see it
 const hours = computed<number[]>(() => {
-  const from = Math.max(0, Math.min(23, Math.floor(props.startHour)))
-  const to = Math.max(from + 1, Math.min(24, Math.ceil(props.endHour)))
+  const isSingleDay = viewModel.value === "day" || viewModel.value === "timeline"
+  const days = isSingleDay ? [anchorDate.value] : visibleDays.value
+  const shown = new Set(days.map((day) => day.toString()))
+  const events = eventsModel.value.filter((item) => shown.has(item.date))
+  const start = Math.min(props.startHour, ...events.map((item) => item.startHour))
+  const end = Math.max(
+    props.endHour,
+    ...events.map((item) => item.startHour + (item.durationHours ?? 1))
+  )
+  const from = Math.max(0, Math.min(23, Math.floor(start)))
+  const to = Math.max(from + 1, Math.min(24, Math.ceil(end)))
   return Array.from({ length: to - from }, (_, i) => from + i)
 })
+const lastHour = computed(() => hours.value.at(-1) ?? props.startHour)
 
 const effectiveNowHour = computed<number | null>(() => {
   if (!props.showNowIndicator) return null
@@ -221,7 +242,7 @@ const agendaGroups = computed(() =>
       return {
         iso,
         day,
-        isToday: isSameDay(day, todayDate),
+        isToday: isToday(day),
         events: eventsByDate.value.get(iso) ?? []
       }
     })
@@ -233,8 +254,6 @@ const readCurrentHourDecimal = () => {
   return now.getHours() + now.getMinutes() / 60
 }
 
-const formatHour = (hour: number) => `${String(hour).padStart(2, "0")}:00`
-
 const formatDayWeekday = (day: CalendarDate) =>
   new Intl.DateTimeFormat(activeLocale.value, { weekday: "short" }).format(day.toDate(timeZone))
 
@@ -245,6 +264,10 @@ const formatAgendaDate = (day: CalendarDate) =>
     day: "numeric"
   }).format(day.toDate(timeZone))
 
+const currentSlot = computed(() =>
+  Math.min(focusedSlot.value, hours.value.length * visibleDays.value.length - 1)
+)
+
 const slotKey = (iso: string, hour: number) => `${iso}:${hour}`
 
 const eventsAt = (iso: string, hour: number) =>
@@ -252,7 +275,7 @@ const eventsAt = (iso: string, hour: number) =>
 
 const nowOffsetPercent = (day: CalendarDate, hour: number): number | null => {
   const now = effectiveNowHour.value
-  if (now === null || !isSameDay(day, todayDate)) return null
+  if (now === null || !isToday(day)) return null
   if (Math.floor(now) !== hour) return null
   return Math.max(0, Math.min(100, (now - hour) * 100))
 }
@@ -274,7 +297,7 @@ const handleStep = (direction: -1 | 1) => {
 }
 
 const handleToday = () => {
-  dateModel.value = todayDate.toString()
+  dateModel.value = today(timeZone).toString()
 }
 
 const handleViewChange = (next: string) => {
@@ -316,6 +339,17 @@ const handleUpdateEvent = (updated: SchedulerEvent) => {
   emit("update-event", updated)
 }
 
+const changeEvent = (eventId: string, changes: Partial<SchedulerEvent>) => {
+  eventsModel.value = eventsModel.value.map((item) =>
+    item.id === eventId ? { ...item, ...changes } : item
+  )
+}
+
+const moveEvent = (event: SchedulerEvent, date: string, startHour: number) => {
+  changeEvent(event.id, { date, startHour })
+  emit("event-move", { event, date, startHour })
+}
+
 const handleDeleteEvent = (eventId: string) => {
   eventsModel.value = eventsModel.value.filter((item) => item.id !== eventId)
   emit("delete-event", eventId)
@@ -345,6 +379,11 @@ const handleTimelineSlotClick = (payload: { date: string; hour: number; resource
   handleSlotClick(payload.date, payload.hour, payload.resourceId)
 }
 
+const findEventElement = (eventId: string) =>
+  Array.from(gridRef.value?.querySelectorAll<HTMLElement>("[data-scheduler-event]") ?? []).find(
+    (element) => element.dataset.schedulerEvent === eventId
+  )
+
 const findHoveredSlot = (clientX: number, clientY: number) => {
   const root = gridRef.value
   if (!root) return null
@@ -372,11 +411,21 @@ const cleanupListeners = () => {
   document.body.style.cursor = ""
 }
 
+const activateDrag = (clientX: number) => {
+  if (!drag.value) return
+  drag.value.active = true
+  suppressNextClick = true
+  if (props.dragEffect === "smooth") startTilt(clientX)
+  document.body.style.userSelect = "none"
+  document.body.style.cursor = "grabbing"
+}
+
 const handleWindowPointerMove = (event: PointerEvent) => {
+  if (!isActivePointer(event)) return
   const resizeState = resize.value
   if (resizeState) {
     const deltaHours = Math.round((event.clientY - resizeState.startY) / resizeState.rowHeight)
-    const maxDuration = Math.max(1, Math.min(8, props.endHour - resizeState.event.startHour))
+    const maxDuration = Math.max(1, Math.min(8, lastHour.value + 1 - resizeState.event.startHour))
     const nextDuration = Math.max(1, Math.min(maxDuration, resizeState.startDuration + deltaHours))
     if (nextDuration !== resizeState.currentDuration) {
       const rowEls =
@@ -399,12 +448,12 @@ const handleWindowPointerMove = (event: PointerEvent) => {
   const dy = event.clientY - state.startY
 
   if (!state.active) {
+    if (state.isTouch) {
+      if (hasMovedAway(event)) finishPointerInteraction(true)
+      return
+    }
     if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return
-    state.active = true
-    suppressNextClick = true
-    if (props.dragEffect === "smooth") startTilt(event.clientX)
-    document.body.style.userSelect = "none"
-    document.body.style.cursor = "grabbing"
+    activateDrag(event.clientX)
   }
 
   if (props.dragEffect === "smooth") moveTilt(event.clientX)
@@ -413,14 +462,16 @@ const handleWindowPointerMove = (event: PointerEvent) => {
 
   const hit = findHoveredSlot(event.clientX, event.clientY)
   if (!hit) return
-  if (hit.date !== state.currentDate || hit.hour !== state.currentHour) {
+  // The minutes stay: 9:30 becomes 12:30
+  const hour = hit.hour + (state.originHour % 1)
+  if (hit.date !== state.currentDate || hour !== state.currentHour) {
     const rowEls =
       props.dragEffect === "smooth" && gridRef.value
         ? Array.from(gridRef.value.querySelectorAll<HTMLElement>("[data-slot-row]"))
         : []
     const beforeHeights = captureHeights(rowEls)
     state.currentDate = hit.date
-    state.currentHour = hit.hour
+    state.currentHour = hour
     if (beforeHeights.size > 0) {
       void nextTick(() => animateCapturedHeights(beforeHeights, 220))
     }
@@ -452,11 +503,7 @@ const finishPointerInteraction = (cancelled: boolean) => {
     cleanupListeners()
     resize.value = null
     if (!cancelled && resizeState.currentDuration !== resizeState.startDuration) {
-      eventsModel.value = eventsModel.value.map((item) =>
-        item.id === resizeState.event.id
-          ? { ...item, durationHours: resizeState.currentDuration }
-          : item
-      )
+      changeEvent(resizeState.event.id, { durationHours: resizeState.currentDuration })
       emit("event-resize", {
         event: resizeState.event,
         durationHours: resizeState.currentDuration
@@ -470,6 +517,7 @@ const finishPointerInteraction = (cancelled: boolean) => {
 
   const state = drag.value
   const releaseTilt = tilt.value
+  release()
   stopTilt()
   cleanupListeners()
 
@@ -480,13 +528,7 @@ const finishPointerInteraction = (cancelled: boolean) => {
 
   const moved =
     !cancelled && (state.currentDate !== state.originDate || state.currentHour !== state.originHour)
-  if (moved) {
-    emit("event-move", {
-      event: state.event,
-      date: state.currentDate,
-      startHour: state.currentHour
-    })
-  }
+  if (moved) moveEvent(state.event, state.currentDate, state.currentHour)
 
   const shouldAnimateSettle =
     props.dragEffect === "smooth" &&
@@ -504,9 +546,7 @@ const finishPointerInteraction = (cancelled: boolean) => {
     drag.value = null
 
     void nextTick(() => {
-      const targetEl = gridRef.value?.querySelector<HTMLElement>(
-        `[data-scheduler-event="${eventSnapshot.id}"]`
-      )
+      const targetEl = findEventElement(eventSnapshot.id)
       if (!targetEl) return
       const targetRect = targetEl.getBoundingClientRect()
       dropping.value = {
@@ -560,13 +600,23 @@ const finishPointerInteraction = (cancelled: boolean) => {
     drag.value = null
   }
 
-  setTimeout(() => {
-    suppressNextClick = false
-  }, 0)
+  // After a touch the click comes with a delay
+  setTimeout(
+    () => {
+      suppressNextClick = false
+    },
+    state.isTouch ? 400 : 0
+  )
 }
 
-const handleWindowPointerUp = () => finishPointerInteraction(false)
-const handleWindowPointerCancel = () => finishPointerInteraction(true)
+const isActivePointer = ({ pointerId }: PointerEvent) =>
+  pointerId === (resize.value ?? drag.value)?.pointerId
+const handleWindowPointerUp = (event: PointerEvent) => {
+  if (isActivePointer(event)) finishPointerInteraction(false)
+}
+const handleWindowPointerCancel = (event: PointerEvent) => {
+  if (isActivePointer(event)) finishPointerInteraction(true)
+}
 const handleWindowKeydown = (event: KeyboardEvent) => {
   if (event.key === "Escape") finishPointerInteraction(true)
 }
@@ -579,7 +629,7 @@ const attachPointerListeners = () => {
 }
 
 const handleEventPointerDown = (event: PointerEvent, item: SchedulerEvent) => {
-  if (!props.draggable || event.button !== 0) return
+  if (!props.draggable || event.button !== 0 || drag.value?.active) return
   cancelDropAnimation()
   const el = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
   if (!el) return
@@ -587,6 +637,8 @@ const handleEventPointerDown = (event: PointerEvent, item: SchedulerEvent) => {
 
   drag.value = {
     event: item,
+    pointerId: event.pointerId,
+    isTouch: event.pointerType === "touch",
     originDate: item.date,
     originHour: item.startHour,
     currentDate: item.date,
@@ -602,6 +654,7 @@ const handleEventPointerDown = (event: PointerEvent, item: SchedulerEvent) => {
   }
 
   attachPointerListeners()
+  if (drag.value.isTouch) hold(event, () => activateDrag(event.clientX))
 }
 
 const handleResizePointerDown = (event: PointerEvent, item: SchedulerEvent) => {
@@ -617,6 +670,7 @@ const handleResizePointerDown = (event: PointerEvent, item: SchedulerEvent) => {
 
   resize.value = {
     event: item,
+    pointerId: event.pointerId,
     startY: event.clientY,
     startDuration: item.durationHours ?? 1,
     currentDuration: item.durationHours ?? 1,
@@ -626,35 +680,36 @@ const handleResizePointerDown = (event: PointerEvent, item: SchedulerEvent) => {
   attachPointerListeners()
 }
 
-const handleEventKeydown = (event: KeyboardEvent, item: SchedulerEvent) => {
+const handleEventKeydown = async (event: KeyboardEvent, item: SchedulerEvent) => {
   if (!props.draggable || !event.altKey) return
   if (event.key === "ArrowUp" || event.key === "ArrowDown") {
     event.preventDefault()
-    const nextHour = Math.max(
-      props.startHour,
-      Math.min(props.endHour - 1, item.startHour + (event.key === "ArrowUp" ? -1 : 1))
-    )
-    if (nextHour !== item.startHour) {
-      emit("event-move", { event: item, date: item.date, startHour: nextHour })
-    }
+    const nextHour = item.startHour + (event.key === "ArrowUp" ? -1 : 1)
+    const row = Math.floor(nextHour)
+    if (row < hours.value[0]! || row > lastHour.value) return
+    moveEvent(item, item.date, nextHour)
   } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     event.preventDefault()
     try {
-      const nextDate = parseDate(item.date)
-        .add({ days: event.key === "ArrowLeft" ? -1 : 1 })
-        .toString()
-      emit("event-move", { event: item, date: nextDate, startHour: item.startHour })
+      const nextDate = parseDate(item.date).add({ days: event.key === "ArrowLeft" ? -1 : 1 })
+      moveEvent(item, nextDate.toString(), item.startHour)
     } catch {
       return
     }
-  }
+  } else return
+
+  // The event is drawn anew in another slot
+  await nextTick()
+  findEventElement(item.id)?.focus()
 }
 
 onMounted(() => {
-  liveNowHour.value = readCurrentHourDecimal()
-  nowTimer = setInterval(() => {
+  const update = () => {
     liveNowHour.value = readCurrentHourDecimal()
-  }, 60_000)
+    if (!isToday(today(timeZone))) todayDate.value = today(timeZone)
+  }
+  update()
+  nowTimer = setInterval(update, 60_000)
 })
 
 onBeforeUnmount(() => {
@@ -671,7 +726,7 @@ onBeforeUnmount(() => {
   <div
     role="region"
     class="border-border-200 bg-surface flex w-full min-w-0 flex-col overflow-hidden rounded-(--ui-card-radius) border"
-    :aria-label="props.ariaLabel"
+    :aria-label="props.ariaLabel ?? schedulerText?.label ?? 'Schedule calendar'"
   >
     <div
       class="border-border-200 bg-surface-50 flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2.5"
@@ -737,6 +792,7 @@ onBeforeUnmount(() => {
     >
       <div
         ref="gridRef"
+        data-slot-grid
         class="flex flex-col pe-3 pb-2.5"
         :class="viewModel === 'week' ? 'min-w-[680px]' : 'min-w-full'"
       >
@@ -759,12 +815,8 @@ onBeforeUnmount(() => {
             </span>
             <span
               class="inline-flex size-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums"
-              :style="isSameDay(day, todayDate) ? toneStyle('primary') : undefined"
-              :class="
-                isSameDay(day, todayDate)
-                  ? [colorClasses.primary, 'bg-(--tone) text-(--on)']
-                  : 'text-fg'
-              "
+              :style="isToday(day) ? toneStyle('primary') : undefined"
+              :class="isToday(day) ? [colorClasses.primary, 'bg-(--tone) text-(--on)'] : 'text-fg'"
             >
               {{ day.day }}
             </span>
@@ -772,7 +824,7 @@ onBeforeUnmount(() => {
         </div>
 
         <div
-          v-for="hour in hours"
+          v-for="(hour, row) in hours"
           :key="hour"
           class="border-border-100 grid min-h-14 border-b last:border-b-0"
           :class="
@@ -789,27 +841,34 @@ onBeforeUnmount(() => {
           </div>
 
           <div
-            v-for="day in visibleDays"
+            v-for="(day, column) in visibleDays"
             :key="slotKey(day.toString(), hour)"
-            role="button"
-            tabindex="0"
-            class="border-border-100 hover:bg-surface-50/60 relative min-h-14 border-e p-1 last:border-e-0 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
+            class="border-border-100 relative min-h-14 border-e p-1 last:border-e-0"
             :class="[
               props.dragEffect === 'none'
                 ? ''
                 : 'transition-colors duration-(--ui-dur-fast) ease-(--ui-ease)',
-              drag?.active && drag.currentDate === day.toString() && drag.currentHour === hour
+              drag?.active &&
+              drag.currentDate === day.toString() &&
+              Math.floor(drag.currentHour) === hour
                 ? 'bg-primary-50/55 ring-1 ring-inset ring-primary/50'
                 : ''
             ]"
-            :aria-label="`Slot ${day.toString()} ${formatHour(hour)}`"
             :data-slot="slotKey(day.toString(), hour)"
             :data-slot-date="day.toString()"
             :data-slot-hour="hour"
-            @click="() => handleSlotClick(day.toString(), hour)"
-            @keydown.enter.self="() => handleSlotClick(day.toString(), hour)"
-            @keydown.space.prevent.self="() => handleSlotClick(day.toString(), hour)"
           >
+            <button
+              type="button"
+              data-slot-button
+              class="hover:bg-surface-50/60 absolute inset-0 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
+              :aria-label="`${formatAgendaDate(day)}, ${formatHour(hour)}`"
+              :tabindex="row * visibleDays.length + column === currentSlot ? 0 : -1"
+              @focus="focusedSlot = row * visibleDays.length + column"
+              @click="() => handleSlotClick(day.toString(), hour)"
+              @keydown="(event) => navigateSlots(event, visibleDays.length)"
+            />
+
             <div
               v-if="nowOffsetPercent(day, hour) !== null"
               class="pointer-events-none absolute inset-x-0 z-10 flex items-center"
@@ -820,16 +879,16 @@ onBeforeUnmount(() => {
               <span class="bg-danger h-0.5 flex-1" />
             </div>
 
-            <div class="flex flex-col gap-1">
+            <div class="pointer-events-none relative flex flex-col gap-1">
               <div
                 v-for="item in eventsAt(day.toString(), hour)"
                 :key="item.id"
-                class="group/event relative"
+                class="group/event pointer-events-auto relative"
               >
                 <button
                   type="button"
                   :style="[toneStyle(item.color ?? 'primary'), eventHeightStyle(item)]"
-                  class="flex min-h-12 w-full touch-none flex-col justify-start rounded-(--ui-radius-sm) border px-2 py-1 pb-2.5 text-start transition-shadow select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
+                  class="flex min-h-12 w-full [-webkit-touch-callout:none] flex-col justify-start rounded-(--ui-radius-sm) border px-2 py-1 pb-2.5 text-start transition-shadow select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
                   :class="[
                     colorClasses[item.color ?? 'primary'],
                     (drag?.active && drag.event.id === item.id) || dropping?.event.id === item.id
@@ -841,7 +900,7 @@ onBeforeUnmount(() => {
                     resize?.event.id === item.id ? 'ring-primary ring-2' : ''
                   ]"
                   :data-scheduler-event="item.id"
-                  @click.stop="() => handleEventClick(item)"
+                  @click="() => handleEventClick(item)"
                   @pointerdown.stop="(event) => handleEventPointerDown(event, item)"
                   @keydown="(event) => handleEventKeydown(event, item)"
                 >
@@ -871,8 +930,8 @@ onBeforeUnmount(() => {
 
                 <div
                   v-if="props.resizable && !(drag?.active && drag.event.id === item.id)"
-                  class="absolute inset-x-1 bottom-0.5 flex h-2 cursor-ns-resize items-center justify-center rounded-full opacity-0 transition-opacity group-hover/event:opacity-100 hover:opacity-100"
-                  title="Drag to resize duration"
+                  class="absolute inset-x-1 bottom-0.5 flex h-2 touch-none cursor-ns-resize items-center justify-center rounded-full opacity-0 transition-opacity group-hover/event:opacity-100 hover:opacity-100"
+                  :title="schedulerText?.resize ?? 'Drag to resize duration'"
                   :data-resize-handle="item.id"
                   @pointerdown="(event) => handleResizePointerDown(event, item)"
                   @click.stop
@@ -1028,10 +1087,10 @@ onBeforeUnmount(() => {
       @delete="handleDeleteEvent"
     />
 
-    <teleport to="body">
+    <teleport :to="portalTarget ?? 'body'">
       <div
         v-if="drag?.active"
-        class="pointer-events-none fixed top-0 left-0 z-50"
+        class="pointer-events-none fixed top-0 left-0 z-(--ui-z-popover)"
         :style="{
           width: `${drag.width}px`,
           transform:
@@ -1064,7 +1123,7 @@ onBeforeUnmount(() => {
       <div
         v-else-if="dropping"
         ref="droppingOverlayRef"
-        class="pointer-events-none fixed top-0 left-0 z-50 will-change-transform"
+        class="pointer-events-none fixed top-0 left-0 z-(--ui-z-popover) will-change-transform"
         :style="{
           width: `${dropping.width}px`,
           transform: `translate3d(${dropping.fromX}px, ${dropping.fromY}px, 0) rotate(${dropping.fromTilt.toFixed(2)}deg) scale(1.03)`

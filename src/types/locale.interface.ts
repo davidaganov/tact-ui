@@ -139,6 +139,13 @@ export interface UiKitMessages {
     notes: string
     notesPlaceholder: string
     color: string
+    label?: string
+    resize?: string
+    more?: string
+    resources?: string
+    unassigned?: string
+    noLocation?: string
+    schedule?: string
   }
   editor?: {
     modeRich: string

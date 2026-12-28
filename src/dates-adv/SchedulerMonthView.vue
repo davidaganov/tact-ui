@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { type CalendarDate, isSameDay, startOfMonth, startOfWeek } from "@internationalized/date"
-import { computed } from "vue"
+import { computed, ref } from "vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import { colorClasses, toneStyle } from "../lib/appearance"
+import { formatMessage } from "../lib/formatMessage"
+import { formatHour, navigateSlots } from "./slots"
 import type { SchedulerEvent } from "./types"
 
 const props = withDefaults(
   defineProps<{
     anchorDate: CalendarDate
-    todayDate: CalendarDate
+    todayDate: CalendarDate | null
     locale: string
     timeZone: string
     eventsByDate: Map<string, SchedulerEvent[]>
@@ -23,6 +26,10 @@ const emit = defineEmits<{
   "select-event": [event: SchedulerEvent]
 }>()
 
+const { messages } = useUiKitConfig()
+const text = computed(() => messages.value.scheduler)
+const focusedDay = ref(0)
+
 const monthGridStart = computed(() => startOfWeek(startOfMonth(props.anchorDate), props.locale))
 
 const weekdayHeaders = computed(() => {
@@ -31,6 +38,8 @@ const weekdayHeaders = computed(() => {
     formatter.format(monthGridStart.value.add({ days: i }).toDate(props.timeZone))
   )
 })
+
+const dayFormatter = computed(() => new Intl.DateTimeFormat(props.locale, { dateStyle: "full" }))
 
 const monthCells = computed(() =>
   Array.from({ length: 42 }, (_, offset) => {
@@ -41,14 +50,13 @@ const monthCells = computed(() =>
       iso,
       day,
       isCurrentMonth: day.month === props.anchorDate.month,
-      isToday: isSameDay(day, props.todayDate),
+      isToday: props.todayDate !== null && isSameDay(day, props.todayDate),
+      label: dayFormatter.value.format(day.toDate(props.timeZone)),
       visibleEvents: list.slice(0, props.maxVisiblePerDay),
       overflowCount: Math.max(0, list.length - props.maxVisiblePerDay)
     }
   })
 )
-
-const formatHourShort = (hour: number) => `${String(hour).padStart(2, "0")}:00`
 
 const handleDayClick = (iso: string) => {
   emit("select-day", iso)
@@ -74,21 +82,28 @@ const handleEventClick = (event: SchedulerEvent) => {
       </div>
     </div>
 
-    <div class="grid grid-cols-7">
+    <div
+      class="grid grid-cols-7"
+      data-slot-grid
+    >
       <div
-        v-for="cell in monthCells"
+        v-for="(cell, index) in monthCells"
         :key="cell.iso"
-        role="button"
-        tabindex="0"
-        class="border-border-100 hover:bg-surface-50/70 flex min-h-24 flex-col gap-1 border-e border-b p-1.5 text-start transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none [&:nth-child(7n)]:border-e-0"
+        class="border-border-100 relative flex min-h-24 flex-col gap-1 border-e border-b p-1.5 text-start [&:nth-child(7n)]:border-e-0"
         :class="cell.isCurrentMonth ? 'bg-surface' : 'bg-surface-50/45'"
-        :aria-label="`Day ${cell.iso}`"
         :data-month-day="cell.iso"
-        @click="() => handleDayClick(cell.iso)"
-        @keydown.enter.self="() => handleDayClick(cell.iso)"
-        @keydown.space.prevent.self="() => handleDayClick(cell.iso)"
       >
-        <div class="flex items-center justify-between">
+        <button
+          type="button"
+          data-slot-button
+          class="hover:bg-surface-50/70 absolute inset-0 transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
+          :aria-label="cell.label"
+          :tabindex="index === focusedDay ? 0 : -1"
+          @focus="focusedDay = index"
+          @click="() => handleDayClick(cell.iso)"
+          @keydown="(event) => navigateSlots(event, 7)"
+        />
+        <div class="pointer-events-none relative flex items-center justify-between">
           <span
             class="inline-flex size-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums"
             :style="cell.isToday ? toneStyle('primary') : undefined"
@@ -104,19 +119,19 @@ const handleEventClick = (event: SchedulerEvent) => {
           </span>
         </div>
 
-        <div class="flex flex-col gap-1">
+        <div class="pointer-events-none relative flex flex-col gap-1">
           <button
             v-for="item in cell.visibleEvents"
             :key="item.id"
             type="button"
             :style="toneStyle(item.color ?? 'primary')"
-            class="flex w-full cursor-pointer items-center gap-1 rounded-(--ui-radius-xs) border border-(--tone)/30 bg-(--soft) px-1.5 py-0.5 text-start text-[11px] font-medium text-(--ink) transition-shadow hover:shadow-1 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
+            class="pointer-events-auto flex w-full cursor-pointer items-center gap-1 rounded-(--ui-radius-xs) border border-(--tone)/30 bg-(--soft) px-1.5 py-0.5 text-start text-[11px] font-medium text-(--ink) transition-shadow hover:shadow-1 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
             :class="colorClasses[item.color ?? 'primary']"
             :data-scheduler-event="item.id"
-            @click.stop="() => handleEventClick(item)"
+            @click="() => handleEventClick(item)"
           >
             <span class="shrink-0 opacity-75 tabular-nums">
-              {{ formatHourShort(item.startHour) }}
+              {{ formatHour(item.startHour) }}
             </span>
             <span class="truncate">{{ item.title }}</span>
           </button>
@@ -125,7 +140,7 @@ const handleEventClick = (event: SchedulerEvent) => {
             v-if="cell.overflowCount > 0"
             class="text-fg-500 px-1 text-[11px] font-medium"
           >
-            +{{ cell.overflowCount }} more
+            {{ formatMessage(text?.more ?? "+{count} more", { count: cell.overflowCount }) }}
           </span>
         </div>
       </div>

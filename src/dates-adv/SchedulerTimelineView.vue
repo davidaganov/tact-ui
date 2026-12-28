@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { type CalendarDate, isSameDay } from "@internationalized/date"
-import { computed } from "vue"
+import { computed, ref } from "vue"
+import { useUiKitConfig } from "../composables/useUiKitConfig"
 import { colorClasses, toneStyle } from "../lib/appearance"
+import { formatHour, navigateSlots } from "./slots"
 import type { SchedulerEvent, SchedulerResource } from "./types"
 
 const UNASSIGNED_ID = "__unassigned__"
@@ -9,7 +11,7 @@ const UNASSIGNED_ID = "__unassigned__"
 const props = withDefaults(
   defineProps<{
     anchorDate: CalendarDate
-    todayDate: CalendarDate
+    todayDate: CalendarDate | null
     hours: readonly number[]
     resources?: readonly SchedulerResource[]
     events: readonly SchedulerEvent[]
@@ -28,8 +30,14 @@ const emit = defineEmits<{
   "select-event": [event: SchedulerEvent]
 }>()
 
+const { messages } = useUiKitConfig()
+const text = computed(() => messages.value.scheduler)
+const focusedSlot = ref(0)
+
 const activeIso = computed(() => props.anchorDate.toString())
-const isToday = computed(() => isSameDay(props.anchorDate, props.todayDate))
+const isToday = computed(
+  () => props.todayDate !== null && isSameDay(props.anchorDate, props.todayDate)
+)
 const firstHour = computed(() => props.hours[0] ?? 8)
 const totalHours = computed(() => Math.max(1, props.hours.length))
 
@@ -46,7 +54,7 @@ const resolvedResources = computed<SchedulerResource[]>(() => {
       (item) => !item.resourceId || !known.has(item.resourceId)
     )
     return hasUnassigned
-      ? [...props.resources, { id: UNASSIGNED_ID, name: "Unassigned" }]
+      ? [...props.resources, { id: UNASSIGNED_ID, name: text.value?.unassigned ?? "Unassigned" }]
       : [...props.resources]
   }
 
@@ -54,10 +62,15 @@ const resolvedResources = computed<SchedulerResource[]>(() => {
     new Set(props.events.map((item) => item.location?.trim()).filter(Boolean))
   ) as string[]
   if (locations.length > 0) {
-    return locations.map((loc) => ({ id: loc, name: loc }))
+    const rows = locations.map((loc) => ({ id: loc, name: loc }))
+    const hasOther = dayEvents.value.some((item) => !item.location?.trim())
+    return hasOther
+      ? [...rows, { id: UNASSIGNED_ID, name: text.value?.noLocation ?? "No location" }]
+      : rows
   }
-  return [{ id: UNASSIGNED_ID, name: "Schedule" }]
+  return [{ id: UNASSIGNED_ID, name: text.value?.schedule ?? "Schedule" }]
 })
+const slotCount = computed(() => resolvedResources.value.length * props.hours.length)
 
 const eventsForResource = (resourceId: string) => {
   if (props.resources.length > 0) {
@@ -68,7 +81,9 @@ const eventsForResource = (resourceId: string) => {
     return dayEvents.value.filter((item) => item.resourceId === resourceId)
   }
 
-  if (resourceId === UNASSIGNED_ID) return dayEvents.value
+  if (resourceId === UNASSIGNED_ID) {
+    return dayEvents.value.filter((item) => !item.location?.trim())
+  }
   return dayEvents.value.filter((item) => item.location?.trim() === resourceId)
 }
 
@@ -92,8 +107,6 @@ const eventBarStyle = (item: SchedulerEvent) => {
   }
 }
 
-const formatHour = (hour: number) => `${String(hour).padStart(2, "0")}:00`
-
 const handleSlotClick = (hour: number, resourceId: string) => {
   emit("select-slot", {
     date: activeIso.value,
@@ -116,7 +129,7 @@ const handleEventClick = (event: SchedulerEvent) => {
       <div
         class="border-border-200 bg-surface-50 text-fg-500 sticky left-0 z-40 w-44 shrink-0 border-e px-3 py-2 text-xs font-semibold"
       >
-        Resources
+        {{ text?.resources ?? "Resources" }}
       </div>
       <div
         class="grid flex-1"
@@ -132,9 +145,12 @@ const handleEventClick = (event: SchedulerEvent) => {
       </div>
     </div>
 
-    <div class="divide-border-100 divide-y">
+    <div
+      class="divide-border-100 divide-y"
+      data-slot-grid
+    >
       <div
-        v-for="resource in resolvedResources"
+        v-for="(resource, row) in resolvedResources"
         :key="resource.id"
         class="flex min-h-16"
         :data-timeline-resource="resource.id"
@@ -166,16 +182,19 @@ const handleEventClick = (event: SchedulerEvent) => {
             class="grid h-full min-h-16"
             :style="{ gridTemplateColumns: `repeat(${props.hours.length}, minmax(72px, 1fr))` }"
           >
-            <div
-              v-for="hour in props.hours"
+            <button
+              v-for="(hour, column) in props.hours"
               :key="hour"
-              role="button"
-              tabindex="0"
+              type="button"
+              data-slot-button
               class="border-border-100 hover:bg-surface-50/70 border-e transition-colors last:border-e-0 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none"
-              :aria-label="`${resource.name} ${formatHour(hour)}`"
+              :aria-label="`${resource.name}, ${formatHour(hour)}`"
+              :tabindex="
+                row * props.hours.length + column === Math.min(focusedSlot, slotCount - 1) ? 0 : -1
+              "
+              @focus="focusedSlot = row * props.hours.length + column"
               @click="() => handleSlotClick(hour, resource.id)"
-              @keydown.enter.self="() => handleSlotClick(hour, resource.id)"
-              @keydown.space.prevent.self="() => handleSlotClick(hour, resource.id)"
+              @keydown="(event) => navigateSlots(event, props.hours.length)"
             />
           </div>
 
