@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineComponent } from "vue"
+import { computed, defineComponent, ref } from "vue"
 import {
   TooltipArrow,
   TooltipContent,
@@ -23,18 +23,32 @@ const props = withDefaults(
     content?: string
     side?: TooltipSide
     delayDuration?: number
+    /** Also opens with a tap. Not for buttons that do something, a finger should not show their names. */
+    tap?: boolean
     testId?: string
   }>(),
   {
     content: undefined,
     side: "top",
     delayDuration: undefined,
+    tap: false,
     testId: undefined
   }
 )
 
 const { hasTooltipProvider, tooltipDelayDuration, tooltipSkipDelayDuration } = useUiKitConfig()
 const delay = computed(() => props.delayDuration ?? tooltipDelayDuration.value)
+
+// A finger does not hover. A press must not close such a tooltip, otherwise a tap could not open it.
+const open = ref(false)
+let isTap = false
+const handlePointerDown = (event: PointerEvent) => {
+  isTap = props.tap && event.pointerType !== "mouse"
+}
+const handleClick = () => {
+  if (isTap) open.value = !open.value
+  isTap = false
+}
 </script>
 
 <template>
@@ -45,10 +59,16 @@ const delay = computed(() => props.delayDuration ?? tooltipDelayDuration.value)
     :skip-delay-duration="tooltipSkipDelayDuration"
   >
     <tooltip-root
+      v-model:open="open"
       :delay-duration="delay"
+      :disable-closing-trigger="props.tap"
       :ignore-non-keyboard-focus="true"
     >
-      <tooltip-trigger as-child>
+      <tooltip-trigger
+        as-child
+        @pointerdown="handlePointerDown"
+        @click="handleClick"
+      >
         <slot />
       </tooltip-trigger>
       <tooltip-portal>

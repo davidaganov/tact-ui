@@ -146,6 +146,7 @@ onBeforeUnmount(() => unregister?.())
       </label>
       <tact-tooltip
         v-if="props.tooltip"
+        tap
         :content="props.tooltip"
       >
         <button
