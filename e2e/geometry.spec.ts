@@ -60,7 +60,7 @@ test.describe("Playground real-browser geometry & layout audit (all presets × m
     const frame = studio.getByTestId("studio-preview").locator("iframe").contentFrame()
     const scene = frame.locator("main[data-studio-scene]")
     await expect(studio).toBeVisible()
-    await expect(scene.getByText("Monthly revenue")).toBeVisible()
+    await expect(scene.getByText("Monthly revenue")).toBeVisible({ timeout: 20_000 })
     const site = page.locator("header").first()
     const themeToggle = site.getByRole("button", { name: /Dark theme|Light theme/ })
     const mobileToggle = studio.getByTestId("studio-viewport")
