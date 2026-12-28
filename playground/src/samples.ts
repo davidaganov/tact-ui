@@ -84,6 +84,14 @@ export const examples: Record<string, Record<string, unknown>> = {
     showLegend: true,
     exportable: true
   },
+  TactChartCanvas: {
+    option: {
+      xAxis: { type: "category", data: ["Mon", "Tue", "Wed", "Thu", "Fri"] },
+      yAxis: { type: "value" },
+      series: [{ type: "bar", data: [12, 18, 15, 22, 16] }]
+    },
+    height: "200px"
+  },
   TactDonutChart: {
     data: [
       { name: "Direct", value: 44, color: "primary" },

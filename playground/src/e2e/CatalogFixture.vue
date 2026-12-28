@@ -45,19 +45,24 @@ const variants = ({ name, props: fields, ...entry }: Entry) => {
 </script>
 
 <template>
-  <section
-    v-for="entry in entries"
-    :key="entry.name"
-    :data-component="entry.name"
-  >
-    <component-preview
-      v-for="(values, index) in variants(entry)"
-      :key="index"
-      :name="entry.name"
-      :values="values"
-      :text="slotText[entry.name] ?? 'Example'"
-      :theme="theme"
-      :dark="dark"
-    />
-  </section>
+  <!-- The addons are loaded later. Without waiting for them a test sees them only now and then. -->
+  <suspense>
+    <div>
+      <section
+        v-for="entry in entries"
+        :key="entry.name"
+        :data-component="entry.name"
+      >
+        <component-preview
+          v-for="(values, index) in variants(entry)"
+          :key="index"
+          :name="entry.name"
+          :values="values"
+          :text="slotText[entry.name] ?? 'Example'"
+          :theme="theme"
+          :dark="dark"
+        />
+      </section>
+    </div>
+  </suspense>
 </template>

@@ -88,6 +88,9 @@ const fannedAnimate = (index: number) => ({
   opacity: 1
 })
 
+// Nobody sees the text below the first card, so Tab and screen readers should not find it either
+const isCovered = (index: number) => !isFanned.value && index > 0
+
 const handleToggleExpand = () => {
   if (props.fanMode === "always") return
   expanded.value = !expanded.value
@@ -227,6 +230,7 @@ watch(
             <button
               type="button"
               class="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5 text-start focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+              :class="isCovered(index) ? 'invisible' : ''"
               @click="() => handleCardClick(item)"
             >
               <span

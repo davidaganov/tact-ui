@@ -650,7 +650,7 @@ onBeforeUnmount(() => {
       v-if="props.showLayerSwitcher && mapAvailable"
       role="group"
       :aria-label="mapText?.mapLayer ?? 'Map layer'"
-      class="border-border-200 bg-surface/95 absolute start-3 bottom-3 z-10 inline-flex items-center gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-2 backdrop-blur-sm"
+      class="border-border-200 bg-surface absolute start-3 bottom-3 z-10 inline-flex items-center gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-2"
     >
       <layers
         class="text-fg-500 mx-1 size-3.5 shrink-0"
@@ -674,7 +674,7 @@ onBeforeUnmount(() => {
 
     <div
       v-if="props.showControls && mapAvailable"
-      class="border-border-200 bg-surface/95 absolute end-3 top-3 z-10 flex flex-col gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-2 backdrop-blur-sm"
+      class="border-border-200 bg-surface absolute end-3 top-3 z-10 flex flex-col gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-2"
     >
       <tact-button
         size="xs"

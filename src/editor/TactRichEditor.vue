@@ -320,7 +320,7 @@ const editor = useEditor({
   editorProps: {
     attributes: () => ({
       "aria-label": props.ariaLabel ?? editorText.value?.label ?? "Rich text editor",
-      class: "tact-editor-prose outline-none"
+      class: "tact-editor-prose ios-field-text outline-none"
     }),
     handleKeyDown: (_view, event) => {
       if (!slashState.value) return false
