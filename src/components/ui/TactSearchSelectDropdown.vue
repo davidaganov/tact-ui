@@ -171,6 +171,11 @@ watch(
   }
 )
 
+// The list appears later than `isOpen` changes, and on the first opening even later than that
+watch(listRef, (list) => {
+  if (list) scrollToHighlighted()
+})
+
 watch(
   () => props.isOpen,
   (open) => {
