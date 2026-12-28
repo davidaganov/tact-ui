@@ -1,5 +1,9 @@
+/** Excel would run a text like `=HYPERLINK(…)`. A signed number, also a phone number, stays. */
+const FORMULA = /^(?:[=@\t\r]|[+-](?![\d\s().,%/-]*$))/
+
 const escapeCell = (value: unknown): string => {
-  const str = value == null ? "" : String(value)
+  const text = value == null ? "" : String(value)
+  const str = FORMULA.test(text) ? `'${text}` : text
   if (/[",\r\n]/.test(str)) {
     return `"${str.replaceAll('"', '""')}"`
   }

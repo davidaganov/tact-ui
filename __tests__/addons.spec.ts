@@ -549,6 +549,24 @@ describe("optional addons", () => {
     const csv = buildCsv(["Name"], [['Maya, "Lead"']])
     expect(csv).toContain('"Maya, ""Lead"""')
 
+    const cells = ['=HYPERLINK("x")', "@SUM(1)", "-2+cmd|x", "+cmd", -5, "+371 (20) 00-00", "a=b"]
+    expect(
+      buildCsv(
+        ["Text"],
+        cells.map((cell) => [cell])
+      )
+        .split("\r\n")
+        .slice(1)
+    ).toEqual([
+      `"'=HYPERLINK(""x"")"`,
+      "'@SUM(1)",
+      "'-2+cmd|x",
+      "'+cmd",
+      "-5",
+      "+371 (20) 00-00",
+      "a=b"
+    ])
+
     const rows = Array.from({ length: 200 }, (_, i) => ({
       name: `User ${i}`,
       role: i % 2 === 0 ? "Engineer" : "Designer"

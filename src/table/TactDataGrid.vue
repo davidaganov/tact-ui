@@ -378,20 +378,24 @@ const handleStartResize = (event: PointerEvent, colId: string) => {
   if (!th) return
   const startX = event.clientX
   const startWidth = th.getBoundingClientRect().width
+  const direction = getComputedStyle(th).direction === "rtl" ? -1 : 1
 
   const onMove = (e: PointerEvent) => {
-    const nextWidth = Math.max(84, Math.round(startWidth + (e.clientX - startX)))
+    const nextWidth = Math.max(84, Math.round(startWidth + (e.clientX - startX) * direction))
     columnWidths.value = { ...columnWidths.value, [colId]: nextWidth }
   }
-  const onUp = () => {
+  const onEnd = () => {
     window.removeEventListener("pointermove", onMove)
-    window.removeEventListener("pointerup", onUp)
+    window.removeEventListener("pointerup", onEnd)
+    window.removeEventListener("pointercancel", onEnd)
     resizeCleanup = null
   }
   resizeCleanup?.()
   window.addEventListener("pointermove", onMove)
-  window.addEventListener("pointerup", onUp)
-  resizeCleanup = onUp
+  window.addEventListener("pointerup", onEnd)
+  // A finger that starts to scroll ends without `pointerup`
+  window.addEventListener("pointercancel", onEnd)
+  resizeCleanup = onEnd
 }
 
 const handleVirtualScroll = (event: Event) => {
@@ -629,7 +633,7 @@ onBeforeUnmount(() => {
               <span
                 v-if="props.resizable"
                 aria-hidden="true"
-                class="hover:bg-primary/50 absolute top-1 bottom-1 end-0 w-1 cursor-col-resize rounded-full transition-colors"
+                class="hover:bg-primary/50 absolute top-1 bottom-1 end-0 w-1 touch-none cursor-col-resize rounded-full transition-colors"
                 @pointerdown.stop.prevent="(event) => handleStartResize(event, header.column.id)"
               />
             </th>
