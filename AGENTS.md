@@ -33,7 +33,8 @@ Run the relevant checks after changes (and all of them before a release):
 - `pnpm test` — unit & component tests (Vitest + happy-dom)
 - `pnpm test:ui` — 308-case design-system contract matrix (all 11 presets × radii × densities × neutrals × elevations must score 100/100)
 - `pnpm test:a11y` — WAI-ARIA / WCAG 2.2 accessibility suite (`axe-core`)
-- `pnpm test:geometry` — real Chromium Playwright checks: layout across presets (light, dark, mobile), overlay, focus, keyboard, touch, axe, contrast, Theme Studio, and Figma export scenarios
+- `pnpm test:geometry` — real Chromium Playwright checks: layout across presets (light, dark, mobile), overlay, focus, keyboard, touch, axe, contrast, Theme Studio, Figma export, and fast interactive-state matrix (`e2e/stateMatrix.spec.ts`: all 20 themes × light/dark × default/`:hover`/`:active`/`:focus-visible`/WAI-ARIA)
+- `pnpm test:matrix` — manual full 100% Playwright matrix (`e2e/fullMatrix.spec.ts` via `playwright.matrix.config.ts`): all catalog components × all 20 themes × light/dark × default/`:hover`/`:active`/`:focus-visible`. Filter by theme or scheme with `TACT_THEME` (single or comma-separated IDs from `uiThemeCatalog`) and `TACT_SCHEME` (`light` | `dark`), e.g. `$env:TACT_THEME="claude"; $env:TACT_SCHEME="dark"; pnpm test:matrix` (also works with `e2e/stateMatrix.spec.ts`)
 - `pnpm check:pkg` — package verification (`scripts/check-pkg.mjs`: `publint`, Nuxt component files, `resolver`, tarball unpack, source maps, `attw`)
 - `pnpm check:size` — `size-limit` bundle budget verification
 - `pnpm build:playground` — production build of the playground

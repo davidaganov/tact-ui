@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue"
 import { useEventListener, useResizeObserver } from "@vueuse/core"
 import { useUiParts } from "../../composables/useUiParts"
+import { cn } from "../../lib/cn"
 import type { TableOfContentsItem, UiParts } from "../../types"
 
 const props = defineProps<{
@@ -95,11 +96,13 @@ onBeforeUnmount(() => {
       :data-toc-active="item.id"
       :aria-current="active[0] === item.id ? 'location' : undefined"
       :class="
-        part(
-          'link',
-          'text-fg-500 hover:bg-surface-hover block rounded-sm px-2 py-1 text-sm wrap-anywhere transition-colors focus-visible:ring-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none',
-          active.includes(item.id) && part('active', 'text-fg'),
-          item.depth && 'text-xs'
+        cn(
+          part(
+            'link',
+            'text-fg-500 hover:bg-surface-hover block rounded-sm px-2 py-1 text-sm wrap-anywhere transition-colors focus-visible:ring-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none',
+            item.depth && 'text-xs'
+          ),
+          active.includes(item.id) && part('active', 'text-fg font-medium')
         )
       "
       :style="{ paddingInlineStart: `calc(var(--spacing, 4px) * ${2 + 3 * (item.depth ?? 0)})` }"

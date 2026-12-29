@@ -170,7 +170,7 @@ export const colorSteps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
 const lightness = [0.975, 0.94, 0.88, 0.8, 0.71, 0.605, 0.52, 0.435, 0.36, 0.285, 0.205]
 const colorScaleCache = new Map<string, string[]>()
 export const colorScale = (hex: string, saturation = 1) => {
-  const safeHex = validHex(hex) ? hex.toLowerCase() : "#7251b5"
+  const safeHex = validHex(hex) ? hex.toLowerCase() : "#2563eb"
   const safeSat = clamp(saturation, 0, 2)
   const key = `${safeHex}:${safeSat}`
   const cached = colorScaleCache.get(key)

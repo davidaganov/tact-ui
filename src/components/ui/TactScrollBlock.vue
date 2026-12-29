@@ -145,7 +145,7 @@ defineExpose({ scrollToBottom, contentElement })
       :class="
         part(
           'viewport',
-          'min-h-0 w-full flex-1 rounded-[inherit] outline-none',
+          'min-h-0 w-full flex-1 rounded-[inherit] outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
           !showHorizontal && '[&>div]:!block',
           props.viewportClass
         )
@@ -176,13 +176,13 @@ defineExpose({ scrollToBottom, contentElement })
     <scroll-area-scrollbar
       v-if="showVertical"
       orientation="vertical"
-      class="z-20 flex w-2.5 touch-none p-0.5 py-2 transition-opacity duration-150 select-none data-[state=hidden]:opacity-0 data-[state=visible]:opacity-100"
+      class="z-20 flex w-2 touch-none p-0.5 py-2 transition-opacity duration-150 select-none data-[state=hidden]:opacity-0 data-[state=visible]:opacity-100"
     >
       <scroll-area-thumb
         :class="
           part(
             'thumb',
-            'bg-fg-400/40 hover:bg-fg-500/65 relative flex-1 rounded-xs transition-colors'
+            'bg-fg-400/40 hover:bg-fg-500/65 relative flex-1 rounded-full transition-colors'
           )
         "
       />
@@ -191,13 +191,13 @@ defineExpose({ scrollToBottom, contentElement })
     <scroll-area-scrollbar
       v-if="showHorizontal"
       orientation="horizontal"
-      class="z-20 flex h-2.5 flex-col touch-none p-0.5 px-2 transition-opacity duration-150 select-none data-[state=hidden]:opacity-0 data-[state=visible]:opacity-100"
+      class="z-20 flex h-2 flex-col touch-none p-0.5 px-2 transition-opacity duration-150 select-none data-[state=hidden]:opacity-0 data-[state=visible]:opacity-100"
     >
       <scroll-area-thumb
         :class="
           part(
             'thumb',
-            'bg-fg-400/40 hover:bg-fg-500/65 relative flex-1 rounded-xs transition-colors'
+            'bg-fg-400/40 hover:bg-fg-500/65 relative flex-1 rounded-full transition-colors'
           )
         "
       />

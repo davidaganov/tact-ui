@@ -88,7 +88,7 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
       "--ui-border-100": "light-dark(#e8e6dc, #32322f)",
       "--ui-border-200": "light-dark(#d8d5c9, #3f3f3b)",
       "--ui-fg": "light-dark(#141413, #f0eee6)",
-      ...readableText(84, 72, 78, 64)
+      ...readableText(84, 72, 82, 70)
     }
   },
   {
@@ -181,6 +181,7 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
       "--ui-surface": "light-dark(#ffffff, #191d19)",
       "--ui-surface-50": "light-dark(#f3f2ec, #1f241f)",
       "--ui-surface-100": "light-dark(#e8e6e1, #262c26)",
+      "--ui-surface-200": "light-dark(#dcd9d0, #2f362f)",
       "--ui-border-100": "light-dark(#ebe9e3, #242a24)",
       "--ui-border-200": "light-dark(#dcd9d0, #313931)",
       "--ui-fg": "light-dark(#1a1f2e, #edf0ec)"
@@ -215,7 +216,8 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
       "--ui-surface-100": "light-dark(#eee8d5, #0e4b5b)",
       "--ui-border-100": "light-dark(#e3dcc7, #135363)",
       "--ui-border-200": "light-dark(#c9c1ab, #1f6374)",
-      "--ui-fg": "light-dark(#073642, #eee8d5)"
+      "--ui-fg": "light-dark(#073642, #eee8d5)",
+      ...readableText(88, 76, 86, 74)
     }
   },
   {
@@ -246,12 +248,12 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
       "--ui-bg": "light-dark(#eff1f5, #181825)",
       "--ui-surface": "light-dark(#ffffff, #1e1e2e)",
       "--ui-surface-50": "light-dark(#e6e9ef, #242537)",
-      "--ui-surface-100": "light-dark(#dce0e8, #313244)",
-      "--ui-surface-200": "light-dark(#ccd0da, #45475a)",
+      "--ui-surface-100": "light-dark(#e0e4ec, #313244)",
+      "--ui-surface-200": "light-dark(#d8dce6, #393b4d)",
       "--ui-border-100": "light-dark(#dce0e8, #313244)",
       "--ui-border-200": "light-dark(#bcc0cc, #45475a)",
-      "--ui-fg": "light-dark(#4c4f69, #cdd6f4)",
-      ...readableText(96, 90, 78, 66)
+      "--ui-fg": "light-dark(#43465e, #cdd6f4)",
+      ...readableText(98, 92, 88, 76)
     }
   },
   {
@@ -317,12 +319,12 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
       "--ui-bg": "light-dark(#f0f0f1, #21252b)",
       "--ui-surface": "light-dark(#fafafa, #282c34)",
       "--ui-surface-50": "light-dark(#f4f4f5, #2c313a)",
-      "--ui-surface-100": "light-dark(#e5e5e6, #333842)",
-      "--ui-surface-200": "light-dark(#dbdbdc, #3e4451)",
+      "--ui-surface-100": "light-dark(#e5e5e6, #313640)",
+      "--ui-surface-200": "light-dark(#dbdbdc, #383e4a)",
       "--ui-border-100": "light-dark(#e5e5e6, #2c313c)",
       "--ui-border-200": "light-dark(#d0d0d4, #3e4451)",
-      "--ui-fg": "light-dark(#383a42, #abb2bf)",
-      ...readableText(96, 90, 86, 78)
+      "--ui-fg": "light-dark(#383a42, #c8ceda)",
+      ...readableText(96, 90, 94, 86)
     }
   }
 ]

@@ -58,7 +58,7 @@ const handleHover = () => {
         >
           <mark
             v-if="part.highlight"
-            class="bg-transparent font-semibold text-fg"
+            class="rounded-xs bg-(--ui-primary)/20 px-0.5 font-semibold text-fg"
           >
             {{ part.text }}
           </mark>
@@ -76,7 +76,7 @@ const handleHover = () => {
         >
           <mark
             v-if="part.highlight"
-            class="bg-transparent font-medium text-fg-700"
+            class="rounded-xs bg-(--ui-primary)/15 px-0.5 font-medium text-fg"
           >
             {{ part.text }}
           </mark>

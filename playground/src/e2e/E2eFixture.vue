@@ -6,13 +6,17 @@ import {
   type FilterFieldDefinition,
   type FilterValues,
   resolveUiTheme,
+  resolveUiThemeChoice,
   type SortValue,
   TactAlert,
   TactAutocomplete,
+  TactBreadcrumb,
   TactButton,
   TactCard,
+  TactCheckbox,
   TactCollapse,
   TactColorPicker,
+  TactCommandPaletteTrigger,
   TactConfirmDialog,
   TactDataTable,
   TactDatePicker,
@@ -40,6 +44,8 @@ import {
   TactSidebarNavItem,
   TactSortingMenu,
   TactStatusBadge,
+  TactSwitch,
+  TactTableOfContents,
   TactTabs,
   TactTabStrip,
   TactTextarea,
@@ -64,15 +70,60 @@ const params = new URLSearchParams(location.search)
 const scenario = params.get("case")
 const popup = params.get("popup")
 const align = params.get("align") ?? "start"
-const scheme = params.get("scheme") === "dark" ? "dark" : "light"
+const scheme = ref<"light" | "dark">(params.get("scheme") === "dark" ? "dark" : "light")
 const accent = params.get("accent") ?? undefined
-const preset = uiPresetNames.find((name) => name === params.get("preset")) ?? "soft"
+const themeChoiceId = ref<string | undefined>(params.get("theme") ?? undefined)
+const preset = computed<UiPreset>(() => {
+  const fromTheme = themeChoiceId.value
+    ? resolveUiThemeChoice(themeChoiceId.value)?.theme.preset
+    : undefined
+  return fromTheme ?? uiPresetNames.find((name) => name === params.get("preset")) ?? "soft"
+})
+const activeThemeEntry = computed(() =>
+  themeChoiceId.value ? resolveUiThemeChoice(themeChoiceId.value) : undefined
+)
+const providerProps = computed(() => {
+  const entry = activeThemeEntry.value
+  if (entry) {
+    return {
+      ...entry.theme,
+      tokens: entry.tokens,
+      scheme: scheme.value,
+      ...(accent ? { accent } : {})
+    }
+  }
+  return {
+    preset: preset.value,
+    scheme: scheme.value,
+    ...(accent ? { accent } : {})
+  }
+})
+const resolvedCatalogTheme = computed(() => {
+  const entry = activeThemeEntry.value
+  return resolveUiTheme(entry ? entry.theme : { preset: preset.value })
+})
 
 const tones = ["primary", "secondary", "neutral", "success", "warning", "danger", "info"] as const
 const buttonVariants = ["solid", "soft", "outline", "ghost", "link"] as const
 const badgeVariants = ["solid", "soft", "outline", "dot"] as const
 const alertVariants = ["solid", "soft", "outline", "accent"] as const
-const tabVariants = ["pill", "segmented", "underline", "subtle"] as const
+const tabVariants = ["pill", "segmented", "outlined", "underline", "subtle"] as const
+const pillVariants = ["filter", "editor", "soft"] as const
+const triggerVariants = ["subtle", "outline", "ghost"] as const
+const switchSizes = ["sm", "md", "lg"] as const
+const checked = ref(true)
+const unchecked = ref(false)
+const multiSelected = ref<string[]>(["v0", "v1"])
+const breadcrumbItems = [
+  { label: "Home", to: "#home" },
+  { label: "Intermediate" },
+  { label: "Section", to: "#section" },
+  { label: "Current Page" }
+]
+const tocItems = [
+  { id: "toc-heading-1", label: "Overview", depth: 0 },
+  { id: "toc-heading-2", label: "Details", depth: 1 }
+]
 
 const options = Array.from({ length: 12 }, (_, i) => ({ value: `v${i}`, label: `Option ${i}` }))
 const codes = [
@@ -102,7 +153,7 @@ const manyOptions = computed(() =>
   Array.from({ length: 10000 }, (_, index) => ({ label: "Record " + index, value: String(index) }))
 )
 const text = ref("")
-const color = ref("#7251b5")
+const color = ref("#2563eb")
 const date = ref("2026-08-12")
 const time = ref("10:30")
 const from = ref("2026-08-10")
@@ -144,10 +195,23 @@ const benchManyOptions = Array.from({ length: 5000 }, (_, i) => ({
 }))
 
 if (typeof window !== "undefined") {
-  ;(window as Window & { __tactBench?: { setCase: (name: string | null) => void } }).__tactBench = {
+  ;(
+    window as Window & {
+      __tactBench?: { setCase: (name: string | null) => void }
+      __tactSetTheme?: (id: string, nextScheme: "light" | "dark") => void
+    }
+  ).__tactBench = {
     setCase: (name: string | null) => {
       benchCase.value = name
     }
+  }
+  ;(
+    window as Window & {
+      __tactSetTheme?: (id: string, nextScheme: "light" | "dark") => void
+    }
+  ).__tactSetTheme = (id: string, nextScheme: "light" | "dark") => {
+    themeChoiceId.value = id
+    scheme.value = nextScheme
   }
 }
 
@@ -181,10 +245,8 @@ onMounted(() => {
 
 <template>
   <tact-provider
-    :preset="preset"
-    :scheme="scheme"
+    v-bind="providerProps"
     :locale="scenario === 'report-filters' ? reportLocaleObj : undefined"
-    :accent="accent"
   >
     <main class="bg-background text-fg min-h-screen p-6">
       <output data-testid="events">{{ events.join(",") }}</output>
@@ -452,10 +514,123 @@ onMounted(() => {
 
       <catalog-fixture
         v-else-if="scenario === 'catalog' || scenario === 'catalog-width'"
-        :theme="resolveUiTheme({ preset })"
+        :theme="resolvedCatalogTheme"
         :dark="scheme === 'dark'"
         :defaults-only="scenario === 'catalog-width'"
       />
+
+      <div
+        v-else-if="scenario === 'states'"
+        class="space-y-6"
+      >
+        <div class="flex flex-wrap items-center gap-3">
+          <tact-breadcrumb
+            variant="card"
+            aria-label="Card breadcrumb"
+            :items="breadcrumbItems"
+          />
+          <tact-breadcrumb
+            variant="plain"
+            aria-label="Plain breadcrumb"
+            highlight-current
+            :items="breadcrumbItems"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <tact-command-palette-trigger
+            v-for="variant in triggerVariants"
+            :key="variant"
+            :variant="variant"
+            size="md"
+            placeholder="Search..."
+            title="Search"
+            mobile-label="Search"
+          />
+        </div>
+
+        <div
+          v-for="variant in tabVariants"
+          :key="variant"
+          class="flex flex-wrap items-center gap-3"
+        >
+          <tact-tab-strip
+            v-model="selected"
+            :variant="variant"
+            size="md"
+            :options="options.slice(0, 3)"
+          />
+        </div>
+
+        <div
+          v-for="variant in pillVariants"
+          :key="variant"
+          class="flex flex-wrap items-center gap-3"
+        >
+          <tact-pill-group
+            v-model:selected-values="multiSelected"
+            :variant="variant"
+            :options="options.slice(0, 4)"
+            :muted-values="['v2']"
+            :disabled-values="['v3']"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4">
+          <tact-switch
+            v-for="sz in switchSizes"
+            :key="sz"
+            v-model="checked"
+            :size="sz"
+            :label="`Switch ${sz} on`"
+          />
+          <tact-switch
+            v-model="unchecked"
+            label="Switch off"
+          />
+          <tact-switch
+            v-model="checked"
+            disabled
+            label="Switch disabled"
+          />
+          <tact-checkbox
+            v-model="checked"
+            label="Checkbox on"
+          />
+          <tact-checkbox
+            v-model="unchecked"
+            label="Checkbox off"
+          />
+          <tact-checkbox
+            v-model="checked"
+            disabled
+            label="Checkbox disabled"
+          />
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <tact-button
+            v-for="variant in buttonVariants"
+            :key="`disabled-${variant}`"
+            :variant="variant"
+            disabled
+          >
+            Disabled {{ variant }}
+          </tact-button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <h2 id="toc-heading-1">Overview</h2>
+            <h3 id="toc-heading-2">Details</h3>
+          </div>
+          <tact-table-of-contents
+            :items="tocItems"
+            label="On this page"
+            :ui="{ link: 'text-fg-500', active: 'text-fg font-semibold' }"
+          />
+        </div>
+      </div>
 
       <div
         v-else-if="scenario === 'gallery'"

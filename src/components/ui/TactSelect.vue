@@ -270,12 +270,14 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
             class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden"
             :class="{ 'text-fg-500': !model && !selectedOption }"
           >
-            <tact-icon
-              v-if="props.prependIcon"
-              class="text-fg-500 shrink-0"
-              :icon="props.prependIcon"
-              :size="16"
-            />
+            <slot name="prepend">
+              <tact-icon
+                v-if="props.prependIcon"
+                class="text-fg-500 shrink-0"
+                :icon="props.prependIcon"
+                :size="16"
+              />
+            </slot>
             <img
               v-if="selectedOption?.avatarUrl"
               alt=""

@@ -144,7 +144,12 @@ Events: `update:modelValue`, `upload: [file: File]`, `remove: []`
 Source: `src/components/base/TactBreadcrumb.vue` | Group: `base`
 Props:
 - `items` (required): `BreadcrumbItem[]`
+- `variant`: `"card" | "plain"`
+- `highlightCurrent`: `boolean`
+- `ariaLabel`: `string`
+- `ui`: `UiParts<"Breadcrumb">`
 - `testId`: `string`
+UI parts: `root`, `item`, `link`, `current`, `separator`
 
 ## TactButton
 Source: `src/components/ui/TactButton.vue` | Group: `ui`
@@ -362,6 +367,8 @@ Props:
 - `labels` (required): `CommandPaletteLabels`
 - `items` (required): `readonly T[]`
 - `groupedItems` (required): `readonly CommandPaletteDisplayGroup<T>[]`
+- `backdrop`: `"dim" | "blur"`
+- `size`: `"md" | "lg"`
 - `enabled`: `boolean` = true
 - `loading`: `boolean`
 - `testId`: `string`
@@ -378,9 +385,13 @@ Props:
 - `placeholder` (required): `string`
 - `title` (required): `string`
 - `mobileLabel` (required): `string`
+- `size`: `"xxs" | "xs" | "sm" | "md" | "lg"`
+- `variant`: `"subtle" | "outline" | "ghost"`
+- `ui`: `UiParts<"CommandPaletteTrigger">`
 - `testId`: `string`
 - `mobileTestId`: `string`
 Events: `open: []`
+UI parts: `root`, `button`, `icon`, `placeholder`, `shortcut`, `mobileButton`
 
 ## TactConfirmDialog
 Source: `src/components/base/dialog/TactConfirmDialog.vue` | Group: `base`
@@ -616,6 +627,7 @@ Props:
 - `mobileHeight`: `"half" | "tall"`
 - `fullScreen`: `boolean` = false
 - `variant`: `"floating" | "flush"`
+- `backdrop`: `"dim" | "blur"`
 - `size`: `keyof typeof DRAWER_SIZE_MAP` = "md"
 - `maxWidth`: `string`
 - `modelValue`: `boolean`
@@ -1123,12 +1135,12 @@ Source: `src/components/ui/TactPillGroup.vue` | Group: `ui`
 Props:
 - `modelValue`: `string` = ""
 - `options` (required): `PillGroupOption[]`
-- `variant`: `"filter" | "editor"` = "filter"
+- `variant`: `"filter" | "editor" | "soft"` = "filter"
 - `selectedValues`: `readonly string[]`
 - `disabledValues`: `readonly string[]` = () => []
 - `mutedValues`: `readonly string[]` = () => []
 Events: `(e: "update:modelValue", value: string): void`, `(e: "update:selectedValues", values: string[]): void`, `(e: "toggle", value: string): void`
-Slots: `prefix`, `suffix`
+Slots: `leading`, `prefix`, `suffix`, `trailing`
 
 ## TactPillSwitcher
 Source: `src/components/base/TactPillSwitcher.vue` | Group: `base`
@@ -1426,6 +1438,7 @@ Props:
 - `modelValue`: `string`
 - `open`: `boolean`
 Events: `closeAutoFocus: [event: Event]`, `update:modelValue`, `update:open`
+Slots: `prepend`
 UI parts: `root`, `label`, `trigger`, `content`, `option`, `indicator`, `error`
 
 ## TactSidebar
@@ -1647,7 +1660,7 @@ Source: `src/components/ui/TactTabs.vue` | Group: `ui`
 Props:
 - `options` (required): `readonly T[]`
 - `defaultValue`: `string`
-- `variant`: `"pill" | "segmented" | "underline" | "subtle"`
+- `variant`: `"pill" | "segmented" | "outlined" | "underline" | "subtle"`
 - `rounded`: `"xs" | "sm" | "md" | "lg" | "full"`
 - `size`: `"sm" | "md"`
 - `ui`: `UiParts<"TabStrip">`
@@ -1664,10 +1677,11 @@ Props:
 - `modelValue` (required): `string`
 - `options` (required): `TabStripOption[]`
 - `fullWidth`: `boolean` = false
-- `variant`: `"pill" | "segmented" | "underline" | "subtle"`
+- `variant`: `"pill" | "segmented" | "outlined" | "underline" | "subtle"`
 - `rounded`: `"xs" | "sm" | "md" | "lg" | "full"`
 - `size`: `"sm" | "md"`
 Events: `"update:modelValue": [value: string]`
+Slots: `icon`
 UI parts: `root`, `indicator`, `tab`
 
 ## TactTagGroup

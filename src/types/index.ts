@@ -1,5 +1,5 @@
 export type { UiAvatarActionMode } from "./avatar.type"
-export type { BreadcrumbItem } from "./breadcrumb.interface"
+export type { BreadcrumbItem, BreadcrumbVariant } from "./breadcrumb.interface"
 export type { ButtonRouteLocation, ButtonSize, ButtonType, ButtonVariant } from "./button.type"
 export type * from "./appearance.type"
 export type { DatePickerSize, DateRangePreset } from "./date-range.interface"
