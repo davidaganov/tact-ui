@@ -53,6 +53,7 @@ jobs:
     outputs:
       mode: ${{ steps.plan.outputs.mode }}
       specs: ${{ steps.plan.outputs.specs }}
+      shards: ${{ steps.plan.outputs.shards }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -72,6 +73,7 @@ jobs:
           if [ -z "$CHANGED" ] || ! echo "$CHANGED" | grep -qvE '^(\.release-please-manifest\.json|CHANGELOG\.md|package\.json|README\.md|.*\.md|AGENTS\.md)$'; then
             echo "mode=skip" >> "$GITHUB_OUTPUT"
             echo "specs=" >> "$GITHUB_OUTPUT"
+            echo "shards=[1]" >> "$GITHUB_OUTPUT"
             echo "Skipping browser tests: only docs/release metadata changed."
             exit 0
           fi
@@ -80,24 +82,26 @@ jobs:
             SPECS="$(echo "$CHANGED" | tr '\n' ' ' | xargs)"
             echo "mode=targeted" >> "$GITHUB_OUTPUT"
             echo "specs=$SPECS" >> "$GITHUB_OUTPUT"
+            echo "shards=[1]" >> "$GITHUB_OUTPUT"
             echo "Running targeted browser specs: $SPECS"
             exit 0
           fi
 
           echo "mode=full" >> "$GITHUB_OUTPUT"
           echo "specs=" >> "$GITHUB_OUTPUT"
+          echo "shards=[1,2,3]" >> "$GITHUB_OUTPUT"
           echo "Running full browser test suite across 3 shards."
 
   browser-shard:
     name: Browser tests (${{ matrix.shard }}/3)
     needs: [browser-plan]
-    if: needs.browser-plan.outputs.mode == 'full' || (needs.browser-plan.outputs.mode == 'targeted' && matrix.shard == 1)
+    if: needs.browser-plan.outputs.mode != 'skip'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(needs.browser-plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@v7
         with:
