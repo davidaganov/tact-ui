@@ -88,7 +88,7 @@ const tabInset = computed(() => {
   const token = `var(${sizeConfig.value.insetVar})`
   if (
     !containerRef.value ||
-    resolvedVariant.value !== "segmented" ||
+    (resolvedVariant.value !== "segmented" && resolvedVariant.value !== "outlined") ||
     !CSS.supports("padding", "round(nearest, 2px, 1px)")
   )
     return token
@@ -118,6 +118,8 @@ const containerVariantClasses = computed(() => {
   switch (resolvedVariant.value) {
     case "segmented":
       return "border-border-200 bg-surface-200 border"
+    case "outlined":
+      return "border-(--ui-field-border) bg-(--ui-field-bg) border"
     case "underline":
       return "border-border-200 border-b bg-transparent p-0"
     case "subtle":
@@ -132,6 +134,8 @@ const indicatorVariantClasses = computed(() => {
   switch (resolvedVariant.value) {
     case "segmented":
       return "inset-y-(--tab-inset) border-border-200 bg-surface border"
+    case "outlined":
+      return "inset-y-(--tab-inset) bg-surface-hover"
     case "underline":
       return "bottom-0 h-0.5 bg-primary"
     case "subtle":
@@ -145,7 +149,7 @@ const indicatorVariantClasses = computed(() => {
 const activeTabClasses = computed(() => {
   switch (resolvedVariant.value) {
     case "segmented":
-      return "font-medium text-fg"
+    case "outlined":
     case "underline":
     case "subtle":
       return "font-medium text-fg"
@@ -324,7 +328,7 @@ useResizeObserver(selectedTab, () => updatePill())
           'tab',
           // Only a label longer than the whole strip is cut, everything else scrolls
           'relative z-10 flex h-full max-w-full shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary focus-visible:outline-none',
-          sizeConfig.tab,
+          option.label ? sizeConfig.tab : 'px-1.5 text-xs',
           // Without an inset the strip would cut the outline off
           isUnderline && 'focus-visible:-outline-offset-2',
           // The tabs share the free width, so this is only the least distance between the labels
@@ -335,11 +339,13 @@ useResizeObserver(selectedTab, () => updatePill())
                 !pillStyle &&
                   (resolvedVariant === 'segmented'
                     ? 'ring-border-200 bg-surface ring-1 ring-inset'
-                    : resolvedVariant === 'subtle'
-                      ? 'bg-primary-100'
-                      : resolvedVariant === 'pill'
-                        ? 'bg-primary'
-                        : '')
+                    : resolvedVariant === 'outlined'
+                      ? 'bg-surface-hover'
+                      : resolvedVariant === 'subtle'
+                        ? 'bg-primary-100'
+                        : resolvedVariant === 'pill'
+                          ? 'bg-primary'
+                          : '')
               ]
             : 'text-fg-700 hover:text-fg hover:bg-surface-hover font-medium'
         )
@@ -348,11 +354,17 @@ useResizeObserver(selectedTab, () => updatePill())
       @click="() => handleSelect(option.value)"
       @keydown="(event) => handleKeydown(event, idx)"
     >
-      <tact-icon
-        v-if="option.icon"
-        :icon="option.icon"
-        :size="14"
-      />
+      <slot
+        name="icon"
+        :option="option"
+        :active="props.modelValue === option.value"
+      >
+        <tact-icon
+          v-if="option.icon"
+          :icon="option.icon"
+          :size="14"
+        />
+      </slot>
       <span
         v-if="option.label"
         class="truncate"

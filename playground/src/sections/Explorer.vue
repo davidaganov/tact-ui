@@ -271,7 +271,7 @@ const propPlaceholder = (field: (typeof props.entry.props)[number]) => {
   if (/Class$/.test(field.name) || field.name === "class") return dict.classFallback
   if (/Delay|Duration/i.test(field.name)) return dict.durationFallback
   if (/Url|Href|Link/i.test(field.name)) return "https://example.com"
-  if (/Color/i.test(field.name)) return "#7251b5"
+  if (/Color/i.test(field.name)) return "#2563eb"
   if (field.type === "number") return "0"
   const readable = field.name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase()
   return `${dict.enterPrefix}${readable}...`

@@ -11,7 +11,7 @@ import {
 import type { ThemeMode, UseThemeOptions } from "../types"
 import { isHydrating } from "./isHydrating"
 
-const DEFAULT_ACCENT = "#7251b5"
+const DEFAULT_ACCENT = "#2563eb"
 const DEFAULT_STORAGE_KEY = "tact-ui:theme"
 const DEFAULT_TRANSITION_DURATION = 420
 

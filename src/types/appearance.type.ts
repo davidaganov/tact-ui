@@ -1,3 +1,4 @@
+import type { BreadcrumbVariant } from "./breadcrumb.interface"
 import type { ButtonSize, ButtonVariant } from "./button.type"
 import type { UiDropdownAlign } from "./dropdown.interface"
 import type { InputLabelPosition, InputSize, TextareaResize } from "./input.type"
@@ -19,6 +20,8 @@ export type CardVariant =
 export type InputVariant = "outlined" | "filled" | "underlined" | "ghost"
 export type SelectVariant = "outlined" | "filled" | "ghost"
 export type SwitchSize = "sm" | "md" | "lg"
+export type CommandPaletteTriggerVariant = "subtle" | "outline" | "ghost"
+export type CommandPaletteSize = "md" | "lg"
 
 export interface UiPartNames {
   DatePicker: "label" | "content" | "error" | "root" | "trigger"
@@ -44,6 +47,8 @@ export interface UiPartNames {
   Switch: "root" | "label" | "thumb" | "track"
   Textarea: "error" | "label" | "root" | "input"
   Avatar: "image" | "fallback" | "root"
+  Breadcrumb: "root" | "item" | "link" | "current" | "separator"
+  CommandPaletteTrigger: "root" | "button" | "icon" | "placeholder" | "shortcut" | "mobileButton"
   TableOfContents: "root" | "rail" | "indicator" | "link" | "active"
   CodePreview: "root" | "actions" | "content" | "fade"
   ScrollBlock: "root" | "viewport" | "thumb"
@@ -76,9 +81,12 @@ export interface UiPartNames {
 }
 export type UiParts<K extends keyof UiPartNames> = Partial<Record<UiPartNames[K], string>>
 interface ComponentOptions {
+  Breadcrumb: { variant?: BreadcrumbVariant; highlightCurrent?: boolean }
+  CommandPaletteTrigger: { size?: ButtonSize; variant?: CommandPaletteTriggerVariant }
+  CommandPalette: { backdrop?: "dim" | "blur"; size?: CommandPaletteSize }
   ScrollBlock: { edgeFade?: boolean }
   Collapse: { variant?: "outlined" | "plain"; muted?: boolean }
-  Drawer: { variant?: "floating" | "flush" }
+  Drawer: { variant?: "floating" | "flush"; backdrop?: "dim" | "blur" }
   Select: { size?: InputSize; variant?: SelectVariant; width?: string }
   TimePicker: { size?: InputSize }
   DatePicker: { size?: InputSize }

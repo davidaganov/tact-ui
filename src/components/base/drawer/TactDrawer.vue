@@ -35,12 +35,14 @@ const props = withDefaults(
     mobileHeight?: "half" | "tall"
     fullScreen?: boolean
     variant?: "floating" | "flush"
+    backdrop?: "dim" | "blur"
     size?: keyof typeof DRAWER_SIZE_MAP
     maxWidth?: string
   }>(),
   {
     ui: undefined,
     variant: undefined,
+    backdrop: undefined,
     title: "",
     description: undefined,
     showBack: false,
@@ -63,6 +65,7 @@ const emit = defineEmits<{
 const { messages, components } = useUiKitConfig()
 const part = useUiParts("Drawer", props)
 const variant = computed(() => props.variant ?? components.value.Drawer?.variant ?? "floating")
+const backdrop = computed(() => props.backdrop ?? components.value.Drawer?.backdrop ?? "dim")
 const isMobile = useMediaQuery("(max-width: 639px)")
 
 useDocumentScrollLock(open)
@@ -175,8 +178,13 @@ watch(open, (isOpen) => {
   >
     <dialog-portal>
       <dialog-overlay
-        class="data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fill-mode-both fixed inset-0 z-[max(var(--ui-z-drawer),var(--ui-z-layer,0))] bg-black/40 data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out"
-        :class="part('overlay')"
+        :class="
+          part(
+            'overlay',
+            'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fill-mode-both fixed inset-0 z-[max(var(--ui-z-drawer),var(--ui-z-layer,0))] data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out',
+            backdrop === 'blur' ? 'bg-black/60 backdrop-blur-sm' : 'bg-black/40'
+          )
+        "
         :style="layerStyle"
       />
 

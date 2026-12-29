@@ -497,7 +497,7 @@ test("tabs that do not fit scroll inside their strip", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 })
   await openCase(page, "tabs", { selected: "v7" })
   const strips = await page.getByRole("tablist").all()
-  expect(strips).toHaveLength(6)
+  expect(strips).toHaveLength(7)
 
   const expectSelected = async (name: string) => {
     for (const strip of strips) {

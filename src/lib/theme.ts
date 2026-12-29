@@ -11,7 +11,7 @@ export const uiPresets: Record<UiPreset, Omit<UiTheme, "preset" | keyof UiDesign
     elevation: "flat"
   },
   soft: {
-    accent: "#7251b5",
+    accent: "#2563eb",
     neutral: "gray",
     radius: "lg",
     density: "comfortable",
@@ -345,7 +345,7 @@ export const uiThemeTokens = (options: UiThemeOptions) => {
     "--ui-fg-900": "var(--ui-fg)",
     // The gray surfaces of `win95` need a stronger text than white ones; dark surfaces need softer steps
     "--ui-fg-700": `light-dark(color-mix(in srgb, var(--ui-fg) ${win95 ? 90 : 78}%, var(--ui-surface)), color-mix(in srgb, var(--ui-fg) ${win95 ? 82 : 76}%, var(--ui-surface)))`,
-    "--ui-fg-500": `light-dark(color-mix(in srgb, var(--ui-fg) ${win95 ? 80 : 68}%, var(--ui-surface)), color-mix(in srgb, var(--ui-fg) ${win95 ? 70 : 62}%, var(--ui-surface)))`,
+    "--ui-fg-500": `light-dark(color-mix(in srgb, var(--ui-fg) ${win95 ? 80 : glass ? 74 : 68}%, var(--ui-surface)), color-mix(in srgb, var(--ui-fg) ${win95 ? 70 : 62}%, var(--ui-surface)))`,
     "--ui-radius-xs": px(rs.xs),
     "--ui-radius-sm": px(rs.sm),
     "--ui-radius-md": px(rs.md),

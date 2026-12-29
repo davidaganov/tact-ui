@@ -26,7 +26,7 @@ const buttonVariants = cva(
         // On hover the background moves away from the text color, so the label stays readable
         solid:
           "[--away:rgb(from_var(--on)_calc(255_-_r)_calc(255_-_g)_calc(255_-_b))] bg-(--tone) text-(--on) shadow-(--ui-button-shadow) hover:bg-[color-mix(in_srgb,var(--tone)_88%,var(--hover-mix,var(--away)))] focus-visible:ring-(--on)",
-        soft: "bg-(--soft) text-(--ink) hover:bg-(--tone)/20",
+        soft: "bg-(--soft) text-(--ink) hover:bg-[color-mix(in_srgb,var(--tone)_10%,var(--soft))]",
         outline:
           "border border-(--outline-border,color-mix(in_srgb,var(--tone)_40%,transparent)) bg-transparent text-(--ink) hover:bg-(--soft)",
         ghost: "bg-transparent text-(--ink) hover:bg-(--soft)",

@@ -79,18 +79,24 @@ const optionClass = (value: string) => {
   }
 
   if (isSelected(value)) {
-    return props.variant === "editor"
-      ? "border-primary bg-primary text-(--ui-primary-on)"
-      : "border-primary-300 bg-primary-100 text-fg"
+    if (props.variant === "editor") {
+      return "border-primary bg-primary text-(--ui-primary-on)"
+    }
+    if (props.variant === "soft") {
+      return "border-(--ui-primary)/40 bg-(--ui-primary)/15 text-fg"
+    }
+    return "border-(--ui-primary-300) bg-(--ui-primary-100) text-fg"
   }
 
   if (mutedSet.value.has(value)) {
     return "border-dashed border-border-300 bg-surface-50 text-fg-500"
   }
 
-  return isMulti.value
-    ? "border-dashed border-border-300 bg-surface text-fg-500 hover:border-primary-300 hover:text-fg"
-    : "border-border-200 bg-surface text-fg-500 hover:border-border-300 hover:text-fg"
+  if (props.variant === "soft") {
+    return "border-transparent bg-surface-100 text-fg-500 hover:bg-surface-200 hover:text-fg"
+  }
+
+  return "border-border-200 bg-surface text-fg-500 hover:border-border-300 hover:text-fg"
 }
 </script>
 
@@ -101,6 +107,7 @@ const optionClass = (value: string) => {
     class="flex flex-wrap items-center gap-1.5"
     @keydown="navigateButtonGroup"
   >
+    <slot name="leading" />
     <div
       v-for="option in props.options"
       :key="option.value"
@@ -135,5 +142,6 @@ const optionClass = (value: string) => {
         :selected="isSelected(option.value)"
       />
     </div>
+    <slot name="trailing" />
   </div>
 </template>

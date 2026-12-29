@@ -1,4 +1,4 @@
-export type PillGroupVariant = "filter" | "editor"
+export type PillGroupVariant = "filter" | "editor" | "soft"
 
 export interface PillGroupOption {
   value: string

@@ -1,5 +1,13 @@
 <script setup lang="ts" generic="T extends CommandPaletteDisplayItem">
-import { type ComponentPublicInstance, nextTick, onBeforeUpdate, ref, useId, watch } from "vue"
+import {
+  type ComponentPublicInstance,
+  computed,
+  nextTick,
+  onBeforeUpdate,
+  ref,
+  useId,
+  watch
+} from "vue"
 import {
   DialogContent,
   DialogDescription,
@@ -13,13 +21,15 @@ import { useEventListener } from "@vueuse/core"
 import { Search, SearchX, X } from "@lucide/vue"
 import { useDocumentScrollLock } from "../../../composables/useDocumentScrollLock"
 import { useModalLayer } from "../../../composables/useModalLayer"
+import { useUiKitConfig } from "../../../composables/useUiKitConfig"
 import { useUiParts } from "../../../composables/useUiParts"
 import { isToastInteraction } from "../../../lib/toastRegion"
-import type { UiParts } from "../../../types"
 import type {
   CommandPaletteDisplayGroup,
   CommandPaletteDisplayItem,
-  CommandPaletteLabels
+  CommandPaletteLabels,
+  CommandPaletteSize,
+  UiParts
 } from "../../../types"
 import TactIcon from "../../ui/TactIcon.vue"
 import TactSpinner from "../../ui/TactSpinner.vue"
@@ -31,15 +41,31 @@ const props = withDefaults(
     labels: CommandPaletteLabels
     items: readonly T[]
     groupedItems: readonly CommandPaletteDisplayGroup<T>[]
+    backdrop?: "dim" | "blur"
+    size?: CommandPaletteSize
     enabled?: boolean
     loading?: boolean
     testId?: string
     inputTestId?: string
   }>(),
-  { ui: undefined, enabled: true, testId: undefined, inputTestId: undefined }
+  {
+    ui: undefined,
+    backdrop: undefined,
+    size: undefined,
+    enabled: true,
+    testId: undefined,
+    inputTestId: undefined
+  }
 )
 
+const { components } = useUiKitConfig()
 const part = useUiParts("CommandPalette", props)
+const backdrop = computed(
+  () => props.backdrop ?? components.value.CommandPalette?.backdrop ?? "blur"
+)
+const size = computed<CommandPaletteSize>(
+  () => props.size ?? components.value.CommandPalette?.size ?? "md"
+)
 
 const isOpen = defineModel<boolean>("open", { required: true })
 const query = defineModel<string>("query", { required: true })
@@ -160,7 +186,8 @@ if (typeof window !== "undefined") {
         :class="
           part(
             'overlay',
-            'fixed inset-0 z-[max(var(--ui-z-preview),var(--ui-z-layer,0))] bg-black/35 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:duration-150 data-[state=closed]:duration-150'
+            'fixed inset-0 z-[max(var(--ui-z-preview),var(--ui-z-layer,0))] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:duration-150 data-[state=closed]:duration-150',
+            backdrop === 'blur' ? 'bg-black/55 backdrop-blur-sm' : 'bg-black/35'
           )
         "
         :style="layerStyle"
@@ -174,7 +201,8 @@ if (typeof window !== "undefined") {
           :class="
             part(
               'panel',
-              'fixed left-1/2 top-4 sm:top-[14%] md:top-[16%] z-[max(var(--ui-z-preview),var(--ui-z-layer,0))] flex max-h-[calc(100dvh-2rem)] sm:max-h-[calc(86dvh-1rem)] md:max-h-[calc(84dvh-1rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-col overflow-hidden rounded-(--ui-dialog-radius) border border-border-200 bg-surface shadow-4 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[state=open]:duration-150 data-[state=closed]:duration-150'
+              'fixed left-1/2 top-4 sm:top-[12%] md:top-[14%] z-[max(var(--ui-z-preview),var(--ui-z-layer,0))] flex max-h-[calc(100dvh-2rem)] sm:max-h-[calc(86dvh-1rem)] md:max-h-[calc(84dvh-1rem)] w-[calc(100%-2rem)] -translate-x-1/2 flex-col overflow-hidden rounded-(--ui-dialog-radius) border border-border-200 bg-surface shadow-4 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[state=open]:duration-150 data-[state=closed]:duration-150',
+              size === 'lg' ? 'max-w-2xl' : 'max-w-xl'
             )
           "
           :style="layerStyle"
@@ -254,7 +282,10 @@ if (typeof window !== "undefined") {
           <div
             :id="listboxId"
             :class="
-              part('results', 'flex min-h-0 flex-1 max-h-92 flex-col overflow-y-auto px-2 py-2')
+              part(
+                'results',
+                'flex min-h-0 flex-1 max-h-[min(28rem,60dvh)] flex-col overflow-y-auto px-2 py-2'
+              )
             "
             :role="props.items.length ? 'listbox' : undefined"
             :aria-label="props.items.length ? props.labels.title : undefined"

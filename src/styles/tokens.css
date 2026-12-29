@@ -1,7 +1,7 @@
 :root,
 [data-ui-scope] {
   /* Brand — override --ui-primary to re-theme the entire palette automatically */
-  --ui-primary: #7251b5;
+  --ui-primary: #2563eb;
   --ui-primary-50: color-mix(in srgb, var(--ui-primary) 8%, #ffffff);
   --ui-primary-100: color-mix(in srgb, var(--ui-primary) 15%, #ffffff);
   --ui-primary-200: color-mix(in srgb, var(--ui-primary) 28%, #ffffff);
@@ -453,15 +453,16 @@
     border-radius: inherit;
     pointer-events: none;
     opacity: var(--ui-spotlight-opacity, 0);
+    transition: opacity 0.25s ease;
     content: "";
   }
 
   [data-ui-spotlight]::before {
     z-index: -1;
     background: radial-gradient(
-      var(--ui-spotlight-radius, 250px) circle at var(--ui-spotlight-x, 50%)
+      var(--ui-spotlight-radius, 360px) circle at var(--ui-spotlight-x, 50%)
         var(--ui-spotlight-y, 50%),
-      var(--ui-spotlight-glow, color-mix(in srgb, var(--ui-primary) 14%, transparent)),
+      var(--ui-spotlight-glow, color-mix(in srgb, var(--ui-primary) 16%, transparent)),
       transparent
     );
   }
@@ -469,7 +470,7 @@
   [data-ui-spotlight]::after {
     padding: var(--ui-spotlight-border-width, 2px);
     background: radial-gradient(
-      var(--ui-spotlight-radius, 250px) circle at var(--ui-spotlight-x, 50%)
+      var(--ui-spotlight-radius, 360px) circle at var(--ui-spotlight-x, 50%)
         var(--ui-spotlight-y, 50%),
       var(--ui-spotlight-edge, var(--ui-primary)),
       transparent 80%

@@ -138,6 +138,7 @@
     "test:ui": "vitest run __tests__/uiDesignSystem.spec.ts",
     "test:a11y": "vitest run __tests__/a11y.spec.ts",
     "test:geometry": "playwright test",
+    "test:matrix": "playwright test --config=playwright.matrix.config.ts --workers=4",
     "test:watch": "vitest",
     "check:ci": "node scripts/verify-ci.mjs",
     "check:pkg": "node scripts/check-pkg.mjs",

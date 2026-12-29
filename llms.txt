@@ -114,11 +114,11 @@ import { TactProvider, TactButton, resolveUiTheme } from "tact-ui"
 - [TactActionSheet](./src/components/base/dialog/TactActionSheet.vue): Props: title, description, items, locked, showClose, maxWidth; ui parts: overlay, panel, header, body, item.
 - [TactAttachmentPreview](./src/components/base/media/TactAttachmentPreview.vue): Props: name, url, file, mimeType, removable, editable.
 - [TactAvatarDialog](./src/components/base/dialog/TactAvatarDialog.vue): Props: avatarUrl, userName, userRole, isLoading, labels, modelValue.
-- [TactBreadcrumb](./src/components/base/TactBreadcrumb.vue): Props: items.
+- [TactBreadcrumb](./src/components/base/TactBreadcrumb.vue): Props: items, variant, highlightCurrent, ariaLabel; ui parts: root, item, link, current, separator.
 - [TactCodePreview](./src/components/base/TactCodePreview.vue): Props: expanded; ui parts: root, actions, content, fade.
 - [TactCollapse](./src/components/base/TactCollapse.vue): Props: modelValue, summary, variant, muted; ui parts: root, trigger, icon, content.
-- [TactCommandPalette](./src/components/base/command-palette/TactCommandPalette.vue): Props: labels, items, groupedItems, enabled, loading, inputTestId; ui parts: overlay, panel, search, input, results, footer.
-- [TactCommandPaletteTrigger](./src/components/base/command-palette/TactCommandPaletteTrigger.vue): Props: placeholder, title, mobileLabel, mobileTestId.
+- [TactCommandPalette](./src/components/base/command-palette/TactCommandPalette.vue): Props: labels, items, groupedItems, backdrop, size, enabled; ui parts: overlay, panel, search, input, results, footer.
+- [TactCommandPaletteTrigger](./src/components/base/command-palette/TactCommandPaletteTrigger.vue): Props: placeholder, title, mobileLabel, size, variant, mobileTestId; ui parts: root, button, icon, placeholder, shortcut, mobileButton.
 - [TactConfirmDialog](./src/components/base/dialog/TactConfirmDialog.vue): Props: modelValue, critical, title, subtitle, confirmText, cancelText.
 - [TactDetailHeader](./src/components/base/detail/TactDetailHeader.vue): Props: title, subtitle.
 - [TactDetailSection](./src/components/base/detail/TactDetailSection.vue): Props: title, icon, subtitle, card, fullHeight.
