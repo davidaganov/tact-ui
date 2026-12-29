@@ -2,6 +2,13 @@
 
 All notable changes to **tact-ui** are documented in this file.
 
+## [1.3.0](https://github.com/davidaganov/tact-ui/compare/v1.2.5...v1.3.0) (2026-12-29)
+
+
+### Features
+
+* expand component variants, interactive-state matrix, and refresh soft accent ([#31](https://github.com/davidaganov/tact-ui/issues/31)) ([dd6c650](https://github.com/davidaganov/tact-ui/commit/dd6c6501d0825c8d99f066f09c10cf4966c564d8))
+
 ## [1.2.5](https://github.com/davidaganov/tact-ui/compare/v1.2.4...v1.2.5) (2026-12-28)
 
 
