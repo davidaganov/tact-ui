@@ -135,6 +135,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "test:changed": "node scripts/test-changed.mjs",
     "test:ui": "vitest run __tests__/uiDesignSystem.spec.ts",
     "test:a11y": "vitest run __tests__/a11y.spec.ts",
     "test:geometry": "playwright test",

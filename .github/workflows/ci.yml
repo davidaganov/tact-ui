@@ -20,6 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
@@ -30,7 +31,14 @@ jobs:
       - run: pnpm type-check
       - run: pnpm lint
       - run: pnpm format:check
-      - run: pnpm test
+      - name: Run unit tests (diff-aware on PR, full on main)
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            TACT_DIFF_BASE="origin/${{ github.base_ref }}" pnpm test:changed
+          else
+            pnpm test
+          fi
       - run: pnpm build
       - run: pnpm build:playground
       - name: Check that the generated docs are committed
@@ -38,44 +46,105 @@ jobs:
       - run: pnpm check:pkg
       - run: pnpm check:size
 
-  browser:
-    name: Browser tests
+  browser-plan:
+    name: Plan browser tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      specs: ${{ steps.plan.outputs.specs }}
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 2
+          fetch-depth: 0
           persist-credentials: false
-      - name: Check if UI files changed
-        id: changes
+      - name: Classify changed files
+        id: plan
         shell: bash
         run: |
-          # Here HEAD is the merge commit of a pull request or a commit on main, and its first parent
-          # is what it was made for. The current main may have moved on since.
-          CHANGED="$(git diff --name-only HEAD^1 HEAD || echo 'src/')"
-          if echo "$CHANGED" | grep -qvE '^(\.release-please-manifest\.json|CHANGELOG\.md|package\.json|README\.md|.*\.md)$'; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="origin/${{ github.base_ref }}"
+            CHANGED="$(git diff --name-only "$BASE"...HEAD || echo 'src/')"
           else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "Skipping browser tests: only docs/release metadata changed."
+            CHANGED="$(git diff --name-only HEAD^1 HEAD || echo 'src/')"
           fi
+
+          if [ -z "$CHANGED" ] || ! echo "$CHANGED" | grep -qvE '^(\.release-please-manifest\.json|CHANGELOG\.md|package\.json|README\.md|.*\.md|AGENTS\.md)$'; then
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
+            echo "specs=" >> "$GITHUB_OUTPUT"
+            echo "Skipping browser tests: only docs/release metadata changed."
+            exit 0
+          fi
+
+          if [ "${{ github.event_name }}" = "pull_request" ] && ! echo "$CHANGED" | grep -qvE '^e2e/[^/]+\.spec\.ts$'; then
+            SPECS="$(echo "$CHANGED" | tr '\n' ' ' | xargs)"
+            echo "mode=targeted" >> "$GITHUB_OUTPUT"
+            echo "specs=$SPECS" >> "$GITHUB_OUTPUT"
+            echo "Running targeted browser specs: $SPECS"
+            exit 0
+          fi
+
+          echo "mode=full" >> "$GITHUB_OUTPUT"
+          echo "specs=" >> "$GITHUB_OUTPUT"
+          echo "Running full browser test suite across 3 shards."
+
+  browser-shard:
+    name: Browser tests (${{ matrix.shard }}/3)
+    needs: [browser-plan]
+    if: needs.browser-plan.outputs.mode == 'full' || (needs.browser-plan.outputs.mode == 'targeted' && matrix.shard == 1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v6
-        if: steps.changes.outputs.run == 'true'
       - uses: actions/setup-node@v7
-        if: steps.changes.outputs.run == 'true'
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-        if: steps.changes.outputs.run == 'true'
-      - run: pnpm exec playwright install --with-deps --only-shell chromium
-        if: steps.changes.outputs.run == 'true'
-      - run: pnpm test:geometry
-        if: steps.changes.outputs.run == 'true'
-      - uses: actions/upload-artifact@v7
-        if: failure() && steps.changes.outputs.run == 'true'
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
         with:
-          name: test-results
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Run Playwright suite
+        shell: bash
+        run: |
+          if [ "${{ needs.browser-plan.outputs.mode }}" = "targeted" ]; then
+            pnpm exec playwright test ${{ needs.browser-plan.outputs.specs }}
+          else
+            pnpm exec playwright test --shard=${{ matrix.shard }}/3
+          fi
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-results-shard-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
+
+  browser:
+    name: Browser tests
+    needs: [browser-plan, browser-shard]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify browser shards
+        shell: bash
+        run: |
+          if [ "${{ needs.browser-plan.result }}" != "success" ]; then
+            echo "browser-plan failed (${{ needs.browser-plan.result }})"
+            exit 1
+          fi
+          if [ "${{ needs.browser-shard.result }}" != "success" ] && [ "${{ needs.browser-shard.result }}" != "skipped" ]; then
+            echo "browser-shard failed (${{ needs.browser-shard.result }})"
+            exit 1
+          fi
+          echo "Browser tests OK (mode=${{ needs.browser-plan.outputs.mode }}, shards=${{ needs.browser-shard.result }})."
