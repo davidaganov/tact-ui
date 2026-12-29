@@ -10,6 +10,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "happy-dom",
+    pool: "threads",
     css: false,
     include: ["__tests__/**/*.spec.ts"]
   }

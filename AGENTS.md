@@ -29,8 +29,9 @@ Instructions for AI coding agents working inside the `tact-ui` repository.
 
 Run the relevant checks after changes (and all of them before a release):
 
-- `pnpm check:ci` — full local mirror of GitHub Actions CI (`scripts/verify-ci.mjs`, also run by `pre-push`)
-- `pnpm test` — unit & component tests (Vitest + happy-dom)
+- `pnpm check:ci` — full local mirror of GitHub Actions CI (`scripts/verify-ci.mjs`; `pre-push` runs `--fast` diff-aware mode)
+- `pnpm test` — full unit & component test suite (Vitest + happy-dom)
+- `pnpm test:changed` — diff-aware unit tests via Vitest import graph (`--changed`) + `test:ui` & `test:a11y` (falls back to full `pnpm test` when shared core files change)
 - `pnpm test:ui` — 308-case design-system contract matrix (all 11 presets × radii × densities × neutrals × elevations must score 100/100)
 - `pnpm test:a11y` — WAI-ARIA / WCAG 2.2 accessibility suite (`axe-core`)
 - `pnpm test:geometry` — real Chromium Playwright checks: layout across presets (light, dark, mobile), overlay, focus, keyboard, touch, axe, contrast, Theme Studio, Figma export, and fast interactive-state matrix (`e2e/stateMatrix.spec.ts`: all 20 themes × light/dark × default/`:hover`/`:active`/`:focus-visible`/WAI-ARIA)
