@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue"
 import { useMutationObserver, useResizeObserver } from "@vueuse/core"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
+import translations from "./messages.json"
 
 export interface MotionMarqueeItem {
   id: string
@@ -30,7 +31,7 @@ const props = withDefaults(
   }
 )
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("motion", translations)
 
 const normalizedItems = computed<MotionMarqueeItem[]>(() =>
   props.items.map((entry, idx) =>

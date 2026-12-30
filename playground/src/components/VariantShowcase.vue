@@ -36,8 +36,16 @@ const colorChoices = computed(() => {
   return f ? choices(f) : []
 })
 
-const hasDisabled = computed(() => Boolean(findField("disabled")))
+const hasDisabled = computed(
+  () => props.entry.name !== "TactTour" && Boolean(findField("disabled"))
+)
 const hasLoading = computed(() => Boolean(findField("loading")))
+function applyState(state?: "disabled" | "loading") {
+  const patch: Record<string, boolean> = {}
+  if (hasDisabled.value) patch.disabled = state === "disabled"
+  if (hasLoading.value) patch.loading = state === "loading"
+  emit("apply", patch)
+}
 const labelPositions = computed(() => {
   const field = findField("labelPosition")
   return field ? choices(field) : []
@@ -77,7 +85,15 @@ const isBlockShowcase = computed(() => {
       "TactAccordion",
       "TactTree",
       "TactSplitter",
-      "TactListGroup"
+      "TactListGroup",
+      "TactImageCropper",
+      "TactVideoPlayer",
+      "TactAudioWaveform",
+      "TactPdfViewer",
+      "TactQrScanner",
+      "TactGanttChart",
+      "TactModelViewer",
+      "TactConfetti"
     ].includes(name)
   )
 })
@@ -244,7 +260,7 @@ const hasShowcase = computed(
               ? 'border-border-200 bg-surface-50 hover:border-primary/50 w-full min-w-0 justify-between overflow-hidden rounded-lg border p-4'
               : 'rounded-md p-1.5 hover:bg-surface'
           "
-          @click="emit('apply', { disabled: false, loading: false })"
+          @click="applyState()"
         >
           <component-preview
             inline
@@ -266,7 +282,7 @@ const hasShowcase = computed(
               ? 'border-border-200 bg-surface-50 hover:border-primary/50 w-full min-w-0 justify-between overflow-hidden rounded-lg border p-4'
               : 'rounded-md p-1.5 hover:bg-surface'
           "
-          @click="emit('apply', { loading: true, disabled: false })"
+          @click="applyState('loading')"
         >
           <component-preview
             inline
@@ -288,7 +304,7 @@ const hasShowcase = computed(
               ? 'border-border-200 bg-surface-50 hover:border-primary/50 w-full min-w-0 justify-between overflow-hidden rounded-lg border p-4'
               : 'rounded-md p-1.5 hover:bg-surface'
           "
-          @click="emit('apply', { disabled: true, loading: false })"
+          @click="applyState('disabled')"
         >
           <component-preview
             inline

@@ -42,9 +42,10 @@ import TactButton from "../components/ui/TactButton.vue"
 import TactCheckbox from "../components/ui/TactCheckbox.vue"
 import TactPopover from "../components/ui/TactPopover.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
 import { formatMessage } from "../lib/formatMessage"
 import { buildCsv, downloadCsv } from "./csvExport"
+import translations from "./messages.json"
 
 const props = withDefaults(
   defineProps<{
@@ -84,7 +85,7 @@ const props = withDefaults(
   }
 )
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("table", translations)
 const tableText = computed(() => messages.value.table)
 const resolvedSearchPlaceholder = computed(
   () =>

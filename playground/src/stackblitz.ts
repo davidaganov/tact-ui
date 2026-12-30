@@ -1,4 +1,5 @@
 import { peerDependencies } from "../../package.json"
+import registry from "../../scripts/addons.json"
 import type { UiTheme } from "../../src/types/theme.interface"
 import { isViewportIsolated } from "./samples"
 
@@ -14,7 +15,7 @@ export interface StackBlitzProjectInput {
 export const previewLayout = (component: string): "centered" | "padded" | "fullscreen" => {
   if (isViewportIsolated(component)) return "fullscreen"
   if (
-    /Table|Calendar|Form|Card|Layout|Panel|Chart|Feed|Section|Header|Composer|Prose|Container|Tree/.test(
+    /Flow|Media|Cropper|Player|Waveform|Pdf|QrScanner|Gantt|ModelViewer|Confetti|Table|Calendar|Form|Card|Layout|Panel|Chart|Feed|Section|Header|Composer|Prose|Container|Tree/.test(
       component
     )
   )
@@ -22,19 +23,14 @@ export const previewLayout = (component: string): "centered" | "padded" | "fulls
   return "centered"
 }
 
-const ADDON_PACKAGES: Record<string, (keyof typeof peerDependencies)[]> = {
-  charts: ["echarts"],
-  code: ["shiki"],
-  editor: ["@tiptap/vue-3", "@tiptap/starter-kit"],
-  forms: ["vee-validate", "zod"],
-  maps: ["maplibre-gl"],
-  motion: ["motion-v"],
-  table: ["@tanstack/vue-table"]
-}
+const selectedAddons = (appCode: string) =>
+  registry.filter(
+    ({ id }) => appCode.includes('"tact-ui/' + id + '"') || appCode.includes("'tact-ui/" + id + "'")
+  )
 
 const packageJson = (appCode: string) => {
-  const addon = /"tact-ui\/([\w-]+)"/.exec(appCode)?.[1] ?? ""
-  const packages = ADDON_PACKAGES[addon] ?? []
+  const versions: Record<string, string> = peerDependencies
+  const packages = selectedAddons(appCode).flatMap(({ peers }) => peers)
   return JSON.stringify(
     {
       name: "tact-ui-sandbox",
@@ -51,7 +47,7 @@ const packageJson = (appCode: string) => {
         "reka-ui": "^2.12.0",
         "tact-ui": "latest",
         vue: "^3.5.0",
-        ...Object.fromEntries(packages.map((name) => [name, peerDependencies[name]]))
+        ...Object.fromEntries(packages.map((name) => [name, versions[name]]))
       },
       devDependencies: {
         "@tailwindcss/vite": "^4.0.0",
@@ -114,9 +110,10 @@ const scheme = settings.dark ? "dark" : "light"
 </template>
 `
 
-const STYLE_CSS = `@import "tailwindcss";
+const styleCss = (extraStyles: string) => `@import "tailwindcss";
 @import "tact-ui/tokens.css";
 @import "tact-ui/theme.css";
+${extraStyles}
 
 html, body, #app { min-height: 100%; margin: 0; }
 .preview-canvas {
@@ -164,7 +161,10 @@ export const openInStackBlitz = ({
   addField(form, "project[files][vite.config.ts]", VITE_CONFIG)
   addField(form, "project[files][index.html]", INDEX_HTML)
   addField(form, "project[files][src/main.ts]", MAIN_TS)
-  addField(form, "project[files][src/style.css]", STYLE_CSS)
+  const extraStyles = selectedAddons(appCode)
+    .map((a) => '@import "tact-ui/' + a.id + '/style.css";')
+    .join("\n")
+  addField(form, "project[files][src/style.css]", styleCss(extraStyles))
   addField(form, "project[files][src/Sandbox.vue]", SANDBOX_VUE)
   addField(
     form,

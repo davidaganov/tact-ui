@@ -139,7 +139,12 @@ const activeComponentEntry = computed(() =>
 const navLabel = (id: TopSection) => t.value.nav[id]
 
 const readRoute = () => {
-  const hash = location.hash.replace(/^#\/?/, "")
+  // Normalize direct links before the outline reads the hash route.
+  if (location.hash.startsWith("#component/")) {
+    history.replaceState(history.state, "", "#/" + location.hash.slice(1))
+  }
+  const [hash = ""] = location.hash.replace(/^#\/?/, "").split("#", 1)
+  if (hash.startsWith("component/") && route.value === hash) return
   if (hash === "components" || hash === "matrix" || hash === "appearance") {
     route.value = "components"
   } else if (hash.startsWith("component/")) {

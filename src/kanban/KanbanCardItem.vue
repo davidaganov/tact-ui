@@ -4,9 +4,10 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, GripVertical } from "@lucide
 import TactEntityAvatar from "../components/base/TactEntityAvatar.vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
 import { formatMessage } from "../lib/formatMessage"
 import type { UiColor } from "../types"
+import translations from "./messages.json"
 import type { KanbanCard } from "./types"
 
 const PRIORITY_COLOR: Record<NonNullable<KanbanCard["priority"]>, UiColor> = {
@@ -15,7 +16,7 @@ const PRIORITY_COLOR: Record<NonNullable<KanbanCard["priority"]>, UiColor> = {
   high: "danger"
 }
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("kanban", translations)
 const kb = computed(() => messages.value.kanban)
 const props = withDefaults(
   defineProps<{

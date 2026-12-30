@@ -22,9 +22,10 @@ import { CanvasRenderer, SVGRenderer } from "echarts/renderers"
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue"
 import { BarChart3, Download } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
 import { formatMessage } from "../lib/formatMessage"
 import ChartSkeleton from "./ChartSkeleton.vue"
+import translations from "./messages.json"
 import type { ChartExport, ChartRenderer, ChartSkeletonType } from "./types"
 
 echarts.use([
@@ -75,7 +76,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{ export: [payload: ChartExport] }>()
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("charts", translations)
 const text = computed(() => messages.value.charts)
 const exportLabel = (format: string) =>
   formatMessage(text.value?.export ?? "Export {format}", { format })

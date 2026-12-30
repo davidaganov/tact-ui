@@ -431,6 +431,17 @@
     "TactMotionScrollReveal": "Viewport scroll-triggered reveal wrapper powered by whileInView and TactUI motion presets.",
     "TactMotionReorder": "Spring-animated drag-to-reorder list built on motion-v ReorderGroup and ReorderItem.",
     "TactStaggerList": "Staggered list entrance and layout-reorder animation container synchronized with TactUI motion tokens.",
+    "TactDiagram": "Explore Mermaid diagrams and export SVG or PNG.",
+    "TactTour": "Guide users through a workflow and resume saved progress.",
+    "TactHotspot": "Show a contextual hint with a custom marker.",
+    "TactFlowCanvas": "Edit a workflow with ports, zoom and change events.",
+    "TactFlowNode": "Display status and connection ports on a custom node.",
+    "TactFlowEdge": "Draw a labeled curved or stepped connection.",
+    "TactFlowPalette": "Search and insert nodes by keyboard or drag.",
+    "TactFlowMinimap": "Navigate a read-only diagram with a minimap.",
+    "TactMarkdown": "Render articles with tables, footnotes and a linked outline.",
+    "TactMarkdownNavigation": "Place a linked outline outside the Markdown article.",
+    "TactStreamingMarkdown": "Render growing Markdown responses in chat.",
     "TactScheduler": "Multi-view schedule planner (Week, Day, Month, Timeline, Agenda) with drag-move, bottom drag-resize, edit/delete dialog, and current-time line."
   },
   "propPlaceholders": {

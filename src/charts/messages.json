@@ -1,0 +1,32 @@
+{
+  "en": {
+    "label": "Chart",
+    "loading": "Loading chart",
+    "empty": "No data to display",
+    "export": "Export {format}",
+    "area": "Area chart",
+    "bar": "Bar chart",
+    "donut": "Donut chart",
+    "funnel": "Funnel chart",
+    "gauge": "Gauge chart",
+    "heatmap": "Activity heatmap",
+    "line": "Line chart",
+    "radar": "Radar chart",
+    "sparkline": "Sparkline"
+  },
+  "ru": {
+    "label": "График",
+    "loading": "График загружается",
+    "empty": "Нет данных для показа",
+    "export": "Выгрузить {format}",
+    "area": "График с областями",
+    "bar": "Столбчатая диаграмма",
+    "donut": "Кольцевая диаграмма",
+    "funnel": "Воронка",
+    "gauge": "Шкала",
+    "heatmap": "Тепловая карта активности",
+    "line": "Линейный график",
+    "radar": "Лепестковая диаграмма",
+    "sparkline": "Мини-график"
+  }
+}

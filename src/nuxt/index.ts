@@ -115,6 +115,7 @@ const COMPONENT_FOLDERS = {
     "TactPhoneInput",
     "TactPillGroup",
     "TactPinInput",
+    "TactHotspot",
     "TactPopover",
     "TactProgressBar",
     "TactProse",

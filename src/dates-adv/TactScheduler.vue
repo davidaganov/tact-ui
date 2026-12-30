@@ -13,11 +13,12 @@ import TactButton from "../components/ui/TactButton.vue"
 import TactScrollBlock from "../components/ui/TactScrollBlock.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
 import TactTabStrip from "../components/ui/TactTabStrip.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
 import { animateCapturedHeights, captureHeights } from "../lib/animateHeight"
 import { colorClasses, toneStyle } from "../lib/appearance"
 import { useDragTilt } from "../lib/useDragTilt"
 import { useTouchHold } from "../lib/useTouchHold"
+import translations from "./messages.json"
 import SchedulerEventDialog from "./SchedulerEventDialog.vue"
 import SchedulerMonthView from "./SchedulerMonthView.vue"
 import SchedulerTimelineView from "./SchedulerTimelineView.vue"
@@ -115,7 +116,7 @@ const emit = defineEmits<{
   "delete-event": [eventId: string]
 }>()
 
-const { locale, messages, portalTarget } = useUiKitConfig()
+const { locale, messages, portalTarget } = useAddonConfig("scheduler", translations)
 const schedulerText = computed(() => messages.value.scheduler)
 const viewOptions = computed(() => [
   { value: "week", label: schedulerText.value?.viewWeek ?? "Week" },

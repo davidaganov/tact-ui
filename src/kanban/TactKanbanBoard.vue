@@ -14,7 +14,7 @@ import TactDropdown from "../components/ui/TactDropdown.vue"
 import TactInput from "../components/ui/TactInput.vue"
 import TactScrollBlock from "../components/ui/TactScrollBlock.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
 import {
   animateCapturedHeights,
   animateCapturedPositions,
@@ -27,6 +27,7 @@ import { useTouchHold } from "../lib/useTouchHold"
 import KanbanCardDialog from "./KanbanCardDialog.vue"
 import KanbanCardItem from "./KanbanCardItem.vue"
 import KanbanToolbar, { type KanbanSwimlaneMode } from "./KanbanToolbar.vue"
+import translations from "./messages.json"
 import type { KanbanCard, KanbanColumn, KanbanMovePayload } from "./types"
 
 interface ActiveDrag {
@@ -61,7 +62,7 @@ interface DroppingCard {
 const DRAG_THRESHOLD = 5
 const PRIORITIES: readonly NonNullable<KanbanCard["priority"]>[] = ["low", "medium", "high"]
 
-const { messages, portalTarget } = useUiKitConfig()
+const { messages, portalTarget } = useAddonConfig("kanban", translations)
 const kb = computed(() => messages.value.kanban)
 const props = withDefaults(
   defineProps<{

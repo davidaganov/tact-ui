@@ -15,7 +15,7 @@ import {
 import ComponentPreview from "../components/ComponentPreview.vue"
 import PreviewFrame from "../components/PreviewFrame.vue"
 import { usePlaygroundI18n } from "../i18n"
-import { catalogCategories, RELATED_SUBCOMPONENTS } from "../navigation"
+import { catalogCategories, RELATED_SUBCOMPONENTS, translateGroupName } from "../navigation"
 import { initialValues, isOverlay, isViewportIsolated, slotText } from "../samples"
 
 const props = defineProps<{ theme: UiTheme; dark: boolean }>()
@@ -96,30 +96,7 @@ const previews = new WeakMap<HTMLElement, ResizeObserver>()
 
 const previewValues = new Map(catalog.map((entry) => [entry.name, initialValues(entry)]))
 
-const translateGroup = (group: string) => {
-  const map: Record<string, string> = {
-    "Date & Time": ru.value ? "Дата и время" : "Date & Time",
-    Color: ru.value ? "Цвет" : "Color",
-    Utilities: ru.value ? "Утилиты" : "Utilities",
-    Charts: ru.value ? "Графики" : "Charts",
-    Code: ru.value ? "Код" : "Code",
-    Editor: ru.value ? "Редактор" : "Editor",
-    "Table Advanced": ru.value ? "Таблицы Advanced" : "Table Advanced",
-    "Form Advanced": ru.value ? "Формы Advanced" : "Form Advanced",
-    Kanban: ru.value ? "Канбан" : "Kanban",
-    Maps: ru.value ? "Карты" : "Maps",
-    Motion: ru.value ? "Анимации" : "Motion",
-    Scheduler: ru.value ? "Планировщик" : "Scheduler",
-    Inputs: t.value.nav.inputs,
-    Navigation: t.value.nav.navigation,
-    "Data & Display": t.value.nav.dataDisplay,
-    "Typography & Headers": t.value.nav.typographyHeaders,
-    Overlays: t.value.nav.overlays,
-    "Filters & Media": t.value.nav.filtersMedia,
-    "Layouts & Blocks": t.value.nav.layoutsBlocks
-  }
-  return map[group] ?? group
-}
+const translateGroup = (group: string) => translateGroupName(group, ru.value)
 
 const canRenderMiniPreview = (name: string) =>
   !isOverlay(name) &&

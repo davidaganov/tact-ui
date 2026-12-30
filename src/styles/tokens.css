@@ -328,6 +328,16 @@
 [data-ui-panel="dropdown"][data-state="open"] {
   animation-name: var(--ui-dropdown-enter, ui-slide-in);
 }
+.ui-hotspot-panel[data-state="closed"] {
+  animation: ui-hotspot-out var(--ui-dur-fast) var(--ui-ease) forwards;
+  pointer-events: none;
+}
+@keyframes ui-hotspot-out {
+  to {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
 .ui-page {
   animation: var(--ui-page-enter, none) var(--ui-dur) var(--ui-ease);
 }

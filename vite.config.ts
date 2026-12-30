@@ -2,6 +2,7 @@ import vue from "@vitejs/plugin-vue"
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { defineConfig } from "vite"
+import { addons } from "./scripts/addons.mjs"
 
 const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, "package.json"), "utf8")) as {
   dependencies?: Record<string, string>
@@ -23,28 +24,25 @@ export default defineConfig({
   plugins: [vue()],
   build: {
     emptyOutDir: true,
-    cssCodeSplit: false,
+    cssCodeSplit: true,
     // The browsers that know `light-dark()`, the tokens need it anyway. For older ones Vite replaces it
     // with variables that only the styles of its own build have, so an app would see no color at all.
     cssTarget: ["chrome123", "edge123", "firefox128", "safari17.5"],
     sourcemap: true,
     lib: {
       entry: {
+        ...Object.fromEntries(
+          addons.map(({ dir }) => [
+            dir + "/index",
+            resolve(import.meta.dirname, "src", dir, "index.ts")
+          ])
+        ),
         index: resolve(import.meta.dirname, "src/index.ts"),
         unprefixed: resolve(import.meta.dirname, "src/unprefixed.ts"),
         "locales/index": resolve(import.meta.dirname, "src/locales/index.ts"),
         "nuxt/index": resolve(import.meta.dirname, "src/nuxt/index.ts"),
         "nuxt/toast.plugin": resolve(import.meta.dirname, "src/nuxt/toast.plugin.ts"),
-        "resolver/index": resolve(import.meta.dirname, "src/resolver/index.ts"),
-        "charts/index": resolve(import.meta.dirname, "src/charts/index.ts"),
-        "code/index": resolve(import.meta.dirname, "src/code/index.ts"),
-        "editor/index": resolve(import.meta.dirname, "src/editor/index.ts"),
-        "table/index": resolve(import.meta.dirname, "src/table/index.ts"),
-        "forms/index": resolve(import.meta.dirname, "src/forms/index.ts"),
-        "kanban/index": resolve(import.meta.dirname, "src/kanban/index.ts"),
-        "maps/index": resolve(import.meta.dirname, "src/maps/index.ts"),
-        "motion/index": resolve(import.meta.dirname, "src/motion/index.ts"),
-        "dates-adv/index": resolve(import.meta.dirname, "src/dates-adv/index.ts")
+        "resolver/index": resolve(import.meta.dirname, "src/resolver/index.ts")
       },
       formats: ["es"]
     },
@@ -59,12 +57,7 @@ export default defineConfig({
           const part = facadeModuleId?.match(/\?vue&type=(\w+)/)?.[1]
           return part ? `[name].${part}.js` : "[name].js"
         },
-        assetFileNames: (assetInfo) => {
-          if (assetInfo.names?.some((name) => name.endsWith(".css"))) {
-            return "styles/components.css"
-          }
-          return "assets/[name][extname]"
-        }
+        assetFileNames: "[name][extname]"
       }
     }
   }

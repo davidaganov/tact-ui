@@ -2,7 +2,8 @@
 import { computed, ref } from "vue"
 import { Check, Copy, Terminal } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
+import translations from "./messages.json"
 
 export type PackageManager = "pnpm" | "npm" | "yarn" | "bun"
 
@@ -47,7 +48,7 @@ const resolvedCommands = computed<Record<PackageManager, string>>(() => {
   return { ...defaults, ...props.commands }
 })
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("code", translations)
 const codeText = computed(() => messages.value.code)
 
 const availableManagers = computed(() => {

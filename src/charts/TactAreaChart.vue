@@ -2,7 +2,8 @@
 import type { EChartsCoreOption } from "echarts/core"
 import { graphic } from "echarts/core"
 import { computed, ref } from "vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
+import translations from "./messages.json"
 import TactChartCanvas from "./TactChartCanvas.vue"
 import type { ChartExport, ChartRenderer, ChartSeries } from "./types"
 import { hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
@@ -40,7 +41,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{ export: [payload: ChartExport] }>()
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("charts", translations)
 
 const rootRef = ref<HTMLElement | null>(null)
 const { palette } = useChartTheme(rootRef)

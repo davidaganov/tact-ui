@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import ts from "typescript"
 import { parse } from "vue/compiler-sfc"
+import { addons } from "./addons.mjs"
 
 const srcDir = resolve(import.meta.dirname, "../src")
 const readSrc = (file) => readFileSync(resolve(srcDir, file), "utf8")
@@ -74,17 +75,7 @@ export const buildCatalog = (options = {}) => {
       ([, name, relPath]) => ({ name, relPath, pkg: undefined })
     ),
     ...(includeAddons
-      ? [
-          { dir: "charts", pkg: "tact-ui/charts", group: "charts" },
-          { dir: "code", pkg: "tact-ui/code", group: "code" },
-          { dir: "editor", pkg: "tact-ui/editor", group: "editor" },
-          { dir: "table", pkg: "tact-ui/table", group: "table" },
-          { dir: "forms", pkg: "tact-ui/forms", group: "forms" },
-          { dir: "kanban", pkg: "tact-ui/kanban", group: "kanban" },
-          { dir: "maps", pkg: "tact-ui/maps", group: "maps" },
-          { dir: "motion", pkg: "tact-ui/motion", group: "motion" },
-          { dir: "dates-adv", pkg: "tact-ui/dates-adv", group: "dates-adv" }
-        ].flatMap(({ dir, pkg, group }) =>
+      ? addons.flatMap(({ dir, pkg, group }) =>
           [...readSrc(`${dir}/index.ts`).matchAll(/default as (\w+)\s*\} from "(.+?\.vue)"/g)].map(
             ([, name, relPath]) => ({
               name,

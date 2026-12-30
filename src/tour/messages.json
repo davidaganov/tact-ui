@@ -1,0 +1,90 @@
+{
+  "en": {
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "skip": "Skip",
+    "close": "Close",
+    "disable": "Disable tours"
+  },
+  "ru": {
+    "back": "Назад",
+    "next": "Далее",
+    "done": "Готово",
+    "skip": "Пропустить",
+    "close": "Закрыть",
+    "disable": "Отключить обучение"
+  },
+  "de": {
+    "back": "Zurück",
+    "next": "Weiter",
+    "done": "Fertig",
+    "skip": "Überspringen",
+    "close": "Schließen",
+    "disable": "Touren deaktivieren"
+  },
+  "fr": {
+    "back": "Retour",
+    "next": "Suivant",
+    "done": "Terminer",
+    "skip": "Passer",
+    "close": "Fermer",
+    "disable": "Désactiver les visites"
+  },
+  "es": {
+    "back": "Atrás",
+    "next": "Siguiente",
+    "done": "Finalizar",
+    "skip": "Omitir",
+    "close": "Cerrar",
+    "disable": "Desactivar guías"
+  },
+  "da": {
+    "back": "Tilbage",
+    "next": "Næste",
+    "done": "Færdig",
+    "skip": "Spring over",
+    "close": "Luk",
+    "disable": "Slå guider fra"
+  },
+  "fi": {
+    "back": "Takaisin",
+    "next": "Seuraava",
+    "done": "Valmis",
+    "skip": "Ohita",
+    "close": "Sulje",
+    "disable": "Poista opastukset"
+  },
+  "lv": {
+    "back": "Atpakaļ",
+    "next": "Tālāk",
+    "done": "Gatavs",
+    "skip": "Izlaist",
+    "close": "Aizvērt",
+    "disable": "Izslēgt ceļvežus"
+  },
+  "no": {
+    "back": "Tilbake",
+    "next": "Neste",
+    "done": "Ferdig",
+    "skip": "Hopp over",
+    "close": "Lukk",
+    "disable": "Slå av guider"
+  },
+  "sv": {
+    "back": "Tillbaka",
+    "next": "Nästa",
+    "done": "Klar",
+    "skip": "Hoppa över",
+    "close": "Stäng",
+    "disable": "Stäng av guider"
+  },
+  "tr": {
+    "back": "Geri",
+    "next": "İleri",
+    "done": "Bitti",
+    "skip": "Atla",
+    "close": "Kapat",
+    "disable": "Turları kapat"
+  }
+}

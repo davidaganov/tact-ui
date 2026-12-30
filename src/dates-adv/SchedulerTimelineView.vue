@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { type CalendarDate, isSameDay } from "@internationalized/date"
 import { computed, ref } from "vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
 import { colorClasses, toneStyle } from "../lib/appearance"
+import translations from "./messages.json"
 import { formatHour, navigateSlots } from "./slots"
 import type { SchedulerEvent, SchedulerResource } from "./types"
 
@@ -30,7 +31,7 @@ const emit = defineEmits<{
   "select-event": [event: SchedulerEvent]
 }>()
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("scheduler", translations)
 const text = computed(() => messages.value.scheduler)
 const focusedSlot = ref(0)
 

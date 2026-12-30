@@ -2,14 +2,15 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue"
 import { MapPin } from "@lucide/vue"
 import TactSearchField from "../components/base/filter/TactSearchField.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
+import translations from "./messages.json"
 import type { MapLocationResult } from "./types"
 
 const emit = defineEmits<{
   select: [location: MapLocationResult]
 }>()
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("maps", translations)
 const mapText = computed(() => messages.value.maps)
 
 const query = ref("")

@@ -2,7 +2,8 @@
 import { AnimatePresence, Motion, MotionConfig } from "motion-v"
 import { computed, useId } from "vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
+import translations from "./messages.json"
 
 export interface MotionTabItem {
   value: string
@@ -25,7 +26,7 @@ const props = withDefaults(
   }
 )
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("motion", translations)
 
 const activeValue = defineModel<string>({ default: "" })
 

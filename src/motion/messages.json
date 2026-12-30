@@ -1,0 +1,28 @@
+{
+  "en": {
+    "notifications": "Notifications",
+    "empty": "All caught up",
+    "restore": "Restore",
+    "stack": "Stack",
+    "fanOut": "Fan out",
+    "dismiss": "Dismiss {title}",
+    "more": "+{count} more in stack",
+    "marquee": "Scrolling marquee",
+    "progress": "Reading progress",
+    "tabs": "Animated tabs",
+    "move": "Move {title}"
+  },
+  "ru": {
+    "notifications": "Уведомления",
+    "empty": "Новых уведомлений нет",
+    "restore": "Вернуть",
+    "stack": "Свернуть",
+    "fanOut": "Развернуть",
+    "dismiss": "Убрать {title}",
+    "more": "ещё {count}",
+    "marquee": "Бегущая строка",
+    "progress": "Прогресс чтения",
+    "tabs": "Вкладки",
+    "move": "Переместить: {title}"
+  }
+}

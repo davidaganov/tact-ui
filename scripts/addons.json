@@ -1,0 +1,63 @@
+[
+  {
+    "id": "charts",
+    "peers": ["echarts"]
+  },
+  {
+    "id": "code",
+    "peers": ["shiki"]
+  },
+  {
+    "id": "editor",
+    "peers": ["@tiptap/vue-3", "@tiptap/starter-kit"]
+  },
+  {
+    "id": "table",
+    "peers": ["@tanstack/vue-table"]
+  },
+  {
+    "id": "forms",
+    "peers": ["vee-validate", "zod"]
+  },
+  {
+    "id": "kanban",
+    "peers": []
+  },
+  {
+    "id": "maps",
+    "peers": ["maplibre-gl"],
+    "css": ["maplibre-gl/dist/maplibre-gl.css"]
+  },
+  {
+    "id": "motion",
+    "peers": ["motion-v"]
+  },
+  {
+    "id": "dates-adv",
+    "peers": []
+  },
+  {
+    "id": "markdown",
+    "peers": ["markdown-it", "markdown-it-footnote"]
+  },
+  {
+    "id": "markdown/math",
+    "peers": ["katex"],
+    "css": ["katex/dist/katex.min.css"]
+  },
+  { "id": "flow", "peers": ["@xyflow/vue"] },
+  { "id": "flow/minimap", "peers": ["@xyflow/vue"] },
+  { "id": "media", "peers": [], "includes": ["media/video", "media/audio"] },
+  { "id": "media/video", "peers": [] },
+  { "id": "media/audio", "peers": [] },
+  { "id": "media/cropper", "peers": ["cropperjs"] },
+  { "id": "diagrams", "peers": ["mermaid", "dompurify"] },
+  { "id": "tour", "peers": [] },
+  { "id": "pdf", "peers": ["pdfjs-dist"] },
+  { "id": "qr", "peers": ["uqr"] },
+  { "id": "qr/scanner", "peers": [] },
+  { "id": "qr/decoder", "peers": ["jsqr"] },
+  { "id": "gantt", "peers": [] },
+  { "id": "3d", "peers": ["@google/model-viewer"] },
+  { "id": "confetti", "peers": ["canvas-confetti"] }
+]

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import mapWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 import catalog from "virtual:pure-catalog"
-import { type Component, computed, onUnmounted, ref, watch } from "vue"
+import { type Component, computed, defineAsyncComponent, onUnmounted, ref, watch } from "vue"
 import { DialogRoot, DialogTitle } from "reka-ui"
 import { Repeat, RotateCcw } from "@lucide/vue"
 import * as kit from "../../../src"
@@ -21,6 +21,7 @@ import {
   TactCheckboxGroup,
   TactCommandPaletteTrigger,
   TactFormField,
+  TactHotspot,
   TactInput,
   TactListItem,
   TactNumberField,
@@ -53,6 +54,7 @@ const props = withDefaults(
     theme: UiTheme
     dark: boolean
     inline?: boolean
+    primary?: boolean
     thumbnail?: boolean
     framed?: boolean
     fullBleed?: boolean
@@ -66,7 +68,7 @@ const props = withDefaults(
   }
 )
 
-const { t, kitLocale } = usePlaygroundI18n()
+const { t, kitLocale, lang } = usePlaygroundI18n()
 const toast = useToast()
 const open = ref(Boolean(props.thumbnail))
 const localModel = ref<Record<string, unknown>>({})
@@ -119,7 +121,13 @@ const isWidePreview = computed(() =>
     "TactDataGrid",
     "TactCodeDiff",
     "TactMap",
-    "TactRichEditor"
+    "TactRichEditor",
+    "TactFlowCanvas",
+    "TactPdfViewer",
+    "TactGanttChart",
+    "TactVideoPlayer",
+    "TactImageCropper",
+    "TactModelViewer"
   ].includes(props.name)
 )
 
@@ -188,10 +196,28 @@ const isFullWidthDemo = computed(
       "TactPageHeader",
       "TactSectionHeader",
       "TactDetailHeader",
-      "TactStatGroup"
+      "TactStatGroup",
+      "TactImageCropper",
+      "TactVideoPlayer",
+      "TactAudioWaveform",
+      "TactPdfViewer",
+      "TactQrScanner",
+      "TactGanttChart",
+      "TactModelViewer",
+      "TactConfetti"
     ].includes(props.name)
 )
 
+const TactDiagram = defineAsyncComponent(() => import("../../../src/diagrams/TactDiagram.vue"))
+const TourDemo = defineAsyncComponent(() => import("./TourDemo.vue"))
+const FlowDemo = defineAsyncComponent(() => import("./FlowDemo.vue"))
+const MarkdownDemo = defineAsyncComponent(() => import("./MarkdownDemo.vue"))
+const MediaDemo = defineAsyncComponent(() => import("./MediaDemo.vue"))
+const PdfDemo = defineAsyncComponent(() => import("./PdfDemo.vue"))
+const QrDemo = defineAsyncComponent(() => import("./QrDemo.vue"))
+const GanttDemo = defineAsyncComponent(() => import("./GanttDemo.vue"))
+const ModelViewerDemo = defineAsyncComponent(() => import("./ModelViewerDemo.vue"))
+const ConfettiDemo = defineAsyncComponent(() => import("./ConfettiDemo.vue"))
 const component = computed(
   () =>
     (kit[props.name as keyof typeof kit] ??
@@ -226,6 +252,7 @@ const bindings = computed(() => {
     ...props.values,
     ...localModel.value
   }
+  if (props.name === "TactHotspot") delete data.triggerKind
   for (const field of entry.value?.props ?? []) {
     const key = field.name
     if (!entry.value?.events.includes(`update:${key}`) && key !== "activeKey") continue
@@ -406,8 +433,94 @@ watch(
           <tact-button @click="handleOpen">Open preview</tact-button>
         </div>
 
+        <tact-diagram
+          v-if="props.name === 'TactDiagram'"
+          source=""
+          v-bind="bindings"
+        />
+        <tour-demo
+          v-else-if="props.name === 'TactTour'"
+          :options="bindings"
+        />
         <div
-          v-if="props.name === 'TactCommandPalette' || props.name === 'TactCommandPaletteTrigger'"
+          v-else-if="props.name === 'TactHotspot'"
+          class="relative grid place-items-center"
+        >
+          <tact-hotspot
+            :key="String(props.values?.triggerKind)"
+            label="Theme settings"
+            v-bind="bindings"
+          >
+            <template
+              v-if="props.values?.triggerKind === 'Text' || props.values?.triggerKind === 'Button'"
+              #trigger="{ disabled }"
+            >
+              <button
+                v-if="props.values?.triggerKind === 'Text'"
+                type="button"
+                :disabled="disabled"
+                class="cursor-pointer text-sm text-fg underline decoration-dotted underline-offset-4 focus-visible:outline-primary disabled:opacity-50"
+              >
+                {{ lang === "ru" ? "Подсказка на тексте" : "Hint on text" }}
+              </button>
+              <tact-button
+                v-else
+                variant="outline"
+                size="sm"
+                :disabled="disabled"
+              >
+                {{ lang === "ru" ? "Показать подсказку" : "Show hint" }}
+              </tact-button>
+            </template>
+          </tact-hotspot>
+        </div>
+        <flow-demo
+          v-else-if="props.name.startsWith('TactFlow')"
+          :name="props.name"
+          :options="bindings"
+        />
+        <media-demo
+          v-else-if="
+            ['TactImageCropper', 'TactVideoPlayer', 'TactAudioWaveform'].includes(props.name)
+          "
+          :name="props.name"
+          :options="bindings"
+        />
+        <pdf-demo
+          v-else-if="props.name === 'TactPdfViewer'"
+          :options="bindings"
+        />
+        <qr-demo
+          v-else-if="props.name === 'TactQrCode' || props.name === 'TactQrScanner'"
+          :name="props.name"
+          :options="bindings"
+        />
+        <gantt-demo
+          v-else-if="props.name === 'TactGanttChart'"
+          :options="bindings"
+        />
+        <model-viewer-demo
+          v-else-if="props.name === 'TactModelViewer'"
+          :options="bindings"
+        />
+        <confetti-demo
+          v-else-if="props.name === 'TactConfetti'"
+          :options="bindings"
+        />
+        <markdown-demo
+          v-else-if="
+            ['TactMarkdown', 'TactMarkdownNavigation', 'TactStreamingMarkdown'].includes(props.name)
+          "
+          :primary="!!props.primary"
+          :standalone="props.name === 'TactMarkdownNavigation'"
+          :options="props.primary ? bindings : { ...bindings, headingPrefix: undefined }"
+          :streaming="props.name === 'TactStreamingMarkdown'"
+          :source="String(bindings.source ?? '')"
+        />
+        <div
+          v-else-if="
+            props.name === 'TactCommandPalette' || props.name === 'TactCommandPaletteTrigger'
+          "
           class="flex justify-center"
         >
           <tact-command-palette-trigger

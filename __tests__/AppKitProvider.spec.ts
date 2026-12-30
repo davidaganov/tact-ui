@@ -8,6 +8,8 @@ import {
   type UiKitMessages,
   useUiKitConfig
 } from "../src"
+import { useAddonConfig } from "../src/composables/useAddonConfig"
+import translations from "../src/editor/messages.json"
 import { en, resolveUiKitLocale, ru, tr, uiKitLocales } from "../src/locales"
 
 describe("TactProvider", () => {
@@ -116,7 +118,7 @@ describe("TactProvider", () => {
 
   it("keeps the other sections when only some texts are overridden", () => {
     const Consumer = defineComponent({
-      setup: () => useUiKitConfig(),
+      setup: () => useAddonConfig("editor", translations),
       template: "<span>{{ messages.editor?.modeRich }}|{{ messages.editor?.undo }}</span>"
     })
     const textWith = (messages: DeepPartial<UiKitMessages>) =>
@@ -124,7 +126,7 @@ describe("TactProvider", () => {
         props: { locale: ru, messages },
         slots: { default: () => h(Consumer) }
       }).text()
-    const { modeRich, undo } = ru.messages.editor!
+    const { modeRich, undo } = translations.ru
     expect(textWith({ common: { close: "Убрать" } })).toBe(`${modeRich}|${undo}`)
     expect(textWith({ editor: { modeRich: "Текст" } })).toBe(`Текст|${undo}`)
   })

@@ -56,6 +56,7 @@ import { TactProvider, TactButton, resolveUiTheme } from "tact-ui"
 - [TactEditable](./src/components/ui/TactEditable.vue): Props: label, disabled, placeholder, save, errorMessage, modelValue; ui parts: root, input, actions.
 - [TactForm](./src/components/ui/TactForm.vue): Props: errors, validationMode.
 - [TactFormField](./src/components/ui/TactFormField.vue): Props: name, validate, label, tooltip, error, hint.
+- [TactHotspot](./src/components/ui/TactHotspot.vue): Props: label, description, side, pulse, disabled, size.
 - [TactHoverCard](./src/components/ui/TactHoverCard.vue): Props: label.
 - [TactIcon](./src/components/ui/TactIcon.vue): Props: icon, size, strokeWidth.
 - [TactInput](./src/components/ui/TactInput.vue): Props: as, asChild, type, placeholder, disabled, label; ui parts: root, label, field, input, error.
@@ -157,7 +158,7 @@ import { TactProvider, TactButton, resolveUiTheme } from "tact-ui"
 - [TactStatGroup](./src/components/base/stat/TactStatGroup.vue): Props: items, activeKey, allKey, columns, static.
 - [TactStatusPage](./src/components/base/TactStatusPage.vue): Props: code, statusLabel, title, subtitle, path, icon.
 - [TactStatWidget](./src/components/base/stat/TactStatWidget.vue): Props: icon, label, count, loading, active, iconBg.
-- [TactTableOfContents](./src/components/base/TactTableOfContents.vue): Props: items, label, scrollContainer, offset; ui parts: root, rail, indicator, link, active.
+- [TactTableOfContents](./src/components/base/TactTableOfContents.vue): Props: items, label, scrollContainer, offset, linkFor; ui parts: root, rail, indicator, link, active.
 - [TactThemeConfigurator](./src/components/base/TactThemeConfigurator.vue): Props: accent, presets, accentLabel, accentDescription, customLabel, resetLabel.
 - [TactToastContainer](./src/components/base/toast/TactToastContainer.vue): Primitive component.
 - [TactToastItem](./src/components/base/toast/TactToastItem.vue): Props: toast.
@@ -186,6 +187,7 @@ import { TactProvider, TactButton, resolveUiTheme } from "tact-ui"
 
 ## Optional: tact-ui/charts
 Import from `tact-ui/charts`, needs echarts.
+CSS: tact-ui/charts/style.css
 - [TactAreaChart](./src/charts/TactAreaChart.vue): Props: labels, series, height, smooth, stacked, showLegend.
 - [TactBarChart](./src/charts/TactBarChart.vue): Props: labels, series, height, stacked, horizontal, showLegend.
 - [TactChartCanvas](./src/charts/TactChartCanvas.vue): Props: option, renderer, height, ariaLabel, loading, skeletonType.
@@ -197,8 +199,14 @@ Import from `tact-ui/charts`, needs echarts.
 - [TactRadarChart](./src/charts/TactRadarChart.vue): Props: indicators, series, height, showLegend, loading, empty.
 - [TactSparkline](./src/charts/TactSparkline.vue): Props: data, type, color, height, smooth, showTooltip.
 
+## Optional: tact-ui/media/audio
+Import from `tact-ui/media/audio`.
+CSS: tact-ui/media/audio/style.css
+- [TactAudioWaveform](./src/media/audio/TactAudioWaveform.vue): Props: src, peaks, duration, title, variant, barCount; ui parts: root, controls, waveform, meta.
+
 ## Optional: tact-ui/forms
-Import from `tact-ui/forms`, needs vee-validate.
+Import from `tact-ui/forms`, needs vee-validate and zod.
+CSS: tact-ui/forms/style.css
 - [TactAutoForm](./src/forms/TactAutoForm.vue): Props: schema, initialValues, serverErrors, submitLabel, showReset.
 - [TactFieldArray](./src/forms/TactFieldArray.vue): Props: label, addLabel, minItems, maxItems, reorderable, defaultItem.
 - [TactFormWizard](./src/forms/TactFormWizard.vue): Props: steps, initialValues, draftKey, submitLabel, nextLabel, backLabel.
@@ -206,24 +214,72 @@ Import from `tact-ui/forms`, needs vee-validate.
 
 ## Optional: tact-ui/code
 Import from `tact-ui/code`, needs shiki.
+CSS: tact-ui/code/style.css
 - [TactCodeBlock](./src/code/TactCodeBlock.vue): Props: code, lang, filename, tabs, showCopy, showLineNumbers.
 - [TactCodeDiff](./src/code/TactCodeDiff.vue): Props: before, after, filename, showLineNumbers, showModeToggle, mode.
 - [TactTerminalBlock](./src/code/TactTerminalBlock.vue): Props: packageName, dev, commands, title, showCopy, manager.
 
+## Optional: tact-ui/confetti
+Import from `tact-ui/confetti`, needs canvas-confetti.
+CSS: tact-ui/confetti/style.css
+- [TactConfetti](./src/confetti/TactConfetti.vue): Props: colors, count, spread, duration, origin, maxParticles; ui parts: root, canvas.
+
 ## Optional: tact-ui/table
 Import from `tact-ui/table`, needs @tanstack/vue-table.
+CSS: tact-ui/table/style.css
 - [TactDataGrid](./src/table/TactDataGrid.vue): Props: data, columns, rowKey, pageSize, searchable, searchPlaceholder.
+
+## Optional: tact-ui/diagrams
+Import from `tact-ui/diagrams`, needs mermaid and dompurify.
+CSS: tact-ui/diagrams/style.css
+- [TactDiagram](./src/diagrams/TactDiagram.vue): Props: source, title, description, zoomable, exportable, expandable.
+
+## Optional: tact-ui/flow
+Import from `tact-ui/flow`, needs @xyflow/vue.
+CSS: tact-ui/flow/style.css
+- [TactFlowCanvas](./src/flow/TactFlowCanvas.vue): Props: nodes, edges, viewport, readonly, disabled, loading.
+- [TactFlowPalette](./src/flow/TactFlowPalette.vue): Props: items, disabled, inline, searchable, label.
+
+## Optional: tact-ui/flow/minimap
+Import from `tact-ui/flow/minimap`, needs @xyflow/vue.
+CSS: tact-ui/flow/minimap/style.css
+- [TactFlowMinimap](./src/flow/minimap/TactFlowMinimap.vue): Props: width, height, pannable, zoomable, position.
+
+## Optional: tact-ui/gantt
+Import from `tact-ui/gantt`.
+CSS: tact-ui/gantt/style.css
+- [TactGanttChart](./src/gantt/TactGanttChart.vue): Props: tasks, dependencies, title, timeZone, todayDate, height; ui parts: root, toolbar, sidebar, timeline, row, bar.
+
+## Optional: tact-ui/media/cropper
+Import from `tact-ui/media/cropper`, needs cropperjs.
+CSS: tact-ui/media/cropper/style.css
+- [TactImageCropper](./src/media/cropper/TactImageCropper.vue): Props: src, aspectRatio, aspectPresets, shape, clipCircle, outputWidth; ui parts: root, stage, toolbar, footer.
 
 ## Optional: tact-ui/kanban
 Import from `tact-ui/kanban`.
+CSS: tact-ui/kanban/style.css
 - [TactKanbanBoard](./src/kanban/TactKanbanBoard.vue): Props: disabled, showAddButton, showToolbar, allowAddColumn, addLabel, dragEffect.
 
 ## Optional: tact-ui/maps
 Import from `tact-ui/maps`, needs maplibre-gl.
+CSS: tact-ui/maps/style.css
 - [TactMap](./src/maps/TactMap.vue): Props: center, zoom, height, scheme, markers, polylines.
+
+## Optional: tact-ui/markdown
+Import from `tact-ui/markdown`, needs markdown-it and markdown-it-footnote.
+CSS: tact-ui/markdown/style.css
+- [TactMarkdown](./src/markdown/TactMarkdown.vue): Props: size, navigation, navigationLabel, navigationDepth, showCodeCopy, showCodeLanguage.
+- [TactMarkdownNavigation](./src/markdown/TactMarkdownNavigation.vue): Props: headings, label, depth, scrollContainer, offset.
+- [TactStreamingMarkdown](./src/markdown/TactStreamingMarkdown.vue): Props: size, showCodeCopy, showCodeLanguage, replayMode, replayStep, replaySpeed.
+
+## Optional: tact-ui/3d
+Import from `tact-ui/3d`, needs @google/model-viewer.
+CSS: tact-ui/3d/style.css
+- [TactModelViewer](./src/3d/TactModelViewer.vue): Props: src, alt, poster, cameraOrbit, cameraTarget, fieldOfView; ui parts: root, stage, controls, overlay.
 
 ## Optional: tact-ui/motion
 Import from `tact-ui/motion`, needs motion-v.
+CSS: tact-ui/motion/style.css
 - [TactMotionCard](./src/motion/TactMotionCard.vue): Props: tilt3d, spotlight, hoverLift, pressScale, maxTilt.
 - [TactMotionCounter](./src/motion/TactMotionCounter.vue): Props: value, prefix, suffix, decimals, duration, label.
 - [TactMotionDrawerStack](./src/motion/TactMotionDrawerStack.vue): Props: fanMode, dismissible, maxVisible, title, emptyText, modelValue.
@@ -237,10 +293,39 @@ Import from `tact-ui/motion`, needs motion-v.
 - [TactMotionTextReveal](./src/motion/TactMotionTextReveal.vue): Props: text, by, preset, stagger, duration, delay.
 - [TactStaggerList](./src/motion/TactStaggerList.vue): Props: items, keyField, preset, duration, stagger, layout.
 
+## Optional: tact-ui/pdf
+Import from `tact-ui/pdf`, needs pdfjs-dist.
+CSS: tact-ui/pdf/style.css
+- [TactPdfViewer](./src/pdf/TactPdfViewer.vue): Props: src, workerUrl, cMapUrl, standardFontDataUrl, wasmUrl, title; ui parts: root, toolbar, sidebar, viewport, page.
+
+## Optional: tact-ui/qr
+Import from `tact-ui/qr`, needs uqr.
+CSS: tact-ui/qr/style.css
+- [TactQrCode](./src/qr/TactQrCode.vue): Props: value, level, size, quietZone, logo, logoSizeRatio; ui parts: root, frame, actions.
+
+## Optional: tact-ui/qr/scanner
+Import from `tact-ui/qr/scanner`.
+CSS: tact-ui/qr/scanner/style.css
+- [TactQrScanner](./src/qr/scanner/TactQrScanner.vue): Props: mode, dedupeMs, decoder, allowFileUpload, allowTorch, title; ui parts: root, viewport, controls, status.
+
 ## Optional: tact-ui/editor
 Import from `tact-ui/editor`, needs @tiptap/vue-3 and @tiptap/starter-kit.
+CSS: tact-ui/editor/style.css
 - [TactRichEditor](./src/editor/TactRichEditor.vue): Props: editable, minHeight, showModeSwitch, showWordCount, ariaLabel, modelValue.
 
 ## Optional: tact-ui/dates-adv
 Import from `tact-ui/dates-adv`.
+CSS: tact-ui/dates-adv/style.css
 - [TactScheduler](./src/dates-adv/TactScheduler.vue): Props: startHour, endHour, draggable, resizable, editable, dragEffect.
+
+## Optional: tact-ui/tour
+Import from `tact-ui/tour`.
+CSS: tact-ui/tour/style.css
+- [TactTour](./src/tour/TactTour.vue): Props: tourId, steps, version, userKey, persist, storage.
+
+## Optional: tact-ui/media/video
+Import from `tact-ui/media/video`.
+CSS: tact-ui/media/video/style.css
+- [TactVideoPlayer](./src/media/video/TactVideoPlayer.vue): Props: src, poster, title, autoplay, loop, muted; ui parts: root, viewport, controls, chapters.
+
+Markdown math: import markdownMath from the named exports of tact-ui/markdown/math, install katex and import tact-ui/markdown/math/style.css.

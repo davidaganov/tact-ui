@@ -24,6 +24,13 @@ import {
 import { type KanbanColumn, TactKanbanBoard } from "../src/kanban"
 import { TactMap } from "../src/maps"
 import {
+  type MarkdownHeading,
+  TactMarkdown,
+  TactMarkdownNavigation,
+  TactStreamingMarkdown
+} from "../src/markdown"
+import { markdownMath } from "../src/markdown/math"
+import {
   readMotionDuration,
   TactMotionCard,
   TactMotionCounter,
@@ -832,5 +839,144 @@ describe("optional addons", () => {
       })
     )
     expect(html).toContain("Design review")
+  })
+})
+
+describe("Markdown", () => {
+  const source = [
+    "# Привет",
+    "# Привет",
+    "- [x] done",
+    "> [!NOTE]\n> message",
+    "a | b\n---|---\nx | y",
+    "~~old~~ [page][url] [^1]",
+    "[url]: https://example.org",
+    "[^1]: footnote",
+    "~~~ts\nconst a = 1\n~~~"
+  ].join("\n\n")
+  it("renders safe nodes and unique anchors on the server", async () => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(TactMarkdown, {
+            source:
+              source +
+              "\n\n<img onerror=alert(1)> [x](javascript:alert(1)) ![x](data:text/html,test)",
+            headingPrefix: "article-"
+          })
+      })
+    )
+    for (const part of [
+      'id="article-привет-2"',
+      "<table",
+      "<input",
+      "checked",
+      "NOTE",
+      "<s>",
+      "footnote",
+      'href="https://example.org"',
+      "<pre"
+    ])
+      expect(html).toContain(part)
+    expect(html).not.toMatch(/<img|href="javascript:/)
+  })
+  it("renders a separate outline from the emitted headings", async () => {
+    const article = mount(TactMarkdown, {
+      props: { source: "## Title\n\n### Child", headingPrefix: "doc-" }
+    })
+    const headings = article.emitted("headings")![0]![0] as MarkdownHeading[]
+    const nav = mount(TactMarkdownNavigation, { props: { headings, depth: 2 } })
+    expect(nav.findAll("a")).toHaveLength(1)
+    expect(nav.get("a").attributes("href")).toBe("#doc-title")
+    await nav.setProps({ depth: 3 })
+    expect(nav.findAll("a")).toHaveLength(2)
+    nav.unmount()
+    article.unmount()
+  })
+  it("plays formatted Markdown, pauses and exposes raw steps on demand", async () => {
+    const stream = mount(TactStreamingMarkdown, {
+      props: { source: "- [x] **Hello** world", finished: true, replaySpeed: 1 }
+    })
+    stream.vm.replay()
+    stream.vm.pause()
+    await stream.vm.$nextTick()
+    expect(stream.get("input").element.checked).toBe(true)
+    expect(stream.get("strong").text()).toBe("H")
+    expect(stream.text()).toBe("H")
+    stream.vm.resume()
+    stream.vm.finish()
+    await stream.vm.$nextTick()
+    expect(stream.text()).toBe("Hello world")
+    expect(stream.emitted("replayEnd")).toHaveLength(1)
+    await stream.setProps({ replayStep: "word" })
+    stream.vm.replay()
+    await stream.vm.$nextTick()
+    expect(stream.get("strong").text()).toBe("Hello")
+    await stream.setProps({ replayMode: "raw", replayStep: "character", source: "[Hello](./)" })
+    stream.vm.replay()
+    await stream.vm.$nextTick()
+    expect(stream.text()).toBe("[")
+    stream.unmount()
+  })
+  it("reconciles every prefix and resolves late references", async () => {
+    const props = { source: "", headingPrefix: "doc-" }
+    const stream = mount(TactStreamingMarkdown, { props })
+    const article = mount(TactMarkdown, { props })
+    for (let i = 1; i <= source.length; i++) {
+      const part = source.slice(0, i)
+      await stream.setProps({ source: part, finished: false })
+      await stream.setProps({ finished: true })
+      await article.setProps({ source: part })
+      expect(stream.element.innerHTML).toBe(article.element.innerHTML)
+    }
+    expect(stream.find("a").attributes("href")).toBe("https://example.org")
+  })
+  it("defers a host diagram renderer until the fence closes and emits the outline", async () => {
+    const source = "## Diagram\n\n~~~mermaid\ngraph TD"
+    const block = ({ closed, lang, code }: { closed: boolean; lang: string; code: string }) =>
+      closed && lang === "mermaid" ? h("figure", code) : undefined
+    const wrapper = mount(TactMarkdown, {
+      props: { source, headingPrefix: "doc-", plugins: [{ block }] }
+    })
+    expect(wrapper.emitted("headings")?.[0]).toEqual([
+      [{ id: "doc-diagram", label: "Diagram", depth: 2 }]
+    ])
+    expect(wrapper.find("pre").exists()).toBe(true)
+    await wrapper.setProps({ source: source + "\n~~~" })
+    expect(wrapper.get("figure").text()).toBe("graph TD")
+  })
+
+  it("configures typography and code controls on the streaming renderer", async () => {
+    const wrapper = mount(TactStreamingMarkdown, {
+      attrs: { navigation: "top" },
+      props: {
+        source: "# Overview\n\n## Details\n\n~~~ts\nconst x = 1\n~~~",
+        finished: true,
+        size: "md",
+        showCodeCopy: false,
+        showCodeLanguage: true
+      }
+    })
+    expect(wrapper.find("nav").exists()).toBe(false)
+    expect(wrapper.get("[data-ui-markdown]").classes()).toContain("text-base")
+    expect(wrapper.find("button").exists()).toBe(false)
+    expect(wrapper.text()).toContain("ts")
+    await wrapper.setProps({ showCodeCopy: true })
+    expect(wrapper.find("nav").exists()).toBe(false)
+    expect(wrapper.find("button").exists()).toBe(true)
+  })
+
+  it("reports open fences, renders math only by opt-in and supports slots", async () => {
+    const wrapper = mount(TactMarkdown, {
+      props: { source: "$x$\n\n~~~mermaid\ngraph TD" },
+      slots: {
+        code: ({ closed, lang }: { closed: boolean; lang: string }) => h("span", lang + closed)
+      }
+    })
+    expect(wrapper.text()).toContain("mermaidfalse")
+    expect(wrapper.find(".katex").exists()).toBe(false)
+    await wrapper.setProps({ plugins: [markdownMath], source: "$x$\n\n~~~mermaid\ngraph TD\n~~~" })
+    expect(wrapper.find(".katex").exists()).toBe(true)
+    expect(wrapper.text()).toContain("mermaidtrue")
   })
 })

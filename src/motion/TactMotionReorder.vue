@@ -3,8 +3,9 @@ import { MotionConfig, ReorderGroup, ReorderItem } from "motion-v"
 import { computed, nextTick, ref } from "vue"
 import { GripVertical } from "@lucide/vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
 import { formatMessage } from "../lib/formatMessage"
+import translations from "./messages.json"
 
 const props = withDefaults(
   defineProps<{
@@ -32,7 +33,7 @@ const handleReorder = (next: unknown[]) => {
   items.value = next as TItem[]
 }
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("motion", translations)
 const labelOf = (item: TItem) => String(item[props.labelField] ?? "")
 const moveLabel = computed(() => messages.value.motion?.move ?? "Move {title}")
 const announcement = ref("")

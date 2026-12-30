@@ -4,7 +4,8 @@ import { computed, onMounted, ref, watch } from "vue"
 import { Check, ChevronDown, ChevronUp, Copy } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactScrollBlock from "../components/ui/TactScrollBlock.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
+import translations from "./messages.json"
 
 export interface CodeBlockTab {
   label: string
@@ -37,7 +38,7 @@ const props = withDefaults(
   }
 )
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("code", translations)
 const codeText = computed(() => messages.value.code)
 const activeIndex = ref(0)
 const copied = ref(false)

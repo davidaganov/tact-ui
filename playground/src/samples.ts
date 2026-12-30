@@ -1,6 +1,8 @@
 import type { Entry, Field } from "virtual:pure-catalog"
 import { z } from "zod"
 import { Star } from "@lucide/vue"
+import { diagramSamples } from "./diagramSamples"
+import { approval } from "./flowSample"
 
 const sampleSchema = z.object({
   name: z.string().min(2, "Enter at least 2 characters"),
@@ -509,6 +511,109 @@ export const examples: Record<string, Record<string, unknown>> = {
       { id: "m3", title: "Layout transitions enabled", meta: "FLIP animation" }
     ]
   },
+  TactHotspot: {
+    label: "Theme settings",
+    description: "Choose a color preset and preview the changes.",
+    pulse: true
+  },
+  TactDiagram: {
+    source: diagramSamples.Flowchart,
+    title: "Workflow",
+    zoomable: true,
+    expandable: true,
+    exportable: true
+  },
+  TactTour: {
+    tourId: "studio",
+    showProgress: true,
+    showSkip: false,
+    showDisable: true,
+    animated: true,
+    duration: 300,
+    padding: 4,
+    scrollIntoView: true,
+    steps: [
+      { id: "preview", target: "#tour-preview", title: "Preview", description: "Check your theme." }
+    ]
+  },
+  TactFlowCanvas: {
+    ...approval,
+    fitOnMount: true,
+    preventCycles: true,
+    snap: 16,
+    grid: "dots",
+    animated: true
+  },
+  TactFlowPalette: { items: approval.palette },
+  TactImageCropper: {
+    shape: "rect",
+    aspectRatio: "free",
+    outputWidth: 320,
+    outputHeight: 320
+  },
+  TactVideoPlayer: {
+    title: "Big Buck Bunny",
+    aspectRatio: "16 / 9"
+  },
+  TactAudioWaveform: {
+    title: "Big Buck Bunny (audio track)",
+    variant: "card",
+    decodeOnLoad: true,
+    showSpeed: true
+  },
+  TactPdfViewer: {
+    title: "TactUI PDF Sample",
+    height: "560px",
+    zoomMode: "fit-width"
+  },
+  TactQrCode: {
+    value: "https://github.com/davidaganov/tact-ui",
+    size: 200,
+    level: "M",
+    quietZone: 4,
+    showDownload: true
+  },
+  TactQrScanner: {
+    mode: "single",
+    allowFileUpload: true,
+    allowTorch: true
+  },
+  TactGanttChart: {
+    title: "Release v2.0 Plan",
+    height: "460px",
+    showCriticalPath: true,
+    showDependencies: true
+  },
+  TactModelViewer: {
+    alt: "Interactive 3D Cobalt Prism",
+    height: "400px",
+    autoRotate: true,
+    ar: true,
+    exposure: 1
+  },
+  TactConfetti: {
+    count: 80,
+    spread: 75,
+    duration: 2400
+  },
+  TactMarkdown: {
+    headingPrefix: "article-",
+    navigation: "right",
+    showCodeLanguage: true,
+    source:
+      "## Release notes\n\n### Search\n\nFind **pages** and ~~folders~~ projects from one place.\n\n> [!TIP]\n> Press `Ctrl K` to search.\n\n### Rollout\n\n- [x] Preview\n- [ ] Publish\n\n```ts\nconst enabled = true\n```"
+  },
+  TactMarkdownNavigation: {
+    source: "## Release notes\n\n### Search\n\nFind projects.\n\n### Rollout\n\nPublish changes.",
+    depth: 6
+  },
+  TactStreamingMarkdown: {
+    replayMode: "formatted",
+    replaySpeed: 30,
+    replayStep: "character",
+    source: "Here is the **rollout plan**.\n\n- [x] Review changes\n- [ ] Publish to production",
+    finished: true
+  },
   TactScheduler: {
     date: "2026-12-28",
     view: "week",
@@ -1001,6 +1106,7 @@ export const normalizeSelection = (
 }
 
 const exampleModels: Record<string, string[]> = {
+  TactFlowCanvas: ["nodes", "edges"],
   TactPillGroup: ["selectedValues"],
   TactSearchSelect: ["selectedValues"],
   TactTree: ["modelValue", "expanded"],
@@ -1036,7 +1142,9 @@ export const snippet = (
   pkg = "tact-ui"
 ) => {
   const models = fullSfc ? (exampleModels[name] ?? []) : []
-  const initial = normalizeSelection(name, values)
+  const initial = { ...normalizeSelection(name, values) }
+  const trigger = name === "TactHotspot" ? initial.triggerKind : undefined
+  if (name === "TactHotspot") delete initial.triggerKind
   const extractedStrings: { varName: string; value: string; isRef: boolean }[] = []
 
   const props = Object.entries(initial)
@@ -1072,6 +1180,12 @@ export const snippet = (
   const content = text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
 
   const slots: Record<string, string> = {
+    TactHotspot:
+      trigger === "Text"
+        ? '<template #trigger="{ disabled }"><button type="button" :disabled="disabled" class="underline decoration-dotted underline-offset-4">Hint on text</button></template>'
+        : trigger === "Button"
+          ? '<template #trigger="{ disabled }"><TactButton variant="outline" size="sm" :disabled="disabled">Show hint</TactButton></template>'
+          : "",
     TactTransition: "<div>" + content + "</div>",
     TactDialog:
       '<DialogTitle>Project settings</DialogTitle><TactButton @click="open = false">Close</TactButton>',
@@ -1110,7 +1224,7 @@ export const snippet = (
   }
   const body = slots[name] ?? content
   const overlay = isOverlay(name)
-  if (overlay) props.unshift('  v-model="open"')
+  if (overlay || name === "TactTour") props.unshift('  v-model="open"')
   if (name === "TactCommandPaletteTrigger") props.push('  @open="open = true"')
   const attributes = props.map((prop) => prop.trim()).join(" ")
   const tag = "<" + name + (attributes ? " " + attributes : "")
@@ -1129,7 +1243,9 @@ export const snippet = (
       imports.push(
         "const " +
           (key === "modelValue" ? "value" : key) +
-          " = ref(" +
+          (name === "TactFlowCanvas"
+            ? " = ref<" + (key === "nodes" ? "FlowNode" : "FlowEdge") + "[]>("
+            : " = ref(") +
           JSON.stringify(initial[key]).replaceAll("<", "\\u003c") +
           ")"
       )
@@ -1161,7 +1277,7 @@ export const snippet = (
   }
   if (name === "TactDialog") imports.push('import { DialogTitle } from "reka-ui"')
   if (name === "TactDrawerHeader") imports.push('import { DialogRoot } from "reka-ui"')
-  if (overlay || name === "TactCommandPaletteTrigger") {
+  if (overlay || name === "TactTour" || name === "TactCommandPaletteTrigger") {
     ensureRefImport()
     imports.push("const open = ref(false)")
   }
@@ -1179,6 +1295,9 @@ export const snippet = (
   if (body && !body.includes("\n") && body.length < 48) {
     template = tag + ">" + body + "</" + name + ">"
   }
+  if (name === "TactTour")
+    template =
+      '<TactButton id="tour-preview" @click="open = true">Start tour</TactButton>\n' + template
   if (overlay) template = '<TactButton @click="open = true">Open preview</TactButton>\n' + template
   if (name === "TactRadioOption") template = "<TactRadioGroup>" + template + "</TactRadioGroup>"
   if (name === "TactDrawerHeader") template = "<DialogRoot>" + template + "</DialogRoot>"
@@ -1186,6 +1305,29 @@ export const snippet = (
     const table =
       "<TactTable><TactTableHeader><TactTableRow><TactTableHead>Project</TactTableHead><TactTableHead>Status</TactTableHead></TactTableRow></TactTableHeader><TactTableBody><TactTableRow><TactTableCell>TactUI</TactTableCell><TactTableCell>Active</TactTableCell></TactTableRow></TactTableBody></TactTable>"
     template = table.replaceAll("<" + name + ">", tag + ">").replaceAll("><", ">\n<")
+  }
+  if (["TactFlowNode", "TactFlowEdge", "TactFlowMinimap"].includes(name)) {
+    const graph = JSON.stringify({ nodes: approval.nodes, edges: approval.edges })
+    const base = fullSfc
+      ? 'v-bind="graph"'
+      : ":nodes='" +
+        JSON.stringify(approval.nodes) +
+        "' :edges='" +
+        JSON.stringify(approval.edges) +
+        "'"
+    if (fullSfc)
+      imports.push(
+        'import { TactFlowCanvas, type FlowGraph } from "tact-ui/flow"',
+        "const graph: FlowGraph = " + graph
+      )
+    const child =
+      name === "TactFlowNode"
+        ? '<template #node="{node}"><strong>{{ node.label }}</strong></template>'
+        : name === "TactFlowEdge"
+          ? '<template #edge="{edge,geometry}"><TactFlowEdge v-bind="geometry" :edge="edge" :stroke-width="3" /></template>'
+          : template
+    template =
+      "<TactFlowCanvas " + base + " fit-on-mount readonly>\n  " + child + "\n</TactFlowCanvas>"
   }
   if (!fullSfc) return template
   const kitComponents = [
@@ -1196,7 +1338,9 @@ export const snippet = (
     )
   ]
   const addonPkg = pkg && pkg !== "tact-ui" ? pkg : null
-  const coreComponents = addonPkg ? kitComponents.filter((c) => c !== name) : kitComponents
+  const coreComponents = addonPkg
+    ? kitComponents.filter((c) => c !== name && c !== "TactFlowCanvas")
+    : kitComponents
   const importLines: string[] = []
   if (addonPkg && kitComponents.includes(name)) {
     importLines.push(`import { ${name} } from "${addonPkg}"`)
@@ -1204,6 +1348,8 @@ export const snippet = (
   if (coreComponents.length) {
     importLines.push(`import { ${coreComponents.join(", ")} } from "tact-ui"`)
   }
+  if (name === "TactFlowCanvas")
+    importLines.push('import type { FlowNode, FlowEdge } from "tact-ui/flow"')
   imports.unshift(...importLines)
   return (
     '<script setup lang="ts">\n' +
