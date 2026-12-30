@@ -4,14 +4,14 @@ const palette: FlowTemplate[] = [
   {
     type: "request",
     label: "Request",
-    icon: "↗",
+    icon: "01",
     description: "Submit a draft",
     ports: [{ id: "out", type: "review", direction: "output" }]
   },
   {
     type: "review",
     label: "Review",
-    icon: "◎",
+    icon: "02",
     description: "Team lead",
     ports: [
       { id: "in", type: "review", direction: "input" },
@@ -21,7 +21,7 @@ const palette: FlowTemplate[] = [
   {
     type: "publish",
     label: "Publish",
-    icon: "✓",
+    icon: "03",
     description: "Release changes",
     ports: [{ id: "in", type: "review", direction: "input" }]
   }

@@ -318,6 +318,7 @@ onMounted(() => {
       :pan-on-drag="props.pan"
       :zoom-on-scroll="props.zoomOnScroll"
       :only-render-visible-elements="props.virtualize"
+      attribution-position="bottom-left"
       @init="ready"
       @node-drag-stop="move"
       @selection-drag-stop="move"
@@ -521,6 +522,7 @@ onMounted(() => {
   --xy-handle-background-color: var(--ui-primary-500);
   --xy-edge-stroke: var(--ui-fg-500);
   --xy-connectionline-stroke: var(--ui-primary-500);
+  --xy-attribution-background-color: var(--ui-surface);
 }
 [data-ui-flow] :deep(.vue-flow__handle) {
   width: 0.75rem;
@@ -534,6 +536,13 @@ onMounted(() => {
 }
 [data-ui-flow] :deep(.vue-flow__edge-textbg) {
   fill: var(--ui-surface);
+}
+[data-ui-flow] :deep(.vue-flow__attribution) {
+  background: var(--ui-surface);
+  color: var(--ui-fg-700);
+}
+[data-ui-flow] :deep(.vue-flow__attribution a) {
+  color: var(--ui-fg-700);
 }
 @media (prefers-reduced-motion: reduce) {
   [data-ui-flow] :deep(.vue-flow__edge path) {

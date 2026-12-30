@@ -43,12 +43,12 @@ const HEADER_HEIGHT = 56
 const OVERSCAN_ROWS = 6
 
 const BAR_COLOR_CLASS: Record<GanttTaskColor, string> = {
-  primary: "bg-primary/20 border-primary text-fg",
-  secondary: "bg-secondary/20 border-secondary text-fg",
-  success: "bg-success/20 border-success text-fg",
-  warning: "bg-warning/25 border-warning text-fg",
-  danger: "bg-danger/20 border-danger text-fg",
-  info: "bg-info/20 border-info text-fg"
+  primary: "bg-primary-100 border-primary text-fg",
+  secondary: "bg-surface-100 border-secondary text-fg",
+  success: "bg-success-light border-success text-fg",
+  warning: "bg-warning-50 border-warning text-fg",
+  danger: "bg-danger-light border-danger text-fg",
+  info: "bg-info-50 border-info text-fg"
 }
 
 const PROGRESS_COLOR_CLASS: Record<GanttTaskColor, string> = {
@@ -696,11 +696,16 @@ onBeforeUnmount(() => {
                 {{ row.task.title }}
               </span>
               <span class="shrink-0 font-mono text-[11px] tabular-nums text-fg-500">
-                {{
-                  row.task.milestone
-                    ? "◆"
-                    : `${diffCalendarDays(row.effectiveStart, row.effectiveEndExclusive)}${labels.daysUnit}`
-                }}
+                <span
+                  v-if="row.task.milestone"
+                  aria-hidden="true"
+                  class="inline-block size-2 rotate-45 rounded-[1px] bg-fg-500"
+                />
+                <template v-else>
+                  {{
+                    `${diffCalendarDays(row.effectiveStart, row.effectiveEndExclusive)}${labels.daysUnit}`
+                  }}
+                </template>
               </span>
             </div>
           </div>
@@ -788,7 +793,7 @@ onBeforeUnmount(() => {
                 height: `${props.rowHeight}px`,
                 transform: `translateY(${row.index * props.rowHeight}px)`
               }"
-              class="absolute inset-x-0 top-0 border-b border-border-100"
+              class="absolute inset-x-0 top-0 z-20 border-b border-border-100"
             >
               <!-- Milestone diamond -->
               <button
@@ -857,7 +862,7 @@ onBeforeUnmount(() => {
                 @keydown="(e) => handleBarKeydown(e, row.task, row.isSummary)"
               >
                 <div
-                  class="pointer-events-none absolute inset-y-0 left-0"
+                  class="pointer-events-none absolute bottom-0 left-0 h-1"
                   :class="PROGRESS_COLOR_CLASS[row.task.color ?? 'primary']"
                   :style="{ width: `${row.effectiveProgress}%` }"
                 />

@@ -29,6 +29,7 @@ const path = computed(() =>
     :label-y="path[2]"
     :label="props.edge.label"
     label-show-bg
+    :label-style="{ fill: 'var(--ui-fg)' }"
     :label-bg-style="{ fill: 'var(--ui-surface)', stroke: 'var(--ui-border-200)' }"
     :label-bg-padding="[6, 4]"
     :label-bg-border-radius="6"

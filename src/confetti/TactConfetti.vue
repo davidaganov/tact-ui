@@ -32,6 +32,7 @@ const props = withDefaults(
 
 const containerRef = ref<HTMLElement | null>(null)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
+const activeBursts = ref(0)
 
 const controller = useTactConfetti({
   container: containerRef,
@@ -46,20 +47,27 @@ const controller = useTactConfetti({
   respectReducedMotion: props.respectReducedMotion
 })
 
-const fire = (overrides?: ConfettiFireOptions) =>
-  controller.fire({
-    colors: overrides?.colors ?? props.colors,
-    count: overrides?.count ?? props.count,
-    spread: overrides?.spread ?? props.spread,
-    duration: overrides?.duration ?? props.duration,
-    origin: overrides?.origin ?? props.origin,
-    angle: overrides?.angle,
-    startVelocity: overrides?.startVelocity,
-    gravity: overrides?.gravity,
-    scalar: overrides?.scalar
-  })
+const fire = async (overrides?: ConfettiFireOptions) => {
+  activeBursts.value += 1
+  try {
+    await controller.fire({
+      colors: overrides?.colors ?? props.colors,
+      count: overrides?.count ?? props.count,
+      spread: overrides?.spread ?? props.spread,
+      duration: overrides?.duration ?? props.duration,
+      origin: overrides?.origin ?? props.origin,
+      angle: overrides?.angle,
+      startVelocity: overrides?.startVelocity,
+      gravity: overrides?.gravity,
+      scalar: overrides?.scalar
+    })
+  } finally {
+    activeBursts.value = Math.max(0, activeBursts.value - 1)
+  }
+}
 
 const reset = () => {
+  activeBursts.value = 0
   controller.reset()
 }
 
@@ -79,7 +87,13 @@ defineExpose({ fire, reset })
     <canvas
       ref="canvasRef"
       aria-hidden="true"
-      :class="cn('pointer-events-none absolute inset-0 z-10 h-full w-full', props.ui?.canvas)"
+      :class="
+        cn(
+          'pointer-events-none absolute inset-0 z-10 h-full w-full',
+          activeBursts === 0 && 'invisible',
+          props.ui?.canvas
+        )
+      "
     />
   </div>
 </template>

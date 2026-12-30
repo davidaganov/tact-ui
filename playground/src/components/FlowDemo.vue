@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import "@xyflow/vue/base.css"
 import { computed, defineAsyncComponent, ref } from "vue"
+import { TactButton } from "../../../src"
 import { type FlowEdge, type FlowNode, TactFlowCanvas, TactFlowPalette } from "../../../src/flow"
 import { approval } from "../flowSample"
 
@@ -43,12 +44,13 @@ const reset = () => {
       </template>
       <mini v-if="scenario === 'Minimap'" />
     </tact-flow-canvas>
-    <button
-      type="button"
-      class="text-sm underline"
+    <tact-button
+      size="xs"
+      variant="ghost"
+      color="neutral"
       @click="reset"
     >
       Reset graph
-    </button>
+    </tact-button>
   </div>
 </template>

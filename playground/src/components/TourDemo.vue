@@ -71,7 +71,7 @@ const steps = computed<TourStep[]>(() => [
         {{ off ? (ru ? "Включить обучение" : "Enable tours") : ru ? "Начать тур" : "Start tour" }}
       </tact-button>
     </header>
-    <div class="flex items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex gap-1 rounded-lg bg-surface-100 p-1">
         <tact-button
           v-for="(label, i) in ru ? ['Обзор', 'Данные'] : ['Overview', 'Data']"
