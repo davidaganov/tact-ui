@@ -3,7 +3,8 @@ import type { Editor } from "@tiptap/vue-3"
 import { computed } from "vue"
 import { Bold, Code, Italic, Link2, Strikethrough, Underline } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
+import translations from "./messages.json"
 
 const props = defineProps<{
   editor: Editor
@@ -11,7 +12,7 @@ const props = defineProps<{
   y: number
 }>()
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("editor", translations)
 const text = computed(() => messages.value.editor)
 
 const emit = defineEmits<{

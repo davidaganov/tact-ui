@@ -1,0 +1,34 @@
+{
+  "en": {
+    "searchPlaceholder": "Search...",
+    "emptyText": "No results.",
+    "columns": "Columns",
+    "exportCsv": "CSV",
+    "clearSelection": "Clear selection",
+    "selectAll": "Select all rows",
+    "selectRow": "Select row {index}",
+    "toggleDetails": "Toggle row details",
+    "pin": "Pin {column}",
+    "pinnedLeft": "Pinned left",
+    "pinnedRight": "Pinned right",
+    "selected": "{count} selected",
+    "exportSelected": "Export selected",
+    "details": "Details"
+  },
+  "ru": {
+    "searchPlaceholder": "Поиск...",
+    "emptyText": "Ничего не найдено.",
+    "columns": "Колонки",
+    "exportCsv": "CSV",
+    "clearSelection": "Сбросить выбор",
+    "selectAll": "Выбрать все строки",
+    "selectRow": "Выбрать строку {index}",
+    "toggleDetails": "Показать или скрыть детали строки",
+    "pin": "Закрепить {column}",
+    "pinnedLeft": "Закреплено слева",
+    "pinnedRight": "Закреплено справа",
+    "selected": "Выбрано: {count}",
+    "exportSelected": "Выгрузить выбранные",
+    "details": "Детали"
+  }
+}

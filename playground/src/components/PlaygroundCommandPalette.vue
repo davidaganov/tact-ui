@@ -8,7 +8,7 @@ import {
   tokenizeSearchQuery
 } from "../../../src"
 import { usePlaygroundI18n } from "../i18n"
-import { groups, pages } from "../navigation"
+import { groups, pages, translateGroupName } from "../navigation"
 
 interface PaletteEntry extends CommandPaletteDisplayItem {
   sectionId: string
@@ -22,21 +22,9 @@ const emit = defineEmits<{
   (e: "navigate", sectionId: string): void
 }>()
 
-const { t } = usePlaygroundI18n()
+const { t, lang } = usePlaygroundI18n()
 
-const translateGroup = (group: string) => {
-  const map: Record<string, string> = {
-    Themes: t.value.nav.themes,
-    "Getting started": t.value.nav.gettingStarted,
-    Inputs: t.value.nav.inputs,
-    Navigation: t.value.nav.navigation,
-    "Data & Display": t.value.nav.dataDisplay,
-    Overlays: t.value.nav.overlays,
-    "Filters & Media": t.value.nav.filtersMedia,
-    "Layouts & Blocks": t.value.nav.layoutsBlocks
-  }
-  return map[group] ?? group
-}
+const translateGroup = (group: string) => translateGroupName(group, lang.value === "ru")
 
 const paletteItems = computed<PaletteEntry[]>(() =>
   groups.flatMap((group) =>

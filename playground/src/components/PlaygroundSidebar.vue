@@ -11,7 +11,7 @@ import {
   type UiPreset
 } from "../../../src"
 import { usePlaygroundI18n } from "../i18n"
-import { componentSections } from "../navigation"
+import { componentSections, translateGroupName } from "../navigation"
 import type { CuratedTheme } from "../themeStudio/curatedThemes"
 import ThemePresetBar from "./ThemePresetBar.vue"
 
@@ -37,31 +37,7 @@ const openGroups = ref<Record<string, boolean>>({
   Inputs: true
 })
 
-const translateGroup = (group: string) => {
-  const map: Record<string, string> = {
-    "Getting started": t.value.nav.gettingStarted,
-    "Date & Time": lang.value === "ru" ? "Дата и время" : "Date & Time",
-    Color: lang.value === "ru" ? "Цвет" : "Color",
-    Utilities: lang.value === "ru" ? "Утилиты" : "Utilities",
-    Charts: lang.value === "ru" ? "Графики" : "Charts",
-    Code: lang.value === "ru" ? "Код" : "Code",
-    Editor: lang.value === "ru" ? "Редактор" : "Editor",
-    "Table Advanced": lang.value === "ru" ? "Таблицы Advanced" : "Table Advanced",
-    "Form Advanced": lang.value === "ru" ? "Формы Advanced" : "Form Advanced",
-    Kanban: lang.value === "ru" ? "Канбан" : "Kanban",
-    Maps: lang.value === "ru" ? "Карты" : "Maps",
-    Motion: lang.value === "ru" ? "Анимации" : "Motion",
-    Scheduler: lang.value === "ru" ? "Планировщик" : "Scheduler",
-    Inputs: t.value.nav.inputs,
-    Navigation: t.value.nav.navigation,
-    "Data & Display": t.value.nav.dataDisplay,
-    "Typography & Headers": t.value.nav.typographyHeaders,
-    Overlays: t.value.nav.overlays,
-    "Filters & Media": t.value.nav.filtersMedia,
-    "Layouts & Blocks": t.value.nav.layoutsBlocks
-  }
-  return map[group] ?? group
-}
+const translateGroup = (group: string) => translateGroupName(group, lang.value === "ru")
 
 const activeGroup = computed(
   () =>

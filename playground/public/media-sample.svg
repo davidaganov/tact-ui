@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="42%" stop-color="#7c3aed" stop-opacity="0.72"/>
+      <stop offset="72%" stop-color="#f97316" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="1"/>
+      <stop offset="45%" stop-color="#fde68a" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6d28d9" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#312e81" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="mtnMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4c1d95"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="mtnNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.65"/>
+      <stop offset="40%" stop-color="#4c1d95" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="800" fill="#1e1b4b"/>
+  <rect width="1200" height="580" fill="url(#sky)"/>
+
+  <!-- Stars -->
+  <g fill="#fffbeb" opacity="0.65">
+    <circle cx="140" cy="90" r="2"/>
+    <circle cx="290" cy="65" r="1.5"/>
+    <circle cx="460" cy="110" r="2"/>
+    <circle cx="710" cy="70" r="1.8"/>
+    <circle cx="890" cy="120" r="2.2"/>
+    <circle cx="1050" cy="85" r="1.5"/>
+    <circle cx="210" cy="160" r="1.4"/>
+    <circle cx="980" cy="175" r="1.6"/>
+  </g>
+
+  <!-- Sun & halo -->
+  <circle cx="600" cy="360" r="210" fill="url(#sunGlow)"/>
+  <circle cx="600" cy="360" r="88" fill="#fffbeb"/>
+
+  <!-- Soft clouds -->
+  <g fill="#fff7ed" opacity="0.24">
+    <rect x="130" y="240" width="240" height="22" rx="11"/>
+    <rect x="180" y="226" width="140" height="20" rx="10"/>
+    <rect x="810" y="205" width="260" height="24" rx="12"/>
+    <rect x="870" y="190" width="150" height="20" rx="10"/>
+  </g>
+
+  <!-- Far mountains -->
+  <path d="M0 500 L170 355 L340 450 L520 325 L710 435 L900 315 L1080 420 L1200 370 L1200 580 L0 580 Z" fill="url(#mtnFar)"/>
+
+  <!-- Mid mountains -->
+  <path d="M0 540 L120 430 L280 510 L460 395 L630 505 L810 405 L990 495 L1200 425 L1200 590 L0 590 Z" fill="url(#mtnMid)"/>
+
+  <!-- Lake -->
+  <rect y="560" width="1200" height="240" fill="url(#water)"/>
+
+  <!-- Sun reflection ripples -->
+  <g fill="#fef3c7" opacity="0.55">
+    <rect x="520" y="576" width="160" height="6" rx="3"/>
+    <rect x="545" y="594" width="110" height="5" rx="2.5" opacity="0.8"/>
+    <rect x="560" y="612" width="80" height="4" rx="2" opacity="0.65"/>
+    <rect x="535" y="632" width="130" height="4" rx="2" opacity="0.45"/>
+    <rect x="570" y="652" width="60" height="3.5" rx="2" opacity="0.35"/>
+    <rect x="555" y="674" width="90" height="3" rx="1.5" opacity="0.25"/>
+  </g>
+
+  <!-- Foreground silhouettes -->
+  <path d="M0 560 L260 615 L0 700 Z" fill="url(#mtnNear)"/>
+  <path d="M1200 555 L930 620 L1200 725 Z" fill="url(#mtnNear)"/>
+
+  <!-- Minimal pine accents on foreground ridge -->
+  <g fill="#0f172a">
+    <polygon points="75,540 92,592 58,592"/>
+    <polygon points="110,552 124,598 96,598"/>
+    <polygon points="1095,535 1114,592 1076,592"/>
+    <polygon points="1132,548 1148,598 1116,598"/>
+  </g>
+</svg>

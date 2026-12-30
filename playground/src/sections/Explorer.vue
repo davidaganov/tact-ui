@@ -34,6 +34,7 @@ import {
   TactTableHead,
   TactTableHeader,
   TactTableRow,
+  TactTextarea,
   type UiPreset,
   uiPresets,
   type UiTheme,
@@ -44,6 +45,7 @@ import CodeBlock, { type CodeBlockTab } from "../components/CodeBlock.vue"
 import ComponentPreview from "../components/ComponentPreview.vue"
 import PreviewFrame from "../components/PreviewFrame.vue"
 import VariantShowcase from "../components/VariantShowcase.vue"
+import { diagramSamples } from "../diagramSamples"
 import { usePlaygroundI18n } from "../i18n"
 import { RELATED_SUBCOMPONENTS } from "../navigation"
 import { optionsFor } from "../options"
@@ -368,16 +370,37 @@ const propPlaceholder = (field: (typeof props.entry.props)[number]) => {
       </tact-button>
     </div>
 
+    <transition
+      enter-active-class="transition-opacity duration-200 ease-out"
+      enter-from-class="opacity-0"
+      enter-to-class="opacity-100"
+      leave-active-class="transition-opacity duration-150 ease-in"
+      leave-from-class="opacity-100"
+      leave-to-class="opacity-0"
+    >
+      <div
+        v-if="expanded"
+        aria-hidden="true"
+        class="fixed inset-0 z-40 bg-fg/40 backdrop-blur-xs"
+        @click="expanded = false"
+      />
+    </transition>
+
     <div
-      :class="expanded ? 'bg-background fixed inset-0 z-50 overflow-auto p-6' : ''"
+      :class="
+        expanded
+          ? 'animate-in fade-in zoom-in-95 duration-200 fixed inset-4 z-50 flex flex-col sm:inset-6'
+          : ''
+      "
       @keydown.esc="expanded = false"
     >
       <div
         class="grid items-start gap-6"
-        :class="{ 'xl:grid-cols-[minmax(0,1fr)_280px]': !expanded }"
+        :class="expanded ? 'h-full grid-cols-1' : 'xl:grid-cols-[minmax(0,1fr)_280px]'"
       >
         <tact-card
           class="min-w-0 space-y-4"
+          :class="expanded ? 'flex h-full flex-col overflow-hidden shadow-2xl' : undefined"
           :padding="false"
         >
           <div
@@ -440,7 +463,10 @@ const propPlaceholder = (field: (typeof props.entry.props)[number]) => {
             </div>
           </div>
 
-          <div class="space-y-4 px-4 pb-4">
+          <div
+            class="space-y-4 px-4 pb-4"
+            :class="expanded && 'min-h-0 flex-1 overflow-auto'"
+          >
             <tact-scroll-block
               v-if="useIframe"
               orientation="horizontal"
@@ -477,6 +503,7 @@ const propPlaceholder = (field: (typeof props.entry.props)[number]) => {
                 :style="{ width: width }"
               >
                 <component-preview
+                  :primary="index === 0"
                   v-for="(panel, index) in panels"
                   :key="index"
                   :theme="panel"
@@ -558,6 +585,42 @@ const propPlaceholder = (field: (typeof props.entry.props)[number]) => {
                 :placeholder="slotText[props.entry.name] || 'Enter content...'"
               />
 
+              <tact-select
+                v-if="props.entry.name === 'TactDiagram'"
+                label="Diagram"
+                :options="optionsFor(Object.keys(diagramSamples))"
+                :model-value="
+                  Object.keys(diagramSamples).find(
+                    (k) => diagramSamples[k as keyof typeof diagramSamples] === values.source
+                  )
+                "
+                width="w-full"
+                size="sm"
+                @update:model-value="
+                  (v) => (edits.source = diagramSamples[v as keyof typeof diagramSamples])
+                "
+              />
+              <tact-select
+                v-if="props.entry.name === 'TactHotspot'"
+                label="Trigger"
+                :options="optionsFor(['Marker', 'Text', 'Button'])"
+                :model-value="String(values.triggerKind ?? 'Marker')"
+                width="w-full"
+                size="sm"
+                @update:model-value="(v) => (edits.triggerKind = v)"
+              />
+              <tact-select
+                v-if="props.entry.name === 'TactFlowCanvas'"
+                label="Scenario"
+                :options="
+                  optionsFor(['Editor', 'Read only', 'External palette', 'Custom nodes', 'Minimap'])
+                "
+                :model-value="String(values.scenario ?? 'Editor')"
+                width="w-full"
+                size="sm"
+                @update:model-value="(v) => (edits.scenario = v)"
+              />
+
               <template
                 v-for="field in controls"
                 :key="field.name"
@@ -599,6 +662,18 @@ const propPlaceholder = (field: (typeof props.entry.props)[number]) => {
                   size="sm"
                   :placeholder="t.components.default"
                   @update:model-value="(v) => (edits[field.name] = v)"
+                />
+
+                <tact-textarea
+                  v-else-if="
+                    field.name === 'source' &&
+                    ['tact-ui/markdown', 'tact-ui/diagrams'].includes(props.entry.pkg ?? '')
+                  "
+                  :label="field.name"
+                  :rows="6"
+                  resize="vertical"
+                  :model-value="String(values[field.name] ?? '')"
+                  @update:model-value="(value) => (edits[field.name] = value)"
                 />
 
                 <tact-input

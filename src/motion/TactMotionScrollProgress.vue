@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Motion, MotionConfig, useMotionValueEvent, useScroll, useSpring } from "motion-v"
 import { computed, ref } from "vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
 import { colorClasses, toneStyle } from "../lib/appearance"
 import type { UiColor } from "../types"
+import translations from "./messages.json"
 
 export type MotionScrollProgressPosition = "top" | "bottom" | "inline"
 
@@ -30,7 +31,7 @@ const props = withDefaults(
   }
 )
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("motion", translations)
 
 const percent = ref(0)
 

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { type Component, computed, ref, watch } from "vue"
 import TactIcon from "../components/ui/TactIcon.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
+import translations from "./messages.json"
 
 export interface SlashCommandItem {
   id: string
@@ -28,7 +29,7 @@ const emit = defineEmits<{
   select: [item: SlashCommandItem]
 }>()
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("editor", translations)
 const listRef = ref<HTMLElement | null>(null)
 const editorText = computed(() => messages.value.editor)
 const slashLabel = computed(() => editorText.value?.slashCommands ?? "Slash commands")

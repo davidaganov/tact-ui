@@ -4,7 +4,8 @@ import { ArrowLeft, ArrowRight, Check, RotateCcw } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
 import TactStepper from "../components/ui/TactStepper.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
+import translations from "./messages.json"
 import { toZodTypedSchema, type ZodLikeSchema } from "./zodSchema"
 
 export interface FormWizardStep {
@@ -41,7 +42,7 @@ const props = withDefaults(
   }
 )
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("forms", translations)
 const formsText = computed(() => messages.value.forms)
 const resolvedSubmitLabel = computed(() => props.submitLabel ?? formsText.value?.finish ?? "Finish")
 const resolvedNextLabel = computed(

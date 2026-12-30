@@ -78,6 +78,15 @@ export interface UiPartNames {
   ActionSheet: "overlay" | "panel" | "header" | "body" | "item"
   ListGroup: "root" | "title" | "list" | "description"
   ListItem: "root" | "main" | "leading" | "body" | "title" | "description" | "trailing"
+  ImageCropper: "root" | "stage" | "toolbar" | "footer"
+  VideoPlayer: "root" | "viewport" | "controls" | "chapters"
+  AudioWaveform: "root" | "controls" | "waveform" | "meta"
+  PdfViewer: "root" | "toolbar" | "sidebar" | "viewport" | "page"
+  QrCode: "root" | "frame" | "actions"
+  QrScanner: "root" | "viewport" | "controls" | "status"
+  GanttChart: "root" | "toolbar" | "sidebar" | "timeline" | "row" | "bar"
+  ModelViewer: "root" | "stage" | "controls" | "overlay"
+  Confetti: "root" | "canvas"
 }
 export type UiParts<K extends keyof UiPartNames> = Partial<Record<UiPartNames[K], string>>
 interface ComponentOptions {

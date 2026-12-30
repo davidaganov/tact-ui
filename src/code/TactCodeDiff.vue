@@ -3,7 +3,8 @@ import { computed } from "vue"
 import TactScrollBlock from "../components/ui/TactScrollBlock.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
 import TactTabStrip from "../components/ui/TactTabStrip.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
+import translations from "./messages.json"
 
 interface DiffLine {
   type: "same" | "add" | "remove"
@@ -32,7 +33,7 @@ const props = withDefaults(
   }
 )
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("code", translations)
 const modeOptions = computed(() => [
   { value: "split", label: messages.value.code?.split ?? "Split" },
   { value: "unified", label: messages.value.code?.unified ?? "Unified" }

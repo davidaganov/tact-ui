@@ -10,6 +10,7 @@ const props = defineProps<{
   label: string
   scrollContainer?: HTMLElement | null
   offset?: number
+  linkFor?: (id: string) => string
   ui?: UiParts<"TableOfContents">
 }>()
 const part = useUiParts("TableOfContents", props)
@@ -59,6 +60,24 @@ const schedule = () => {
     frame = window.requestAnimationFrame(update)
 }
 
+const navigate = (event: MouseEvent, id: string) => {
+  if (
+    !props.linkFor ||
+    props.linkFor(id) !== window.location.hash ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return
+  const heading = document.getElementById(id)
+  if (!heading || (props.scrollContainer && !props.scrollContainer.contains(heading))) return
+  event.preventDefault()
+  heading.scrollIntoView({ block: "start" })
+  heading.focus({ preventScroll: true })
+}
+
 useEventListener(scrollTarget, "scroll", schedule, { passive: true })
 useEventListener("resize", schedule, { passive: true })
 useResizeObserver(nav, schedule)
@@ -92,8 +111,9 @@ onBeforeUnmount(() => {
     <a
       v-for="item in props.items"
       :key="item.id"
-      :href="'#' + encodeURIComponent(item.id)"
+      :href="props.linkFor?.(item.id) ?? '#' + encodeURIComponent(item.id)"
       :data-toc-active="item.id"
+      @click="navigate($event, item.id)"
       :aria-current="active[0] === item.id ? 'location' : undefined"
       :class="
         cn(

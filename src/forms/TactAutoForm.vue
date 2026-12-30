@@ -9,8 +9,9 @@ import TactNumberField from "../components/ui/TactNumberField.vue"
 import TactSelect from "../components/ui/TactSelect.vue"
 import TactSwitch from "../components/ui/TactSwitch.vue"
 import TactTagsInput from "../components/ui/TactTagsInput.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
 import { formatMessage } from "../lib/formatMessage"
+import translations from "./messages.json"
 import TactSchemaForm from "./TactSchemaForm.vue"
 import type { ZodLikeSchema } from "./zodSchema"
 
@@ -48,7 +49,7 @@ const props = withDefaults(
   }
 )
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("forms", translations)
 const formsText = computed(() => messages.value.forms)
 const resolvedSubmitLabel = computed(() => props.submitLabel ?? formsText.value?.submit ?? "Submit")
 

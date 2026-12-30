@@ -1,0 +1,90 @@
+{
+  "en": {
+    "label": "QR code",
+    "downloadPng": "PNG",
+    "downloadSvg": "SVG",
+    "empty": "Enter content to generate a QR code",
+    "overflowError": "Content is too long for a QR code",
+    "encodeError": "Could not generate QR code"
+  },
+  "ru": {
+    "label": "QR-код",
+    "downloadPng": "PNG",
+    "downloadSvg": "SVG",
+    "empty": "Введите данные для генерации QR-кода",
+    "overflowError": "Слишком большой объём данных для QR-кода",
+    "encodeError": "Не удалось сгенерировать QR-код"
+  },
+  "de": {
+    "label": "QR-Code",
+    "downloadPng": "PNG",
+    "downloadSvg": "SVG",
+    "empty": "Inhalt eingeben, um einen QR-Code zu erzeugen",
+    "overflowError": "Inhalt ist zu lang für einen QR-Code",
+    "encodeError": "QR-Code konnte nicht erzeugt werden"
+  },
+  "fr": {
+    "label": "Code QR",
+    "downloadPng": "PNG",
+    "downloadSvg": "SVG",
+    "empty": "Saisissez un contenu pour générer un code QR",
+    "overflowError": "Le contenu est trop long pour un code QR",
+    "encodeError": "Impossible de générer le code QR"
+  },
+  "es": {
+    "label": "Código QR",
+    "downloadPng": "PNG",
+    "downloadSvg": "SVG",
+    "empty": "Introduce contenido para generar un código QR",
+    "overflowError": "El contenido es demasiado largo para un código QR",
+    "encodeError": "No se pudo generar el código QR"
+  },
+  "tr": {
+    "label": "QR kodu",
+    "downloadPng": "PNG",
+    "downloadSvg": "SVG",
+    "empty": "QR kodu oluşturmak için içerik girin",
+    "overflowError": "İçerik QR kodu için çok uzun",
+    "encodeError": "QR kodu oluşturulamadı"
+  },
+  "da": {
+    "label": "QR-kode",
+    "downloadPng": "PNG",
+    "downloadSvg": "SVG",
+    "empty": "Indtast indhold for at generere en QR-kode",
+    "overflowError": "Indholdet er for langt til en QR-kode",
+    "encodeError": "Kunne ikke generere QR-kode"
+  },
+  "fi": {
+    "label": "QR-koodi",
+    "downloadPng": "PNG",
+    "downloadSvg": "SVG",
+    "empty": "Syötä sisältö QR-koodin luomiseksi",
+    "overflowError": "Sisältö on liian pitkä QR-koodille",
+    "encodeError": "QR-koodia ei voitu luoda"
+  },
+  "lv": {
+    "label": "QR kods",
+    "downloadPng": "PNG",
+    "downloadSvg": "SVG",
+    "empty": "Ievadiet saturu, lai ģenerētu QR kodu",
+    "overflowError": "Saturs ir pārāk garš QR kodam",
+    "encodeError": "Neizdevās ģenerēt QR kodu"
+  },
+  "no": {
+    "label": "QR-kode",
+    "downloadPng": "PNG",
+    "downloadSvg": "SVG",
+    "empty": "Skriv inn innhold for å generere en QR-kode",
+    "overflowError": "Innholdet er for langt for en QR-kode",
+    "encodeError": "Kunne ikke generere QR-kode"
+  },
+  "sv": {
+    "label": "QR-kod",
+    "downloadPng": "PNG",
+    "downloadSvg": "SVG",
+    "empty": "Ange innehåll för att generera en QR-kod",
+    "overflowError": "Innehållet är för långt för en QR-kod",
+    "encodeError": "Kunde inte generera QR-kod"
+  }
+}

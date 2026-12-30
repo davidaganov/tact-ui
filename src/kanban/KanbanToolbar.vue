@@ -5,7 +5,8 @@ import TactSearchField from "../components/base/filter/TactSearchField.vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactInput from "../components/ui/TactInput.vue"
 import TactSelect from "../components/ui/TactSelect.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
+import translations from "./messages.json"
 
 export type KanbanSwimlaneMode = "none" | "priority" | "assignee"
 
@@ -28,7 +29,7 @@ const emit = defineEmits<{
 const addingColumn = ref(false)
 const newColumnTitle = ref("")
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("kanban", translations)
 const kb = computed(() => messages.value.kanban)
 const swimlaneOptions = computed(() => [
   { value: "none", label: kb.value?.noSwimlanes ?? "No swimlanes" },

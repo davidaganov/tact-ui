@@ -1,5 +1,6 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
+import { addons as registry } from "./addons.mjs"
 import { buildCatalog } from "./component-catalog.mjs"
 
 const rootDir = resolve(import.meta.dirname, "..")
@@ -21,18 +22,6 @@ const addons = Map.groupBy(
 const core = all.filter((entry) => !entry.pkg)
 const catalog = [...core, ...[...addons.values()].flat()]
 const grouped = Map.groupBy(core, (entry) => entry.group)
-
-/** The optional packages that the files of an addon import */
-const { peerDependenciesMeta } = JSON.parse(readFileSync(resolve(rootDir, "package.json"), "utf8"))
-const readRequirements = (group) => {
-  const dir = resolve(rootDir, "src", group)
-  const code = readdirSync(dir)
-    .map((file) => readFileSync(resolve(dir, file), "utf8"))
-    .join("\n")
-  return Object.keys(peerDependenciesMeta).filter((name) =>
-    new RegExp(`from "${name}["/]`).test(code)
-  )
-}
 
 const describe = (item) => {
   const propNames = item.props
@@ -77,12 +66,16 @@ for (const groupKey of ["app", "ui", "base", "blocks", "layouts", "skeleton"]) {
 }
 
 for (const [pkg, list] of addons) {
-  const requirements = readRequirements(list[0].group)
+  const { peers: requirements, style } = registry.find((entry) => entry.pkg === pkg)
   const needs = requirements.length ? `, needs ${requirements.join(" and ")}` : ""
   llmsLines.push(`## Optional: ${pkg}`)
-  llmsLines.push(`Import from \`${pkg}\`${needs}.`, ...list.map(describe), "")
+  llmsLines.push(`Import from \`${pkg}\`${needs}.`, "CSS: " + style, ...list.map(describe), "")
 }
 
+llmsLines.push(
+  "Markdown math: import markdownMath from the named exports of tact-ui/markdown/math, install katex and import tact-ui/markdown/math/style.css.",
+  ""
+)
 writeFileSync(resolve(rootDir, "llms.txt"), llmsLines.join("\n"), "utf8")
 
 const fullLines = [

@@ -10,15 +10,15 @@ import {
   setWorkerUrl,
   type StyleSpecification
 } from "maplibre-gl"
-import "maplibre-gl/dist/maplibre-gl.css"
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { Layers, LocateFixed, MapPin, Minus, Navigation, Plus } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
 import { colorClasses, toneStyle } from "../lib/appearance"
 import MapSearchBar from "./MapSearchBar.vue"
 import { DEFAULT_DARK_STYLE, DEFAULT_LIGHT_STYLE, DEFAULT_SATELLITE_STYLE } from "./mapStyles"
+import translations from "./messages.json"
 import type {
   MapBasemapLayer,
   MapColorScheme,
@@ -82,7 +82,7 @@ const emit = defineEmits<{
   load: []
 }>()
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("maps", translations)
 const mapText = computed(() => messages.value.maps)
 const mapLabel = computed(() => props.ariaLabel ?? mapText.value?.label ?? "Interactive map")
 const layerOptions = computed<{ value: MapBasemapLayer; label: string }[]>(() => [

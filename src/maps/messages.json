@@ -1,0 +1,32 @@
+{
+  "en": {
+    "searchPlaceholder": "Search address...",
+    "addressSuggestions": "Address suggestions",
+    "searching": "Searching...",
+    "mapLayer": "Map layer",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "recenter": "Recenter map",
+    "locateMe": "Locate me",
+    "label": "Interactive map",
+    "layerAuto": "Auto",
+    "layerStreets": "Streets",
+    "layerSatellite": "Satellite",
+    "layerDark": "Dark"
+  },
+  "ru": {
+    "searchPlaceholder": "Поиск адреса...",
+    "addressSuggestions": "Подсказки адресов",
+    "searching": "Поиск...",
+    "mapLayer": "Слой карты",
+    "zoomIn": "Приблизить",
+    "zoomOut": "Отдалить",
+    "recenter": "Сбросить вид",
+    "locateMe": "Моё местоположение",
+    "label": "Интерактивная карта",
+    "layerAuto": "Авто",
+    "layerStreets": "Улицы",
+    "layerSatellite": "Спутник",
+    "layerDark": "Тёмная"
+  }
+}

@@ -4,10 +4,11 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { Bell, ChevronDown, ChevronUp, RotateCcw, X } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
 import TactStatusBadge from "../components/ui/TactStatusBadge.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
 import { colorClasses, toneStyle } from "../lib/appearance"
 import { formatMessage } from "../lib/formatMessage"
 import type { UiColor } from "../types"
+import translations from "./messages.json"
 
 export interface MotionStackItem {
   id: string
@@ -34,7 +35,7 @@ const props = withDefaults(
   }
 )
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("motion", translations)
 const text = computed(() => messages.value.motion)
 const stackTitle = computed(() => props.title ?? text.value?.notifications ?? "Notifications")
 const dismissLabel = (item: MotionStackItem) =>

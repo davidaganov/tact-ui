@@ -190,6 +190,7 @@ const COMPONENT_CATEGORIES: {
       "TactActionSheet",
       "TactHoverCard",
       "TactPopover",
+      "TactHotspot",
       "TactTooltip",
       "TactToastContainer"
     ]
@@ -329,6 +330,66 @@ const ADDON_CATEGORIES: {
     ]
   },
   {
+    group: "Diagrams",
+    addon: "tact-ui/diagrams",
+    icon: Columns3,
+    names: ["TactDiagram"]
+  },
+  {
+    group: "Tour",
+    addon: "tact-ui/tour",
+    icon: FileEdit,
+    names: ["TactTour"]
+  },
+  {
+    group: "Flow",
+    addon: "tact-ui/flow",
+    icon: Columns3,
+    names: ["TactFlowCanvas"]
+  },
+  {
+    group: "Media",
+    addon: "tact-ui/media",
+    icon: Play,
+    names: ["TactImageCropper", "TactVideoPlayer", "TactAudioWaveform"]
+  },
+  {
+    group: "PDF",
+    addon: "tact-ui/pdf",
+    icon: FileEdit,
+    names: ["TactPdfViewer"]
+  },
+  {
+    group: "QR",
+    addon: "tact-ui/qr",
+    icon: Boxes,
+    names: ["TactQrCode", "TactQrScanner"]
+  },
+  {
+    group: "Gantt",
+    addon: "tact-ui/gantt",
+    icon: CalendarRange,
+    names: ["TactGanttChart"]
+  },
+  {
+    group: "3D",
+    addon: "tact-ui/3d",
+    icon: Boxes,
+    names: ["TactModelViewer"]
+  },
+  {
+    group: "Confetti",
+    addon: "tact-ui/confetti",
+    icon: Sparkles,
+    names: ["TactConfetti"]
+  },
+  {
+    group: "Markdown",
+    addon: "tact-ui/markdown",
+    icon: FileEdit,
+    names: ["TactMarkdown", "TactMarkdownNavigation", "TactStreamingMarkdown"]
+  },
+  {
     group: "Scheduler",
     addon: "tact-ui/dates-adv",
     icon: CalendarRange,
@@ -400,3 +461,49 @@ export const pages: NavPage[] = [
 ]
 
 export const groups = [...new Set(pages.map((page) => page.group))]
+
+const GROUP_LABELS: Record<string, { en: string; ru: string }> = {
+  Themes: { en: "Themes", ru: "Темы" },
+  "Getting started": { en: "Getting started", ru: "Обзор" },
+  Inputs: { en: "Inputs", ru: "Поля и ввод" },
+  "Date & Time": { en: "Date & Time", ru: "Дата и время" },
+  Color: { en: "Color", ru: "Цвет" },
+  Navigation: { en: "Navigation", ru: "Навигация" },
+  "Data & Display": { en: "Data & Display", ru: "Данные и отображение" },
+  "Typography & Headers": { en: "Typography & Headers", ru: "Типографика и заголовки" },
+  Overlays: { en: "Overlays", ru: "Оверлеи и модалки" },
+  "Filters & Media": { en: "Filters & Media", ru: "Фильтры и медиа" },
+  "Layouts & Blocks": { en: "Layouts & Blocks", ru: "Лейауты и блоки" },
+  Utilities: { en: "Utilities", ru: "Утилиты" },
+  Charts: { en: "Charts", ru: "Графики" },
+  Code: { en: "Code", ru: "Код" },
+  Editor: { en: "Editor", ru: "Редактор" },
+  "Table Advanced": { en: "Data Grid", ru: "Таблицы" },
+  "Form Advanced": { en: "Forms", ru: "Формы" },
+  Kanban: { en: "Kanban", ru: "Канбан" },
+  Maps: { en: "Maps", ru: "Карты" },
+  Motion: { en: "Motion", ru: "Анимации" },
+  Scheduler: { en: "Scheduler", ru: "Планировщик" },
+  Markdown: { en: "Markdown", ru: "Markdown" },
+  Flow: { en: "Flow", ru: "Графы" },
+  Media: { en: "Media", ru: "Медиа" },
+  Tour: { en: "Tour", ru: "Онбординг" },
+  PDF: { en: "PDF", ru: "PDF" },
+  QR: { en: "QR", ru: "QR-коды" },
+  Gantt: { en: "Gantt", ru: "Гант" },
+  Diagrams: { en: "Diagrams", ru: "Диаграммы" },
+  Signature: { en: "Signature", ru: "Подпись" },
+  Terminal: { en: "Terminal", ru: "Терминал" },
+  JSON: { en: "JSON", ru: "JSON" },
+  "Code Editor": { en: "Code Editor", ru: "Редактор кода" },
+  Whiteboard: { en: "Whiteboard", ru: "Доска" },
+  Spreadsheet: { en: "Spreadsheet", ru: "Электронные таблицы" },
+  "3D": { en: "3D", ru: "3D-модели" },
+  Confetti: { en: "Confetti", ru: "Конфетти" }
+}
+
+export const translateGroupName = (group: string, isRu: boolean): string => {
+  const entry = GROUP_LABELS[group]
+  if (!entry) return group
+  return isRu ? entry.ru : entry.en
+}

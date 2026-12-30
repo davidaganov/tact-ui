@@ -31,7 +31,7 @@ import TactButton from "../components/ui/TactButton.vue"
 import TactInput from "../components/ui/TactInput.vue"
 import TactTabStrip from "../components/ui/TactTabStrip.vue"
 import TactTextarea from "../components/ui/TactTextarea.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
 import { formatMessage } from "../lib/formatMessage"
 import EditorBubbleMenu from "./EditorBubbleMenu.vue"
 import {
@@ -47,6 +47,7 @@ import {
 import { docToMarkdown, markdownToHtml } from "./editorMarkdown"
 import EditorSlashMenu, { type SlashCommandItem } from "./EditorSlashMenu.vue"
 import { addTableColumn, addTableRow, deleteTableColumn, deleteTableRow } from "./editorTable"
+import translations from "./messages.json"
 
 const props = withDefaults(
   defineProps<{
@@ -67,7 +68,7 @@ const props = withDefaults(
 
 const model = defineModel<string>({ default: "" })
 
-const { portalTarget, messages } = useUiKitConfig()
+const { portalTarget, messages } = useAddonConfig("editor", translations)
 const editorText = computed(() => messages.value.editor)
 const modeOptions = computed(() => [
   { value: "rich", label: editorText.value?.modeRich ?? "Rich" },

@@ -8,9 +8,10 @@ import TactFormField from "../components/ui/TactFormField.vue"
 import TactInput from "../components/ui/TactInput.vue"
 import TactSelect from "../components/ui/TactSelect.vue"
 import TactTextarea from "../components/ui/TactTextarea.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
 import { colorClasses, toneStyle } from "../lib/appearance"
 import type { UiColor } from "../types"
+import translations from "./messages.json"
 import { formatHour } from "./slots"
 import type { SchedulerEvent, SchedulerResource } from "./types"
 
@@ -23,7 +24,7 @@ const COLOR_OPTIONS: readonly UiColor[] = [
   "danger"
 ]
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("scheduler", translations)
 const text = computed(() => messages.value.scheduler)
 
 const props = defineProps<{

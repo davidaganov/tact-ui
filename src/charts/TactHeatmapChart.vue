@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { EChartsCoreOption } from "echarts/core"
 import { computed, ref } from "vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
+import translations from "./messages.json"
 import TactChartCanvas from "./TactChartCanvas.vue"
 import type { ChartColorRole, ChartExport, ChartRenderer, HeatmapEntry } from "./types"
 import { hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
@@ -35,7 +36,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{ export: [payload: ChartExport] }>()
 
-const { locale, messages } = useUiKitConfig()
+const { locale, messages } = useAddonConfig("charts", translations)
 
 // ECharts itself knows only the English and the Chinese names
 const formatDates = (options: Intl.DateTimeFormatOptions, dates: number[]) => {

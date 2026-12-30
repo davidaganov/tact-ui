@@ -768,6 +768,19 @@ Props:
 Slots: `eyebrow`, `default`, `media`
 UI parts: `root`, `title`, `description`, `actions`, `media`
 
+## TactHotspot
+Source: `src/components/ui/TactHotspot.vue` | Group: `ui`
+Props:
+- `label` (required): `string`
+- `description`: `string`
+- `side`: `"top" | "bottom" | "left" | "right"` = "top"
+- `pulse`: `boolean` = true
+- `disabled`: `boolean`
+- `size`: `"xs" | "sm" | "md"` = "xs"
+- `open`: `boolean`
+Events: `update:open`
+Slots: `trigger`, `marker`, `default`
+
 ## TactHoverCard
 Source: `src/components/ui/TactHoverCard.vue` | Group: `ui`
 Props:
@@ -1646,6 +1659,7 @@ Props:
 - `label` (required): `string`
 - `scrollContainer`: `HTMLElement | null`
 - `offset`: `number`
+- `linkFor`: `(id: string) => string`
 - `ui`: `UiParts<"TableOfContents">`
 UI parts: `root`, `rail`, `indicator`, `link`, `active`
 
@@ -2071,6 +2085,41 @@ Props:
 - `renderer`: `ChartRenderer` = "svg"
 - `ariaLabel`: `string`
 
+## TactAudioWaveform
+Source: `src/media/audio/TactAudioWaveform.vue` | Import: `tact-ui/media/audio`
+Props:
+- `src`: `AudioMediaSource` = null
+- `peaks`: `number[]`
+- `duration`: `number`
+- `title`: `string`
+- `variant`: `"card" | "compact"` = "card"
+- `barCount`: `number` = 48
+- `barStyle`: `"mirror" | "bottom" | "thin"` = "mirror"
+- `barRadius`: `"full" | "sm" | "none"` = "full"
+- `color`: `"primary" | "secondary" | "neutral"` = "primary"
+- `playButtonVariant`: `"solid" | "soft" | "outline" | "ghost"` = "solid"
+- `timeDisplay`: `"elapsed-total" | "remaining" | "elapsed" | "none"` = "elapsed-total"
+- `height`: `number` = 36
+- `decodeOnLoad`: `boolean` = false
+- `maxDecodeBytes`: `number` = 25 * 1024 * 1024
+- `maxDecodeDuration`: `number` = 600
+- `playbackRates`: `number[]` = () => [1, 1.25, 1.5, 2]
+- `showSpeed`: `boolean` = true
+- `showVolume`: `boolean` = false
+- `loop`: `boolean` = false
+- `preload`: `"none" | "metadata" | "auto"` = "metadata"
+- `crossOrigin`: `"anonymous" | "use-credentials"`
+- `disabled`: `boolean` = false
+- `readonly`: `boolean` = false
+- `loading`: `boolean` = false
+- `ui`: `UiParts<"AudioWaveform">`
+- `currentTime`: `number`
+- `paused`: `boolean`
+- `playbackRate`: `number`
+Events: `update:currentTime`, `update:paused`, `update:playbackRate`, `ready: [payload: AudioReadyPayload]`, `error: [payload: AudioErrorPayload]`, `timeupdate: [payload: AudioTimePayload]`, `ended: []`, `play: []`, `pause: []`, `peaksReady: [peaks: number[]]`
+Slots: `leading`, `trailing`
+UI parts: `root`, `controls`, `waveform`, `meta`
+
 ## TactAutoForm
 Source: `src/forms/TactAutoForm.vue` | Import: `tact-ui/forms`
 Props:
@@ -2152,6 +2201,21 @@ Props:
 - `manager`: `PackageManager`
 Events: `update:manager`
 
+## TactConfetti
+Source: `src/confetti/TactConfetti.vue` | Import: `tact-ui/confetti`
+Props:
+- `colors`: `string[]`
+- `count`: `number` = 70
+- `spread`: `number` = 70
+- `duration`: `number` = 2400
+- `origin`: `Partial<ConfettiOrigin>` = () => ({ x: 0.5, y: 0.6 })
+- `maxParticles`: `number` = 240
+- `maxDuration`: `number` = 5000
+- `respectReducedMotion`: `boolean` = true
+- `ui`: `UiParts<"Confetti">`
+Slots: `default`
+UI parts: `root`, `canvas`
+
 ## TactDataGrid
 Source: `src/table/TactDataGrid.vue` | Import: `tact-ui/table`
 Props:
@@ -2173,6 +2237,129 @@ Props:
 - `virtualHeight`: `string` = "340px"
 Events: `"selection-change": [rows: TData[]]`, `"export-csv": [csv: string]`
 Slots: `bulk-actions`, `expanded`
+
+## TactDiagram
+Source: `src/diagrams/TactDiagram.vue` | Import: `tact-ui/diagrams`
+Props:
+- `source` (required): `string`
+- `title`: `string`
+- `description`: `string`
+- `zoomable`: `boolean` = true
+- `exportable`: `boolean` = true
+- `expandable`: `boolean` = true
+- `height`: `string` = "20rem"
+- `filename`: `string` = "diagram"
+- `pngScale`: `number` = 2
+Events: `rendered: [result: DiagramResult];`, `error: [error: Error]`
+Slots: `error`, `loading`
+
+## TactFlowCanvas
+Source: `src/flow/TactFlowCanvas.vue` | Import: `tact-ui/flow`
+Props:
+- `nodes` (required): `FlowNode[]`
+- `edges` (required): `FlowEdge[]`
+- `viewport`: `FlowViewport`
+- `readonly`: `boolean`
+- `disabled`: `boolean`
+- `loading`: `boolean`
+- `preventCycles`: `boolean`
+- `validateConnection`: `(connection: FlowConnection, graph: FlowGraph) => boolean`
+- `palette`: `FlowTemplate[]`
+- `controls`: `boolean` = true
+- `grid`: `"dots" | "lines" | "none"` = "dots"
+- `snap`: `number` = 0
+- `minZoom`: `number` = 0.15
+- `maxZoom`: `number` = 3
+- `fitOnMount`: `boolean`
+- `pan`: `boolean` = true
+- `zoomOnScroll`: `boolean` = true
+- `compact`: `boolean`
+- `vertical`: `boolean`
+- `virtualize`: `boolean`
+- `curve`: `"bezier" | "step"` = "bezier"
+- `animated`: `boolean`
+- `height`: `string` = "26rem"
+- `label`: `string`
+- `ui`: `Partial<Record<"root" | "toolbar" | "node" | "edge" | "empty", string>>`
+Events: `"update:nodes": [value: FlowNode[]]`, `"update:edges": [value: FlowEdge[]]`, `"update:viewport": [value: FlowViewport]`, `change: [value: FlowChange]`, `selection: [value: FlowSelection]`, `reject: [value: FlowConnection]`, `ready: []`
+Slots: `node`, `edge`, `default`, `loading`, `empty`, `toolbar`
+
+## TactFlowPalette
+Source: `src/flow/TactFlowPalette.vue` | Import: `tact-ui/flow`
+Props:
+- `items` (required): `FlowTemplate[]`
+- `disabled`: `boolean`
+- `inline`: `boolean`
+- `searchable`: `boolean` = true
+- `label`: `string`
+Events: `insert: [item: FlowTemplate]`
+Slots: `default`
+
+## TactFlowMinimap
+Source: `src/flow/minimap/TactFlowMinimap.vue` | Import: `tact-ui/flow/minimap`
+Props:
+- `width`: `number` = 144
+- `height`: `number` = 96
+- `pannable`: `boolean` = true
+- `zoomable`: `boolean` = true
+- `position`: `"top-left" | "top-right" | "bottom-left" | "bottom-right"` = "bottom-right"
+
+## TactGanttChart
+Source: `src/gantt/TactGanttChart.vue` | Import: `tact-ui/gantt`
+Props:
+- `tasks`: `GanttTask[]` = () => []
+- `dependencies`: `GanttDependency[]` = () => []
+- `title`: `string`
+- `timeZone`: `string`
+- `todayDate`: `string`
+- `height`: `string | number` = "520px"
+- `rowHeight`: `number` = 40
+- `sidebarWidth`: `number` = 220
+- `showToolbar`: `boolean` = true
+- `showToday`: `boolean` = true
+- `showDependencies`: `boolean` = true
+- `showCriticalPath`: `boolean` = true
+- `readonly`: `boolean` = false
+- `disabled`: `boolean` = false
+- `loading`: `boolean` = false
+- `ui`: `UiParts<"GanttChart">`
+- `scale`: `GanttScale`
+- `expandedIds`: `string[]`
+Events: `update:scale`, `update:expandedIds`, `taskChange: [payload: GanttTaskChangePayload]`, `select: [task: GanttTask]`, `reject: [violation: GanttDependencyViolation]`
+UI parts: `root`, `toolbar`, `sidebar`, `timeline`, `row`, `bar`
+
+## TactImageCropper
+Source: `src/media/cropper/TactImageCropper.vue` | Import: `tact-ui/media/cropper`
+Props:
+- `src`: `CropperMediaSource` = null
+- `aspectRatio`: `CropperAspectPreset | number`
+- `aspectPresets`: `CropperAspectPreset[]` = () => ["free", "1:1", "16:9", "4:3"]
+- `shape`: `CropperShape` = "rect"
+- `clipCircle`: `boolean` = false
+- `outputWidth`: `number`
+- `outputHeight`: `number`
+- `maxOutputWidth`: `number` = 4096
+- `maxOutputHeight`: `number` = 4096
+- `outputFormat`: `CropperOutputFormat` = "image/png"
+- `outputQuality`: `number` = 0.92
+- `outputName`: `string` = "cropped-image"
+- `zoomStep`: `number` = 0.15
+- `minHeight`: `number` = 280
+- `showAspectPresets`: `boolean` = true
+- `showRotateControls`: `boolean` = true
+- `showFlipControls`: `boolean` = false
+- `showZoomControls`: `boolean` = true
+- `showFooter`: `boolean` = true
+- `confirmLabel`: `string`
+- `cancelLabel`: `string`
+- `crossOrigin`: `"anonymous" | "use-credentials"` = "anonymous"
+- `disabled`: `boolean` = false
+- `readonly`: `boolean` = false
+- `loading`: `boolean` = false
+- `ui`: `UiParts<"ImageCropper">`
+Events: `ready: [payload: CropperReadyPayload]`, `error: [payload: CropperErrorPayload]`, `confirm: [result: CropperResult]`, `cancel: []`
+Slots: `footer`
+UI parts: `root`, `stage`, `toolbar`, `footer`
 
 ## TactKanbanBoard
 Source: `src/kanban/TactKanbanBoard.vue` | Import: `tact-ui/kanban`
@@ -2208,6 +2395,74 @@ Props:
 - `workerUrl`: `string`
 - `ariaLabel`: `string`
 Events: `"marker-click": [marker: MapMarker]`, `"select-location": [location: MapLocationResult]`, `geolocate: [coords: { lng: number; lat: number }]`, `move: [payload: { center: [number, number]; zoom: number }]`, `load: []`
+
+## TactMarkdown
+Source: `src/markdown/TactMarkdown.vue` | Import: `tact-ui/markdown`
+Props:
+- `size`: `"sm" | "md"` = "sm"
+- `navigation`: `"off" | "top" | "right"` = "off"
+- `navigationLabel`: `string`
+- `navigationDepth`: `number` = 6
+- `showCodeCopy`: `boolean` = true
+- `showCodeLanguage`: `boolean` = false
+- `source` (required): `string`
+- `plugins`: `readonly MarkdownPlugin[]`
+- `headingPrefix`: `string`
+- `finished`: `boolean`
+Events: `headings: [items: MarkdownHeading[]]`
+
+## TactMarkdownNavigation
+Source: `src/markdown/TactMarkdownNavigation.vue` | Import: `tact-ui/markdown`
+Props:
+- `headings` (required): `readonly MarkdownHeading[]`
+- `label`: `string`
+- `depth`: `number`
+- `scrollContainer`: `HTMLElement | null`
+- `offset`: `number`
+
+## TactStreamingMarkdown
+Source: `src/markdown/TactStreamingMarkdown.vue` | Import: `tact-ui/markdown`
+Props:
+- `size`: `"sm" | "md"` = "sm"
+- `showCodeCopy`: `boolean` = true
+- `showCodeLanguage`: `boolean` = false
+- `replayMode`: `"formatted" | "raw"` = "formatted"
+- `replayStep`: `"character" | "word" | "block"` = "character"
+- `replaySpeed`: `number` = 30
+- `source` (required): `string`
+- `finished`: `boolean`
+- `headingPrefix`: `string`
+- `plugins`: `readonly MarkdownPlugin[]`
+Events: `headings: [items: MarkdownHeading[]];`, `replayEnd: []`
+Slots: `code`, `link`
+
+## TactModelViewer
+Source: `src/3d/TactModelViewer.vue` | Import: `tact-ui/3d`
+Props:
+- `src`: `ModelSource` = null
+- `alt`: `string` = "3D model"
+- `poster`: `string`
+- `cameraOrbit`: `string` = "0deg 75deg 105%"
+- `cameraTarget`: `string`
+- `fieldOfView`: `string`
+- `cameraPresets`: `ModelCameraPreset[]` = () => []
+- `autoRotate`: `boolean` = false
+- `ar`: `boolean` = false
+- `arModes`: `string` = "webxr scene-viewer quick-look"
+- `exposure`: `number` = 1
+- `environmentImage`: `string`
+- `shadowIntensity`: `number` = 0.6
+- `dracoDecoderLocation`: `string`
+- `ktx2TranscoderLocation`: `string`
+- `height`: `string | number` = "400px"
+- `lazy`: `boolean` = true
+- `showControls`: `boolean` = true
+- `disabled`: `boolean` = false
+- `readonly`: `boolean` = false
+- `loading`: `boolean` = false
+- `ui`: `UiParts<"ModelViewer">`
+Events: `progress: [payload: ModelProgressPayload]`, `load: []`, `error: [payload: ModelErrorPayload]`, `cameraChange: [orbit: string]`
+UI parts: `root`, `stage`, `controls`, `overlay`
 
 ## TactMotionCard
 Source: `src/motion/TactMotionCard.vue` | Import: `tact-ui/motion`
@@ -2347,6 +2602,70 @@ Props:
 - `tag`: `"ul" | "ol" | "div"` = "ul"
 Slots: `default`
 
+## TactPdfViewer
+Source: `src/pdf/TactPdfViewer.vue` | Import: `tact-ui/pdf`
+Props:
+- `src`: `PdfSource` = null
+- `workerUrl`: `string`
+- `cMapUrl`: `string`
+- `standardFontDataUrl`: `string`
+- `wasmUrl`: `string`
+- `title`: `string`
+- `fileName`: `string` = "document.pdf"
+- `height`: `string | number` = "640px"
+- `maxCanvasPixels`: `number` = 4_194_304
+- `maxCachedPages`: `number` = 12
+- `allowDownload`: `boolean` = true
+- `allowPrint`: `boolean` = false
+- `allowSearch`: `boolean` = true
+- `allowThumbnails`: `boolean` = true
+- `showToolbar`: `boolean` = true
+- `disabled`: `boolean` = false
+- `readonly`: `boolean` = false
+- `loading`: `boolean` = false
+- `ui`: `UiParts<"PdfViewer">`
+- `page`: `number`
+- `zoomMode`: `PdfZoomMode`
+- `scale`: `number`
+- `rotation`: `PdfRotation`
+Events: `update:page`, `update:zoomMode`, `update:scale`, `update:rotation`, `loaded: [payload: PdfLoadedPayload]`, `passwordRequired: [payload: PdfPasswordPayload]`, `error: [payload: PdfErrorPayload]`, `searchResults: [payload: PdfSearchResultsPayload]`, `download: []`, `print: []`
+UI parts: `root`, `toolbar`, `sidebar`, `viewport`, `page`
+
+## TactQrCode
+Source: `src/qr/TactQrCode.vue` | Import: `tact-ui/qr`
+Props:
+- `value`: `string` = ""
+- `level`: `QrErrorCorrectionLevel` = "M"
+- `size`: `number` = 200
+- `quietZone`: `number` = 4
+- `logo`: `string`
+- `logoSizeRatio`: `number` = 0.2
+- `renderAs`: `QrRenderMode` = "svg"
+- `title`: `string`
+- `showDownload`: `boolean` = false
+- `fileName`: `string` = "qr-code"
+- `disabled`: `boolean` = false
+- `loading`: `boolean` = false
+- `ui`: `UiParts<"QrCode">`
+Events: `ready: [payload: QrReadyPayload]`, `error: [payload: QrErrorPayload]`
+UI parts: `root`, `frame`, `actions`
+
+## TactQrScanner
+Source: `src/qr/scanner/TactQrScanner.vue` | Import: `tact-ui/qr/scanner`
+Props:
+- `mode`: `QrScanMode` = "single"
+- `dedupeMs`: `number` = 1500
+- `decoder`: `QrFrameDecoder`
+- `allowFileUpload`: `boolean` = true
+- `allowTorch`: `boolean` = true
+- `title`: `string`
+- `disabled`: `boolean` = false
+- `ui`: `UiParts<"QrScanner">`
+- `active`: `boolean`
+- `deviceId`: `string | undefined`
+Events: `update:active`, `update:deviceId`, `scan: [payload: QrScanPayload]`, `error: [payload: QrScannerErrorPayload]`, `permissionChange: [state: QrPermissionState]`, `devices: [devices: QrCameraDevice[]]`
+UI parts: `root`, `viewport`, `controls`, `status`
+
 ## TactRichEditor
 Source: `src/editor/TactRichEditor.vue` | Import: `tact-ui/editor`
 Props:
@@ -2378,3 +2697,58 @@ Props:
 - `view`: `SchedulerView`
 Events: `update:events`, `update:date`, `update:view`, `"event-click": [event: SchedulerEvent]`, `"slot-click": [payload: { date: string; hour: number; resourceId?: string }]`, `"event-move": [payload: SchedulerEventMovePayload]`, `"event-resize": [payload: SchedulerEventResizePayload]`, `"create-event": [event: SchedulerEvent]`, `"update-event": [event: SchedulerEvent]`, `"delete-event": [eventId: string]`
 Slots: `header-actions`
+
+## TactTour
+Source: `src/tour/TactTour.vue` | Import: `tact-ui/tour`
+Props:
+- `tourId` (required): `string`
+- `steps` (required): `readonly TourStep[]`
+- `version`: `number | string` = 1
+- `userKey`: `string` = ""
+- `persist`: `boolean`
+- `storage`: `TourStorage`
+- `timeout`: `number` = 3000
+- `scrollIntoView`: `boolean` = true
+- `showProgress`: `boolean` = true
+- `disabled`: `boolean`
+- `showDisable`: `boolean` = true
+- `animated`: `boolean` = true
+- `duration`: `number` = 300
+- `showSkip`: `boolean` = false
+- `closeOnOverlay`: `boolean`
+- `padding`: `number` = 4
+- `width`: `string` = "22rem"
+- `ui`: `Partial<Record<"panel" | "overlay" | "title" | "description" | "actions", string>>`
+- `modelValue`: `boolean`
+Events: `update:modelValue`, `disable: [disabled: boolean]`, `state: [value: TourState]`, `change: [step: TourStep, index: number]`, `error: [error: unknown]`
+Slots: `default`, `actions`
+
+## TactVideoPlayer
+Source: `src/media/video/TactVideoPlayer.vue` | Import: `tact-ui/media/video`
+Props:
+- `src`: `VideoMediaSource` = null
+- `poster`: `string`
+- `title`: `string`
+- `autoplay`: `boolean` = false
+- `loop`: `boolean` = false
+- `muted`: `boolean` = false
+- `playsinline`: `boolean` = true
+- `preload`: `"none" | "metadata" | "auto"` = "metadata"
+- `crossOrigin`: `"anonymous" | "use-credentials"`
+- `playbackRates`: `number[]` = () => [0.5, 0.75, 1, 1.25, 1.5, 2]
+- `subtitles`: `VideoSubtitleTrack[]` = () => []
+- `chapters`: `VideoChapter[]` = () => []
+- `aspectRatio`: `string` = "16 / 9"
+- `disabled`: `boolean` = false
+- `readonly`: `boolean` = false
+- `loading`: `boolean` = false
+- `showControls`: `boolean` = true
+- `allowPip`: `boolean` = true
+- `allowFullscreen`: `boolean` = true
+- `ui`: `UiParts<"VideoPlayer">`
+- `currentTime`: `number`
+- `paused`: `boolean`
+- `volume`: `number`
+- `playbackRate`: `number`
+Events: `update:currentTime`, `update:paused`, `update:volume`, `update:playbackRate`, `ready: [payload: VideoReadyPayload]`, `error: [payload: VideoErrorPayload]`, `timeupdate: [payload: VideoTimePayload]`, `ended: []`, `play: []`, `pause: []`, `chapterChange: [chapter: VideoChapter | null]`
+UI parts: `root`, `viewport`, `controls`, `chapters`

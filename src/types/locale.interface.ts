@@ -274,6 +274,21 @@ export interface UiKitMessages {
     fixErrors?: string
     draftSaved?: string
   }
+  tour?: { disable: string; back: string; next: string; done: string; skip: string; close: string }
+  flow?: {
+    add: string
+    search: string
+    connect: string
+    remove: string
+    fit: string
+    in: string
+    out: string
+    empty: string
+    invalid: string
+    source: string
+    target: string
+    canvas: string
+  }
   kanban?: {
     filterPlaceholder: string
     clearFilters: string
@@ -365,6 +380,154 @@ export interface UiKitMessages {
     progress?: string
     tabs?: string
     move?: string
+  }
+  mediaVideo?: {
+    play?: string
+    pause?: string
+    mute?: string
+    unmute?: string
+    volume?: string
+    seek?: string
+    speed?: string
+    captions?: string
+    captionsOff?: string
+    chapters?: string
+    pip?: string
+    fullscreen?: string
+    exitFullscreen?: string
+    retry?: string
+    empty?: string
+    loadError?: string
+    unsupportedCodec?: string
+    autoplayBlocked?: string
+    player?: string
+  }
+  mediaAudio?: {
+    play?: string
+    pause?: string
+    mute?: string
+    unmute?: string
+    seek?: string
+    speed?: string
+    retry?: string
+    empty?: string
+    loadError?: string
+    decodeError?: string
+    player?: string
+    waveform?: string
+  }
+  mediaCropper?: {
+    title?: string
+    aspectFree?: string
+    zoomIn?: string
+    zoomOut?: string
+    rotateLeft?: string
+    rotateRight?: string
+    flipHorizontal?: string
+    flipVertical?: string
+    reset?: string
+    cancel?: string
+    confirm?: string
+    retry?: string
+    empty?: string
+    loadError?: string
+    exportError?: string
+    canvas?: string
+  }
+  pdf?: {
+    viewer?: string
+    previousPage?: string
+    nextPage?: string
+    pageInput?: string
+    ofPages?: string
+    zoomIn?: string
+    zoomOut?: string
+    fitWidth?: string
+    fitPage?: string
+    rotateLeft?: string
+    rotateRight?: string
+    thumbnails?: string
+    search?: string
+    searchPlaceholder?: string
+    previousMatch?: string
+    nextMatch?: string
+    noMatches?: string
+    download?: string
+    print?: string
+    moreActions?: string
+    retry?: string
+    empty?: string
+    passwordTitle?: string
+    passwordDescription?: string
+    passwordPlaceholder?: string
+    passwordIncorrect?: string
+    unlock?: string
+    loadError?: string
+    missingWorker?: string
+    corsError?: string
+    invalidPdf?: string
+    emptyPdf?: string
+  }
+  qr?: {
+    label?: string
+    downloadPng?: string
+    downloadSvg?: string
+    empty?: string
+    overflowError?: string
+    encodeError?: string
+  }
+  qrScanner?: {
+    scanner?: string
+    startCamera?: string
+    stopCamera?: string
+    switchCamera?: string
+    torchOn?: string
+    torchOff?: string
+    uploadFile?: string
+    retry?: string
+    idleHint?: string
+    requesting?: string
+    permissionDenied?: string
+    noCamera?: string
+    unsupported?: string
+    decodeFailed?: string
+    httpsRequired?: string
+  }
+  gantt?: {
+    chart?: string
+    taskColumn?: string
+    scaleDay?: string
+    scaleWeek?: string
+    scaleMonth?: string
+    scaleQuarter?: string
+    today?: string
+    criticalPath?: string
+    expandGroup?: string
+    collapseGroup?: string
+    expandAll?: string
+    collapseAll?: string
+    milestone?: string
+    empty?: string
+    cycleWarning?: string
+    dependencyViolation?: string
+    resizeStart?: string
+    resizeEnd?: string
+    daysUnit?: string
+  }
+  modelViewer?: {
+    viewer?: string
+    loading?: string
+    loadModel?: string
+    resetView?: string
+    viewInAr?: string
+    autoRotateOn?: string
+    autoRotateOff?: string
+    retry?: string
+    empty?: string
+    loadError?: string
+    webglUnavailable?: string
+    arUnavailable?: string
+    presets?: string
   }
 }
 

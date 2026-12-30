@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
+import translations from "./messages.json"
 import type { ChartSkeletonType } from "./types"
 
 const props = withDefaults(
@@ -13,7 +14,7 @@ const props = withDefaults(
   }
 )
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("charts", translations)
 
 const VERTICAL_BARS = [46, 78, 58, 92, 66, 84]
 const HORIZONTAL_BARS = [82, 64, 92, 54, 74]

@@ -2,6 +2,13 @@
 
 All notable changes to **tact-ui** are documented in this file.
 
+## [1.4.0](https://github.com/davidaganov/tact-ui/compare/v1.3.0...v1.4.0) (2026-12-30)
+
+
+### Features
+
+* add isolated optional addons architecture with zero-byte unused bundle guarantee and 10 new addons (`markdown`, `flow`, `media`, `tour`, `pdf`, `qr`, `gantt`, `diagrams`, `3d`, `confetti`) ([88faafa](https://github.com/davidaganov/tact-ui/commit/88faafa2e171d88c21fe4aace976b67a06438c0a))
+
 ## [1.3.0](https://github.com/davidaganov/tact-ui/compare/v1.2.5...v1.3.0) (2026-12-29)
 
 

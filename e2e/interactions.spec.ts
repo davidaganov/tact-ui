@@ -486,9 +486,10 @@ const findUnreadableText = async (page: Page) => {
   await page.addStyleTag({
     content: ".ui-background, [data-ui-gradient] { background-image: none !important }"
   })
-  // SVG <text> inside ECharts canvases uses SVG fill rather than CSS color, which axe cannot resolve
+  // SVG <text> inside ECharts and VueFlow canvases uses SVG fill rather than CSS color, which axe cannot resolve
   const { failed, skipped } = await runAxe(page, { runOnly: ["color-contrast"] }, [
-    '[role="img"] svg'
+    '[role="img"] svg',
+    "[data-ui-flow] svg"
   ])
   return [...failed, ...skipped]
 }

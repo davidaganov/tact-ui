@@ -49,7 +49,10 @@ try {
   }
 
   console.log("\n> component styles")
-  const styles = readFileSync(resolve(root, "dist/styles/components.css"), "utf8")
+  const styles = walk(resolve(root, "dist"))
+    .filter((file) => file.endsWith(".css"))
+    .map((file) => readFileSync(resolve(root, "dist", file), "utf8"))
+    .join("\n")
   if (styles.includes("--lightningcss-")) {
     console.error("`light-dark()` was replaced with variables that an app does not have")
     failures.push("component styles")

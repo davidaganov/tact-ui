@@ -1,0 +1,22 @@
+{
+  "en": {
+    "copyCode": "Copy code",
+    "copyCommand": "Copy command",
+    "copied": "Copied",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "split": "Split",
+    "unified": "Unified",
+    "packageManager": "Package manager"
+  },
+  "ru": {
+    "copyCode": "Копировать код",
+    "copyCommand": "Копировать команду",
+    "copied": "Скопировано",
+    "expand": "Развернуть",
+    "collapse": "Свернуть",
+    "split": "Рядом",
+    "unified": "Единый",
+    "packageManager": "Менеджер пакетов"
+  }
+}

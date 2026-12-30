@@ -55,6 +55,32 @@ const fields = (select: boolean): Recipe[] =>
     }))
   )
 export const recipes: Record<string, () => Recipe[]> = {
+  Diagram: () => [
+    { axes: {}, title: "Workflow", text: "Draft → Review → Publish", ink: "fg", multiline: true }
+  ],
+  Tour: () => [{ axes: {}, title: "Welcome", text: "1 / 3   Next", ink: "fg", multiline: true }],
+  Hotspot: () => [{ axes: {}, text: "●", ink: "primary" }],
+  FlowCanvas: () => [
+    { axes: {}, title: "Canvas", text: "Request → Review → Publish", ink: "fg", multiline: true }
+  ],
+  FlowNode: () => [{ axes: {}, title: "Node", text: "Review", ink: "fg", multiline: true }],
+  FlowEdge: () => [{ axes: {}, title: "Edge", text: "Approved →", ink: "fg", multiline: true }],
+  FlowPalette: () => [
+    { axes: {}, title: "Palette", text: "+ Add node", ink: "fg", multiline: true }
+  ],
+  FlowMinimap: () => [{ axes: {}, title: "Minimap", text: "▢  ▢  ▢", ink: "fg", multiline: true }],
+  Markdown: () => [
+    {
+      axes: {},
+      title: "Release notes",
+      text: "Search across all projects",
+      ink: "fg",
+      multiline: true
+    }
+  ],
+  StreamingMarkdown: () => [
+    { axes: {}, title: "Assistant", text: "Here is the rollout plan…", ink: "fg", multiline: true }
+  ],
   Button: () =>
     ["Solid", "Soft", "Outline", "Ghost", "Link"].flatMap((Variant) =>
       sizes.flatMap((Size) =>

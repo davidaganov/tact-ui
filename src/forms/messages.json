@@ -1,0 +1,34 @@
+{
+  "en": {
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "submit": "Submit",
+    "add": "Add",
+    "remove": "Remove item {index}",
+    "moveUp": "Move item {index} up",
+    "moveDown": "Move item {index} down",
+    "resetDraft": "Reset draft",
+    "enter": "Enter {field}...",
+    "notSelected": "Not selected",
+    "steps": "Form steps",
+    "fixErrors": "Fix errors to continue",
+    "draftSaved": "Draft saved"
+  },
+  "ru": {
+    "back": "Назад",
+    "next": "Далее",
+    "finish": "Готово",
+    "submit": "Отправить",
+    "add": "Добавить",
+    "remove": "Удалить элемент {index}",
+    "moveUp": "Переместить элемент {index} вверх",
+    "moveDown": "Переместить элемент {index} вниз",
+    "resetDraft": "Сбросить черновик",
+    "enter": "Введите {field}...",
+    "notSelected": "Не выбрано",
+    "steps": "Шаги формы",
+    "fixErrors": "Исправьте ошибки, чтобы продолжить",
+    "draftSaved": "Черновик сохранён"
+  }
+}

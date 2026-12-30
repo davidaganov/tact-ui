@@ -2,4 +2,5 @@
 @import "../../src/styles/tokens.css";
 @import "../../src/styles/theme-base.css";
 @import "tw-animate-css";
+@import "maplibre-gl/dist/maplibre-gl.css";
 @source "../../src";

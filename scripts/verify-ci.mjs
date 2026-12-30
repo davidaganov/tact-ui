@@ -122,6 +122,7 @@ const STEPS = isFast
       { label: "build:playground", run: () => runScript("build:playground") },
       { label: "check:pkg", run: () => runScript("check:pkg") },
       { label: "check:size", run: () => runScript("check:size") },
+      { label: "check:addons", run: () => runScript("check:addons") },
       { label: "test:geometry", run: () => runScript("test:geometry") }
     ]
 

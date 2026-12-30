@@ -81,6 +81,42 @@ const emit = defineEmits<{
   "open-component": [name: string]
 }>()
 const { lang, t } = usePlaygroundI18n()
+const TourPanel = defineAsyncComponent(() => import("../../../src/tour/TactTour.vue"))
+const showTour = ref(false)
+const guideOff = ref(false)
+function launchGuide() {
+  guideOff.value = false
+  showTour.value = true
+}
+const studioSteps = computed(() => [
+  {
+    id: "audit",
+    target: '[data-testid="studio-audit"]',
+    title: lang.value === "ru" ? "Аудит" : "Audit",
+    description:
+      lang.value === "ru"
+        ? "Проверьте контраст и отступы темы."
+        : "Check theme contrast and spacing."
+  },
+  {
+    id: "preview",
+    target: '[data-testid="studio-preview"]',
+    title: lang.value === "ru" ? "Пример" : "Preview",
+    description:
+      lang.value === "ru"
+        ? "Здесь видны изменения компонентов."
+        : "Inspect the components as you edit."
+  },
+  {
+    id: "export",
+    target: '[data-testid="studio-export"]',
+    title: lang.value === "ru" ? "Экспорт" : "Export",
+    description:
+      lang.value === "ru"
+        ? "Сохраните настройки для проекта."
+        : "Save the settings for your project."
+  }
+])
 const toast = useToast()
 const editor = useThemeStudioDraft(theme.value)
 const siteTheme = computed<SiteTheme>(() => ({
@@ -601,6 +637,28 @@ onUnmounted(() => {
           </tact-button>
 
           <div class="studio-action-right">
+            <tact-button
+              size="xs"
+              variant="ghost"
+              @click="launchGuide"
+            >
+              {{
+                guideOff
+                  ? lang === "ru"
+                    ? "Включить обучение"
+                    : "Enable tours"
+                  : lang === "ru"
+                    ? "Обзор"
+                    : "Tour"
+              }}
+            </tact-button>
+            <tour-panel
+              v-if="showTour"
+              v-model="showTour"
+              tour-id="theme-studio"
+              @disable="guideOff = $event"
+              :steps="studioSteps"
+            />
             <tact-tab-strip
               :model-value="scheme"
               :options="schemeOptions"

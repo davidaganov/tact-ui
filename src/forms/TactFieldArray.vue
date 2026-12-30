@@ -2,8 +2,9 @@
 import { computed } from "vue"
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "@lucide/vue"
 import TactButton from "../components/ui/TactButton.vue"
-import { useUiKitConfig } from "../composables/useUiKitConfig"
+import { useAddonConfig } from "../composables/useAddonConfig"
 import { formatMessage } from "../lib/formatMessage"
+import translations from "./messages.json"
 
 const props = withDefaults(
   defineProps<{
@@ -24,7 +25,7 @@ const props = withDefaults(
   }
 )
 
-const { messages } = useUiKitConfig()
+const { messages } = useAddonConfig("forms", translations)
 const formsText = computed(() => messages.value.forms)
 const resolvedAddLabel = computed(() => props.addLabel ?? formsText.value?.add ?? "Add")
 
