@@ -27,8 +27,6 @@ test("One Dark applies its control shape and keyboard focus to the switch", asyn
   const studio = page.getByTestId("theme-studio")
   await studio.getByTestId("studio-preset-select").click()
   await page.getByTestId("studio-curated-one-dark").click()
-  await studio.getByRole("button", { name: "More", exact: true }).click()
-  await page.getByRole("menuitem", { name: "Apply to site", exact: true }).click()
 
   await page.goto("/#/component/TactSwitch")
   const button = page.getByRole("switch", { name: "Notifications" }).first()

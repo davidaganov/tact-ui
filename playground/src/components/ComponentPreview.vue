@@ -125,6 +125,8 @@ const isWidePreview = computed(() =>
     "TactMap",
     "TactRichEditor",
     "TactFlowCanvas",
+    "TactFlowMinimap",
+    "TactFlowPalette",
     "TactPdfViewer",
     "TactGanttChart",
     "TactVideoPlayer",
@@ -580,7 +582,7 @@ watch(
 
         <div
           v-else-if="props.name === 'TactDrawerActions'"
-          class="ui-panel mx-auto flex w-full max-w-md flex-col justify-end gap-4 rounded-(--ui-card-radius) p-(--ui-card-padding)"
+          class="ui-panel bg-surface mx-auto flex h-48 w-full max-w-md flex-col justify-end gap-4 overflow-y-auto rounded-(--ui-card-radius) p-(--ui-card-padding)"
         >
           <div class="space-y-1">
             <p class="text-fg text-sm font-semibold">

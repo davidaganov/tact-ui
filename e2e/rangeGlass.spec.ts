@@ -17,7 +17,8 @@ test("Glass range tracks the pointer between five steps and stays centered durin
       return { center, error: Math.abs(center - fill.right) }
     })
   const rect = (await root.boundingBox())!
-  const x = (fraction: number) => rect.x + rect.width * fraction
+  const handle = (await slider.boundingBox())!
+  const x = (fraction: number) => rect.x + handle.width / 2 + (rect.width - handle.width) * fraction
   const move = (fraction: number) => page.mouse.move(x(fraction), rect.y + rect.height / 2)
   await expect.poll(async () => Math.abs((await position()).center - x(0.4))).toBeLessThan(1)
   await move(0.4)

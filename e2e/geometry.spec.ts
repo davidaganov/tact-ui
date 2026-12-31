@@ -210,14 +210,19 @@ test("dashboard preview has readable text in both color schemes", async ({ page 
   for (const scheme of ["light", "dark"]) {
     if ((await preview.getAttribute("data-preview-scheme")) !== scheme) await themeToggle.click()
     await expect(preview).toHaveAttribute("data-preview-scheme", scheme)
-    const violations = await preview.evaluate(async (element) => {
-      const engine = (window as unknown as { axe: typeof axe }).axe
-      const result = await engine.run(element, { runOnly: ["color-contrast"] })
-      return result.violations.flatMap((violation) =>
-        violation.nodes.map((node) => node.failureSummary)
+    await expect
+      .poll(
+        async () =>
+          preview.evaluate(async (element) => {
+            const engine = (window as unknown as { axe: typeof axe }).axe
+            const result = await engine.run(element, { runOnly: ["color-contrast"] })
+            return result.violations.flatMap((violation) =>
+              violation.nodes.map((node) => node.failureSummary)
+            )
+          }),
+        { message: scheme }
       )
-    })
-    expect(violations, scheme).toEqual([])
+      .toEqual([])
   }
 })
 
@@ -232,11 +237,11 @@ test("invalid imports leave the current theme usable", async ({ page }) => {
     })
   const preset = page.getByTestId("studio-preset-select")
   const accent = page.getByTestId("studio-accent")
-  await expect(preset).toContainText(/soft/i)
+  await expect(preset).toContainText(/minimal/i)
   const previousAccent = await accent.inputValue()
   await upload({ preset: "studio", accent: "#9345a2", density: "typo" })
   await expect(page.getByText("Invalid or unsupported theme file")).toBeVisible()
-  await expect(preset).toContainText(/soft/i)
+  await expect(preset).toContainText(/minimal/i)
   await expect(accent).toHaveValue(previousAccent)
   await upload({ preset: "studio", accent: "#9345a2", density: "compact" })
   await expect(preset).toContainText(/studio/i)

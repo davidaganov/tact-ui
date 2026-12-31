@@ -220,7 +220,7 @@ const activeMarkdown = computed(() => {
 ## Пример подключения
 
 \`\`\`ts
-import { resolveUiTheme } from "tact-ui"
+import { resolveUiTheme } from "${"tact-ui"}"
 
 export const theme = resolveUiTheme({
   preset: "minimal",
@@ -265,7 +265,7 @@ export const theme = resolveUiTheme({
 ## Migration notes
 
 \`\`\`ts
-import { resolveUiTheme } from "tact-ui"
+import { resolveUiTheme } from "${"tact-ui"}"
 
 export const theme = resolveUiTheme({
   preset: "minimal",

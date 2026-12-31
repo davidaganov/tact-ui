@@ -596,7 +596,7 @@
   .ui-scale-leave-active {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
   }
   [data-ui-button] {
     --ui-hover-lift: 0;
@@ -620,7 +620,7 @@
   .ui-scale-leave-active {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
   [data-ui-button] {

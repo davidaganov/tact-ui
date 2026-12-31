@@ -57,6 +57,10 @@ const sliderValue = computed<number[]>({
     return [Math.min(lowerValue, upperValue), Math.max(lowerValue, upperValue)]
   },
   set: (values) => {
+    if (dragProgress.value !== undefined && props.mode === "single") {
+      model.value = snappedFromProgress(Number(dragProgress.value))
+      return
+    }
     const lowerValue = values[0] ?? props.min
 
     if (props.mode === "single") {
@@ -97,10 +101,18 @@ const startDrag = (event: PointerEvent) => {
     id: event.pointerId
   }
 }
+const snappedFromProgress = (progress: number) => {
+  const raw = props.min + progress * (props.max - props.min)
+  const step = props.step > 0 ? props.step : 1
+  const stepped = Math.round((raw - props.min) / step) * step + props.min
+  return Math.min(props.max, Math.max(props.min, stepped))
+}
 const moveDrag = (event: PointerEvent) => {
   if (!dragAxis?.width || dragAxis.id !== event.pointerId || props.disabled) return
   const x = Math.min(1, Math.max(0, (event.clientX - dragAxis.left) / dragAxis.width))
-  dragProgress.value = String(dragAxis.rtl ? 1 - x : x)
+  const progress = dragAxis.rtl ? 1 - x : x
+  dragProgress.value = String(progress)
+  model.value = snappedFromProgress(progress)
 }
 const endDrag = () => {
   dragProgress.value = undefined
@@ -167,7 +179,7 @@ const handleValueCommit = (values: number[]) => {
     :data-pointer-focus="(isLiquidGlass && pointerFocus) || undefined"
     :data-dragging="(isLiquidGlass && dragging) || undefined"
     @pointerdown.capture="startDrag"
-    @pointermove="moveDrag"
+    @pointermove.capture="moveDrag"
     @pointerup="endDrag"
     @pointercancel="endDrag"
     @lostpointercapture="endDrag"

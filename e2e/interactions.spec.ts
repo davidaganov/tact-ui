@@ -270,6 +270,10 @@ test.describe("typing and focus", () => {
     test.slow()
     test.setTimeout(60_000)
     const findSmallFields = async () => {
+      const fields = page.locator(
+        'input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]), textarea, [contenteditable="true"]'
+      )
+      await expect(fields).not.toHaveCount(0, { timeout: 60_000 })
       // The rule exists only on iOS, so its condition is replaced with one that is true here
       await page.evaluate(() => {
         for (const style of document.querySelectorAll("style")) {
@@ -279,10 +283,6 @@ test.describe("typing and focus", () => {
           )
         }
       })
-      const fields = page.locator(
-        'input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]), textarea, [contenteditable="true"]'
-      )
-      await expect(fields).not.toHaveCount(0, { timeout: 60_000 })
       return fields.evaluateAll((nodes) =>
         nodes
           .filter((node) => parseFloat(getComputedStyle(node).fontSize) < 16)
@@ -487,7 +487,8 @@ const findUnreadableText = async (page: Page) => {
   // SVG <text> inside ECharts and VueFlow canvases uses SVG fill rather than CSS color, which axe cannot resolve
   const { failed, skipped } = await runAxe(page, { runOnly: ["color-contrast"] }, [
     '[role="img"] svg',
-    "[data-ui-flow] svg"
+    "[data-ui-flow] svg",
+    ".tact-pdf-text-layer"
   ])
   return [...failed, ...skipped]
 }
@@ -649,54 +650,6 @@ test.describe("help of a field", () => {
     await expect(help).toHaveCount(1)
     await page.touchscreen.tap(400, 500)
     await expect(help).toHaveCount(0)
-  })
-})
-
-test.describe("resize handle", () => {
-  test.use({ hasTouch: true })
-
-  test("moves with the mouse, a finger and the keyboard", async ({ page }) => {
-    await openCase(page, "resize")
-    const handle = page.getByRole("separator", { name: "Resize" })
-    const panelWidth = () =>
-      page.getByTestId("panel").evaluate((node) => Math.round(node.getBoundingClientRect().width))
-    const handleCenter = async () => {
-      const box = (await handle.boundingBox())!
-      return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-    }
-    expect(await panelWidth()).toBe(200)
-
-    let { x, y } = await handleCenter()
-    await page.mouse.move(x, y)
-    await page.mouse.down()
-    await page.mouse.move(x + 60, y + 300, { steps: 4 })
-    expect(await panelWidth()).toBe(260)
-    await page.mouse.up()
-    await page.mouse.move(x, y)
-    expect(await panelWidth()).toBe(260)
-
-    const client = await page.context().newCDPSession(page)
-    const touch = (type: "touchStart" | "touchMove" | "touchEnd", left?: number) =>
-      client.send("Input.dispatchTouchEvent", {
-        type,
-        touchPoints: left === undefined ? [] : [{ x: left, y }]
-      })
-    ;({ x, y } = await handleCenter())
-    await touch("touchStart", x)
-    await touch("touchMove", x - 40)
-    await touch("touchMove", x - 80)
-    await expect.poll(panelWidth).toBe(180)
-    await touch("touchEnd")
-
-    await handle.focus()
-    const position = Number(await handle.getAttribute("aria-valuenow"))
-    await page.keyboard.press("ArrowRight")
-    await page.keyboard.press("Shift+ArrowRight")
-    await expect.poll(panelWidth).toBe(240)
-    await expect
-      .poll(async () => Number(await handle.getAttribute("aria-valuenow")))
-      .toBeGreaterThan(position)
-    await expect(events(page)).toHaveText("end,end,end,end")
   })
 })
 

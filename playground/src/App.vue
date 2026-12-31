@@ -485,7 +485,7 @@ onUnmounted(() => {
         @navigate="handleNavigate"
       />
 
-      <div
+      <main
         id="top"
         class="h-full min-w-0 overflow-hidden transition-[padding-top] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
         :class="[
@@ -534,7 +534,7 @@ onUnmounted(() => {
             class="h-[calc(100dvh-3.5rem)] min-h-0 w-full"
             type="hover"
           >
-            <main class="mx-auto max-w-[1440px] space-y-6 px-5 py-6 sm:px-8">
+            <div class="mx-auto max-w-[1440px] space-y-6 px-5 py-6 sm:px-8">
               <transition
                 name="pg-page"
                 mode="out-in"
@@ -555,10 +555,10 @@ onUnmounted(() => {
                   @navigate="handleNavigate"
                 />
               </transition>
-            </main>
+            </div>
           </tact-scroll-block>
         </transition>
-      </div>
+      </main>
     </div>
     <tact-toast-container />
   </tact-provider>

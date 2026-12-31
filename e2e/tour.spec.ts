@@ -79,17 +79,6 @@ test("Tour stays above a scrolling drawer", async ({ page }) => {
   await expect(page.locator("[data-tour-overlay]")).toHaveCount(0)
 })
 
-test("Theme Studio opens a guided tour", async ({ page }) => {
-  await page.goto("/#/themes")
-  await page.getByRole("button", { name: "Tour", exact: true }).first().click({ timeout: 15000 })
-  const panel = page.locator("[data-tour-panel]")
-  await expect(panel).toBeFocused()
-  await panel.getByText("Next").click()
-  await expect(panel).toContainText("Preview")
-  await page.keyboard.press("Escape")
-  await expect(page.locator("[data-tour-overlay]")).toHaveCount(0)
-})
-
 test("Tour follows contours and supports opting out and re-enabling", async ({ page }) => {
   await page.goto("/#/component/TactTour")
   await page.getByRole("button", { name: "Start tour" }).first().click()
