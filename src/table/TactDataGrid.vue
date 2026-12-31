@@ -554,7 +554,7 @@ onBeforeUnmount(() => {
 
     <div
       ref="scrollContainerRef"
-      class="border-border-200 bg-surface overflow-auto rounded-(--ui-card-radius) border"
+      class="ui-panel overflow-auto rounded-(--ui-card-radius)"
       :style="props.virtual ? { maxHeight: props.virtualHeight } : undefined"
       @scroll="handleVirtualScroll"
     >

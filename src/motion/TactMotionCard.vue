@@ -89,7 +89,7 @@ const handlePointerLeave = () => {
         :animate="animateTarget"
         :while-press="pressEffect"
         :transition="{ type: 'spring', stiffness: 320, damping: 24 }"
-        class="border-border-200 bg-surface hover:border-primary/40 relative overflow-hidden rounded-(--ui-card-radius) border p-4 shadow-1 transition-shadow duration-(--ui-dur-fast) hover:shadow-2"
+        class="ui-panel hover:border-primary/40 relative overflow-hidden rounded-(--ui-card-radius) p-(--ui-card-padding) transition-shadow duration-(--ui-dur-fast) hover:shadow-2"
       >
         <div
           aria-hidden="true"

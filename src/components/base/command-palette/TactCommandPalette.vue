@@ -32,6 +32,7 @@ import type {
   UiParts
 } from "../../../types"
 import TactIcon from "../../ui/TactIcon.vue"
+import TactScrollBlock from "../../ui/TactScrollBlock.vue"
 import TactSpinner from "../../ui/TactSpinner.vue"
 import TactCommandPaletteItem from "./TactCommandPaletteItem.vue"
 
@@ -186,7 +187,7 @@ if (typeof window !== "undefined") {
         :class="
           part(
             'overlay',
-            'fixed inset-0 z-[max(var(--ui-z-preview),var(--ui-z-layer,0))] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:duration-150 data-[state=closed]:duration-150',
+            'fixed inset-0 z-[max(var(--ui-z-preview),var(--ui-z-layer,0))] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:duration-(--ui-dur) data-[state=closed]:duration-(--ui-dur-fast)',
             backdrop === 'blur' ? 'bg-black/55 backdrop-blur-sm' : 'bg-black/35'
           )
         "
@@ -201,7 +202,7 @@ if (typeof window !== "undefined") {
           :class="
             part(
               'panel',
-              'fixed left-1/2 top-4 sm:top-[12%] md:top-[14%] z-[max(var(--ui-z-preview),var(--ui-z-layer,0))] flex max-h-[calc(100dvh-2rem)] sm:max-h-[calc(86dvh-1rem)] md:max-h-[calc(84dvh-1rem)] w-[calc(100%-2rem)] -translate-x-1/2 flex-col overflow-hidden rounded-(--ui-dialog-radius) border border-border-200 bg-surface shadow-4 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[state=open]:duration-150 data-[state=closed]:duration-150',
+              'fixed left-1/2 top-4 sm:top-[12%] md:top-[14%] z-[max(var(--ui-z-preview),var(--ui-z-layer,0))] flex max-h-[calc(100dvh-2rem)] sm:max-h-[calc(86dvh-1rem)] md:max-h-[calc(84dvh-1rem)] w-[calc(100%-2rem)] -translate-x-1/2 flex-col overflow-hidden rounded-(--ui-dialog-radius) border border-border-200 bg-surface shadow-4 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[state=open]:duration-(--ui-dur) data-[state=closed]:duration-(--ui-dur-fast)',
               size === 'lg' ? 'max-w-2xl' : 'max-w-xl'
             )
           "
@@ -209,6 +210,7 @@ if (typeof window !== "undefined") {
           role="dialog"
           aria-modal="true"
           data-ui-modal
+          data-ui-panel="dialog"
           :data-testid="props.testId"
           @keydown="onKeydown"
         >
@@ -279,72 +281,72 @@ if (typeof window !== "undefined") {
             </kbd>
           </div>
 
-          <div
-            :id="listboxId"
-            :class="
-              part(
-                'results',
-                'flex min-h-0 flex-1 max-h-[min(28rem,60dvh)] flex-col overflow-y-auto px-2 py-2'
-              )
-            "
-            :role="props.items.length ? 'listbox' : undefined"
-            :aria-label="props.items.length ? props.labels.title : undefined"
+          <tact-scroll-block
+            class="min-h-0 max-h-[min(28rem,60dvh)] flex-1"
+            type="hover"
           >
             <div
-              v-if="props.items.length === 0"
-              class="flex flex-col items-center justify-center gap-1.5 px-4 py-10 text-center text-fg-500"
-            >
-              <tact-icon
-                class="text-fg-300"
-                :icon="SearchX"
-                :size="24"
-              />
-              <p class="text-sm font-medium text-fg-700">
-                {{
-                  !query.trim()
-                    ? (props.labels.emptyTitle ?? props.labels.noResultsTitle)
-                    : props.labels.noResultsTitle
-                }}
-              </p>
-              <p class="text-xs text-fg-500">
-                {{
-                  !query.trim()
-                    ? (props.labels.emptyDescription ?? props.labels.noResultsDescription)
-                    : props.labels.noResultsDescription
-                }}
-              </p>
-            </div>
-
-            <div
-              v-for="(group, groupIndex) in props.groupedItems.filter(
-                (group) => group.items.length
-              )"
-              class="flex flex-col gap-0.5"
-              role="group"
-              :aria-label="group.category"
-              :class="groupIndex > 0 ? 'mt-2 border-t border-border-100 pt-2' : ''"
-              :key="group.category"
+              :id="listboxId"
+              :class="part('results', 'flex flex-col px-2 py-2')"
+              :role="props.items.length ? 'listbox' : undefined"
+              :aria-label="props.items.length ? props.labels.title : undefined"
             >
               <div
-                aria-hidden="true"
-                class="px-2.5 pb-1 text-[11px] font-medium text-fg-500"
+                v-if="props.items.length === 0"
+                class="flex flex-col items-center justify-center gap-1.5 px-4 py-10 text-center text-fg-500"
               >
-                {{ group.category }}
+                <tact-icon
+                  class="text-fg-300"
+                  :icon="SearchX"
+                  :size="24"
+                />
+                <p class="text-sm font-medium text-fg-700">
+                  {{
+                    !query.trim()
+                      ? (props.labels.emptyTitle ?? props.labels.noResultsTitle)
+                      : props.labels.noResultsTitle
+                  }}
+                </p>
+                <p class="text-xs text-fg-500">
+                  {{
+                    !query.trim()
+                      ? (props.labels.emptyDescription ?? props.labels.noResultsDescription)
+                      : props.labels.noResultsDescription
+                  }}
+                </p>
               </div>
 
-              <tact-command-palette-item
-                v-for="entry in group.items"
-                :id="optionId(entry.index)"
-                :item="entry.item"
-                :query="query"
-                :active="entry.index === selectedIndex"
-                :key="entry.item.id"
-                :ref="(el) => setItemRef(el, entry.index)"
-                @select="handleSelectItem(entry.item)"
-                @hover="handleItemHover(entry.index)"
-              />
+              <div
+                v-for="(group, groupIndex) in props.groupedItems.filter(
+                  (group) => group.items.length
+                )"
+                class="flex flex-col gap-0.5"
+                role="group"
+                :aria-label="group.category"
+                :class="groupIndex > 0 ? 'mt-2 border-t border-border-100 pt-2' : ''"
+                :key="group.category"
+              >
+                <div
+                  aria-hidden="true"
+                  class="px-2.5 pb-1 text-[11px] font-medium text-fg-500"
+                >
+                  {{ group.category }}
+                </div>
+
+                <tact-command-palette-item
+                  v-for="entry in group.items"
+                  :id="optionId(entry.index)"
+                  :item="entry.item"
+                  :query="query"
+                  :active="entry.index === selectedIndex"
+                  :key="entry.item.id"
+                  :ref="(el) => setItemRef(el, entry.index)"
+                  @select="handleSelectItem(entry.item)"
+                  @hover="handleItemHover(entry.index)"
+                />
+              </div>
             </div>
-          </div>
+          </tact-scroll-block>
 
           <div
             :class="

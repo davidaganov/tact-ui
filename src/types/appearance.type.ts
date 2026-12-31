@@ -20,7 +20,6 @@ export type CardVariant =
 export type InputVariant = "outlined" | "filled" | "underlined" | "ghost"
 export type SelectVariant = "outlined" | "filled" | "ghost"
 export type SwitchSize = "sm" | "md" | "lg"
-export type CommandPaletteTriggerVariant = "subtle" | "outline" | "ghost"
 export type CommandPaletteSize = "md" | "lg"
 
 export interface UiPartNames {
@@ -48,7 +47,6 @@ export interface UiPartNames {
   Textarea: "error" | "label" | "root" | "input"
   Avatar: "image" | "fallback" | "root"
   Breadcrumb: "root" | "item" | "link" | "current" | "separator"
-  CommandPaletteTrigger: "root" | "button" | "icon" | "placeholder" | "shortcut" | "mobileButton"
   TableOfContents: "root" | "rail" | "indicator" | "link" | "active"
   CodePreview: "root" | "actions" | "content" | "fade"
   ScrollBlock: "root" | "viewport" | "thumb"
@@ -91,7 +89,6 @@ export interface UiPartNames {
 export type UiParts<K extends keyof UiPartNames> = Partial<Record<UiPartNames[K], string>>
 interface ComponentOptions {
   Breadcrumb: { variant?: BreadcrumbVariant; highlightCurrent?: boolean }
-  CommandPaletteTrigger: { size?: ButtonSize; variant?: CommandPaletteTriggerVariant }
   CommandPalette: { backdrop?: "dim" | "blur"; size?: CommandPaletteSize }
   ScrollBlock: { edgeFade?: boolean }
   Collapse: { variant?: "outlined" | "plain"; muted?: boolean }

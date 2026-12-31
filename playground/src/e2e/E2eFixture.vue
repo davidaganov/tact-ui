@@ -16,7 +16,6 @@ import {
   TactCheckbox,
   TactCollapse,
   TactColorPicker,
-  TactCommandPaletteTrigger,
   TactConfirmDialog,
   TactDataTable,
   TactDatePicker,
@@ -35,7 +34,7 @@ import {
   TactPillGroup,
   TactPinInput,
   TactProvider,
-  TactResizeHandle,
+  TactRange,
   TactResourceCard,
   TactScrollBlock,
   TactSearchSelect,
@@ -147,6 +146,7 @@ const scrollLayouts = {
 const pictures = ["a", "b"].map((name) => ({ name: `${name}.svg`, url: picture }))
 
 const open = ref(scenario !== "page")
+const steppedValue = ref(40)
 const selected = ref(params.get("selected") ?? "v1")
 const selectedValues = ref<string[]>([])
 const manyOptions = computed(() =>
@@ -165,8 +165,6 @@ const scrollBlock = ref<InstanceType<typeof TactScrollBlock> | null>(null)
 const events = ref<string[]>([])
 const nestedDrawer = ref(false)
 const nestedDialog = ref(false)
-const panelWidth = ref(200)
-let panelStart = 0
 const reportLocale = ref<"en" | "ru">("en")
 const reportLocaleObj = computed(() => (reportLocale.value === "ru" ? ru : en))
 const reportPeriod = ref<{ start: string; end: string }>({ start: "2025-12", end: "2026-02" })
@@ -222,12 +220,6 @@ const isDrawer = params.get("surface") === "drawer"
 const isPopup = (name: string) => popup === null || popup === name
 const report = (event: string) => {
   events.value.push(event)
-}
-const handleResizeStart = () => {
-  panelStart = panelWidth.value
-}
-const handleResize = (deltaPx: number) => {
-  panelWidth.value = panelStart + deltaPx
 }
 
 const toast = useToast()
@@ -418,6 +410,16 @@ onMounted(() => {
         <tact-dialog v-model="open"><dialog-title>Page dialog</dialog-title></tact-dialog>
       </div>
 
+      <tact-range
+        v-else-if="scenario === 'stepped-range'"
+        v-model="steppedValue"
+        label="Progress"
+        mode="single"
+        :min="0"
+        :max="100"
+        :step="20"
+      />
+
       <tact-tab-strip
         v-else-if="scenario === 'segmented'"
         v-model="selected"
@@ -474,23 +476,6 @@ onMounted(() => {
             :options="options"
           />
         </div>
-      </div>
-
-      <div
-        v-else-if="scenario === 'resize'"
-        class="flex h-40"
-      >
-        <div
-          class="bg-surface-200 shrink-0"
-          data-testid="panel"
-          :style="{ width: `${panelWidth}px` }"
-        />
-        <tact-resize-handle
-          orientation="vertical"
-          @resize-start="handleResizeStart"
-          @resize="handleResize"
-          @resize-end="report('end')"
-        />
       </div>
 
       <div

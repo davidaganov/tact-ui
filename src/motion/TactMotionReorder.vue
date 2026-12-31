@@ -78,11 +78,11 @@ const handleKeydown = async (event: KeyboardEvent, index: number) => {
         class="list-none"
       >
         <div
-          class="border-border-200 bg-surface flex cursor-grab items-center justify-between gap-3 rounded-(--ui-radius-md) border px-3 py-2.5 select-none active:cursor-grabbing"
+          class="ui-panel flex cursor-grab items-center justify-between gap-3 rounded-(--ui-radius-md) px-3 py-2.5 select-none active:cursor-grabbing"
           :class="
             isDragging
               ? 'border-primary/60 shadow-3 ring-primary/20 ring-2'
-              : 'hover:border-primary/40 shadow-1'
+              : 'hover:border-primary/40'
           "
         >
           <div class="flex min-w-0 items-center gap-2">

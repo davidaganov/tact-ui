@@ -611,9 +611,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div
-    class="border-border-200 bg-surface w-full min-w-0 overflow-hidden rounded-(--ui-card-radius) border"
-  >
+  <div class="ui-panel w-full min-w-0 overflow-hidden rounded-(--ui-card-radius)">
     <div
       v-if="props.showModeSwitch"
       class="border-border-100 bg-surface-50/70 flex items-center justify-between gap-2 border-b px-2.5 py-1.5"

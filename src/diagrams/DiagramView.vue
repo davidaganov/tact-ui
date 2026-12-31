@@ -70,7 +70,7 @@ function key(e: KeyboardEvent) {
 }
 </script>
 <template>
-  <div class="rounded-lg border border-border-200 bg-surface text-fg overflow-hidden">
+  <div class="ui-panel rounded-(--ui-card-radius) text-fg overflow-hidden">
     <div class="flex flex-wrap items-center gap-1 border-b border-border-200 p-2">
       <strong class="me-auto px-2 text-sm">{{ title }}</strong>
       <template v-if="zoomable">

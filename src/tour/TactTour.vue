@@ -62,7 +62,7 @@ const emit = defineEmits<{
   change: [step: TourStep, index: number]
   error: [error: unknown]
 }>()
-const { messages: dictionary } = useAddonConfig("tour", messages)
+const { messages: dictionary, portalTarget } = useAddonConfig("tour", messages)
 const labels = computed(() => dictionary.value.tour ?? messages.en)
 const tour = useTactTour({
   get disabled() {
@@ -236,7 +236,7 @@ onBeforeUnmount(restore)
 defineExpose({ setDisabled, start, close, skip, next, back, reset, state, index })
 </script>
 <template>
-  <teleport :to="modal ?? 'body'">
+  <teleport :to="modal ?? portalTarget ?? 'body'">
     <div
       v-if="target && step"
       ref="portal"
@@ -279,12 +279,13 @@ defineExpose({ setDisabled, start, close, skip, next, back, reset, state, index 
       <section
         ref="panel"
         data-ui-modal
+        data-ui-panel="dialog"
         data-tour-panel
         role="dialog"
         :aria-modal="!interactive"
         :aria-labelledby="titleId"
         tabindex="-1"
-        class="tour-panel pointer-events-auto fixed max-h-[calc(100dvh-1.25rem)] max-w-[calc(100vw-1.25rem)] overflow-auto rounded-lg bg-surface text-fg border border-border-200 p-4 shadow-3 outline-none"
+        class="tour-panel ui-panel pointer-events-auto fixed max-h-[calc(100dvh-1.25rem)] max-w-[calc(100vw-1.25rem)] overflow-auto rounded-(--ui-dialog-radius) bg-(--ui-dialog-bg) text-fg border border-(--ui-card-border) p-(--ui-card-padding) shadow-(--ui-dialog-shadow) outline-none"
         :class="props.ui?.panel"
         :style="{
           ...layer,
@@ -360,7 +361,7 @@ defineExpose({ setDisabled, start, close, skip, next, back, reset, state, index 
           <button
             v-if="props.showDisable"
             type="button"
-            class="me-auto text-xs text-fg-500 hover:text-fg rounded-sm focus-visible:ring-2 focus-visible:ring-primary"
+            class="me-auto text-xs text-fg-500 hover:text-fg rounded-(--ui-radius-xs) focus-visible:ring-2 focus-visible:ring-primary"
             @click="setDisabled(true)"
           >
             {{ labels.disable }}

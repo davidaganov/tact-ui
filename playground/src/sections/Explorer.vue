@@ -557,7 +557,7 @@ const propPlaceholder = (field: (typeof props.entry.props)[number]) => {
         <tact-card
           v-if="!expanded"
           :padding="false"
-          class="min-w-0 overflow-hidden xl:sticky xl:top-20"
+          class="min-w-0 overflow-hidden xl:sticky xl:top-6"
         >
           <div class="border-border-100 flex items-center justify-between border-b px-4 py-3">
             <h2 class="text-body-sm text-fg-900 font-semibold">{{ t.components.properties }}</h2>

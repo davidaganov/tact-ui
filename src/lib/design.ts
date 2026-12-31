@@ -22,12 +22,10 @@ export const motionPresets: Record<UiMotion, { duration: number; ease: string }>
 const defaults: Record<UiPreset, [UiTypography, UiMotion]> = {
   minimal: ["minimal", "snappy"],
   soft: ["friendly", "smooth"],
-  glass: ["geometric", "smooth"],
-  bold: ["technical", "spring"],
+  glass: ["system", "spring"],
   studio: ["modern", "expressive"],
   terminal: ["technical", "instant"],
   native: ["expressive", "spring"],
-  luxury: ["editorial", "smooth"],
   cockpit: ["clean", "snappy"],
   win95: ["system", "instant"],
   neuroslop: ["technical", "expressive"]
@@ -36,19 +34,18 @@ const defaults: Record<UiPreset, [UiTypography, UiMotion]> = {
 const presetDesign: Partial<Record<UiPreset, UiThemeOptions>> = {
   studio: { motion: { hover: "lift" }, background: { style: "glow" } },
   terminal: { background: { style: "grid" } },
-  bold: { surface: { borderWidth: 2 } },
-  glass: { surface: { blur: 22, opacity: 0.58 }, background: { style: "glow", intensity: 0.28 } },
+  glass: {
+    typography: { headingWeight: 600, tracking: -0.02, tabular: true },
+    motion: { press: "scale", dialog: "scale", dropdown: "scale" },
+    surface: { blur: 20, opacity: 0.58 },
+    background: { style: "glow", intensity: 0.32 },
+    shape: { button: "full" },
+    icons: { strokeWidth: 1.6 }
+  },
   native: {
     typography: { tabular: true },
     motion: { dialog: "slide" },
     background: { style: "gradient" }
-  },
-  luxury: {
-    typography: { headingWeight: 600, tracking: 0.01, lineHeight: 1.55 },
-    motion: { speed: 0.8 },
-    background: { style: "gradient", intensity: 0.1 },
-    icons: { strokeWidth: 1.4 },
-    saturation: 0.8
   },
   cockpit: {
     typography: { headingWeight: 600, tabular: true },
@@ -300,13 +297,7 @@ export const designTokens = (theme: UiTheme, foreground: (hex: string) => string
         infoWash +
         ",transparent 66%)"
       : glass
-        ? "radial-gradient(ellipse 65% 55% at 12% 8%," +
-          wash +
-          ",transparent 68%),radial-gradient(ellipse 55% 50% at 88% 18%," +
-          secondaryWash +
-          ",transparent 65%),radial-gradient(ellipse 60% 55% at 50% 96%," +
-          infoWash +
-          ",transparent 70%)"
+        ? `radial-gradient(ellipse 85% 55% at 50% 0%, color-mix(in srgb, var(--ui-primary) ${Math.round(intensity * 12)}%, transparent), transparent 90%)`
         : "radial-gradient(ellipse at 60% 0%," + wash + ",transparent 65%)",
     dots: "radial-gradient(" + wash + " 1px,transparent 1.3px)",
     grid:
@@ -324,15 +315,14 @@ export const designTokens = (theme: UiTheme, foreground: (hex: string) => string
     s.style === "outlined" ||
     s.style === "contrast" ||
     glass ||
-    (s.style === "auto" &&
-      (theme.elevation === "flat" || theme.preset === "bold" || theme.preset === "win95"))
+    (s.style === "auto" && (theme.elevation === "flat" || theme.preset === "win95"))
   const border =
-    s.style === "contrast" || theme.preset === "bold"
+    s.style === "contrast"
       ? "var(--ui-fg)"
       : slop
         ? "light-dark(rgb(124 58 237 / 0.28), rgb(192 132 252 / 0.32))"
         : glass
-          ? "light-dark(rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.14))"
+          ? "transparent"
           : s.contrast === "strong"
             ? "var(--ui-border-400)"
             : "var(--ui-card-border)"
@@ -344,16 +334,20 @@ export const designTokens = (theme: UiTheme, foreground: (hex: string) => string
         : name === "scale"
           ? "ui-scale-in"
           : "ui-fade-in"
+  const family = (name: string | undefined, fallback: string) =>
+    theme.preset === "glass" && !name && fallback === "system-ui"
+      ? "-apple-system, BlinkMacSystemFont"
+      : safeFont(name, fallback)
   const tokens: Record<string, string> = {
     "--ui-page-enter": transition(m.page),
     "--ui-dropdown-enter": transition(m.dropdown),
     "--ui-dialog-enter": transition(m.dialog),
     "--ui-font-display":
-      safeFont(t.display, display) +
+      family(t.display, display) +
       (t.preset === "editorial"
         ? ', Georgia, "Times New Roman", serif'
         : ', "Inter Variable", system-ui, sans-serif'),
-    "--ui-font-body": safeFont(t.body, body) + ', "Inter Variable", system-ui, sans-serif',
+    "--ui-font-body": family(t.body, body) + ', "Inter Variable", system-ui, sans-serif',
     "--ui-heading-scale": t.adaptive ? "clamp(0.82rem, 0.72rem + 0.4vw, 1rem)" : "1rem",
     "--ui-type-scale": String(clamp(t.scale, 0.75, 1.5)),
     "--ui-heading-weight": String(clamp(t.headingWeight, 100, 900)),
@@ -368,14 +362,25 @@ export const designTokens = (theme: UiTheme, foreground: (hex: string) => string
         : b.style === "dots" || b.style === "grid"
           ? "22px 22px"
           : "100% 100%",
-    "--ui-panel-bg": glass
-      ? "color-mix(in srgb, var(--ui-card-bg) " + clamp(s.opacity, 0, 1) * 100 + "%, transparent)"
-      : s.style === "tinted"
-        ? "var(--ui-primary-50)"
-        : s.style === "layered"
-          ? "var(--ui-surface-100)"
-          : "var(--ui-card-bg)",
-    "--ui-panel-filter": glass ? "blur(" + clamp(s.blur, 0, 50) + "px) saturate(185%)" : "none",
+    "--ui-panel-bg":
+      glass && !slop
+        ? "var(--ui-card-bg)"
+        : glass
+          ? "color-mix(in srgb, var(--ui-card-bg) " +
+            Math.round(clamp(s.opacity, 0, 1) * 100) +
+            "%, transparent)"
+          : s.style === "tinted"
+            ? "var(--ui-primary-50)"
+            : s.style === "layered"
+              ? "var(--ui-surface-100)"
+              : "var(--ui-card-bg)",
+    "--ui-panel-filter": glass
+      ? "blur(" + clamp(s.blur, 0, 50) + "px) saturate(" + (slop ? 185 : 145) + "%)"
+      : "none",
+    "--ui-glass-tint": Math.round(clamp(s.opacity, 0, 1) * 100) + "%",
+    "--ui-glass-enabled": glass && !slop ? "1" : "0",
+    "--ui-button-shadow": glass && !slop ? "0 0 0 transparent" : "var(--ui-elevation-control)",
+    "--ui-glass-refraction": glass && !slop ? "1" : "0",
     "--ui-panel-border": outlined
       ? clamp(s.borderWidth, 0, 5) +
         "px " +
@@ -386,9 +391,11 @@ export const designTokens = (theme: UiTheme, foreground: (hex: string) => string
     "--ui-panel-shadow":
       s.style === "borderless" || s.style === "outlined"
         ? "none"
-        : glass
-          ? "inset 0 1px 0 light-dark(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.14)), var(--ui-card-shadow)"
-          : "var(--ui-card-shadow)",
+        : glass && !slop
+          ? "none"
+          : glass
+            ? "inset 0 1px 0 light-dark(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.14)), var(--ui-card-shadow)"
+            : "var(--ui-card-shadow)",
     "--ui-dur": duration + "ms",
     "--ui-dur-fast": Math.round(duration * 0.65) + "ms",
     "--ui-dur-slow": Math.round(duration * 1.5) + "ms",

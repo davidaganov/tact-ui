@@ -6,7 +6,7 @@ export type CuratedThemeGroup = "services" | "popular"
 export type BuiltinPresetGroup = "ours" | "satire"
 
 export const BUILTIN_PRESET_GROUPS: Record<BuiltinPresetGroup, readonly UiPreset[]> = {
-  ours: ["minimal", "soft", "glass", "studio", "terminal", "bold", "native", "luxury", "cockpit"],
+  ours: ["minimal", "soft", "glass", "studio", "terminal", "native", "cockpit"],
   satire: ["win95", "neuroslop"]
 }
 

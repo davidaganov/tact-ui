@@ -33,7 +33,7 @@ const ports = computed(() =>
 <template>
   <div
     :data-flow-node="props.node.id"
-    class="bg-surface text-fg relative rounded-md border shadow-1"
+    class="ui-panel text-fg relative rounded-(--ui-radius-md)"
     :class="[
       props.compact ? 'p-2' : 'p-3',
       props.selected ? 'ring-primary ring-2' : '',
@@ -61,7 +61,7 @@ const ports = computed(() =>
         {{ props.node.label }}
         <span
           v-if="props.node.status"
-          class="bg-surface-100 text-fg-700 rounded-sm px-2 py-1 text-xs"
+          class="bg-surface-100 text-fg-700 rounded-(--ui-radius-xs) px-2 py-1 text-xs"
         >
           {{ props.node.status }}
         </span>

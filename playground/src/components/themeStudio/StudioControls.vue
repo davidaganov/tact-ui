@@ -35,7 +35,16 @@ import StudioFontPicker from "./StudioFontPicker.vue"
 type Editor = ReturnType<typeof useThemeStudioDraft>
 type Category = "colors" | "typography" | "other"
 type SectionId =
-  "brand" | "roles" | "palette" | "font" | "type" | "geometry" | "components" | "surface" | "motion"
+  | "glass"
+  | "brand"
+  | "roles"
+  | "palette"
+  | "font"
+  | "type"
+  | "geometry"
+  | "components"
+  | "surface"
+  | "motion"
 
 const props = withDefaults(
   defineProps<{
@@ -44,6 +53,7 @@ const props = withDefaults(
     issues?: readonly ThemeAuditIssue[]
     savedNames?: readonly string[]
     activeCuratedId?: string
+    liveSiteTheme?: boolean
     routeTab?: ThemeTab
     focusTarget?: string
     focusNonce?: number
@@ -52,6 +62,7 @@ const props = withDefaults(
     issues: () => [],
     savedNames: () => [],
     activeCuratedId: "",
+    liveSiteTheme: true,
     routeTab: "overview",
     focusTarget: "",
     focusNonce: 0
@@ -62,6 +73,7 @@ const emit = defineEmits<{
   "select-curated": [theme: CuratedTheme]
   "load-saved": [name: string]
   "navigate-tab": [tab: ThemeTab]
+  "update:live-site-theme": [value: boolean]
   "apply-site-theme": []
   "reset-site-theme": []
 }>()
@@ -76,6 +88,12 @@ const copy = computed(() =>
         typography: "Типографика",
         other: "Другое",
         brand: "Основные цвета",
+        glassTitle: "Liquid Glass",
+        glassClear: "Прозрачный",
+        glassLiquid: "Баланс",
+        glassFrosted: "Матовый",
+        glassIntensity: "Степень стекла",
+        glassRefraction: "Преломление (Chrome)",
         roles: "Цветовые роли",
         palette: "Палитра",
         type: "Настройки шрифта",
@@ -119,6 +137,12 @@ const copy = computed(() =>
         typography: "Typography",
         other: "Other",
         brand: "Brand colors",
+        glassTitle: "Liquid Glass",
+        glassClear: "Clear",
+        glassLiquid: "Liquid",
+        glassFrosted: "Frosted",
+        glassIntensity: "Glass intensity",
+        glassRefraction: "Refraction (Chrome)",
         roles: "Color roles",
         palette: "Palette adjustments",
         type: "Type settings",
@@ -160,6 +184,7 @@ const copy = computed(() =>
 const theme = computed(() => props.editor.theme.value)
 const category = ref<Category>("colors")
 const sections = ref<Record<SectionId, boolean>>({
+  glass: true,
   brand: true,
   roles: false,
   palette: false,
@@ -170,6 +195,61 @@ const sections = ref<Record<SectionId, boolean>>({
   surface: false,
   motion: false
 })
+
+const GLASS_MODES = {
+  clear: { blur: 12, opacity: 0.48, intensity: 0.38, refraction: "1.25" },
+  liquid: { blur: 20, opacity: 0.58, intensity: 0.32, refraction: "1" },
+  frosted: { blur: 38, opacity: 0.8, intensity: 0.22, refraction: "0.55" }
+} as const
+type GlassMode = keyof typeof GLASS_MODES
+
+const isGlassTheme = computed(
+  () => theme.value.preset === "glass" || theme.value.surface.style === "glass"
+)
+const glassModeOptions = computed(() => [
+  { value: "clear", label: copy.value.glassClear },
+  { value: "liquid", label: copy.value.glassLiquid },
+  { value: "frosted", label: copy.value.glassFrosted }
+])
+const glassMode = computed<GlassMode>(() => {
+  const op = theme.value.surface.opacity
+  if (op <= 0.55) return "clear"
+  if (op >= 0.73) return "frosted"
+  return "liquid"
+})
+const glassIntensity = computed(() => {
+  const op = theme.value.surface.opacity
+  return Math.round(Math.max(0, Math.min(100, ((0.84 - op) / (0.84 - 0.46)) * 100)))
+})
+const glassRefraction = computed(() => {
+  const raw = props.editor.tokens.value?.["--ui-glass-refraction"]
+  const parsed = raw !== undefined ? parseFloat(raw) : 1
+  return Number.isFinite(parsed) ? Math.max(0, Math.min(1.5, parsed)) : 1
+})
+
+const applyGlassMode = (mode: string) => {
+  if (mode !== "clear" && mode !== "liquid" && mode !== "frosted") return
+  const preset = GLASS_MODES[mode]
+  props.editor.set(["surface", "blur"], preset.blur)
+  props.editor.set(["surface", "opacity"], preset.opacity)
+  props.editor.set(["background", "intensity"], preset.intensity)
+  props.editor.set(["tokens", "--ui-glass-refraction"], preset.refraction)
+}
+
+const setGlassIntensity = (percent: number) => {
+  const t = Math.max(0, Math.min(1, percent / 100))
+  const opacity = Number((0.84 - t * (0.84 - 0.46)).toFixed(2))
+  const blur = Math.round(40 - t * 29)
+  const bgIntensity = Number((0.2 + t * 0.18).toFixed(2))
+  props.editor.set(["surface", "opacity"], opacity)
+  props.editor.set(["surface", "blur"], blur)
+  props.editor.set(["background", "intensity"], bgIntensity)
+}
+
+const setGlassRefraction = (value: number) => {
+  const clamped = Number(Math.max(0, Math.min(1.5, value)).toFixed(2))
+  props.editor.set(["tokens", "--ui-glass-refraction"], String(clamped))
+}
 const categories = computed(() => [
   { value: "colors", label: copy.value.colors },
   { value: "typography", label: copy.value.typography },
@@ -583,9 +663,11 @@ onBeforeUnmount(() => {
         :model-value="theme.preset"
         :active-curated-id="props.activeCuratedId"
         :saved-names="props.savedNames"
+        :live-site-theme="props.liveSiteTheme"
         @select="(preset) => emit('select-preset', preset)"
         @select-curated="(entry) => emit('select-curated', entry)"
         @load-saved="(name) => emit('load-saved', name)"
+        @update:live-site-theme="(value) => emit('update:live-site-theme', value)"
         @apply-site-theme="() => emit('apply-site-theme')"
         @reset-site-theme="() => emit('reset-site-theme')"
       />
@@ -609,6 +691,44 @@ onBeforeUnmount(() => {
       type="hover"
     >
       <div class="studio-control-body">
+        <tact-collapse
+          v-if="category === 'colors' && isGlassTheme"
+          id="studio-section-glass"
+          v-model="sections.glass"
+          :summary="copy.glassTitle"
+          :ui="collapseUi"
+          variant="plain"
+        >
+          <div class="studio-section-stack">
+            <tact-tab-strip
+              :model-value="glassMode"
+              :options="glassModeOptions"
+              :aria-label="copy.glassTitle"
+              full-width
+              variant="segmented"
+              size="sm"
+              @update:model-value="applyGlassMode"
+            />
+            <range-setting
+              :model-value="glassIntensity"
+              :label="copy.glassIntensity"
+              :min="0"
+              :max="100"
+              :step="5"
+              unit="%"
+              @update:model-value="setGlassIntensity"
+            />
+            <range-setting
+              :model-value="glassRefraction"
+              :label="copy.glassRefraction"
+              :min="0"
+              :max="1.5"
+              :step="0.05"
+              @update:model-value="setGlassRefraction"
+            />
+          </div>
+        </tact-collapse>
+
         <tact-collapse
           :key="category"
           v-model="sections[summarySection]"
@@ -1139,15 +1259,15 @@ onBeforeUnmount(() => {
 .studio-category-bar {
   display: flex;
   align-items: center;
-  height: 2.75rem;
-  padding: 0 12px;
+  min-height: 3.25rem;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--ui-border-200);
-  background: color-mix(in oklch, var(--ui-surface-100) 45%, var(--ui-surface));
+  background: var(--ui-surface);
 }
 .studio-control-scroll {
   flex: 1 1 0;
   min-height: 0;
-  background: color-mix(in oklch, var(--ui-surface-100) 35%, var(--ui-surface));
+  background: var(--ui-bg);
 }
 .studio-control-body {
   display: flex;
@@ -1166,7 +1286,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 .studio-control-body :deep(.studio-section > button:hover) {
-  background: color-mix(in oklch, var(--ui-surface-100) 60%, transparent);
+  background: color-mix(in srgb, var(--ui-surface-100) 60%, transparent);
 }
 .studio-control-body :deep(.studio-section > button:focus-visible) {
   outline: 2px solid var(--ui-primary-500);

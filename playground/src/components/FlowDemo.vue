@@ -42,7 +42,10 @@ const reset = () => {
         <strong class="text-fg">{{ node.label }}</strong>
         <p class="text-xs text-fg-500">{{ node.description }}</p>
       </template>
-      <mini v-if="scenario === 'Minimap'" />
+      <mini
+        v-if="scenario === 'Minimap' || props.name === 'TactFlowMinimap'"
+        v-bind="props.name === 'TactFlowMinimap' ? props.options : undefined"
+      />
     </tact-flow-canvas>
     <tact-button
       size="xs"

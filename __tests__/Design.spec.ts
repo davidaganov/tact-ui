@@ -44,7 +44,9 @@ describe("design controls", () => {
     })
     expect(tokens["--ui-font-display"]).toBe('"Exo 2", "Inter Variable", system-ui, sans-serif')
     expect(tokens["--ui-font-body"]).toBe('system-ui, "Inter Variable", system-ui, sans-serif')
-    expect(uiThemeCss({ preset: "bold" })).toContain('--ui-font-display: "Space Grotesk Variable"')
+    expect(uiThemeCss({ preset: "terminal" })).toContain(
+      '--ui-font-display: "Space Grotesk Variable"'
+    )
   })
 
   it("treats empty nested options as not set", () => {

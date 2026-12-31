@@ -32,7 +32,7 @@ const handleToggle = () => {
       as="div"
       layout
       :transition="{ type: 'spring', stiffness: 360, damping: 30 }"
-      class="border-border-200 bg-surface hover:border-primary/40 w-full min-w-0 overflow-hidden rounded-(--ui-card-radius) border shadow-1"
+      class="ui-panel hover:border-primary/40 w-full min-w-0 overflow-hidden rounded-(--ui-card-radius)"
     >
       <button
         type="button"

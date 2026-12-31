@@ -14,7 +14,21 @@ const DEFAULT_PALETTE: ChartThemePalette = {
   fg: "#18181b",
   muted: "#71717a",
   fontFamily: "system-ui, sans-serif",
-  tooltipRadius: 8
+  displayFontFamily: "system-ui, sans-serif",
+  headingWeight: 700,
+  tooltipRadius: 8,
+  barRadius: 6,
+  cellRadius: 3,
+  isSharp: false,
+  roundCap: true,
+  legendIcon: "circle",
+  symbolShape: "circle",
+  animationDuration: 450,
+  borderWidth: 1,
+  lineWidth: 2,
+  gridLineType: "dashed",
+  areaOpacity: 0.28,
+  glass: false
 }
 
 function toHexViaCanvas(color: string): string | null {
@@ -99,6 +113,28 @@ export function resolveSeriesColor(
   return color
 }
 
+export function buildChartTooltip(
+  p: ChartThemePalette,
+  overrides: Record<string, unknown> = {}
+): Record<string, unknown> {
+  const { textStyle: overrideTextStyle, extraCssText: overrideCss, ...rest } = overrides
+  const glassBlur = p.glass ? " backdrop-filter: blur(14px) saturate(145%);" : ""
+  return {
+    backgroundColor: p.glass ? hexWithAlpha(p.surface, 0.78) : p.surface,
+    borderColor: p.glass ? "transparent" : p.borderWidth >= 2 ? p.fg : p.border,
+    borderWidth: p.glass ? 0 : p.borderWidth,
+    padding: [8, 12],
+    extraCssText: `border-radius: ${p.tooltipRadius}px; box-shadow: var(--ui-shadow-2);${glassBlur}${overrideCss ? ` ${String(overrideCss)}` : ""}`,
+    textStyle: {
+      color: p.fg,
+      fontFamily: p.fontFamily,
+      fontSize: 12,
+      ...(overrideTextStyle && typeof overrideTextStyle === "object" ? overrideTextStyle : {})
+    },
+    ...rest
+  }
+}
+
 export function useChartTheme(hostRef: Ref<HTMLElement | null>) {
   const palette = ref<ChartThemePalette>({ ...DEFAULT_PALETTE })
   let observer: MutationObserver | null = null
@@ -109,6 +145,33 @@ export function useChartTheme(hostRef: Ref<HTMLElement | null>) {
     if (!host || typeof window === "undefined") return
     const cs = getComputedStyle(host)
     const radiusRaw = Number.parseFloat(cs.getPropertyValue("--ui-dropdown-radius"))
+    const barRadiusRaw = Number.parseFloat(cs.getPropertyValue("--ui-radius-sm"))
+    const cellRadiusRaw = Number.parseFloat(cs.getPropertyValue("--ui-radius-xs"))
+    const durRaw = Number.parseFloat(cs.getPropertyValue("--ui-dur"))
+    const panelBorderRaw = Number.parseFloat(cs.getPropertyValue("--ui-panel-border"))
+    const headingWeightRaw = Number.parseFloat(cs.getPropertyValue("--ui-heading-weight"))
+    const displayFont = cs.getPropertyValue("--ui-font-display").trim()
+    const glass = cs.getPropertyValue("--ui-glass-enabled").trim() === "1"
+
+    const barRadius = Number.isFinite(barRadiusRaw)
+      ? Math.min(6, Math.max(0, barRadiusRaw))
+      : DEFAULT_PALETTE.barRadius
+    const isSharp = barRadius === 0
+    const cellRadius = isSharp
+      ? 0
+      : Number.isFinite(cellRadiusRaw)
+        ? Math.min(4, Math.max(0, cellRadiusRaw))
+        : DEFAULT_PALETTE.cellRadius
+    const borderWidth = Number.isFinite(panelBorderRaw)
+      ? Math.min(2, Math.max(1, panelBorderRaw))
+      : DEFAULT_PALETTE.borderWidth
+    const animationDuration = Number.isFinite(durRaw)
+      ? durRaw <= 0
+        ? 0
+        : Math.min(650, Math.max(180, Math.round(durRaw * 2.2)))
+      : DEFAULT_PALETTE.animationDuration
+    const fontFamily = cs.fontFamily || DEFAULT_PALETTE.fontFamily
+
     const next: ChartThemePalette = {
       primary: resolveColorFromDom(host, "--ui-primary", DEFAULT_PALETTE.primary),
       secondary: resolveColorFromDom(host, "--ui-secondary", DEFAULT_PALETTE.secondary),
@@ -120,8 +183,24 @@ export function useChartTheme(hostRef: Ref<HTMLElement | null>) {
       border: resolveColorFromDom(host, "--ui-border-200", DEFAULT_PALETTE.border),
       fg: resolveColorFromDom(host, "--ui-fg", DEFAULT_PALETTE.fg),
       muted: resolveColorFromDom(host, "--ui-fg-500", DEFAULT_PALETTE.muted),
-      fontFamily: cs.fontFamily || DEFAULT_PALETTE.fontFamily,
-      tooltipRadius: Number.isFinite(radiusRaw) ? radiusRaw : DEFAULT_PALETTE.tooltipRadius
+      fontFamily,
+      displayFontFamily: displayFont || fontFamily,
+      headingWeight: Number.isFinite(headingWeightRaw)
+        ? headingWeightRaw
+        : DEFAULT_PALETTE.headingWeight,
+      tooltipRadius: Number.isFinite(radiusRaw) ? radiusRaw : DEFAULT_PALETTE.tooltipRadius,
+      barRadius,
+      cellRadius,
+      isSharp,
+      roundCap: !isSharp,
+      legendIcon: isSharp ? "rect" : "circle",
+      symbolShape: isSharp ? "rect" : "circle",
+      animationDuration,
+      borderWidth,
+      lineWidth: borderWidth >= 2 ? 2.5 : 2,
+      gridLineType: isSharp ? "solid" : "dashed",
+      areaOpacity: glass ? 0.34 : isSharp ? 0.22 : 0.28,
+      glass
     }
     // The same colors again would redraw the chart and end its first animation at once
     const keys = Object.keys(next) as (keyof ChartThemePalette)[]

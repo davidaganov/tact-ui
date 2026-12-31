@@ -62,7 +62,10 @@ const fence = (token: Token, closed: boolean, ctx: Context) => {
   )
   return h(
     "div",
-    { class: "my-3 min-w-0 overflow-hidden rounded-md border border-border-200 bg-surface-100" },
+    {
+      class:
+        "my-3 min-w-0 overflow-hidden rounded-(--ui-radius-md) border border-border-200 bg-surface-100"
+    },
     [
       language
         ? h(

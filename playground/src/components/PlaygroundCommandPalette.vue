@@ -8,7 +8,7 @@ import {
   tokenizeSearchQuery
 } from "../../../src"
 import { usePlaygroundI18n } from "../i18n"
-import { groups, pages, translateGroupName } from "../navigation"
+import { groups, pages, RELATED_SUBCOMPONENTS, translateGroupName } from "../navigation"
 
 interface PaletteEntry extends CommandPaletteDisplayItem {
   sectionId: string
@@ -26,11 +26,18 @@ const { t, lang } = usePlaygroundI18n()
 
 const translateGroup = (group: string) => translateGroupName(group, lang.value === "ru")
 
-const paletteItems = computed<PaletteEntry[]>(() =>
-  groups.flatMap((group) =>
-    pages
-      .filter((item) => item.group === group)
-      .map((item) => ({
+const paletteItems = computed<PaletteEntry[]>(() => {
+  const seen = new Set<string>()
+  const entries: PaletteEntry[] = []
+  for (const group of groups) {
+    for (const item of pages) {
+      if (item.group !== group) continue
+      const pushEntry = (entry: PaletteEntry) => {
+        if (seen.has(entry.id)) return
+        seen.add(entry.id)
+        entries.push(entry)
+      }
+      pushEntry({
         id: item.id,
         sectionId: item.id,
         category: translateGroup(group),
@@ -40,9 +47,24 @@ const paletteItems = computed<PaletteEntry[]>(() =>
           : translateGroup(group),
         icon: item.icon,
         keywords: [item.id, item.label, group]
-      }))
-  )
-)
+      })
+      const subcomponents = RELATED_SUBCOMPONENTS[item.label] ?? []
+      for (const sub of subcomponents) {
+        const subId = `component/${sub}`
+        pushEntry({
+          id: subId,
+          sectionId: subId,
+          category: translateGroup(group),
+          title: sub,
+          subtitle: t.value.palette.componentSubtitle,
+          icon: item.icon,
+          keywords: [subId, sub, item.label, group]
+        })
+      }
+    }
+  }
+  return entries
+})
 
 const labels = computed<CommandPaletteLabels>(() => ({
   title: t.value.palette.title,

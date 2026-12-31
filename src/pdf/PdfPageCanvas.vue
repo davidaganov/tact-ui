@@ -163,7 +163,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="relative mx-auto overflow-hidden rounded-(--ui-radius) border border-border-200 bg-surface shadow-sm"
+    class="relative mx-auto overflow-hidden rounded-(--ui-radius-sm) border border-border-200 bg-surface shadow-1"
     :data-pdf-page="props.pageNumber"
     :style="
       pageWidth > 0 && pageHeight > 0

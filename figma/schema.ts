@@ -68,7 +68,6 @@ export const nativeDependencies: Record<string, readonly string[]> = {
   EmptyState: ["Button"],
   RadioGroup: ["RadioOption"],
   CheckboxGroup: ["Checkbox"],
-  CommandPaletteTrigger: ["Kbd"],
   TagsInput: ["TagGroup"],
   EntityAvatar: ["Avatar"],
   FormField: ["Input"],

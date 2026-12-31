@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, type HTMLAttributes, ref } from "vue"
 import { useFormControl } from "../../composables/useFormControl"
+import { useLiquidGlass } from "../../composables/useLiquidGlass"
 import { cn } from "../../lib/cn"
 import type { SliderAreaValue } from "../../types"
 
@@ -40,7 +41,14 @@ const { fieldAttrs } = useFormControl(model)
 
 const areaRef = ref<HTMLElement | null>(null)
 const thumbRef = ref<HTMLElement | null>(null)
+const lensRef = ref<HTMLElement | null>(null)
 const dragging = ref(false)
+const pointerFocus = ref(false)
+const dragPos = ref<{ x: number; y: number } | null>(null)
+const { glassStyle, isLiquidGlass } = useLiquidGlass(lensRef, {
+  mode: "lens",
+  magnify: true
+})
 
 const snap = (value: number, min: number, max: number, step: number) => {
   const safeStep = step > 0 ? step : 1
@@ -64,6 +72,9 @@ const percentY = computed(() => {
   return span > 0 ? ((current.value.y - props.minY) / span) * 100 : 0
 })
 
+const thumbLeft = computed(() => dragPos.value?.x ?? percentX.value)
+const thumbBottom = computed(() => dragPos.value?.y ?? percentY.value)
+
 const valueText = computed(
   () => `${props.xLabel}: ${current.value.x}, ${props.yLabel}: ${current.value.y}`
 )
@@ -80,6 +91,9 @@ const updateFromPointer = (clientX: number, clientY: number) => {
   if (!rect || rect.width <= 0 || rect.height <= 0) return
   const ratioX = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width))
   const ratioY = Math.min(1, Math.max(0, 1 - (clientY - rect.top) / rect.height))
+  if (dragging.value && isLiquidGlass.value) {
+    dragPos.value = { x: ratioX * 100, y: ratioY * 100 }
+  }
   commit(
     props.minX + ratioX * (props.maxX - props.minX),
     props.minY + ratioY * (props.maxY - props.minY)
@@ -88,6 +102,7 @@ const updateFromPointer = (clientX: number, clientY: number) => {
 
 const handlePointerDown = (event: PointerEvent) => {
   if (props.disabled) return
+  pointerFocus.value = true
   dragging.value = true
   areaRef.value?.setPointerCapture?.(event.pointerId)
   updateFromPointer(event.clientX, event.clientY)
@@ -102,6 +117,7 @@ const handlePointerMove = (event: PointerEvent) => {
 const handlePointerUp = (event: PointerEvent) => {
   if (!dragging.value) return
   dragging.value = false
+  dragPos.value = null
   if (areaRef.value?.hasPointerCapture?.(event.pointerId)) {
     areaRef.value.releasePointerCapture(event.pointerId)
   }
@@ -109,6 +125,7 @@ const handlePointerUp = (event: PointerEvent) => {
 
 const handleKeydown = (event: KeyboardEvent) => {
   if (props.disabled) return
+  pointerFocus.value = false
   const mult = event.shiftKey ? 10 : 1
   if (event.key === "ArrowRight") {
     event.preventDefault()
@@ -141,9 +158,14 @@ const handleKeydown = (event: KeyboardEvent) => {
 <template>
   <div
     ref="areaRef"
+    data-ui-slider-area
+    :data-dragging="(isLiquidGlass && dragging) || undefined"
+    :data-pointer-focus="(isLiquidGlass && pointerFocus) || undefined"
+    :data-following="dragPos ? '' : undefined"
     :class="
       cn(
         'border-border-200 bg-surface-100 relative h-40 w-full cursor-crosshair touch-none rounded-(--ui-card-radius) border select-none',
+        isLiquidGlass && 'ui-glass-area',
         props.disabled && 'cursor-not-allowed opacity-50',
         props.class
       )
@@ -152,6 +174,8 @@ const handleKeydown = (event: KeyboardEvent) => {
     @pointermove="handlePointerMove"
     @pointerup="handlePointerUp"
     @pointercancel="handlePointerUp"
+    @lostpointercapture="handlePointerUp"
+    @focusout="pointerFocus = false"
   >
     <div
       class="bg-border-200/70 pointer-events-none absolute inset-x-0 top-1/2 h-px"
@@ -173,9 +197,27 @@ const handleKeydown = (event: KeyboardEvent) => {
       :aria-valuenow="current.x"
       :aria-valuetext="valueText"
       :aria-disabled="props.disabled || undefined"
-      class="border-primary bg-surface focus-visible:ring-primary absolute size-5 -translate-x-1/2 translate-y-1/2 cursor-grab rounded-xs border-2 active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
-      :style="{ left: `${percentX}%`, bottom: `${percentY}%` }"
+      :class="
+        cn(
+          'absolute -translate-x-1/2 translate-y-1/2 cursor-grab active:cursor-grabbing focus-visible:outline-none',
+          !dragPos &&
+            'transition-[left,bottom] duration-fast ease-out motion-reduce:transition-none',
+          isLiquidGlass
+            ? 'ui-glass-handle rounded-full'
+            : 'border-primary bg-surface focus-visible:ring-primary size-5 rounded-xs border-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface'
+        )
+      "
+      :style="{ left: `${thumbLeft}%`, bottom: `${thumbBottom}%` }"
       @keydown="handleKeydown"
-    />
+    >
+      <span
+        ref="lensRef"
+        aria-hidden="true"
+        :class="
+          isLiquidGlass ? 'ui-glass-thumb pointer-events-none absolute rounded-full' : 'hidden'
+        "
+        :style="glassStyle"
+      />
+    </div>
   </div>
 </template>

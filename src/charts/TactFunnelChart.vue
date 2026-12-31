@@ -5,7 +5,12 @@ import { useAddonConfig } from "../composables/useAddonConfig"
 import translations from "./messages.json"
 import TactChartCanvas from "./TactChartCanvas.vue"
 import type { ChartExport, ChartRenderer, FunnelDatum } from "./types"
-import { contrastOnColor, resolveSeriesColor, useChartTheme } from "./useChartTheme"
+import {
+  buildChartTooltip,
+  contrastOnColor,
+  resolveSeriesColor,
+  useChartTheme
+} from "./useChartTheme"
 
 const props = withDefaults(
   defineProps<{
@@ -44,23 +49,17 @@ const option = computed<EChartsCoreOption>(() => {
   const p = palette.value
 
   return {
-    animationDuration: 450,
-    tooltip: {
+    animationDuration: p.animationDuration,
+    tooltip: buildChartTooltip(p, {
       trigger: "item",
-      backgroundColor: p.surface,
-      borderColor: p.border,
-      borderWidth: 1,
-      padding: [8, 12],
-      extraCssText: `border-radius: ${p.tooltipRadius}px;`,
-      textStyle: { color: p.fg, fontFamily: p.fontFamily, fontSize: 12 },
       formatter: "{b}: <strong>{c}</strong>"
-    },
+    }),
     legend: props.showLegend
       ? {
           bottom: 0,
-          icon: "circle",
-          itemWidth: 8,
-          itemHeight: 8,
+          icon: p.legendIcon,
+          itemWidth: p.isSharp ? 9 : 8,
+          itemHeight: p.isSharp ? 9 : 8,
           textStyle: { color: p.muted, fontFamily: p.fontFamily, fontSize: 12 }
         }
       : undefined,
@@ -74,7 +73,7 @@ const option = computed<EChartsCoreOption>(() => {
         minSize: "24%",
         maxSize: "100%",
         sort: props.sort,
-        gap: 4,
+        gap: p.isSharp ? 2 : 4,
         label: {
           show: true,
           position: "inside",
@@ -83,8 +82,9 @@ const option = computed<EChartsCoreOption>(() => {
           fontWeight: 600
         },
         itemStyle: {
-          borderWidth: 0,
-          borderRadius: 4
+          borderColor: p.borderWidth >= 2 ? p.fg : undefined,
+          borderWidth: p.borderWidth >= 2 ? 1.5 : 0,
+          borderRadius: Math.min(4, p.barRadius)
         },
         data: props.data.map((item, idx) => {
           const fill = resolveSeriesColor(item.color, idx, p)

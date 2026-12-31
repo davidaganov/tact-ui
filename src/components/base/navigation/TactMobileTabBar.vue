@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import type { Component } from "vue"
+import { type Component, onBeforeUnmount, ref, useTemplateRef, watch } from "vue"
+import { useResizeObserver } from "@vueuse/core"
+import { useLiquidGlass } from "../../../composables/useLiquidGlass"
 import TactIcon from "../../ui/TactIcon.vue"
 
 export interface MobileTabBarItem {
@@ -19,6 +21,27 @@ const emit = defineEmits<{
   select: [item: MobileTabBarItem]
 }>()
 
+const bar = useTemplateRef<HTMLElement>("bar")
+const lens = useTemplateRef<HTMLElement>("lens")
+const bounds = ref<{ left: string; width: string }>()
+const { glassStyle } = useLiquidGlass(lens, { mode: "indicator", magnify: true })
+const measure = () => {
+  const tab = bar.value?.querySelector<HTMLElement>("[aria-current=page]")
+  bounds.value = tab ? { left: tab.offsetLeft + "px", width: tab.offsetWidth + "px" } : undefined
+}
+watch(() => props.items.map((item) => item.active), measure, { flush: "post" })
+let frame = 0
+useResizeObserver(bar, () => {
+  if (frame) return
+  frame = requestAnimationFrame(() => {
+    frame = 0
+    measure()
+  })
+})
+onBeforeUnmount(() => {
+  if (frame) cancelAnimationFrame(frame)
+})
+
 const handleSelect = (item: MobileTabBarItem) => {
   emit("select", item)
 }
@@ -26,9 +49,20 @@ const handleSelect = (item: MobileTabBarItem) => {
 
 <template>
   <nav
+    data-ui-mobile-nav
     class="border-border-200 bg-surface/95 z-(--ui-z-sticky) w-full shrink-0 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
   >
-    <div class="flex min-h-(--ui-control-h-lg) items-stretch justify-around gap-1 p-1.5">
+    <div
+      ref="bar"
+      class="relative flex min-h-(--ui-control-h-lg) items-stretch justify-around gap-1 p-1.5"
+    >
+      <span
+        v-if="bounds"
+        ref="lens"
+        aria-hidden="true"
+        class="ui-mobile-lens pointer-events-none absolute hidden"
+        :style="[bounds, glassStyle]"
+      />
       <button
         v-for="item in props.items"
         :key="item.key"

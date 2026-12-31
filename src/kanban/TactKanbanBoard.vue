@@ -730,7 +730,7 @@ onBeforeUnmount(() => {
       <div
         ref="boardRef"
         role="region"
-        class="w-full space-y-3 pb-1"
+        class="w-full space-y-3 pb-4"
         :aria-label="props.ariaLabel ?? kb?.label ?? 'Kanban board'"
       >
         <div
@@ -751,7 +751,7 @@ onBeforeUnmount(() => {
             <section
               v-for="(column, colIndex) in columns"
               :key="column.id"
-              class="border-border-200 bg-surface-50 flex flex-col rounded-(--ui-card-radius) border p-3"
+              class="border-(--ui-card-border) bg-surface-50 flex flex-col rounded-(--ui-card-radius) border p-3"
               :class="[
                 collapsedCols[column.id]
                   ? 'w-11 shrink-0 items-center px-1.5'
@@ -920,7 +920,7 @@ onBeforeUnmount(() => {
 
                 <form
                   v-if="composerColumnId === column.id && lane.key === 'all'"
-                  class="border-border-200 bg-surface mt-2 space-y-2 rounded-(--ui-radius-md) border p-2 shadow-1"
+                  class="ui-panel mt-2 space-y-2 rounded-(--ui-radius-md) p-2"
                   @submit.prevent="() => handleSubmitComposer(column)"
                 >
                   <tact-input

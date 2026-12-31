@@ -565,7 +565,7 @@ onBeforeUnmount(() => {
     :style="{ height: resolvedHeight }"
     :class="
       cn(
-        'flex w-full min-w-0 flex-col overflow-hidden rounded-(--ui-card-radius) border border-border-200 bg-surface text-fg',
+        'ui-panel flex w-full min-w-0 flex-col overflow-hidden rounded-(--ui-card-radius) text-fg',
         props.disabled && 'opacity-60',
         props.ui?.root
       )
@@ -621,7 +621,7 @@ onBeforeUnmount(() => {
             v-model="pageInputValue"
             type="text"
             inputmode="numeric"
-            class="ios-field-text h-7 w-11 rounded-(--ui-radius) border border-border-200 bg-surface px-1.5 text-center font-mono text-xs tabular-nums text-fg outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+            class="ios-field-text h-(--ui-control-h-xs) w-11 rounded-(--ui-input-radius) border border-(--ui-input-border) bg-(--ui-input-bg) px-1.5 text-center font-mono text-xs tabular-nums text-fg outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             :disabled="!canControl"
             :aria-label="labels.pageInput"
             @blur="handlePageSubmit"
@@ -890,7 +890,7 @@ onBeforeUnmount(() => {
       <input
         v-model="searchQuery"
         type="search"
-        class="ios-field-text h-7 min-w-40 flex-1 rounded-(--ui-radius) border border-border-200 bg-surface px-2 text-xs text-fg outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+        class="ios-field-text h-(--ui-control-h-xs) min-w-40 flex-1 rounded-(--ui-input-radius) border border-(--ui-input-border) bg-(--ui-input-bg) px-2 text-xs text-fg outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
         :placeholder="labels.searchPlaceholder"
         :aria-label="labels.searchPlaceholder"
         @input="handleSearchInput"
@@ -972,6 +972,18 @@ onBeforeUnmount(() => {
         />
       </aside>
 
+      <div
+        v-if="isBusy"
+        class="absolute inset-0 z-10 flex items-center justify-center bg-surface-100/80 text-fg-500"
+        aria-busy="true"
+      >
+        <tact-icon
+          class="animate-spin text-primary"
+          :icon="Loader2"
+          :size="24"
+        />
+      </div>
+
       <tact-scroll-block
         ref="scrollBlockRef"
         orientation="both"
@@ -985,19 +997,7 @@ onBeforeUnmount(() => {
         "
       >
         <div
-          v-if="isBusy"
-          class="flex h-full items-center justify-center text-fg-500"
-          aria-busy="true"
-        >
-          <tact-icon
-            class="animate-spin text-primary"
-            :icon="Loader2"
-            :size="24"
-          />
-        </div>
-
-        <div
-          v-else-if="passwordPrompt"
+          v-if="!isBusy && passwordPrompt"
           class="mx-auto flex h-full max-w-xs flex-col items-center justify-center gap-3 text-center"
         >
           <tact-icon
@@ -1024,7 +1024,7 @@ onBeforeUnmount(() => {
             <input
               v-model="passwordInput"
               type="password"
-              class="ios-field-text h-8 flex-1 rounded-(--ui-radius) border border-border-200 bg-surface px-2.5 text-sm text-fg outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+              class="ios-field-text h-(--ui-control-h-sm) flex-1 rounded-(--ui-input-radius) border border-(--ui-input-border) bg-(--ui-input-bg) px-2.5 text-sm text-fg outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
               :placeholder="labels.passwordPlaceholder"
               :aria-label="labels.passwordPlaceholder"
             />
@@ -1039,7 +1039,7 @@ onBeforeUnmount(() => {
         </div>
 
         <div
-          v-else-if="errorState"
+          v-else-if="!isBusy && errorState"
           role="alert"
           class="mx-auto flex h-full max-w-sm flex-col items-center justify-center gap-3 text-center"
         >

@@ -129,11 +129,12 @@ export const uiCuratedThemes: readonly UiThemeCatalogEntry[] = [
     id: "neo-brutalism",
     label: "Neo Brutalism",
     theme: {
-      preset: "bold",
+      preset: "minimal",
       accent: "#c81e1e",
       neutral: "zinc",
       radius: "none",
       elevation: "raised",
+      surface: { style: "contrast", borderWidth: 2 },
       colors: {
         secondary: "#0052cc",
         warning: "#a16207",

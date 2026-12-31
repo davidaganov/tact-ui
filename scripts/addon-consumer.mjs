@@ -80,7 +80,16 @@ export const consumer = async (dir, report, name, selected, theme = "theme", ext
         outDir: key,
         manifest: true,
         ssrManifest: ssr,
-        emptyOutDir: true
+        emptyOutDir: true,
+        rollupOptions: ssr
+          ? undefined
+          : {
+              output: {
+                entryFileNames: "assets/[name].js",
+                chunkFileNames: "assets/[name].js",
+                assetFileNames: "assets/[name][extname]"
+              }
+            }
       }
     })
     if (

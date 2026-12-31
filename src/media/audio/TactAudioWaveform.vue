@@ -427,9 +427,7 @@ onBeforeUnmount(() => {
     :class="
       cn(
         'flex w-full min-w-0 max-w-full flex-col gap-2 overflow-hidden text-fg outline-none focus-visible:ring-2 focus-visible:ring-primary/50',
-        props.variant === 'card'
-          ? 'rounded-(--ui-card-radius) border border-border-200 bg-surface p-3'
-          : 'w-full',
+        props.variant === 'card' ? 'ui-panel rounded-(--ui-card-radius) p-3' : 'w-full',
         props.disabled && 'opacity-60',
         props.ui?.root
       )
@@ -443,15 +441,17 @@ onBeforeUnmount(() => {
     >
       <div
         v-if="props.title"
-        class="h-4 w-32 animate-pulse rounded-xs bg-surface-100"
+        class="h-4 w-32 animate-pulse rounded-(--ui-radius-xs) bg-surface-100"
       />
       <div class="flex items-center gap-2.5">
-        <div class="size-8 shrink-0 animate-pulse rounded-(--ui-radius) bg-surface-100" />
+        <div
+          class="size-(--ui-control-h-sm) shrink-0 animate-pulse rounded-(--ui-radius) bg-surface-100"
+        />
         <div
           class="min-w-24 flex-1 animate-pulse rounded-(--ui-radius) bg-surface-100"
           :style="{ height: `${props.height}px` }"
         />
-        <div class="h-4 w-16 shrink-0 animate-pulse rounded-xs bg-surface-100" />
+        <div class="h-4 w-16 shrink-0 animate-pulse rounded-(--ui-radius-xs) bg-surface-100" />
       </div>
     </div>
 

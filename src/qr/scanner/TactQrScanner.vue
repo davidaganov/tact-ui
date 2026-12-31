@@ -469,7 +469,7 @@ onBeforeUnmount(() => {
     :data-disabled="props.disabled || undefined"
     :class="
       cn(
-        'flex w-full min-w-0 flex-col overflow-hidden rounded-(--ui-card-radius) border border-border-200 bg-surface text-fg',
+        'ui-panel flex w-full min-w-0 flex-col overflow-hidden rounded-(--ui-card-radius) text-fg',
         props.disabled && 'opacity-60',
         props.ui?.root
       )
@@ -496,7 +496,7 @@ onBeforeUnmount(() => {
         aria-hidden="true"
         class="pointer-events-none absolute inset-0 flex items-center justify-center"
       >
-        <div class="size-48 rounded-(--ui-card-radius) border-2 border-primary shadow-sm" />
+        <div class="size-48 rounded-(--ui-card-radius) border-2 border-primary shadow-1" />
       </div>
 
       <div

@@ -117,22 +117,22 @@ const handleSort = (col: TableColumn) => {
 </script>
 
 <template>
-  <define-empty-state>
-    <tact-empty-state
-      :icon="props.emptyIcon"
-      :title="resolvedEmptyTitle"
-      :description="props.emptyDescription"
-    >
-      <template
-        v-if="slots['empty-action']"
-        #action
-      >
-        <slot name="empty-action" />
-      </template>
-    </tact-empty-state>
-  </define-empty-state>
-
   <div :class="part('root', 'w-full')">
+    <define-empty-state>
+      <tact-empty-state
+        :icon="props.emptyIcon"
+        :title="resolvedEmptyTitle"
+        :description="props.emptyDescription"
+      >
+        <template
+          v-if="slots['empty-action']"
+          #action
+        >
+          <slot name="empty-action" />
+        </template>
+      </tact-empty-state>
+    </define-empty-state>
+
     <div :class="desktopWrapperClass">
       <tact-table :class="part('table', props.tableClass)">
         <tact-table-header>

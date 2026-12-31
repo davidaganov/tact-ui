@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test"
 
-test("catalog samples fit a narrow viewport in all seven presets", async ({ page }) => {
+test("catalog samples fit a narrow viewport in all presets", async ({ page }) => {
   test.setTimeout(120_000)
   await page.setViewportSize({ width: 320, height: 680 })
 
-  for (const preset of ["terminal", "bold", "minimal", "soft", "glass", "studio", "native"]) {
+  for (const preset of ["terminal", "minimal", "soft", "glass", "studio", "native"]) {
     await page.goto(`/e2e.html?case=catalog-width&preset=${preset}`)
     const samples = page.locator("section[data-component]")
     await expect(samples.first()).toBeVisible({ timeout: 20_000 })
@@ -22,27 +22,11 @@ test("catalog samples fit a narrow viewport in all seven presets", async ({ page
   }
 })
 
-test("the date picker stays within a narrow viewport in Bold", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 680 })
-  await page.goto("/e2e.html?case=dialog&popup=TactDatePicker&preset=bold")
-  await page.getByTestId("fields").locator('button[aria-haspopup="dialog"]').click()
-  const calendar = page.locator('[data-ui-panel="dropdown"]')
-  await expect(calendar).toBeVisible()
-  await expect
-    .poll(() => calendar.evaluate((el) => el.getBoundingClientRect().right))
-    .toBeLessThan(320)
-  await calendar.getByRole("button", { name: /next/i }).focus()
-  await page.keyboard.press("Escape")
-  await expect(calendar).toBeHidden()
-})
-
 test("One Dark applies its control shape and keyboard focus to the switch", async ({ page }) => {
   await page.goto("/#/themes")
   const studio = page.getByTestId("theme-studio")
   await studio.getByTestId("studio-preset-select").click()
   await page.getByTestId("studio-curated-one-dark").click()
-  await studio.getByRole("button", { name: "More", exact: true }).click()
-  await page.getByRole("menuitem", { name: "Apply to site", exact: true }).click()
 
   await page.goto("/#/component/TactSwitch")
   const button = page.getByRole("switch", { name: "Notifications" }).first()
@@ -57,12 +41,10 @@ test("One Dark applies its control shape and keyboard focus to the switch", asyn
 })
 
 for (const scheme of ["light", "dark"]) {
-  test(`date range picker fits a narrow viewport in Terminal and Bold (${scheme})`, async ({
-    page
-  }) => {
+  test(`date range picker fits a narrow viewport in Terminal (${scheme})`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 680 })
 
-    for (const preset of ["terminal", "bold"]) {
+    for (const preset of ["terminal"]) {
       await page.goto(
         `/e2e.html?case=dialog&popup=TactDateRangePicker&preset=${preset}&scheme=${scheme}`
       )
@@ -87,16 +69,11 @@ for (const scheme of ["light", "dark"]) {
           shadow: style.boxShadow
         }
       })
-      const shadowOffset = preset === "bold" ? 4 : 0
       expect(styles.left).toBeGreaterThanOrEqual(0)
-      expect(styles.right + shadowOffset).toBeLessThanOrEqual(320)
+      expect(styles.right).toBeLessThanOrEqual(320)
       expect(styles.overflow).toBeLessThanOrEqual(1)
-      if (preset === "terminal") {
-        expect(styles.radius).toBe(0)
-        await expect(nextMonth).toHaveCSS("border-top-left-radius", "0px")
-      } else {
-        expect(styles.shadow).toMatch(/4px 4px 0px/)
-      }
+      expect(styles.radius).toBe(0)
+      await expect(nextMonth).toHaveCSS("border-top-left-radius", "0px")
     }
   })
 }

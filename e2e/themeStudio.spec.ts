@@ -47,12 +47,16 @@ test("switches scene and scheme independently and uses a real phone-size iframe"
 }) => {
   const chooseScene = (name: string) =>
     page.getByTestId("studio-scene").getByRole("tab", { name, exact: true })
-  await chooseScene("Cards").click()
+  await chooseScene("Dashboard").click()
   await expect(scene(page)).toHaveAttribute("data-studio-scene", "cards")
   const desktopWidth = await scene(page).evaluate((el) => el.ownerDocument.defaultView!.innerWidth)
   expect(desktopWidth).toBeGreaterThan(600)
 
-  await page.getByTestId("studio-dark").click()
+  const themeToggle = page
+    .locator("header")
+    .first()
+    .getByRole("button", { name: /Dark theme|Light theme/ })
+  await themeToggle.click()
   await expect(scene(page)).toHaveAttribute("data-preview-scheme", "dark")
   await chooseScene("Application").click()
   await expect(scene(page)).toHaveAttribute("data-studio-scene", "application")
@@ -65,7 +69,7 @@ test("switches scene and scheme independently and uses a real phone-size iframe"
   await expect
     .poll(async () => (await frames(page).first().boundingBox())?.width ?? 0)
     .toBeCloseTo(await viewportWidth(), 0)
-  await page.getByTestId("studio-light").click()
+  await themeToggle.click()
   await expect(scene(page)).toHaveAttribute("data-preview-scheme", "light")
   await expect(scene(page)).toHaveAttribute("data-studio-scene", "application")
   await expect.poll(viewportWidth).toBeLessThanOrEqual(430)
@@ -133,9 +137,9 @@ test("retains a button-only shape through a preset change and can reset that ove
   await expect.poll(inputRadius).toBe(originalInput)
 
   await page.getByTestId("studio-preset-select").click()
-  await page.getByTestId("studio-preset-minimal").click()
+  await page.getByTestId("studio-preset-soft").click()
   await page.getByRole("button", { name: "Keep overrides", exact: true }).click()
-  await expect(page.getByTestId("studio-preset-select")).toContainText(/minimal/i)
+  await expect(page.getByTestId("studio-preset-select")).toContainText(/soft/i)
   await expect.poll(radius).toBe("9999px")
 
   await openShape()
@@ -178,7 +182,7 @@ test("the controls panel exposes only kit selectors and supports choosing a pres
   const preset = controls.getByTestId("studio-preset-select")
   await expect(controls.locator("select")).toHaveCount(0)
   await expect(preset).toHaveAttribute("aria-haspopup", "dialog")
-  await expect(preset).toContainText(/soft/i)
+  await expect(preset).toContainText(/minimal/i)
   const previousAccent = await primaryToken(scene(page))
   await preset.focus()
   await preset.press("Enter")
@@ -268,4 +272,37 @@ test("a shared theme leaves the way back to the own draft", async ({ page }) => 
   await expect(accent).toHaveValue(nextAccent)
   await page.reload()
   await expect(accent).toHaveValue(nextAccent)
+})
+
+test("toggling studio toolbar buttons keeps border and exact dimensions without shifting", async ({
+  page
+}) => {
+  const viewportToggle = page.getByTestId("studio-viewport")
+  await expect(viewportToggle).toBeVisible()
+  const measure = () =>
+    viewportToggle.evaluate((el) => {
+      const rect = el.getBoundingClientRect()
+      const cs = getComputedStyle(el)
+      return {
+        width: rect.width,
+        height: rect.height,
+        borderTopWidth: cs.borderTopWidth,
+        borderLeftWidth: cs.borderLeftWidth
+      }
+    })
+
+  const before = await measure()
+  expect(before.borderTopWidth).not.toBe("0px")
+  expect(before.borderLeftWidth).not.toBe("0px")
+
+  await viewportToggle.click()
+  await expect
+    .poll(() => viewportToggle.evaluate((el) => getComputedStyle(el).backgroundColor))
+    .not.toBe("rgba(0, 0, 0, 0)")
+
+  const after = await measure()
+  expect(after.borderTopWidth).toBe(before.borderTopWidth)
+  expect(after.borderLeftWidth).toBe(before.borderLeftWidth)
+  expect(after.width).toBeCloseTo(before.width, 1)
+  expect(after.height).toBeCloseTo(before.height, 1)
 })

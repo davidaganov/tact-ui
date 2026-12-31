@@ -467,7 +467,7 @@ onBeforeUnmount(() => {
     :style="{ height: resolvedHeight }"
     :class="
       cn(
-        'flex w-full min-w-0 flex-col overflow-hidden rounded-(--ui-card-radius) border border-border-200 bg-surface text-fg',
+        'ui-panel flex w-full min-w-0 flex-col overflow-hidden rounded-(--ui-card-radius) text-fg',
         props.disabled && 'opacity-60',
         props.ui?.root
       )
@@ -612,7 +612,7 @@ onBeforeUnmount(() => {
             class="relative flex flex-col"
             :style="{ width: `${timelineWidth}px` }"
           >
-            <div class="flex h-7 border-b border-border-200">
+            <div class="flex min-h-(--ui-control-h-xs) border-b border-border-200">
               <div
                 v-for="group in ticks.top"
                 :key="group.key"
@@ -622,7 +622,7 @@ onBeforeUnmount(() => {
                 <span class="truncate">{{ group.label }}</span>
               </div>
             </div>
-            <div class="flex h-7">
+            <div class="flex min-h-(--ui-control-h-xs)">
               <div
                 v-for="tick in ticks.bottom"
                 :key="tick.key"
@@ -675,7 +675,7 @@ onBeforeUnmount(() => {
               <button
                 v-if="row.hasChildren"
                 type="button"
-                class="flex size-5 shrink-0 items-center justify-center rounded-xs text-fg-500 hover:bg-surface-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                class="flex size-5 shrink-0 items-center justify-center rounded-(--ui-radius-xs) text-fg-500 hover:bg-surface-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                 :aria-label="row.expanded ? labels.collapseGroup : labels.expandGroup"
                 :aria-expanded="row.expanded"
                 @click.stop="() => handleToggleExpand(row.task.id)"
@@ -807,7 +807,7 @@ onBeforeUnmount(() => {
                 "
                 :aria-label="`${row.task.title} (${labels.milestone}, ${geo.startIso})`"
                 :style="{ left: `${geo.left - 8}px`, top: `${(props.rowHeight - 20) / 2}px` }"
-                class="absolute z-20 flex size-5 items-center justify-center rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                class="absolute z-20 flex size-5 items-center justify-center rounded-(--ui-radius-xs) outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                 :class="
                   criticalVisible && !cpm.hasCycle && cpm.criticalIds.has(row.task.id)
                     ? 'text-danger-ink'
@@ -853,7 +853,7 @@ onBeforeUnmount(() => {
                       !cpm.hasCycle &&
                       cpm.criticalIds.has(row.task.id) &&
                       'ring-1 ring-danger border-danger',
-                    dragPreview?.taskId === row.task.id && 'opacity-80 shadow-md',
+                    dragPreview?.taskId === row.task.id && 'opacity-80 shadow-2',
                     props.ui?.bar
                   )
                 "

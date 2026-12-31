@@ -6,10 +6,10 @@ import { colorClasses, toneStyle } from "../../lib/appearance"
 import type { StatusBadgeSize, StatusBadgeVariant, UiColor, UiParts } from "../../types"
 
 const variants: Record<StatusBadgeVariant, string> = {
-  soft: "bg-(--soft) text-(--ink)",
-  solid: "bg-(--tone) text-(--on)",
-  outline: "border border-(--tone)/40 text-(--ink)",
-  dot: "text-fg"
+  soft: "border-transparent bg-(--soft) text-(--ink)",
+  solid: "border-transparent bg-(--tone) text-(--on)",
+  outline: "border-(--tone)/40 text-(--ink)",
+  dot: "border-transparent text-fg"
 }
 const sizes: Record<StatusBadgeSize, string> = {
   xxs: "h-(--ui-control-h-xxs) px-2 text-[10px] leading-none",
@@ -36,11 +36,12 @@ const size = computed<StatusBadgeSize>(
 
 <template>
   <span
+    :data-ui-badge="variant"
     :style="toneStyle(color)"
     :class="
       part(
         'root',
-        'inline-flex items-center gap-1.5 rounded-(--ui-badge-radius) font-semibold whitespace-nowrap',
+        'inline-flex items-center gap-1.5 rounded-(--ui-badge-radius) border font-semibold whitespace-nowrap',
         colorClasses[color],
         variants[variant],
         sizes[size]

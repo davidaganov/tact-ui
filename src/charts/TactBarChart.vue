@@ -5,7 +5,7 @@ import { useAddonConfig } from "../composables/useAddonConfig"
 import translations from "./messages.json"
 import TactChartCanvas from "./TactChartCanvas.vue"
 import type { ChartExport, ChartRenderer, ChartSeries } from "./types"
-import { hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
+import { buildChartTooltip, hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
 
 const props = withDefaults(
   defineProps<{
@@ -68,14 +68,15 @@ const option = computed<EChartsCoreOption>(() => {
       : { show: false },
     splitLine: {
       lineStyle: {
-        color: hexWithAlpha(p.border, 0.7),
-        width: 1
+        color: hexWithAlpha(p.border, p.isSharp ? 0.85 : 0.65),
+        width: 1,
+        type: p.gridLineType
       }
     }
   }
 
   return {
-    animationDuration: 400,
+    animationDuration: p.animationDuration,
     animationEasing: "cubicOut",
     grid: {
       top: props.showLegend ? 32 : 12,
@@ -83,21 +84,15 @@ const option = computed<EChartsCoreOption>(() => {
       bottom: 24,
       left: props.horizontal ? 72 : props.showYAxis ? 42 : 12
     },
-    tooltip: {
+    tooltip: buildChartTooltip(p, {
       trigger: "axis",
-      axisPointer: { type: "shadow" },
-      backgroundColor: p.surface,
-      borderColor: p.border,
-      borderWidth: 1,
-      padding: [8, 12],
-      extraCssText: `border-radius: ${p.tooltipRadius}px; box-shadow: 0 8px 24px -6px rgba(0,0,0,0.16);`,
-      textStyle: { color: p.fg, fontFamily: p.fontFamily, fontSize: 12 }
-    },
+      axisPointer: { type: "shadow" }
+    }),
     legend: props.showLegend
       ? {
           top: 0,
           right: 0,
-          icon: "roundRect",
+          icon: p.isSharp ? "rect" : "roundRect",
           itemWidth: 10,
           itemHeight: 10,
           itemGap: 14,
@@ -108,7 +103,10 @@ const option = computed<EChartsCoreOption>(() => {
     yAxis: props.horizontal ? categoryAxis : valueAxis,
     series: props.series.map((item, idx) => {
       const color = resolveSeriesColor(item.color, idx, p)
-      const capRadius = props.horizontal ? [0, 6, 6, 0] : [6, 6, 0, 0]
+      const r = p.barRadius
+      const capRadius = props.horizontal ? [0, r, r, 0] : [r, r, 0, 0]
+      const outline =
+        p.borderWidth >= 2 ? { borderColor: p.fg, borderWidth: 1.5 } : { borderWidth: 0 }
 
       if (!props.stacked) {
         return {
@@ -118,7 +116,8 @@ const option = computed<EChartsCoreOption>(() => {
           data: [...item.data],
           itemStyle: {
             color,
-            borderRadius: capRadius
+            borderRadius: capRadius,
+            ...outline
           }
         }
       }
@@ -128,7 +127,7 @@ const option = computed<EChartsCoreOption>(() => {
         type: "bar",
         stack: "total",
         barMaxWidth: 32,
-        itemStyle: { color },
+        itemStyle: { color, ...outline },
         data: item.data.map((val, catIdx) => {
           const hasAbove = props.series
             .slice(idx + 1)

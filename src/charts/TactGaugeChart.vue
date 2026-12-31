@@ -47,7 +47,7 @@ const option = computed<EChartsCoreOption>(() => {
   const accent = resolveSeriesColor(props.color, 0, p)
 
   return {
-    animationDuration: 520,
+    animationDuration: p.animationDuration,
     series: [
       {
         type: "gauge",
@@ -59,13 +59,13 @@ const option = computed<EChartsCoreOption>(() => {
         radius: "88%",
         progress: {
           show: true,
-          roundCap: true,
+          roundCap: p.roundCap,
           width: 14,
           itemStyle: { color: accent }
         },
         pointer: { show: false },
         axisLine: {
-          roundCap: true,
+          roundCap: p.roundCap,
           lineStyle: {
             width: 14,
             color: [[1, hexWithAlpha(p.border, 0.55)]]
@@ -83,11 +83,11 @@ const option = computed<EChartsCoreOption>(() => {
           fontWeight: 500
         },
         detail: {
-          valueAnimation: true,
+          valueAnimation: p.animationDuration > 0,
           offsetCenter: [0, "-4%"],
           fontSize: 28,
-          fontWeight: 700,
-          fontFamily: p.fontFamily,
+          fontWeight: p.headingWeight,
+          fontFamily: p.displayFontFamily,
           color: p.fg,
           formatter: (val: number) => `${Math.round(val * 10) / 10}${props.unit}`
         },

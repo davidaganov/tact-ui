@@ -72,7 +72,7 @@ const handleMove = (index: number, delta: -1 | 1) => {
       <div
         v-for="(item, index) in items"
         :key="index"
-        class="border-border-200 bg-surface flex flex-wrap items-center gap-2 rounded-(--ui-radius-md) border p-2.5"
+        class="ui-panel flex flex-wrap items-center gap-2 rounded-(--ui-radius-md) p-2.5"
       >
         <div class="min-w-0 flex-1">
           <slot

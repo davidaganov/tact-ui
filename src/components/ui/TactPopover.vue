@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { type HTMLAttributes, watch } from "vue"
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui"
+import { useGlassSurface } from "../../composables/useLiquidGlass"
 import { cn } from "../../lib/cn"
 import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
 
@@ -37,6 +38,7 @@ const handleCloseAutoFocus = (event: Event) => {
 watch(open, (isOpen) => {
   if (isOpen) initFocusModality()
 })
+const { surface, glassStyle } = useGlassSurface()
 </script>
 
 <template>
@@ -49,6 +51,8 @@ watch(open, (isOpen) => {
     </popover-trigger>
     <popover-portal>
       <popover-content
+        ref="surface"
+        :style="glassStyle"
         data-ui-panel="dropdown"
         :side="props.side"
         :align="props.align"

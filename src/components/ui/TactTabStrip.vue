@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { useDevicePixelRatio, useResizeObserver } from "@vueuse/core"
+import { useLiquidGlass } from "../../composables/useLiquidGlass"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import type {
@@ -63,14 +64,24 @@ const part = useUiParts("TabStrip", props)
 const resolvedVariant = computed<TabStripVariant>(
   () => props.variant ?? components.value.TabStrip?.variant ?? "pill"
 )
-const resolvedRounded = computed<TabStripRounded | undefined>(
-  () => props.rounded ?? components.value.TabStrip?.rounded
-)
 const resolvedSize = computed<TabStripSize>(
   () => props.size ?? components.value.TabStrip?.size ?? "sm"
 )
 
 const containerRef = ref<HTMLElement | null>(null)
+const indicatorRef = ref<HTMLElement | null>(null)
+const hasLens = computed(() => ["segmented", "pill", "outlined"].includes(resolvedVariant.value))
+const { glassStyle: indicatorGlassStyle, isLiquidGlass } = useLiquidGlass(indicatorRef, {
+  mode: "indicator",
+  magnify: true,
+  active: hasLens
+})
+const resolvedRounded = computed<TabStripRounded | undefined>(
+  () =>
+    props.rounded ??
+    components.value.TabStrip?.rounded ??
+    (isLiquidGlass.value && hasLens.value ? "full" : undefined)
+)
 const tabRefs = ref<HTMLElement[]>([])
 // `null` until the tabs can be measured, so never in server-rendered HTML. Without the pill the
 // selected tab has the same background itself, otherwise its light text would be unreadable.
@@ -123,10 +134,10 @@ const containerVariantClasses = computed(() => {
     case "underline":
       return "border-border-200 border-b bg-transparent p-0"
     case "subtle":
-      return "bg-transparent"
+      return "border border-transparent bg-transparent"
     case "pill":
     default:
-      return "ring-border-200 bg-surface-200 ring-1 ring-inset"
+      return "border-border-200 bg-surface-200 border"
   }
 })
 
@@ -173,12 +184,20 @@ const setTabRef = (el: unknown, idx: number) => {
   }
 }
 
+// Let the lifted lens and its shadow extend beyond a strip that needs no scrollport.
+const fits = ref(false)
 const updatePill = () => {
   const el = selectedTab.value
   const container = containerRef.value
   if (!el || !container) {
     pillStyle.value = null
     return
+  }
+  if (isLiquidGlass.value && hasLens.value) {
+    const wasVisible = fits.value
+    fits.value = tabsFit(container)
+    // Wait until Vue restores overflow-x: auto before attempting to scroll.
+    if (wasVisible && !fits.value) void nextTick(() => revealSelectedTab("instant"))
   }
   const elRect = el.getBoundingClientRect()
   if (elRect.width > 0) {
@@ -256,6 +275,7 @@ watch(
   () => [
     selectedIndex.value,
     props.options.map((option) => `${option.value}:${option.label ?? ""}`).join("|"),
+    isLiquidGlass.value,
     props.fullWidth,
     resolvedSize.value,
     resolvedVariant.value
@@ -273,18 +293,30 @@ onMounted(() => {
   schedulePillUpdate()
 })
 
-// Also called once at the start
-useResizeObserver(containerRef, () => {
-  updatePill()
-  revealSelectedTab("instant")
+// Measuring a tab can resize the observed glass indicator. Write only after
+// the current ResizeObserver delivery has finished.
+let measureFrame = 0
+const onResize = () => {
+  if (measureFrame) return
+  measureFrame = requestAnimationFrame(() => {
+    measureFrame = 0
+    updatePill()
+    revealSelectedTab("instant")
+  })
+}
+useResizeObserver(containerRef, onResize)
+useResizeObserver(selectedTab, onResize)
+onBeforeUnmount(() => {
+  if (measureFrame) cancelAnimationFrame(measureFrame)
 })
-useResizeObserver(selectedTab, () => updatePill())
 </script>
 
 <template>
   <div
     ref="containerRef"
     role="tablist"
+    :data-ui-tabs="resolvedVariant"
+    :data-ui-tabs-fit="(isLiquidGlass && hasLens && fits) || undefined"
     :class="
       part(
         'root',
@@ -299,15 +331,24 @@ useResizeObserver(selectedTab, () => updatePill())
   >
     <span
       v-if="pillStyle"
+      ref="indicatorRef"
       aria-hidden="true"
       :class="
         part(
           'indicator',
           'absolute z-0 transition-[left,width] duration-fast ease-out',
-          indicatorVariantClasses
+          indicatorVariantClasses,
+          isLiquidGlass && hasLens && 'ui-glass-indicator pointer-events-none'
         )
       "
       :style="{ ...pillStyle, borderRadius: innerRadius }"
+    />
+    <!-- Keep the fill behind the labels while the optical layer passes over them. -->
+    <span
+      v-if="pillStyle && isLiquidGlass && hasLens && resolvedVariant !== 'pill'"
+      aria-hidden="true"
+      class="ui-tab-optics pointer-events-none absolute inset-y-(--tab-inset)"
+      :style="[{ ...pillStyle, borderRadius: innerRadius }, indicatorGlassStyle]"
     />
 
     <button

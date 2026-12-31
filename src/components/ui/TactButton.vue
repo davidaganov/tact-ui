@@ -19,18 +19,18 @@ import TactTooltip from "./TactTooltip.vue"
 defineOptions({ inheritAttrs: false })
 
 const buttonVariants = cva(
-  "inline-flex items-center cursor-pointer justify-center whitespace-nowrap leading-none rounded-(--ui-button-radius) text-sm font-[number:var(--ui-button-weight,600)] transition-[color,background-color,border-color,box-shadow,filter,translate,scale] duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50 shrink-0",
+  "inline-flex items-center cursor-pointer justify-center whitespace-nowrap leading-none rounded-(--ui-button-radius) border text-sm font-[number:var(--ui-button-weight,600)] transition-[color,background-color,border-color,box-shadow,filter,translate,scale] duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50 shrink-0",
   {
     variants: {
       variant: {
         // On hover the background moves away from the text color, so the label stays readable
         solid:
-          "[--away:rgb(from_var(--on)_calc(255_-_r)_calc(255_-_g)_calc(255_-_b))] bg-(--tone) text-(--on) shadow-(--ui-button-shadow) hover:bg-[color-mix(in_srgb,var(--tone)_88%,var(--hover-mix,var(--away)))] focus-visible:ring-(--on)",
-        soft: "bg-(--soft) text-(--ink) hover:bg-[color-mix(in_srgb,var(--tone)_10%,var(--soft))]",
+          "[--away:rgb(from_var(--on)_calc(255_-_r)_calc(255_-_g)_calc(255_-_b))] border-transparent bg-(--tone) text-(--on) shadow-(--ui-button-shadow) hover:bg-[color-mix(in_srgb,var(--tone)_88%,var(--hover-mix,var(--away)))] focus-visible:ring-(--on)",
+        soft: "border-transparent bg-(--soft) text-(--ink) hover:bg-[color-mix(in_srgb,var(--tone)_10%,var(--soft))]",
         outline:
-          "border border-(--outline-border,color-mix(in_srgb,var(--tone)_40%,transparent)) bg-transparent text-(--ink) hover:bg-(--soft)",
-        ghost: "bg-transparent text-(--ink) hover:bg-(--soft)",
-        link: "bg-transparent text-(--ink) underline-offset-4 hover:underline"
+          "border-(--outline-border,color-mix(in_srgb,var(--tone)_40%,transparent)) bg-transparent text-(--ink) hover:bg-(--soft)",
+        ghost: "border-transparent bg-transparent text-(--ink) hover:bg-(--soft)",
+        link: "border-transparent bg-transparent text-(--ink) underline-offset-4 hover:underline"
       },
       size: {
         xxs: "h-(--ui-control-h-xxs) gap-1 px-1.5 text-xs",
@@ -111,17 +111,21 @@ const iconComponent = computed<Component | null>(() => {
 
 const isDisabled = computed(() => props.disabled || props.loading)
 
+const resolvedVariant = computed(
+  () =>
+    props.variant ??
+    (props.pressed === undefined
+      ? (components.value.Button?.variant ?? "solid")
+      : props.pressed
+        ? "solid"
+        : "outline")
+)
+
 const buttonClasses = computed(() => {
   return cn(
     colorClasses[props.color ?? components.value.Button?.color ?? "primary"],
     buttonVariants({
-      variant:
-        props.variant ??
-        (props.pressed === undefined
-          ? components.value.Button?.variant
-          : props.pressed
-            ? "solid"
-            : "outline"),
+      variant: resolvedVariant.value,
       size: props.size ?? components.value.Button?.size
     }),
     isIconOnly.value && "p-0 aspect-square justify-center",
@@ -147,6 +151,7 @@ const rootAttrs = computed(() => {
     class: buttonClasses.value,
     style: [toneStyle(props.color ?? components.value.Button?.color ?? "primary"), attrs.style],
     "data-ui-button": "",
+    "data-ui-finish": resolvedVariant.value,
     "aria-label": props.ariaLabel ?? (isIconOnly.value ? props.title : undefined)
   }
 

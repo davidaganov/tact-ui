@@ -122,7 +122,7 @@ defineExpose({ exportFile })
     <div
       v-if="error"
       role="alert"
-      class="rounded-lg bg-surface-100 p-4 text-sm"
+      class="rounded-(--ui-card-radius) bg-surface-100 p-4 text-sm"
     >
       <slot
         name="error"

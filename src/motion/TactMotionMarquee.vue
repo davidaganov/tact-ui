@@ -72,7 +72,7 @@ const trackStyle = computed(() => ({
   <div
     ref="rootRef"
     role="region"
-    class="tact-marquee group relative w-full min-w-0 overflow-hidden select-none"
+    class="tact-marquee group relative w-full min-w-0 overflow-hidden py-2 select-none"
     :class="[
       props.gradientFade ? 'tact-marquee-fade' : '',
       props.pauseOnHover ? 'tact-marquee-pausable' : ''

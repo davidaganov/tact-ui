@@ -1031,12 +1031,6 @@ async function generate(k: Kit) {
           size: 28,
           action: "Edit project"
         },
-        DetailSection: {
-          title: "Project details",
-          detail: "Review the information shared with your team.",
-          size: 16,
-          action: ""
-        },
         EmptyState: {
           title: "No projects yet",
           detail: "Create a project to start organizing your team's work.",
@@ -2419,41 +2413,6 @@ async function generate(k: Kit) {
         body,
         12
       )
-      masters.set(node.name, node)
-      panels.push({
-        heading: await label(root, node.name, "fg", heading, 22),
-        content: node,
-        width: node.width,
-        height: node.height
-      })
-    }
-    if (plan && include("CommandPaletteTrigger")) {
-      const node = figma.createComponent()
-      root.appendChild(node)
-      node.name = "CommandPaletteTrigger"
-      node.layoutMode = "HORIZONTAL"
-      node.primaryAxisSizingMode = node.counterAxisSizingMode = "AUTO"
-      node.counterAxisAlignItems = "CENTER"
-      node.paddingTop = node.paddingBottom = 8
-      node.paddingLeft = node.paddingRight = 12
-      node.itemSpacing = 8
-      node.fills = [paint("surface")]
-      node.strokes = [paint("border-200")]
-      node.setBoundVariable("cornerRadius", vars.get("button-radius")!)
-      placeIcon(node, "Search", "fg-500", 16)
-      const title = await label(node, "Search commands", "fg")
-      title.componentPropertyReferences = {
-        characters: node.addComponentProperty("Label", "TEXT", title.characters)
-      }
-      const shortcut = masters.get("Kbd")?.createInstance()
-      if (shortcut) {
-        node.appendChild(shortcut)
-        const property = Object.keys(shortcut.componentProperties).find((key) =>
-          key.startsWith("Label#")
-        )
-        if (property) shortcut.setProperties({ [property]: "Ctrl K" })
-        shortcut.isExposedInstance = true
-      }
       masters.set(node.name, node)
       panels.push({
         heading: await label(root, node.name, "fg", heading, 22),
@@ -5853,7 +5812,7 @@ async function generate(k: Kit) {
       }
     }
     if (plan) {
-      for (const kind of ["Logo", "Map", "Provider", "ThemeConfigurator", "VisuallyHidden"]) {
+      for (const kind of ["Logo", "Map", "Provider", "VisuallyHidden"]) {
         if (!include(kind)) continue
         const node = figma.createComponent()
         root.appendChild(node)

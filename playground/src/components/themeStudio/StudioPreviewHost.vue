@@ -1,17 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, shallowRef } from "vue"
-import {
-  isUiThemeOptions,
-  resolveUiTheme,
-  runThemeTransition,
-  TactProvider,
-  TactScrollBlock
-} from "../../../../src"
+import { isUiThemeOptions, resolveUiTheme, TactProvider, TactScrollBlock } from "../../../../src"
 import { resolveUiKitLocale } from "../../../../src/locales"
 import {
   isStudioComponent,
   STUDIO_PREVIEW_ESCAPE,
   STUDIO_PREVIEW_PICK,
+  STUDIO_PREVIEW_QUERY,
   STUDIO_PREVIEW_READY,
   STUDIO_PREVIEW_UPDATE,
   type StudioComponent,
@@ -21,8 +16,6 @@ import {
 } from "./previewProtocol"
 import StudioApplication from "./StudioApplication.vue"
 import StudioCards from "./StudioCards.vue"
-import StudioMail from "./StudioMail.vue"
-import StudioMarketing from "./StudioMarketing.vue"
 
 const AUTO_MATCHERS: readonly [string, StudioComponent][] = [
   ["[data-ui-button]", "Button"],
@@ -59,9 +52,7 @@ const hoveredInspect = shallowRef<{
 
 const sceneComponents = {
   cards: StudioCards,
-  application: StudioApplication,
-  marketing: StudioMarketing,
-  mail: StudioMail
+  application: StudioApplication
 }
 const scene = computed(() => sceneComponents[model.value.scene])
 const kitLocale = computed(() => resolveUiKitLocale(model.value.lang ?? "en"))
@@ -121,24 +112,17 @@ function receive(event: MessageEvent) {
     return
   if (!data.inspect) hoveredInspect.value = null
   const nextTheme = resolveUiTheme(data.theme)
-  const shouldAnimate =
-    ready.value &&
-    (data.scheme !== model.value.scheme || nextTheme.preset !== model.value.theme.preset)
-  const apply = () => {
-    model.value = {
-      theme: nextTheme,
-      scheme: data.scheme,
-      scene: data.scene,
-      components: data.components,
-      tokens: data.tokens,
-      inspect: data.inspect === true,
-      lang: data.lang === "ru" ? "ru" : "en"
-    }
-    ready.value = true
-    document.documentElement.lang = model.value.lang ?? "en"
+  model.value = {
+    theme: nextTheme,
+    scheme: data.scheme,
+    scene: data.scene,
+    components: data.components,
+    tokens: data.tokens,
+    inspect: data.inspect === true,
+    lang: data.lang === "ru" ? "ru" : "en"
   }
-  if (shouldAnimate) void runThemeTransition(apply)
-  else apply()
+  ready.value = true
+  document.documentElement.lang = model.value.lang ?? "en"
 }
 
 function inspectClick(event: MouseEvent | KeyboardEvent) {
@@ -195,7 +179,19 @@ function inspectClear() {
 }
 
 onMounted(() => {
-  if (window.parent === window) ready.value = true
+  if (window.parent === window) {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get(STUDIO_PREVIEW_QUERY) === "glass") {
+      model.value = {
+        theme: resolveUiTheme({ preset: "glass" }),
+        scheme: params.get("scheme") === "dark" ? "dark" : "light",
+        scene: "cards",
+        lang: params.get("lang") === "ru" ? "ru" : "en"
+      }
+      document.documentElement.lang = model.value.lang ?? "en"
+    }
+    ready.value = true
+  }
   window.addEventListener("message", receive)
   window.addEventListener("click", inspectClick, true)
   window.addEventListener("keydown", inspectClick, true)
@@ -237,12 +233,18 @@ onUnmounted(() => {
         type="hover"
       >
         <div class="min-w-0 pr-2.5">
-          <keep-alive>
-            <component
-              :is="scene"
-              :lang="model.lang ?? 'en'"
-            />
-          </keep-alive>
+          <transition
+            name="studio-scene"
+            mode="out-in"
+          >
+            <keep-alive>
+              <component
+                :is="scene"
+                :key="model.scene"
+                :lang="model.lang ?? 'en'"
+              />
+            </keep-alive>
+          </transition>
         </div>
       </tact-scroll-block>
 
@@ -278,5 +280,25 @@ body {
 
 [data-preview-inspect] {
   cursor: crosshair;
+}
+
+.studio-scene-enter-active,
+.studio-scene-leave-active {
+  transition:
+    opacity var(--ui-dur-fast, 160ms) var(--ui-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform var(--ui-dur-fast, 160ms) var(--ui-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.studio-scene-enter-from,
+.studio-scene-leave-to {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-scene-enter-active,
+  .studio-scene-leave-active {
+    transition: none;
+  }
 }
 </style>

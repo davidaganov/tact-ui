@@ -11,12 +11,10 @@ import {
   Maximize2,
   Minimize2,
   Monitor,
-  Moon,
   Redo2,
   RotateCcw,
   Share2,
   Smartphone,
-  Sun,
   Trash2,
   Undo2,
   Upload,
@@ -45,11 +43,11 @@ import {
   uiThemeTokens,
   useToast
 } from "../../../src"
+import ThemePresetBar from "../components/ThemePresetBar.vue"
 import type { StudioPickedComponent, StudioScene } from "../components/themeStudio/previewProtocol"
 import StudioContrastDialog from "../components/themeStudio/StudioContrastDialog.vue"
 import StudioControls from "../components/themeStudio/StudioControls.vue"
 import StudioExport from "../components/themeStudio/StudioExport.vue"
-import StudioFigmaWorkspace from "../components/themeStudio/StudioFigmaWorkspace.vue"
 import StudioImportDialog from "../components/themeStudio/StudioImportDialog.vue"
 import StudioPreviewFrame from "../components/themeStudio/StudioPreviewFrame.vue"
 import { usePlaygroundI18n } from "../i18n"
@@ -71,52 +69,29 @@ import type { SiteTheme } from "../themeStudio/siteTheme"
 
 const OklchScalesCard = defineAsyncComponent(() => import("../components/OklchScalesCard.vue"))
 
+const props = withDefaults(
+  defineProps<{
+    dark?: boolean
+  }>(),
+  {
+    dark: false
+  }
+)
+
 const theme = defineModel<SiteTheme>({ required: true })
 const tab = defineModel<ThemeTab>("tab", { default: "overview" })
 const curatedSelection = defineModel<CuratedTheme | null>("curated", { default: null })
 const presetSelection = defineModel<UiPreset | null>("presetRequest", { default: null })
+const liveSiteTheme = defineModel<boolean>("liveSiteTheme", { default: true })
+const fullscreen = defineModel<boolean>("fullscreen", { default: false })
 const emit = defineEmits<{
+  "set-dark": [dark: boolean]
   "apply-site-theme": [theme: SiteTheme]
   "reset-site-theme": []
   "open-component": [name: string]
+  "open-figma": []
 }>()
 const { lang, t } = usePlaygroundI18n()
-const TourPanel = defineAsyncComponent(() => import("../../../src/tour/TactTour.vue"))
-const showTour = ref(false)
-const guideOff = ref(false)
-function launchGuide() {
-  guideOff.value = false
-  showTour.value = true
-}
-const studioSteps = computed(() => [
-  {
-    id: "audit",
-    target: '[data-testid="studio-audit"]',
-    title: lang.value === "ru" ? "Аудит" : "Audit",
-    description:
-      lang.value === "ru"
-        ? "Проверьте контраст и отступы темы."
-        : "Check theme contrast and spacing."
-  },
-  {
-    id: "preview",
-    target: '[data-testid="studio-preview"]',
-    title: lang.value === "ru" ? "Пример" : "Preview",
-    description:
-      lang.value === "ru"
-        ? "Здесь видны изменения компонентов."
-        : "Inspect the components as you edit."
-  },
-  {
-    id: "export",
-    target: '[data-testid="studio-export"]',
-    title: lang.value === "ru" ? "Экспорт" : "Export",
-    description:
-      lang.value === "ru"
-        ? "Сохраните настройки для проекта."
-        : "Save the settings for your project."
-  }
-])
 const toast = useToast()
 const editor = useThemeStudioDraft(theme.value)
 const siteTheme = computed<SiteTheme>(() => ({
@@ -141,19 +116,10 @@ watch(curatedSelection, (entry) => {
   curatedSelection.value = null
 })
 const report = computed(() => auditUiTheme(editor.theme.value, editor.tokens.value))
-const scheme = ref<"light" | "dark">("light")
-type StageScene = StudioScene | "palette" | "typography" | "tokens" | "figma"
+const scheme = computed<"light" | "dark">(() => (props.dark ? "dark" : "light"))
+type StageScene = StudioScene | "tokens"
 
-const allScenes: readonly StageScene[] = [
-  "cards",
-  "application",
-  "marketing",
-  "mail",
-  "palette",
-  "typography",
-  "tokens",
-  "figma"
-]
+const allScenes: readonly StageScene[] = ["cards", "application", "tokens"]
 
 const scene = ref<StageScene>(tab.value === "tokens" ? "tokens" : "cards")
 watch(tab, (value) => {
@@ -163,13 +129,7 @@ watch(scene, (value) => {
   if (value === "tokens" && tab.value !== "tokens") tab.value = "tokens"
   else if (value !== "tokens" && tab.value === "tokens") tab.value = "overview"
 })
-const isIframeScene = computed(
-  () =>
-    scene.value !== "palette" &&
-    scene.value !== "typography" &&
-    scene.value !== "tokens" &&
-    scene.value !== "figma"
-)
+const isIframeScene = computed(() => scene.value !== "tokens")
 const iframeScene = computed<StudioScene>(() =>
   isIframeScene.value ? (scene.value as StudioScene) : "cards"
 )
@@ -213,7 +173,6 @@ function removeSaved(name: string) {
 }
 const inspect = ref(false)
 const pickedComponent = ref<StudioPickedComponent | null>(null)
-const fullscreen = ref(false)
 const auditOpen = ref(false)
 const openExport = ref(false)
 const openImport = ref(false)
@@ -226,6 +185,18 @@ const tokenEntries = computed(() => {
   return Object.entries(values).filter(
     ([name, value]) => !query || (name + " " + value).toLowerCase().includes(query)
   )
+})
+const sceneGlassStyle = computed(() => {
+  const tokens: Record<string, string> = {
+    ...uiThemeTokens(editor.theme.value),
+    ...editor.tokens.value
+  }
+  if (tokens["--ui-glass-enabled"] !== "1") return
+  return {
+    "--ui-glass-enabled": tokens["--ui-glass-enabled"],
+    "--ui-glass-refraction": tokens["--ui-glass-refraction"],
+    "--ui-dur": tokens["--ui-dur"]
+  }
 })
 const typographySpecimenStyle = computed(() => {
   const tokens: Record<string, string> = {
@@ -313,15 +284,12 @@ const dictionary = {
     resize: "Resize theme controls",
     share: "Share",
     shareCopied: "Share link copied",
+    paletteHeading: "Palette",
+    typographyHeading: "Typography",
     labels: {
-      cards: "Cards",
+      cards: "Dashboard",
       application: "Application",
-      marketing: "Marketing",
-      mail: "Mail",
-      palette: "Palette",
-      typography: "Typography",
-      tokens: "Tokens",
-      figma: "Figma"
+      tokens: "Tokens"
     }
   },
   ru: {
@@ -377,46 +345,22 @@ const dictionary = {
     resize: "Ширина настроек",
     share: "Поделиться",
     shareCopied: "Ссылка на тему скопирована",
+    paletteHeading: "Палитра",
+    typographyHeading: "Типографика",
     labels: {
-      cards: "Карточки",
+      cards: "Дашборд",
       application: "Приложение",
-      marketing: "Лендинг",
-      mail: "Почта",
-      palette: "Палитра",
-      typography: "Типографика",
-      tokens: "Токены",
-      figma: "Figma"
+      tokens: "Токены"
     }
   }
 } as const
 const copy = computed(() => dictionary[lang.value])
-const schemeOptions = computed<TabStripOption[]>(() => [
-  {
-    value: "light",
-    label: "",
-    icon: Sun,
-    title: copy.value.light,
-    ariaLabel: copy.value.light,
-    testId: "studio-light"
-  },
-  {
-    value: "dark",
-    label: "",
-    icon: Moon,
-    title: copy.value.dark,
-    ariaLabel: copy.value.dark,
-    testId: "studio-dark"
-  }
-])
 const sceneOptions = computed<TabStripOption[]>(() =>
   allScenes.map((entry) => ({
     value: entry,
     label: copy.value.labels[entry]
   }))
 )
-function handleSchemeChange(value: string) {
-  if (value === "light" || value === "dark") scheme.value = value
-}
 function handleSceneChange(value: string) {
   scene.value = value as StageScene
 }
@@ -494,7 +438,7 @@ function shortcut(event: KeyboardEvent) {
   else editor.undo()
 }
 function selectIssue(issue: (typeof report.value.issues)[number]) {
-  if (issue.scheme) scheme.value = issue.scheme
+  if (issue.scheme) emit("set-dark", issue.scheme === "dark")
   openControl(issue.id)
 }
 
@@ -564,6 +508,7 @@ onUnmounted(() => {
   <section
     ref="root"
     class="studio"
+    :class="{ 'studio-is-fullscreen': fullscreen }"
     data-testid="theme-studio"
   >
     <h1 class="sr-only">{{ t.themes.title }}</h1>
@@ -603,6 +548,7 @@ onUnmounted(() => {
           :issues="report.issues"
           :saved-names="savedThemes.map((item) => item.name)"
           :active-curated-id="activeCuratedId"
+          :live-site-theme="liveSiteTheme"
           :focus-target="focusTarget"
           :focus-nonce="focusNonce"
           :route-tab="tab"
@@ -610,62 +556,57 @@ onUnmounted(() => {
           @select-preset="choosePreset"
           @select-curated="chooseCurated"
           @load-saved="handleLoadSavedByName"
+          @update:live-site-theme="liveSiteTheme = $event"
           @apply-site-theme="emit('apply-site-theme', siteTheme)"
           @reset-site-theme="emit('reset-site-theme')"
         />
       </aside>
       <div
         class="studio-stage studio-stack-pane"
-        :class="{ 'studio-pane-hidden': pane !== 'preview', 'studio-fullscreen': fullscreen }"
+        :class="{ 'studio-pane-hidden': pane !== 'preview' }"
       >
         <div class="studio-action-bar">
-          <tact-button
-            data-testid="studio-audit"
-            :aria-expanded="auditOpen"
-            :title="copy.read"
-            color="neutral"
-            variant="ghost"
-            size="sm"
-            @click="auditOpen = !auditOpen"
-          >
-            <span
-              class="studio-audit-dot"
-              :data-clean="report.issues.length === 0"
-              aria-hidden="true"
-            />
-            {{ copy.audit }} · {{ report.issues.length }}
-          </tact-button>
+          <div class="studio-action-left">
+            <transition name="studio-picker">
+              <div
+                v-if="fullscreen"
+                class="flex items-center gap-1.5"
+                data-testid="studio-fullscreen-preset"
+              >
+                <theme-preset-bar
+                  inline
+                  :model-value="editor.theme.value.preset"
+                  :active-curated-id="activeCuratedId"
+                  :saved-names="savedThemes.map((item) => item.name)"
+                  :live-site-theme="liveSiteTheme"
+                  @select="choosePreset"
+                  @select-curated="chooseCurated"
+                  @load-saved="handleLoadSavedByName"
+                  @update:live-site-theme="liveSiteTheme = $event"
+                  @apply-site-theme="emit('apply-site-theme', siteTheme)"
+                  @reset-site-theme="emit('reset-site-theme')"
+                />
+              </div>
+            </transition>
+          </div>
 
           <div class="studio-action-right">
             <tact-button
-              size="xs"
+              data-testid="studio-audit"
+              :aria-expanded="auditOpen"
+              :title="copy.read"
+              color="neutral"
               variant="ghost"
-              @click="launchGuide"
-            >
-              {{
-                guideOff
-                  ? lang === "ru"
-                    ? "Включить обучение"
-                    : "Enable tours"
-                  : lang === "ru"
-                    ? "Обзор"
-                    : "Tour"
-              }}
-            </tact-button>
-            <tour-panel
-              v-if="showTour"
-              v-model="showTour"
-              tour-id="theme-studio"
-              @disable="guideOff = $event"
-              :steps="studioSteps"
-            />
-            <tact-tab-strip
-              :model-value="scheme"
-              :options="schemeOptions"
-              variant="segmented"
               size="sm"
-              @update:model-value="handleSchemeChange"
-            />
+              @click="auditOpen = !auditOpen"
+            >
+              <span
+                class="studio-audit-dot"
+                :data-clean="report.issues.length === 0"
+                aria-hidden="true"
+              />
+              {{ copy.audit }} · {{ report.issues.length }}
+            </tact-button>
             <span
               class="studio-sep"
               aria-hidden="true"
@@ -747,11 +688,11 @@ onUnmounted(() => {
               />
               <tact-button
                 data-testid="studio-figma"
-                :variant="scene === 'figma' ? 'soft' : 'outline'"
-                :color="scene === 'figma' ? 'primary' : 'neutral'"
+                variant="outline"
+                color="neutral"
                 size="sm"
                 :prepend-icon="Layers"
-                @click="scene = 'figma'"
+                @click="emit('open-figma')"
               >
                 {{ copy.figma }}
               </tact-button>
@@ -771,6 +712,8 @@ onUnmounted(() => {
           <div
             class="studio-scenes"
             data-testid="studio-scene"
+            data-ui-glass-scope
+            :style="sceneGlassStyle"
           >
             <tact-tab-strip
               :model-value="scene"
@@ -783,6 +726,7 @@ onUnmounted(() => {
           <div class="studio-tools">
             <tact-button
               data-testid="studio-viewport"
+              class="max-sm:hidden"
               :icon="mobile ? Monitor : Smartphone"
               :aria-pressed="mobile"
               :aria-label="mobile ? copy.desktop : copy.phone"
@@ -803,6 +747,7 @@ onUnmounted(() => {
               @click="inspect = !inspect"
             />
             <tact-button
+              class="max-sm:hidden"
               :icon="fullscreen ? Minimize2 : Maximize2"
               :aria-pressed="fullscreen"
               :aria-label="fullscreen ? 'Exit full screen' : 'Full screen'"
@@ -814,232 +759,237 @@ onUnmounted(() => {
             />
           </div>
         </div>
-        <studio-figma-workspace
-          v-if="scene === 'figma'"
-          :editor="editor"
-          :lang="lang"
-        />
-        <tact-scroll-block
-          v-else-if="!isIframeScene"
-          class="bg-background min-h-0 flex-1"
-          type="hover"
+        <transition
+          name="studio-scene"
+          mode="out-in"
         >
-          <div class="p-6">
-            <oklch-scales-card
-              v-if="scene === 'palette'"
-              :theme="editor.theme.value"
-              :dark="scheme === 'dark'"
-            />
-            <div
-              v-else-if="scene === 'tokens'"
-              class="mx-auto max-w-4xl space-y-4"
-              :aria-label="copy.tokens"
-            >
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="w-full max-w-xs">
-                  <tact-search-field
-                    v-model="tokenQuery"
-                    size="sm"
-                    :placeholder="copy.findToken"
-                  />
-                </div>
-                <form
-                  class="flex flex-1 flex-wrap items-center justify-end gap-2"
-                  @submit.prevent="setToken"
-                >
-                  <div class="w-44">
-                    <tact-input
-                      v-model="tokenEdit"
-                      label="CSS custom property"
-                      label-position="hidden"
-                      placeholder="--ui-*"
-                      size="sm"
-                    />
-                  </div>
-                  <div class="w-48">
-                    <tact-input
-                      v-model="tokenValue"
-                      label="CSS value"
-                      label-position="hidden"
-                      placeholder="var(--ui-primary)"
-                      size="sm"
-                    />
-                  </div>
-                  <tact-button
-                    size="sm"
-                    type="submit"
-                    :disabled="!tokenEdit.trim() || !tokenValue.trim()"
-                  >
-                    {{ copy.setToken }}
-                  </tact-button>
-                  <tact-button
-                    v-if="editor.hasOverride(['tokens', tokenEdit])"
-                    variant="outline"
-                    color="neutral"
-                    size="sm"
-                    type="button"
-                    @click="editor.reset(['tokens', tokenEdit])"
-                  >
-                    {{ copy.clearToken }}
-                  </tact-button>
-                </form>
-              </div>
-
-              <div class="border-border-200 overflow-hidden rounded-lg border">
-                <tact-table>
-                  <tact-table-header>
-                    <tact-table-row>
-                      <tact-table-head>
-                        {{ copy.tokens }} ({{ tokenEntries.length }})
-                      </tact-table-head>
-                      <tact-table-head>Value</tact-table-head>
-                      <tact-table-head class="w-24 text-right" />
-                    </tact-table-row>
-                  </tact-table-header>
-                  <tact-table-body>
-                    <tact-table-row
-                      v-for="[name, value] in tokenEntries"
-                      :key="name"
-                      class="hover:bg-surface-100/60 cursor-pointer"
-                      @click="() => editToken(name, value)"
-                    >
-                      <tact-table-cell class="font-mono text-xs font-medium text-fg-900">
-                        <span class="inline-flex items-center gap-2">
-                          <span>{{ name }}</span>
-                          <tact-status-badge
-                            v-if="editor.hasOverride(['tokens', name])"
-                            size="xxs"
-                            color="primary"
-                            variant="soft"
-                            label="custom"
-                          />
-                        </span>
-                      </tact-table-cell>
-                      <tact-table-cell class="font-mono text-xs text-fg-600 break-all">
-                        {{ value }}
-                      </tact-table-cell>
-                      <tact-table-cell class="text-right">
-                        <tact-button
-                          v-if="editor.hasOverride(['tokens', name])"
-                          size="xs"
-                          color="neutral"
-                          variant="ghost"
-                          type="button"
-                          @click.stop="() => editor.reset(['tokens', name])"
-                        >
-                          {{ copy.clearToken }}
-                        </tact-button>
-                      </tact-table-cell>
-                    </tact-table-row>
-                  </tact-table-body>
-                </tact-table>
-              </div>
-            </div>
-            <div
-              v-else
-              class="mx-auto max-w-3xl space-y-5"
-            >
-              <p class="text-fg-500 font-mono text-xs">
-                {{ fontPresets[editor.theme.value.typography.preset].join(" / ") }}
-              </p>
-              <div
-                class="space-y-5"
-                :style="typographySpecimenStyle"
-              >
-                <h2 class="text-h1 text-fg-900">The art of everyday interfaces</h2>
-                <h3 class="text-h3 text-fg-900">Точность в деталях и ритме</h3>
-                <p class="text-body text-fg-700 leading-relaxed">
-                  A harmonious scale of headings, body copy, and tabular figures rendered live with
-                  your active font pairing, weight separation, tracking, and line-height.
-                </p>
-                <div class="border-border-100 text-h3 text-fg-900 border-t pt-4 tabular-nums">
-                  0123456789 · $12,490.85 · +18.4%
-                </div>
-                <p class="text-body-sm text-fg-500 font-mono tabular-nums">
-                  Aa Bb Cc · Аа Бб Вв · 09:41:28 UTC
-                </p>
-              </div>
-            </div>
-          </div>
-        </tact-scroll-block>
-        <div
-          v-else
-          class="studio-frames relative"
-          :class="{ 'studio-phone': mobile }"
-          data-testid="studio-preview"
-        >
-          <div class="studio-frame">
-            <div
-              v-if="mobile"
-              class="studio-frame-label"
-            >
-              <span>{{ editor.draft.value.basePreset }}</span>
-              <span>390 px · {{ copy[scheme] }}</span>
-            </div>
-            <studio-preview-frame
-              :theme="editor.theme.value"
-              :scheme="scheme"
-              :scene="iframeScene"
-              :inspect="inspect"
-              :lang="lang"
-              :label="copy.preview"
-              :components="editor.components.value"
-              :tokens="editor.tokens.value"
-              @pick="pick"
-              @escape="exitInspect"
-            />
-          </div>
-          <div
-            v-if="inspect || pickedComponent"
-            class="pointer-events-none absolute right-6 bottom-6 left-6 z-20 flex justify-center"
+          <tact-scroll-block
+            v-if="!isIframeScene"
+            key="tokens"
+            class="bg-background min-h-0 flex-1"
+            type="hover"
           >
-            <div
-              v-if="pickedComponent"
-              class="border-border-200 bg-surface shadow-3 pointer-events-auto flex flex-wrap items-center gap-3 rounded-xl border px-3.5 py-2 text-xs"
-            >
-              <span class="text-fg-900 font-semibold">Tact{{ pickedComponent.component }}</span>
-              <span class="text-fg-500 font-mono text-[11px] tabular-nums">
-                {{ pickedComponent.width }}×{{ pickedComponent.height }}px · r
-                {{ pickedComponent.radius }} · {{ pickedComponent.fontSize }}
-              </span>
-              <span class="flex items-center gap-1.5">
-                <span
-                  class="border-border-200 size-3.5 rounded-full border"
-                  :style="{ background: pickedComponent.background }"
-                  :title="pickedComponent.background"
+            <div class="mx-auto max-w-5xl space-y-10 p-6">
+              <section class="space-y-3">
+                <h2 class="text-h4 text-fg-900 font-medium">{{ copy.paletteHeading }}</h2>
+                <oklch-scales-card
+                  :theme="editor.theme.value"
+                  :dark="scheme === 'dark'"
                 />
-                <span
-                  class="border-border-200 size-3.5 rounded-full border"
-                  :style="{ background: pickedComponent.color }"
-                  :title="pickedComponent.color"
-                />
-              </span>
-              <tact-button
-                size="xs"
-                variant="soft"
-                :prepend-icon="ExternalLink"
-                @click="() => emit('open-component', pickedComponent!.component)"
+              </section>
+
+              <section class="border-border-200 space-y-4 border-t pt-8">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 class="text-h4 text-fg-900 font-medium">{{ copy.typographyHeading }}</h2>
+                  <p class="text-fg-500 font-mono text-xs">
+                    {{ fontPresets[editor.theme.value.typography.preset].join(" / ") }}
+                  </p>
+                </div>
+                <div
+                  class="space-y-4"
+                  :style="typographySpecimenStyle"
+                >
+                  <p class="text-h1 text-fg-900">The art of everyday interfaces</p>
+                  <p class="text-h3 text-fg-900">Точность в деталях и ритме</p>
+                  <p class="text-body text-fg-700 max-w-2xl leading-relaxed">
+                    A harmonious scale of headings, body copy, and tabular figures rendered live
+                    with your active font pairing, weight separation, tracking, and line-height.
+                  </p>
+                  <div class="border-border-100 text-h3 text-fg-900 border-t pt-4 tabular-nums">
+                    0123456789 · $12,490.85 · +18.4%
+                  </div>
+                  <p class="text-body-sm text-fg-500 font-mono tabular-nums">
+                    Aa Bb Cc · Аа Бб Вв · 09:41:28 UTC
+                  </p>
+                </div>
+              </section>
+
+              <section
+                class="border-border-200 space-y-4 border-t pt-8"
+                :aria-label="copy.tokens"
               >
-                {{ copy.openComponent }}
-              </tact-button>
-              <tact-button
-                size="xs"
-                variant="ghost"
-                color="neutral"
-                :icon="X"
-                :aria-label="copy.close"
-                @click="exitInspect"
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="w-full max-w-xs">
+                    <tact-search-field
+                      v-model="tokenQuery"
+                      size="sm"
+                      :placeholder="copy.findToken"
+                    />
+                  </div>
+                  <form
+                    class="flex flex-1 flex-wrap items-center justify-end gap-2"
+                    @submit.prevent="setToken"
+                  >
+                    <div class="w-44">
+                      <tact-input
+                        v-model="tokenEdit"
+                        label="CSS custom property"
+                        label-position="hidden"
+                        placeholder="--ui-*"
+                        size="sm"
+                      />
+                    </div>
+                    <div class="w-48">
+                      <tact-input
+                        v-model="tokenValue"
+                        label="CSS value"
+                        label-position="hidden"
+                        placeholder="var(--ui-primary)"
+                        size="sm"
+                      />
+                    </div>
+                    <tact-button
+                      size="sm"
+                      type="submit"
+                      :disabled="!tokenEdit.trim() || !tokenValue.trim()"
+                    >
+                      {{ copy.setToken }}
+                    </tact-button>
+                    <tact-button
+                      v-if="editor.hasOverride(['tokens', tokenEdit])"
+                      variant="outline"
+                      color="neutral"
+                      size="sm"
+                      type="button"
+                      @click="editor.reset(['tokens', tokenEdit])"
+                    >
+                      {{ copy.clearToken }}
+                    </tact-button>
+                  </form>
+                </div>
+
+                <div class="border-border-200 overflow-hidden rounded-lg border">
+                  <tact-table>
+                    <tact-table-header>
+                      <tact-table-row>
+                        <tact-table-head>
+                          {{ copy.tokens }} ({{ tokenEntries.length }})
+                        </tact-table-head>
+                        <tact-table-head>Value</tact-table-head>
+                        <tact-table-head class="w-24 text-right" />
+                      </tact-table-row>
+                    </tact-table-header>
+                    <tact-table-body>
+                      <tact-table-row
+                        v-for="[name, value] in tokenEntries"
+                        :key="name"
+                        class="hover:bg-surface-100/60 cursor-pointer"
+                        @click="() => editToken(name, value)"
+                      >
+                        <tact-table-cell class="font-mono text-xs font-medium text-fg-900">
+                          <span class="inline-flex items-center gap-2">
+                            <span>{{ name }}</span>
+                            <tact-status-badge
+                              v-if="editor.hasOverride(['tokens', name])"
+                              size="xxs"
+                              color="primary"
+                              variant="soft"
+                              label="custom"
+                            />
+                          </span>
+                        </tact-table-cell>
+                        <tact-table-cell class="font-mono text-xs text-fg-600 break-all">
+                          {{ value }}
+                        </tact-table-cell>
+                        <tact-table-cell class="text-right">
+                          <tact-button
+                            v-if="editor.hasOverride(['tokens', name])"
+                            size="xs"
+                            color="neutral"
+                            variant="ghost"
+                            type="button"
+                            @click.stop="() => editor.reset(['tokens', name])"
+                          >
+                            {{ copy.clearToken }}
+                          </tact-button>
+                        </tact-table-cell>
+                      </tact-table-row>
+                    </tact-table-body>
+                  </tact-table>
+                </div>
+              </section>
+            </div>
+          </tact-scroll-block>
+          <div
+            v-else
+            key="canvas"
+            class="studio-frames relative"
+            :class="{ 'studio-phone': mobile }"
+            data-testid="studio-preview"
+          >
+            <div class="studio-frame">
+              <div
+                v-if="mobile"
+                class="studio-frame-label"
+              >
+                <span>{{ editor.draft.value.basePreset }}</span>
+                <span>390 px · {{ copy[scheme] }}</span>
+              </div>
+              <studio-preview-frame
+                :theme="editor.theme.value"
+                :scheme="scheme"
+                :scene="iframeScene"
+                :inspect="inspect"
+                :lang="lang"
+                :label="copy.preview"
+                :components="editor.components.value"
+                :tokens="editor.tokens.value"
+                @pick="pick"
+                @escape="exitInspect"
               />
             </div>
             <div
-              v-else
-              class="border-border-200 bg-surface/95 text-fg-700 shadow-2 pointer-events-auto flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs backdrop-blur-sm"
+              v-if="inspect || pickedComponent"
+              class="pointer-events-none absolute right-6 bottom-6 left-6 z-20 flex justify-center"
             >
-              <eye class="text-primary size-3.5 shrink-0" />
-              <span>{{ copy.inspectHint }}</span>
+              <div
+                v-if="pickedComponent"
+                class="border-border-200 bg-surface shadow-3 pointer-events-auto flex flex-wrap items-center gap-3 rounded-xl border px-3.5 py-2 text-xs"
+              >
+                <span class="text-fg-900 font-semibold">Tact{{ pickedComponent.component }}</span>
+                <span class="text-fg-500 font-mono text-[11px] tabular-nums">
+                  {{ pickedComponent.width }}×{{ pickedComponent.height }}px · r
+                  {{ pickedComponent.radius }} · {{ pickedComponent.fontSize }}
+                </span>
+                <span class="flex items-center gap-1.5">
+                  <span
+                    class="border-border-200 size-3.5 rounded-full border"
+                    :style="{ background: pickedComponent.background }"
+                    :title="pickedComponent.background"
+                  />
+                  <span
+                    class="border-border-200 size-3.5 rounded-full border"
+                    :style="{ background: pickedComponent.color }"
+                    :title="pickedComponent.color"
+                  />
+                </span>
+                <tact-button
+                  size="xs"
+                  variant="soft"
+                  :prepend-icon="ExternalLink"
+                  @click="() => emit('open-component', pickedComponent!.component)"
+                >
+                  {{ copy.openComponent }}
+                </tact-button>
+                <tact-button
+                  size="xs"
+                  variant="ghost"
+                  color="neutral"
+                  :icon="X"
+                  :aria-label="copy.close"
+                  @click="exitInspect"
+                />
+              </div>
+              <div
+                v-else
+                class="border-border-200 bg-surface/95 text-fg-700 shadow-2 pointer-events-auto flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs backdrop-blur-sm"
+              >
+                <eye class="text-primary size-3.5 shrink-0" />
+                <span>{{ copy.inspectHint }}</span>
+              </div>
             </div>
           </div>
-        </div>
+        </transition>
       </div>
     </div>
     <studio-export
@@ -1260,9 +1210,6 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-:global(html:has([data-testid="theme-studio"])) {
-  scrollbar-gutter: auto;
-}
 .studio {
   display: flex;
   flex-direction: column;
@@ -1273,6 +1220,10 @@ onUnmounted(() => {
   overflow: hidden;
   color: var(--ui-fg-900);
   background: var(--ui-surface);
+  transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.studio.studio-is-fullscreen {
+  height: 100dvh;
 }
 .studio-workspace {
   flex: 1 1 0;
@@ -1282,6 +1233,10 @@ onUnmounted(() => {
   grid-template-rows: minmax(0, 1fr);
   align-items: stretch;
   background: var(--ui-surface);
+  transition: grid-template-columns 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.studio-is-fullscreen .studio-workspace {
+  grid-template-columns: 0px minmax(0, 1fr);
 }
 .studio-settings {
   min-width: 0;
@@ -1291,6 +1246,14 @@ onUnmounted(() => {
   overflow: hidden;
   border-right: 1px solid var(--ui-border-200);
   background: var(--ui-surface);
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.studio-is-fullscreen .studio-settings {
+  opacity: 0;
+  border-right-color: transparent;
+  pointer-events: none;
 }
 .studio-stage {
   min-width: 0;
@@ -1300,21 +1263,50 @@ onUnmounted(() => {
   overflow: hidden;
   background: var(--ui-surface);
 }
-.studio-fullscreen {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-}
 .studio-action-bar {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  height: 3rem;
-  padding: 0 12px;
+  min-height: 3.25rem;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--ui-border-200);
   background: var(--ui-surface);
+}
+.studio-action-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+}
+.studio-picker-enter-active,
+.studio-picker-leave-active {
+  transition:
+    opacity var(--ui-dur, 200ms) var(--ui-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform var(--ui-dur, 200ms) var(--ui-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.studio-picker-enter-from,
+.studio-picker-leave-to {
+  opacity: 0;
+  transform: translateX(-8px);
+}
+.studio-scene-enter-active,
+.studio-scene-leave-active {
+  transition:
+    opacity var(--ui-dur-fast, 160ms) var(--ui-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform var(--ui-dur-fast, 160ms) var(--ui-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.studio-scene-enter-from,
+.studio-scene-leave-to {
+  opacity: 0;
+  transform: translateY(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-scene-enter-active,
+  .studio-scene-leave-active {
+    transition: none;
+  }
 }
 .studio-action-right {
   display: flex;
@@ -1329,8 +1321,8 @@ onUnmounted(() => {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  min-height: 2.75rem;
-  padding: 0 12px;
+  min-height: 3.25rem;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--ui-border-200);
   background: var(--ui-surface);
 }
@@ -1369,10 +1361,12 @@ onUnmounted(() => {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  gap: 12px;
+  overflow: hidden;
+  background: var(--ui-bg);
+}
+.studio-frames.studio-phone {
   padding: 12px;
   overflow: auto;
-  background: color-mix(in oklch, var(--ui-surface-100) 65%, var(--ui-background));
 }
 .studio-frame {
   min-width: 0;
@@ -1380,15 +1374,16 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-border-200);
-  border-radius: var(--ui-radius-xl, var(--ui-radius-lg));
-  box-shadow: var(--ui-shadow-1);
+  isolation: isolate;
+  background: transparent;
 }
 .studio-phone .studio-frame {
   width: 100%;
   max-width: 390px;
   justify-self: center;
+  border: 1px solid var(--ui-border-200);
+  border-radius: var(--ui-radius-xl, var(--ui-radius-lg));
+  box-shadow: var(--ui-shadow-1);
 }
 .studio-frame-label {
   display: flex;
@@ -1408,6 +1403,10 @@ onUnmounted(() => {
   width: 100%;
   height: 0;
   min-height: 0;
+}
+.studio-phone .studio-frame :deep(iframe) {
+  border-bottom-left-radius: calc(var(--ui-radius-xl, var(--ui-radius-lg)) - 1px);
+  border-bottom-right-radius: calc(var(--ui-radius-xl, var(--ui-radius-lg)) - 1px);
 }
 .studio-mobile-tabs {
   display: none;
@@ -1437,13 +1436,29 @@ onUnmounted(() => {
     flex: 0 0 auto;
     display: flex;
     gap: 4px;
-    padding: 6px 12px;
+    padding: 8px 12px;
     border-bottom: 1px solid var(--ui-border-200);
     background: var(--ui-surface);
   }
-  .studio-action-bar {
-    flex-wrap: wrap;
-    height: auto;
+  .studio-action-bar,
+  .studio-sub-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .studio-action-bar::-webkit-scrollbar,
+  .studio-sub-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .studio-action-left:empty {
+    display: none;
+  }
+  .studio-action-right,
+  .studio-actions,
+  .studio-scenes,
+  .studio-tools {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
   }
 }
 </style>

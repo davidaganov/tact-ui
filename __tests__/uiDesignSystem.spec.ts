@@ -1,5 +1,20 @@
+import { mount } from "@vue/test-utils"
 import { describe, expect, it } from "vitest"
-import { auditUiTheme, resolveUiTheme, type UiPreset, uiPresets } from "../src"
+import {
+  auditUiTheme,
+  resolveUiTheme,
+  TactAlert,
+  TactButton,
+  TactCard,
+  TactInput,
+  TactKbd,
+  TactPillGroup,
+  TactSelect,
+  TactStatusBadge,
+  TactTabStrip,
+  type UiPreset,
+  uiPresets
+} from "../src"
 
 const PRESETS = Object.keys(uiPresets) as UiPreset[]
 const RADII = ["none", "sm", "md", "lg", "xl", "full"] as const
@@ -168,6 +183,93 @@ describe("UI Design System Audit (100% contract)", () => {
         "--ui-control-px-sm": "8px"
       })
       expect(report.issues.some((i) => i.code === "spacing-control-inset")).toBe(true)
+    })
+  })
+
+  describe("layout stability: controls keep a constant border across variants and states", () => {
+    const hasBorderClass = (classes: string[]) => classes.includes("border")
+
+    it("TactButton keeps border across all variants and pressed toggle states", () => {
+      for (const variant of ["solid", "soft", "outline", "ghost", "link"] as const) {
+        const wrapper = mount(TactButton, { props: { variant }, slots: { default: "Action" } })
+        expect(hasBorderClass(wrapper.classes()), `TactButton variant="${variant}"`).toBe(true)
+      }
+      for (const pressed of [false, true]) {
+        const wrapper = mount(TactButton, { props: { pressed }, slots: { default: "Toggle" } })
+        expect(hasBorderClass(wrapper.classes()), `TactButton pressed=${pressed}`).toBe(true)
+      }
+    })
+
+    it("TactStatusBadge keeps border across all variants", () => {
+      for (const variant of ["soft", "solid", "outline", "dot"] as const) {
+        const wrapper = mount(TactStatusBadge, { props: { label: "Status", variant } })
+        expect(hasBorderClass(wrapper.classes()), `TactStatusBadge variant="${variant}"`).toBe(true)
+      }
+    })
+
+    it("TactSelect keeps border across all variants", () => {
+      const options = [{ value: "a", label: "Alpha" }]
+      for (const variant of ["outlined", "filled", "ghost"] as const) {
+        const wrapper = mount(TactSelect, { props: { modelValue: "a", options, variant } })
+        const trigger = wrapper.find('[role="combobox"]')
+        expect(hasBorderClass(trigger.classes()), `TactSelect variant="${variant}"`).toBe(true)
+      }
+    })
+
+    it("TactInput keeps border across boxed variants", () => {
+      for (const variant of ["outlined", "filled", "ghost"] as const) {
+        const wrapper = mount(TactInput, { props: { modelValue: "", variant } })
+        expect(hasBorderClass(wrapper.classes()), `TactInput variant="${variant}"`).toBe(true)
+      }
+    })
+
+    it("TactTabStrip keeps border across boxed container variants", () => {
+      const options = [
+        { value: "a", label: "One" },
+        { value: "b", label: "Two" }
+      ]
+      for (const variant of ["segmented", "outlined", "subtle", "pill"] as const) {
+        const wrapper = mount(TactTabStrip, { props: { modelValue: "a", options, variant } })
+        expect(hasBorderClass(wrapper.classes()), `TactTabStrip variant="${variant}"`).toBe(true)
+      }
+    })
+
+    it("TactPillGroup keeps border on both selected and unselected items", () => {
+      const options = [
+        { value: "a", label: "One" },
+        { value: "b", label: "Two" }
+      ]
+      for (const variant of ["filter", "soft", "editor"] as const) {
+        const wrapper = mount(TactPillGroup, { props: { modelValue: "a", options, variant } })
+        const items = wrapper.findAll('[role="group"] > div')
+        expect(items.length).toBe(2)
+        for (const item of items) {
+          expect(hasBorderClass(item.classes()), `TactPillGroup variant="${variant}"`).toBe(true)
+        }
+      }
+    })
+
+    it("TactKbd, TactAlert, and TactCard keep border across all variants", () => {
+      for (const variant of ["outline", "soft"] as const) {
+        const wrapper = mount(TactKbd, { props: { variant }, slots: { default: "K" } })
+        expect(hasBorderClass(wrapper.classes()), `TactKbd variant="${variant}"`).toBe(true)
+      }
+      for (const variant of ["soft", "solid", "outline", "accent"] as const) {
+        const wrapper = mount(TactAlert, { props: { variant, title: "Notice" } })
+        expect(hasBorderClass(wrapper.classes()), `TactAlert variant="${variant}"`).toBe(true)
+      }
+      for (const variant of [
+        "flat",
+        "outlined",
+        "elevated",
+        "tinted",
+        "pastel",
+        "gradient",
+        "glass"
+      ] as const) {
+        const wrapper = mount(TactCard, { props: { variant }, slots: { default: "Card" } })
+        expect(hasBorderClass(wrapper.classes()), `TactCard variant="${variant}"`).toBe(true)
+      }
     })
   })
 })

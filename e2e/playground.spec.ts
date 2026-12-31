@@ -56,6 +56,7 @@ test("the form demo validates and resets composite fields", async ({ page }) => 
   await save.click()
   await expect(quantity).toBeFocused()
   await quantity.fill("12")
+  await quantity.blur()
   await save.click()
   await expect(form.getByRole("alert")).toHaveText("Only 10 seats are available.")
   await quantity.fill("5")

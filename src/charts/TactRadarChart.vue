@@ -5,7 +5,7 @@ import { useAddonConfig } from "../composables/useAddonConfig"
 import translations from "./messages.json"
 import TactChartCanvas from "./TactChartCanvas.vue"
 import type { ChartExport, ChartRenderer, RadarIndicator, RadarSeries } from "./types"
-import { hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
+import { buildChartTooltip, hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
 
 const props = withDefaults(
   defineProps<{
@@ -43,22 +43,16 @@ const option = computed<EChartsCoreOption>(() => {
   const p = palette.value
 
   return {
-    animationDuration: 450,
-    tooltip: {
-      trigger: "item",
-      backgroundColor: p.surface,
-      borderColor: p.border,
-      borderWidth: 1,
-      padding: [8, 12],
-      extraCssText: `border-radius: ${p.tooltipRadius}px;`,
-      textStyle: { color: p.fg, fontFamily: p.fontFamily, fontSize: 12 }
-    },
+    animationDuration: p.animationDuration,
+    tooltip: buildChartTooltip(p, {
+      trigger: "item"
+    }),
     legend: props.showLegend
       ? {
           bottom: 0,
-          icon: "circle",
-          itemWidth: 8,
-          itemHeight: 8,
+          icon: p.legendIcon,
+          itemWidth: p.isSharp ? 9 : 8,
+          itemHeight: p.isSharp ? 9 : 8,
           textStyle: { color: p.muted, fontFamily: p.fontFamily, fontSize: 12 }
         }
       : undefined,
@@ -72,7 +66,7 @@ const option = computed<EChartsCoreOption>(() => {
         fontSize: 11
       },
       splitLine: {
-        lineStyle: { color: hexWithAlpha(p.border, 0.75) }
+        lineStyle: { color: hexWithAlpha(p.border, 0.75), type: p.gridLineType }
       },
       splitArea: {
         areaStyle: { color: [hexWithAlpha(p.border, 0.08), "transparent"] }
@@ -89,11 +83,11 @@ const option = computed<EChartsCoreOption>(() => {
           return {
             name: item.name,
             value: [...item.values],
-            symbol: "circle",
+            symbol: p.symbolShape,
             symbolSize: 5,
-            lineStyle: { width: 2, color },
+            lineStyle: { width: p.lineWidth, color },
             itemStyle: { color },
-            areaStyle: { color: hexWithAlpha(color, 0.22) }
+            areaStyle: { color: hexWithAlpha(color, p.areaOpacity) }
           }
         })
       }

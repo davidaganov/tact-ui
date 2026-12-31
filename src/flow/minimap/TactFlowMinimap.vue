@@ -15,7 +15,7 @@ const props = withDefaults(
 <template>
   <mini-map
     v-bind="props"
-    class="overflow-hidden rounded-md border border-border-200"
+    class="overflow-hidden rounded-(--ui-radius-md) border border-border-200"
     bg-color="var(--ui-surface)"
     node-color="var(--ui-primary-500)"
     mask-color="color-mix(in srgb, var(--ui-surface-100) 70%, transparent)"

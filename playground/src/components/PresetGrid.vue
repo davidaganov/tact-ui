@@ -142,15 +142,14 @@ const handleSelect = (preset: UiPreset) => {
 }
 
 [data-preset="glass"] .mini-panel {
-  background: color-mix(in srgb, var(--ui-surface) 72%, transparent);
-  border-color: color-mix(in srgb, var(--ui-fg) 16%, transparent);
-  border-radius: 10px;
-  box-shadow: var(--ui-shadow-1);
-}
-
-[data-preset="bold"] .mini-panel {
-  border: 2px solid var(--ui-fg-900);
-  box-shadow: 2px 2px 0 var(--ui-fg-900);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.08) 50%, transparent),
+    color-mix(in srgb, var(--ui-surface) 64%, transparent);
+  border-color: light-dark(rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.18));
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.24)),
+    var(--ui-shadow-2);
 }
 
 [data-preset="native"] .mini-panel {
@@ -161,13 +160,6 @@ const handleSelect = (preset: UiPreset) => {
 
 [data-preset="native"] .mini-cta {
   border-radius: 999px;
-}
-
-[data-preset="luxury"] .mini-panel {
-  border-radius: 3px;
-  background: var(--ui-surface-100);
-  border-color: color-mix(in srgb, var(--swatch) 45%, var(--ui-border-200));
-  box-shadow: var(--ui-shadow-1);
 }
 
 [data-preset="cockpit"] .mini-panel {

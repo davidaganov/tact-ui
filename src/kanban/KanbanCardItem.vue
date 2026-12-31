@@ -72,16 +72,16 @@ const handleMove = (direction: "left" | "right" | "up" | "down") => {
 
 <template>
   <div
-    class="group relative rounded-(--ui-radius-md) border p-3 select-none"
+    class="group relative rounded-(--ui-radius-md) p-3 select-none"
     :class="
       props.isPlaceholder
-        ? 'border-primary/50 bg-primary-50/60 border-dashed shadow-none'
+        ? 'border border-primary/50 bg-primary-50/60 border-dashed shadow-none'
         : props.isFloating
           ? props.dragEffect === 'smooth'
-            ? 'border-primary/60 bg-surface shadow-3 ring-primary/20 scale-[1.03] ring-2'
-            : 'border-border-200 bg-surface shadow-1 opacity-80'
+            ? 'ui-panel border-primary/60 shadow-3 ring-primary/20 scale-[1.03] ring-2'
+            : 'ui-panel opacity-80'
           : [
-              'border-border-200 bg-surface hover:border-primary/40 shadow-1',
+              'ui-panel hover:border-primary/40',
               props.dragEffect === 'none'
                 ? ''
                 : 'transition-colors duration-(--ui-dur-fast) ease-(--ui-ease)',
@@ -151,6 +151,7 @@ const handleMove = (direction: "left" | "right" | "up" | "down") => {
       <div
         v-if="!props.disabled && !props.isFloating"
         data-kanban-no-drag
+        data-ui-floating
         class="border-border-200 bg-surface/95 pointer-events-none absolute end-1.5 bottom-1.5 z-10 flex items-center gap-0.5 rounded-(--ui-radius-sm) border p-0.5 opacity-0 shadow-2 backdrop-blur-xs transition-opacity group-has-[:focus-visible]:pointer-events-auto group-has-[:focus-visible]:opacity-100"
       >
         <tact-button

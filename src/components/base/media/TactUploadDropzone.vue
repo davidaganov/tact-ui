@@ -84,9 +84,9 @@ const handleDrop = (event: DragEvent) => {
 </script>
 
 <template>
-  <div :class="cn('flex min-w-0 max-w-full flex-col', props.containerClass)">
+  <div :class="cn('flex w-full min-w-0 max-w-full flex-col', props.containerClass)">
     <div
-      class="relative w-full min-w-0 overflow-auto rounded-(--ui-card-radius) transition-colors duration-fast"
+      class="relative w-full min-w-0 overflow-auto rounded-(--ui-card-radius) transition-colors duration-(--ui-dur-fast)"
       :class="dragContainerClasses"
       @dragenter="handleDragEnter"
       @dragleave="handleDragLeave"
@@ -98,11 +98,19 @@ const handleDrop = (event: DragEvent) => {
         orientation="horizontal"
         :offset-y="props.scrollOffsetY"
       >
-        <div :class="cn('flex w-max min-w-full items-center px-1', props.rowClass)">
+        <div
+          :class="
+            cn(
+              'flex items-center px-1',
+              props.hasItems ? 'w-max min-w-full' : 'w-full',
+              props.rowClass
+            )
+          "
+        >
           <button
             v-if="props.canAddMore"
             type="button"
-            class="bg-surface text-primary hover:border-primary hover:bg-primary-50/40 focus-visible:ring-primary flex h-30 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 border-dashed transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            class="bg-surface text-primary hover:border-primary hover:bg-primary-50/40 focus-visible:ring-primary flex h-30 shrink-0 cursor-pointer items-center justify-center rounded-(--ui-radius-md) border-2 border-dashed transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             :disabled="props.disabled"
             :aria-label="resolvedAddAriaLabel"
             :class="[

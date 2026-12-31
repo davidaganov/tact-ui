@@ -865,7 +865,6 @@ export const examples: Record<string, Record<string, unknown>> = {
     ]
   },
   TactFormField: { label: "Workspace", hint: "Visible to your team." },
-  TactResizeHandle: { orientation: "vertical" },
   TactPromptDialog: {
     title: "Rename project",
     inputLabel: "Project name",
@@ -999,11 +998,9 @@ export const examples: Record<string, Record<string, unknown>> = {
   },
   TactSectionHeader: { title: "Team activity", subtitle: "Updated 5 minutes ago" },
   TactDetailHeader: { title: "Website redesign", subtitle: "Project started on 12 August" },
-  TactDetailSection: { title: "Project details" },
   TactCollapse: { summary: "Details" },
   TactOptionPickerDialog: { items: options },
   TactDrawerHeader: { title: "Project details", isMobile: false },
-  TactCommandPaletteTrigger: { placeholder: "Search", mobileLabel: "Search", title: "Search" },
   TactConfirmDialog: {
     critical: true,
     subtitle: "This cannot be undone.",
@@ -1026,7 +1023,7 @@ export const examples: Record<string, Record<string, unknown>> = {
     description: "Connect projects, people and reports."
   },
   TactPricingCard: { title: "Studio", price: "$24", features: ["Projects", "Weekly reports"] },
-  TactProvider: { preset: "bold" },
+  TactProvider: { preset: "studio" },
   TactAnimatedNumber: { value: 1840 },
   TactTransition: { name: "slide-up" },
   TactChatMessage: { role: "assistant", copyText: "Your project is ready.", regeneratable: true },
@@ -1041,7 +1038,6 @@ export const slotText: Record<string, string> = {
   TactCard: "Project overview",
   TactScrollBlock: "Weekly progress · ".repeat(60),
   TactDrawer: "Project details",
-  TactDetailSection: "Team workspace",
   TactCollapse: "Additional information",
   TactSidebar: "Overview",
   TactSidebarNavGroup: "Members",
@@ -1049,7 +1045,7 @@ export const slotText: Record<string, string> = {
   TactDrawerActions: "Continue",
   TactReveal: "Welcome",
   TactTransition: "Welcome",
-  TactKbd: "⌘ K",
+  TactKbd: "Ctrl + K",
   TactPopover: "Popover content",
   TactProse: "Typography for long-form content.",
   TactContainer: "Page content",
@@ -1091,7 +1087,6 @@ export const isViewportIsolated = (name: string) =>
     "TactSidebar",
     "TactLoadingScreen",
     "TactOfflineBanner",
-    "TactDrawerActions",
     "TactAppShell",
     "TactStatusPage"
   ].includes(name)
@@ -1225,7 +1220,6 @@ export const snippet = (
   const body = slots[name] ?? content
   const overlay = isOverlay(name)
   if (overlay || name === "TactTour") props.unshift('  v-model="open"')
-  if (name === "TactCommandPaletteTrigger") props.push('  @open="open = true"')
   const attributes = props.map((prop) => prop.trim()).join(" ")
   const tag = "<" + name + (attributes ? " " + attributes : "")
   const imports: string[] = []
@@ -1277,7 +1271,7 @@ export const snippet = (
   }
   if (name === "TactDialog") imports.push('import { DialogTitle } from "reka-ui"')
   if (name === "TactDrawerHeader") imports.push('import { DialogRoot } from "reka-ui"')
-  if (overlay || name === "TactTour" || name === "TactCommandPaletteTrigger") {
+  if (overlay || name === "TactTour") {
     ensureRefImport()
     imports.push("const open = ref(false)")
   }

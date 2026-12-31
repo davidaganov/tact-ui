@@ -20,12 +20,14 @@ const props = defineProps<{
   activeSection: string
   preset: UiPreset
   activeCuratedId?: string
+  liveSiteTheme?: boolean
 }>()
 const emit = defineEmits<{
   close: []
   navigate: [key: string]
   "select-preset": [preset: UiPreset]
   "select-curated": [theme: CuratedTheme]
+  "update:live-site-theme": [value: boolean]
   "apply-site-theme": []
   "reset-site-theme": []
 }>()
@@ -118,6 +120,8 @@ watch(
         :class="props.activeSection !== 'components' || props.open ? 'mb-3' : '-mb-3 border-b-0'"
         :model-value="props.preset"
         :active-curated-id="props.activeCuratedId"
+        :live-site-theme="props.liveSiteTheme"
+        @update:live-site-theme="(value) => emit('update:live-site-theme', value)"
         @select="(preset) => emit('select-preset', preset)"
         @select-curated="(entry) => emit('select-curated', entry)"
         @apply-site-theme="() => emit('apply-site-theme')"

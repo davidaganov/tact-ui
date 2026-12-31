@@ -288,7 +288,7 @@ onMounted(() => {
     ref="root"
     data-ui-flow
     role="group"
-    class="bg-surface relative isolate w-full overflow-hidden rounded-lg border border-border-200"
+    class="ui-panel relative isolate w-full overflow-hidden rounded-(--ui-card-radius)"
     :class="props.ui?.root"
     :style="{ height: props.height, ...gridStyle }"
     :aria-label="props.label ?? labels.canvas"
@@ -383,7 +383,7 @@ onMounted(() => {
         v-if="props.loading"
         name="loading"
       >
-        <div class="bg-surface-100 w-1/3 rounded-md p-6 motion-safe:animate-pulse" />
+        <div class="bg-surface-100 w-1/3 rounded-(--ui-radius-md) p-6 motion-safe:animate-pulse" />
       </slot>
       <slot
         v-else
@@ -394,7 +394,8 @@ onMounted(() => {
     </div>
     <div
       v-if="props.controls"
-      class="bg-surface absolute top-2 start-2 z-10 flex max-w-[95%] flex-wrap items-center gap-1 rounded-md border border-border-200 p-1 shadow-1"
+      data-ui-panel="dropdown"
+      class="bg-surface absolute top-2 start-2 z-10 flex max-w-[95%] flex-wrap items-center gap-1 rounded-(--ui-dropdown-radius) border border-border-200 p-1 shadow-1"
       :class="props.ui?.toolbar"
     >
       <slot
@@ -463,7 +464,7 @@ onMounted(() => {
                 <select
                   :id="id + '-port-' + i"
                   :value="i ? to : from"
-                  class="ios-field-text bg-surface text-fg h-(--ui-control-h-sm) min-w-0 rounded-sm border border-border-200 px-2 text-sm focus-visible:ring-2 focus-visible:ring-primary"
+                  class="ios-field-text bg-(--ui-input-bg) text-fg h-(--ui-control-h-sm) min-w-0 rounded-(--ui-input-radius) border border-(--ui-input-border) px-2 text-sm focus-visible:ring-2 focus-visible:ring-primary"
                   @change="
                     i
                       ? (to = ($event.target as HTMLSelectElement).selectedIndex)
@@ -511,7 +512,7 @@ onMounted(() => {
     <div
       v-if="invalid && !open"
       role="alert"
-      class="bg-surface text-danger-ink absolute bottom-2 start-2 rounded-md p-2 text-sm"
+      class="bg-surface text-danger-ink absolute bottom-2 start-2 rounded-(--ui-radius-md) p-2 text-sm"
     >
       {{ labels.invalid }}
     </div>

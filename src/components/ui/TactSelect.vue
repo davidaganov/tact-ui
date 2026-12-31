@@ -13,6 +13,7 @@ import {
 import { Check, ChevronDown, Search, X } from "@lucide/vue"
 import { useFieldError } from "../../composables/useFieldError"
 import { useFormControl } from "../../composables/useFormControl"
+import { useGlassSurface } from "../../composables/useLiquidGlass"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { cn } from "../../lib/cn"
@@ -229,6 +230,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
     }
   }
 }
+const { surface, glassStyle } = useGlassSurface()
 </script>
 
 <template>
@@ -263,6 +265,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
           :id="resolvedId"
           type="button"
           :aria-haspopup="props.searchable ? 'dialog' : undefined"
+          :data-ui-field="fieldVariant"
           :class="triggerClasses"
           :disabled="props.disabled"
         >
@@ -305,6 +308,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
           @close-auto-focus="handleCloseAutoFocus"
         >
           <div
+            ref="surface"
             data-ui-panel="dropdown"
             :role="props.searchable ? 'dialog' : 'listbox'"
             :aria-label="props.searchable ? listLabel : undefined"
@@ -315,6 +319,7 @@ const handleSearchKeydown = (event: KeyboardEvent) => {
               )
             "
             :style="{
+              ...glassStyle,
               minWidth: `min(max(var(--reka-select-trigger-width), ${props.minWidth}), var(--reka-select-content-available-width, calc(100dvw - 1.5rem)))`
             }"
             :data-testid="props.testId"
