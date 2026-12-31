@@ -108,7 +108,21 @@ describe("tact-ui/charts", () => {
         fg: "#18181b",
         muted: "#71717a",
         fontFamily: "sans-serif",
-        tooltipRadius: 8
+        displayFontFamily: "sans-serif",
+        headingWeight: 700,
+        tooltipRadius: 8,
+        barRadius: 6,
+        cellRadius: 3,
+        isSharp: false,
+        roundCap: true,
+        legendIcon: "circle",
+        symbolShape: "circle",
+        animationDuration: 450,
+        borderWidth: 1,
+        lineWidth: 2,
+        gridLineType: "dashed",
+        areaOpacity: 0.28,
+        glass: false
       })
     ).toBe("#112233")
   })

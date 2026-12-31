@@ -54,5 +54,19 @@ export interface ChartThemePalette {
   fg: string
   muted: string
   fontFamily: string
+  displayFontFamily: string
+  headingWeight: number
   tooltipRadius: number
+  barRadius: number
+  cellRadius: number
+  isSharp: boolean
+  roundCap: boolean
+  legendIcon: "rect" | "circle" | "roundRect"
+  symbolShape: "rect" | "circle"
+  animationDuration: number
+  borderWidth: number
+  lineWidth: number
+  gridLineType: "solid" | "dashed"
+  areaOpacity: number
+  glass: boolean
 }

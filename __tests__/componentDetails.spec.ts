@@ -11,13 +11,11 @@ import {
   TactProvider,
   TactReveal,
   TactSidebarNavItem,
-  TactThemeConfigurator,
   TactToastContainer,
   type ToastInput,
   useDragDrop,
   useToast
 } from "../src"
-import { ru } from "../src/locales"
 
 const RouterLink = defineComponent({
   props: { to: { type: [String, Object], required: true } },
@@ -185,15 +183,5 @@ describe("Tables, blocks and texts", () => {
     await vi.waitFor(() => expect(style.minHeight).toBe(""))
     wrapper.unmount()
     vi.unstubAllGlobals()
-  })
-
-  it("speaks the language of the provider in the theme configurator", () => {
-    const wrapper = mount(TactProvider, {
-      props: { locale: ru },
-      slots: { default: () => h(TactThemeConfigurator, { accent: "#123456" }) }
-    })
-    expect(wrapper.text()).toContain("Акцентный цвет")
-    expect(wrapper.find('button[aria-label="Сбросить"]').exists()).toBe(true)
-    expect(wrapper.get('input[type="color"]').attributes("aria-label")).toBe("Выбрать свой цвет")
   })
 })

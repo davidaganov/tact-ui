@@ -259,7 +259,7 @@ onMounted(syncCanvas)
       :style="{ width: `${resolvedSize}px`, height: `${resolvedSize}px` }"
       :class="
         cn(
-          'tact-qr-surface relative flex items-center justify-center overflow-hidden rounded-(--ui-card-radius) border border-border-200',
+          'tact-qr-surface ui-panel relative flex items-center justify-center overflow-hidden rounded-[min(var(--ui-radius-md),10px)]',
           props.ui?.frame
         )
       "

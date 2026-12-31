@@ -22,9 +22,11 @@ import { useDocumentScrollLock } from "../../composables/useDocumentScrollLock"
 import { useModalLayer } from "../../composables/useModalLayer"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
+import { cn } from "../../lib/cn"
 import { hasOpenPopup } from "../../lib/openPopup"
 import { isToastInteraction } from "../../lib/toastRegion"
 import type { UiParts } from "../../types"
+import TactScrollBlock from "./TactScrollBlock.vue"
 
 defineOptions({ inheritAttrs: false })
 
@@ -99,10 +101,9 @@ const getContentAttrs = () => {
     style: [contentAttrs.style as StyleValue, layerStyle.value],
     class: part(
       "content",
-      "bg-(--ui-dialog-bg) shadow-(--ui-dialog-shadow) data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 fixed top-1/2 left-1/2 max-h-[90vh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-(--ui-dialog-radius) p-6 outline-none data-[state=closed]:duration-200 data-[state=open]:duration-300",
+      "bg-(--ui-dialog-bg) shadow-(--ui-dialog-shadow) data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 fixed top-1/2 left-1/2 flex max-h-[90vh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-(--ui-dialog-radius) p-0 outline-none data-[state=closed]:duration-(--ui-dur-fast) data-[state=open]:duration-(--ui-dur)",
       props.maxWidth ?? components.value.Dialog?.maxWidth ?? "max-w-md",
       props.zIndex,
-      props.customClass,
       normalizeClass(contentClass)
     )
   }
@@ -146,7 +147,7 @@ const handleOpenAutoFocus = (event: Event) => {
         :class="
           part(
             'overlay',
-            'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fixed inset-0 bg-black/40 data-[state=closed]:duration-200 data-[state=open]:duration-300',
+            'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fixed inset-0 bg-black/40 data-[state=closed]:duration-(--ui-dur-fast) data-[state=open]:duration-(--ui-dur)',
             (props.backdrop ?? components.Dialog?.backdrop) === 'blur' && 'backdrop-blur-sm',
             props.zIndex
           )
@@ -165,14 +166,21 @@ const handleOpenAutoFocus = (event: Event) => {
           tabindex="-1"
           v-bind="getContentAttrs()"
         >
-          <description-link />
-          <visually-hidden v-if="props.srTitle || props.srDescription">
-            <dialog-title v-if="props.srTitle">{{ props.srTitle }}</dialog-title>
-            <dialog-description v-if="props.srDescription">
-              {{ props.srDescription }}
-            </dialog-description>
-          </visually-hidden>
-          <slot />
+          <tact-scroll-block
+            class="min-h-0 flex-1"
+            type="hover"
+          >
+            <div :class="cn('p-6', props.customClass)">
+              <description-link />
+              <visually-hidden v-if="props.srTitle || props.srDescription">
+                <dialog-title v-if="props.srTitle">{{ props.srTitle }}</dialog-title>
+                <dialog-description v-if="props.srDescription">
+                  {{ props.srDescription }}
+                </dialog-description>
+              </visually-hidden>
+              <slot />
+            </div>
+          </tact-scroll-block>
         </div>
       </dialog-content>
     </dialog-portal>

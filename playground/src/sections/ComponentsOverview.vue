@@ -15,31 +15,56 @@ import {
 import ComponentPreview from "../components/ComponentPreview.vue"
 import PreviewFrame from "../components/PreviewFrame.vue"
 import { usePlaygroundI18n } from "../i18n"
-import { catalogCategories, RELATED_SUBCOMPONENTS, translateGroupName } from "../navigation"
+import { catalogCategories, translateGroupName } from "../navigation"
 import { initialValues, isOverlay, isViewportIsolated, slotText } from "../samples"
 
 const props = defineProps<{ theme: UiTheme; dark: boolean }>()
 const emit = defineEmits<{ navigate: [id: string] }>()
 
 const { t, lang } = usePlaygroundI18n()
+const readInitialPage = () => {
+  if (typeof window === "undefined") return 1
+  const queryPart = location.hash.split("?")[1]
+  if (!queryPart) return 1
+  const parsed = Number.parseInt(new URLSearchParams(queryPart).get("page") ?? "", 10)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1
+}
+
+const syncPageQuery = (nextPage: number) => {
+  if (typeof window === "undefined") return
+  const [base = "#/components"] = location.hash.split("?", 1)
+  if (!base.startsWith("#/components")) return
+  const target = nextPage > 1 ? `#/components?page=${nextPage}` : "#/components"
+  if (location.hash !== target) {
+    history.replaceState(history.state, "", target)
+  }
+}
+
 const activeCategory = ref("all")
 const query = ref("")
 const compact = ref(false)
 const alphabetical = ref(false)
-const page = ref(1)
+const page = ref(readInitialPage())
 const PAGE_SIZE = 24
 const ru = computed(() => lang.value === "ru")
 
 watch([activeCategory, query, alphabetical], () => {
   page.value = 1
+  syncPageQuery(1)
 })
 
 const handlePageChange = (next: number) => {
   page.value = next
-  window.scrollTo({ top: 0, behavior: "smooth" })
+  syncPageQuery(next)
+  const viewport = document.querySelector<HTMLElement>(
+    "[data-playground-components-scroll] [data-reka-scroll-area-viewport]"
+  )
+  if (viewport) viewport.scrollTo({ top: 0, behavior: "smooth" })
+  else window.scrollTo({ top: 0, behavior: "smooth" })
 }
 
 const CANVAS_PREVIEW_WIDTH: Record<string, number> = {
+  TactListGroup: 360,
   TactRichEditor: 720,
   TactDataGrid: 760,
   TactKanbanBoard: 820,
@@ -94,14 +119,22 @@ const vFitCanvas = {
 }
 const previews = new WeakMap<HTMLElement, ResizeObserver>()
 
-const previewValues = new Map(catalog.map((entry) => [entry.name, initialValues(entry)]))
+const previewValues = new Map(
+  catalog.map((entry) => {
+    const base = initialValues(entry)
+    if (entry.name === "TactStatGroup" && Array.isArray(base.items)) {
+      return [entry.name, { ...base, columns: 2, items: base.items.slice(0, 2) }] as const
+    }
+    return [entry.name, base] as const
+  })
+)
 
 const translateGroup = (group: string) => translateGroupName(group, ru.value)
 
 const canRenderMiniPreview = (name: string) =>
   !isOverlay(name) &&
   !isViewportIsolated(name) &&
-  !["TactCommandPalette", "TactCommandPaletteTrigger", "TactToastContainer"].includes(name)
+  !["TactCommandPalette", "TactToastContainer"].includes(name)
 
 const categoryOptions = computed(() => [
   { value: "all", label: ru.value ? "Все категории" : "All categories" },
@@ -116,8 +149,8 @@ const items = computed(() => {
   return catalogCategories
     .filter((cat) => activeCategory.value === "all" || cat.group === activeCategory.value)
     .flatMap((cat) =>
-      [...new Set(cat.names.flatMap((name) => [name, ...(RELATED_SUBCOMPONENTS[name] ?? [])]))]
-        .filter((name) => previewValues.has(name))
+      cat.names
+        .filter((name) => name !== "TactProvider" && previewValues.has(name))
         .map((name) => {
           return {
             name,
@@ -193,6 +226,16 @@ const pages = computed<Array<{ sections: OverviewSection[]; start: number; end: 
 
   return result
 })
+
+watch(
+  () => pages.value.length,
+  (total) => {
+    if (total > 0 && page.value > total) {
+      page.value = total
+      syncPageQuery(total)
+    }
+  }
+)
 
 const currentPageData = computed(() => pages.value[page.value - 1] ?? pages.value[0])
 const sections = computed(() => currentPageData.value?.sections ?? [])

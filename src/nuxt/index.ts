@@ -122,7 +122,6 @@ const COMPONENT_FOLDERS = {
     "TactRadioGroup",
     "TactRadioOption",
     "TactRange",
-    "TactResizeHandle",
     "TactReveal",
     "TactScrollBlock",
     "TactSearchSelect",
@@ -163,11 +162,10 @@ const COMPONENT_FOLDERS = {
     "TactPillSwitcher",
     "TactResourceCard",
     "TactSectionHeader",
-    "TactStatusPage",
-    "TactThemeConfigurator"
+    "TactStatusPage"
   ],
-  "base/command-palette": ["TactCommandPalette", "TactCommandPaletteTrigger"],
-  "base/detail": ["TactDetailHeader", "TactDetailSection"],
+  "base/command-palette": ["TactCommandPalette"],
+  "base/detail": ["TactDetailHeader"],
   "base/dialog": [
     "TactActionSheet",
     "TactAvatarDialog",

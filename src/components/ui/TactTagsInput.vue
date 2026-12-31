@@ -66,6 +66,7 @@ const handleInvalid = (value: unknown) => emit("invalid", String(value))
 <template>
   <tags-input-root
     v-model="model"
+    data-ui-field="outlined"
     add-on-paste
     :id="controlId"
     :name="props.name"
@@ -77,7 +78,7 @@ const handleInvalid = (value: unknown) => emit("invalid", String(value))
     :class="
       part(
         'root',
-        'flex min-w-0 flex-wrap items-center gap-1 min-h-(--height) p-[calc(var(--inset)-1px)] rounded-[min(var(--ui-input-radius),var(--ui-radius-lg))] border border-border-200 bg-surface focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 has-aria-invalid:border-danger has-aria-invalid:bg-danger-light data-disabled:opacity-50',
+        'flex min-w-0 flex-wrap items-center gap-1 min-h-(--height) p-[calc(var(--inset)-1px)] rounded-[min(var(--ui-input-radius),var(--ui-radius-lg))] border border-border-200 bg-(--ui-field-bg) focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 has-aria-invalid:border-danger has-aria-invalid:bg-danger-light data-disabled:opacity-50',
         sizing,
         props.class
       )
@@ -86,6 +87,7 @@ const handleInvalid = (value: unknown) => emit("invalid", String(value))
   >
     <tags-input-item
       v-for="tag in model"
+      data-ui-chip
       :key="tag"
       :value="tag"
       :class="

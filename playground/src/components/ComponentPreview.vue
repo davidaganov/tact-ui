@@ -19,7 +19,6 @@ import {
   TactButton,
   TactCard,
   TactCheckboxGroup,
-  TactCommandPaletteTrigger,
   TactFormField,
   TactHotspot,
   TactInput,
@@ -28,6 +27,7 @@ import {
   TactProvider,
   TactRadioGroup,
   TactRadioOption,
+  TactScrollBlock,
   TactSelect,
   TactSidebarNavItem,
   TactStatusBadge,
@@ -72,8 +72,10 @@ const { t, kitLocale, lang } = usePlaygroundI18n()
 const toast = useToast()
 const open = ref(Boolean(props.thumbnail))
 const localModel = ref<Record<string, unknown>>({})
-const scrollProgressContainerRef = ref<HTMLElement | null>(null)
-const resizeWidth = ref(160)
+const scrollProgressBlockRef = ref<InstanceType<typeof TactScrollBlock> | null>(null)
+const scrollProgressViewport = computed<HTMLElement | null>(
+  () => scrollProgressBlockRef.value?.contentElement() ?? null
+)
 const replayKey = ref(0)
 const looping = ref(false)
 let loopTimer: ReturnType<typeof setInterval> | null = null
@@ -175,6 +177,7 @@ const isFullWidthDemo = computed(
       "TactSparkline",
       "TactStaggerList",
       "TactTerminalBlock",
+      "TactRange",
       "TactSliderArea",
       "TactListbox",
       "TactEditable",
@@ -204,7 +207,8 @@ const isFullWidthDemo = computed(
       "TactQrScanner",
       "TactGanttChart",
       "TactModelViewer",
-      "TactConfetti"
+      "TactConfetti",
+      "TactUploadDropzone"
     ].includes(props.name)
 )
 
@@ -342,6 +346,18 @@ const bindings = computed(() => {
       toast.success(`Resized "${payload.event.title}" to ${payload.durationHours}h`)
     data.onEventMove = (payload: { event: { title: string }; date: string }) =>
       toast.success(`Moved ${payload.event.title} to ${payload.date}`)
+  }
+  if (props.name === "TactUploadDropzone") {
+    data.onAdd = () =>
+      toast.info(lang.value === "ru" ? "Выбор файлов открыт" : "File picker triggered")
+    data.onDrop = (event: DragEvent) => {
+      const count = event.dataTransfer?.files.length ?? 0
+      toast.success(
+        lang.value === "ru"
+          ? `Перетащено файлов: ${count}`
+          : `Dropped ${count} file${count === 1 ? "" : "s"}`
+      )
+    }
   }
   if (isOverlay(props.name)) {
     data.modelValue = open.value
@@ -518,25 +534,10 @@ watch(
           :source="String(bindings.source ?? '')"
         />
         <div
-          v-else-if="
-            props.name === 'TactCommandPalette' || props.name === 'TactCommandPaletteTrigger'
-          "
+          v-else-if="props.name === 'TactCommandPalette'"
           class="flex justify-center"
         >
-          <tact-command-palette-trigger
-            v-if="props.name === 'TactCommandPaletteTrigger'"
-            v-bind="bindings"
-            :placeholder="String(bindings.placeholder ?? 'Search')"
-            :title="String(bindings.title ?? 'Search')"
-            :mobile-label="String(bindings.mobileLabel ?? 'Search')"
-            @open="handleOpen"
-          />
-          <tact-button
-            v-else
-            @click="handleOpen"
-          >
-            Search components
-          </tact-button>
+          <tact-button @click="handleOpen">Search components</tact-button>
           <playground-command-palette
             v-model:open="open"
             :enabled="false"
@@ -578,27 +579,38 @@ watch(
         </dialog-root>
 
         <div
-          v-else-if="props.name === 'TactResizeHandle'"
-          class="border-border-200 bg-surface mx-auto flex h-36 w-full max-w-md overflow-hidden rounded-(--ui-card-radius) border"
+          v-else-if="props.name === 'TactDrawerActions'"
+          class="ui-panel mx-auto flex w-full max-w-md flex-col justify-end gap-4 rounded-(--ui-card-radius) p-(--ui-card-padding)"
         >
-          <div
-            class="bg-surface-50 flex shrink-0 flex-col justify-center px-3 text-xs"
-            :style="{ width: resizeWidth + 'px' }"
-          >
-            <span class="text-fg font-semibold">Sidebar</span>
-            <span class="text-fg-500 font-mono tabular-nums">{{ Math.round(resizeWidth) }}px</span>
+          <div class="space-y-1">
+            <p class="text-fg text-sm font-semibold">
+              {{ lang === "ru" ? "Настройки проекта" : "Project settings" }}
+            </p>
+            <p class="text-fg-500 text-xs">
+              {{
+                lang === "ru"
+                  ? "Подвал боковой панели с действиями."
+                  : "Drawer footer container for primary and secondary actions."
+              }}
+            </p>
           </div>
           <component
             :is="component"
             v-bind="bindings"
-            @resize="
-              (delta: number) => (resizeWidth = Math.max(100, Math.min(280, resizeWidth + delta)))
-            "
-          />
-          <div class="flex min-w-0 flex-1 flex-col justify-center px-4 text-xs">
-            <span class="text-fg font-semibold">Workspace</span>
-            <span class="text-fg-500">Drag the handle to resize</span>
-          </div>
+          >
+            <div class="flex items-center justify-end gap-2">
+              <tact-button
+                size="sm"
+                variant="outline"
+                color="neutral"
+              >
+                {{ lang === "ru" ? "Отмена" : "Cancel" }}
+              </tact-button>
+              <tact-button size="sm">
+                {{ props.text || (lang === "ru" ? "Продолжить" : "Continue") }}
+              </tact-button>
+            </div>
+          </component>
         </div>
 
         <tact-card
@@ -647,15 +659,16 @@ watch(
           </tact-radio-group>
         </div>
 
-        <div
+        <tact-scroll-block
           v-else-if="props.name === 'TactMotionScrollProgress'"
-          ref="scrollProgressContainerRef"
-          class="border-border-200 bg-surface relative h-64 w-full overflow-y-auto rounded-(--ui-card-radius) border"
+          ref="scrollProgressBlockRef"
+          class="ui-panel relative h-64 w-full overflow-hidden rounded-(--ui-card-radius)"
+          type="hover"
         >
           <component
             :is="component"
             v-bind="bindings"
-            :container="scrollProgressContainerRef"
+            :container="scrollProgressViewport"
             position="inline"
           />
           <div class="space-y-4 p-4">
@@ -670,7 +683,7 @@ watch(
               theme tone tokens automatically.
             </p>
           </div>
-        </div>
+        </tact-scroll-block>
 
         <tact-table
           v-else-if="props.name.startsWith('TactTable')"

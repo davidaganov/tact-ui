@@ -47,7 +47,9 @@ describe("Appearance defaults", () => {
         "h-(--ui-button-height-sm)"
       ])
     )
-    expect(explicit!.classes()).not.toContain("border")
+    // Ghost reserves the same border width as outline, without inheriting its visible stroke.
+    expect(explicit!.classes()).toEqual(expect.arrayContaining(["border", "border-transparent"]))
+    expect(child!.classes()).not.toContain("border-transparent")
     expect(sibling!.classes()).toContain("bg-(--tone)")
     expect(wrapper.get("[role=status] button").attributes("aria-label")).toBe(
       ru.messages.common.close

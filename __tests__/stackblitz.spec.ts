@@ -33,7 +33,7 @@ describe("StackBlitz previews", () => {
 
   it("includes the current theme and scheme in the exported sandbox", () => {
     const submit = vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => {})
-    const theme = resolveUiTheme({ preset: "bold" })
+    const theme = resolveUiTheme({ preset: "studio" })
     try {
       openInStackBlitz({
         title: "Button",

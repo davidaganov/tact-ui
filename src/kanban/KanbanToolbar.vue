@@ -104,7 +104,7 @@ const handleCancelColumn = () => {
 
     <tact-button
       v-if="hasActiveFilters"
-      size="xs"
+      size="sm"
       color="neutral"
       variant="ghost"
       :icon="X"
@@ -138,14 +138,14 @@ const handleCancelColumn = () => {
           />
           <tact-button
             type="submit"
-            size="xs"
+            size="sm"
             :disabled="!newColumnTitle.trim()"
           >
             {{ kb?.add ?? "Add" }}
           </tact-button>
           <tact-button
             type="button"
-            size="xs"
+            size="sm"
             color="neutral"
             variant="ghost"
             :icon="X"

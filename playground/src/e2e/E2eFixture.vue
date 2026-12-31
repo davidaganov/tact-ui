@@ -16,7 +16,6 @@ import {
   TactCheckbox,
   TactCollapse,
   TactColorPicker,
-  TactCommandPaletteTrigger,
   TactConfirmDialog,
   TactDataTable,
   TactDatePicker,
@@ -35,7 +34,7 @@ import {
   TactPillGroup,
   TactPinInput,
   TactProvider,
-  TactResizeHandle,
+  TactRange,
   TactResourceCard,
   TactScrollBlock,
   TactSearchSelect,
@@ -147,6 +146,7 @@ const scrollLayouts = {
 const pictures = ["a", "b"].map((name) => ({ name: `${name}.svg`, url: picture }))
 
 const open = ref(scenario !== "page")
+const steppedValue = ref(40)
 const selected = ref(params.get("selected") ?? "v1")
 const selectedValues = ref<string[]>([])
 const manyOptions = computed(() =>
@@ -417,6 +417,16 @@ onMounted(() => {
         </header>
         <tact-dialog v-model="open"><dialog-title>Page dialog</dialog-title></tact-dialog>
       </div>
+
+      <tact-range
+        v-else-if="scenario === 'stepped-range'"
+        v-model="steppedValue"
+        label="Progress"
+        mode="single"
+        :min="0"
+        :max="100"
+        :step="20"
+      />
 
       <tact-tab-strip
         v-else-if="scenario === 'segmented'"

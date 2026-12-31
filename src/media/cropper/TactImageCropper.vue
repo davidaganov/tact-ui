@@ -420,7 +420,7 @@ onBeforeUnmount(() => {
     :data-readonly="props.readonly || undefined"
     :class="
       cn(
-        'flex w-full min-w-0 flex-col overflow-hidden rounded-(--ui-card-radius) border border-border-200 bg-surface text-fg',
+        'ui-panel flex w-full min-w-0 flex-col overflow-hidden rounded-(--ui-card-radius) text-fg',
         props.disabled && 'opacity-60',
         props.ui?.root
       )

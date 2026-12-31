@@ -26,7 +26,7 @@ import {
   Type
 } from "@lucide/vue"
 
-export type TopSection = "themes" | "components"
+export type TopSection = "themes" | "components" | "figma"
 export type ThemeTab = "overview" | "colors" | "typography" | "surfaces" | "motion" | "tokens"
 
 interface NavPage {
@@ -38,7 +38,8 @@ interface NavPage {
 
 export const TOP_NAV: { id: TopSection; label: string; icon: VueComponent }[] = [
   { id: "themes", label: "Themes", icon: Palette },
-  { id: "components", label: "Components", icon: Component }
+  { id: "components", label: "Components", icon: Component },
+  { id: "figma", label: "Figma", icon: Layers }
 ]
 
 export const THEME_TABS: { value: ThemeTab; label: string; icon: VueComponent }[] = [
@@ -221,7 +222,6 @@ const COMPONENT_CATEGORIES: {
       "TactFormSection",
       "TactAuthForm",
       "TactPricingCard",
-      "TactThemeConfigurator",
       "TactChatComposer",
       "TactChatMessage",
       "TactChatThinkingIndicator"
@@ -247,7 +247,8 @@ export const RELATED_SUBCOMPONENTS: Record<string, string[]> = {
     "TactImageUndoOverlay",
     "TactUploadDropzone"
   ],
-  TactCommandPalette: ["TactCommandPaletteTrigger"],
+  TactDataTable: ["TactDataTableSkeleton"],
+  TactFlowCanvas: ["TactFlowNode", "TactFlowEdge", "TactFlowPalette", "TactFlowMinimap"],
   TactDateRangePicker: ["TactDateRangeCalendar"],
   TactAreaChart: ["TactChartCanvas"]
 }
@@ -457,6 +458,7 @@ export const pages: NavPage[] = [
     group: "Themes",
     icon: tab.icon
   })),
+  { id: "figma", label: "Figma", group: "Themes", icon: Layers },
   ...componentSections.flatMap((section) => section.items)
 ]
 

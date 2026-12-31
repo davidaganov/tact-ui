@@ -285,6 +285,10 @@
     backdrop-filter: var(--ui-panel-filter, none);
     box-shadow: var(--ui-panel-shadow, var(--ui-card-shadow));
   }
+  [data-ui-panel="dialog"],
+  [data-ui-panel="dropdown"] {
+    backdrop-filter: var(--ui-panel-filter, none);
+  }
 }
 
 @layer base {
@@ -425,6 +429,182 @@
   grid-template-rows: 0fr;
   opacity: 0;
 }
+
+.ui-glass-thumb,
+.ui-glass-indicator,
+.ui-glass-switch {
+  --glint: light-dark(var(--ui-surface), var(--ui-fg));
+  --rim: color-mix(in srgb, var(--glint) 84%, transparent);
+  --shade: color-mix(in srgb, light-dark(var(--ui-fg), var(--ui-bg)) 26%, transparent);
+  --lens-ease: cubic-bezier(0.28, 1.22, 0.42, 1);
+}
+
+.ui-glass-thumb,
+.ui-glass-indicator {
+  background-color: var(--glint);
+  box-shadow:
+    0 1px 3px var(--shade),
+    0 3px 8px -3px var(--shade);
+  transition:
+    scale var(--ui-dur-slow) var(--lens-ease),
+    inset-inline-start var(--ui-dur) var(--lens-ease),
+    background-color var(--ui-dur-fast) ease,
+    box-shadow var(--ui-dur-fast) ease;
+}
+.ui-glass-thumb {
+  box-shadow:
+    inset 0 0 0 0.75px var(--glint),
+    0 1px 3px var(--shade),
+    0 3px 8px -3px var(--shade);
+}
+.ui-glass-indicator {
+  background-color: light-dark(var(--ui-surface), var(--ui-surface-200));
+  border-color: transparent;
+  transition:
+    left var(--ui-dur) var(--lens-ease),
+    width var(--ui-dur) var(--lens-ease);
+}
+[data-ui-tabs-fit] {
+  overflow: visible;
+  --tab-lift-scale: 1.025 1.1;
+}
+.ui-tab-optics {
+  z-index: 11;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-ui-tabs]:not([data-ui-tabs="pill"]) :is(.ui-glass-indicator, .ui-tab-optics) {
+    --tab-travel: cubic-bezier(0.38, 0.02, 0.23, 1.025);
+    --tab-lift: calc(var(--ui-dur) * 0.38);
+    transition:
+      left var(--ui-dur) var(--tab-travel) calc(var(--ui-dur) * 0.16),
+      width var(--ui-dur) var(--tab-travel) calc(var(--ui-dur) * 0.16),
+      scale var(--tab-lift) ease-out,
+      opacity var(--tab-lift) ease-out,
+      background-color var(--tab-lift) ease-in-out,
+      box-shadow var(--tab-lift) ease-in-out;
+  }
+  .ui-tab-optics {
+    backdrop-filter: var(--ui-travel-filter, none);
+  }
+  [data-ui-tabs]:not([data-ui-tabs="pill"]) .ui-glass-indicator[data-ui-travelling],
+  .ui-glass-indicator[data-ui-travelling] + .ui-tab-optics {
+    scale: var(--tab-lift-scale, 1 1.04);
+  }
+  [data-ui-tabs]:not([data-ui-tabs="pill"]) .ui-glass-indicator[data-ui-travelling] {
+    background-color: color-mix(in srgb, var(--ui-surface) 44%, transparent);
+    box-shadow:
+      0 1px 3px var(--shade),
+      0 4px 10px -3px var(--shade),
+      inset 0 1px 1px var(--rim),
+      inset 0 -1px 1px color-mix(in srgb, var(--rim) 65%, transparent);
+  }
+  .ui-glass-indicator[data-ui-travelling] + .ui-tab-optics {
+    opacity: 1;
+  }
+}
+.ui-glass-switch {
+  border-radius: var(--ui-badge-radius);
+  --sw-thumb: calc(var(--sw-h) * 1.1);
+}
+.ui-glass-switch .ui-glass-thumb {
+  width: var(--sw-thumb);
+}
+.ui-glass-switch .ui-glass-thumb[data-state="checked"] {
+  inset-inline-start: calc(100% - var(--sw-thumb));
+}
+.ui-glass-range {
+  --glass-thumb-w: calc(var(--ui-control-h-md) * 1.5);
+}
+.ui-glass-range [data-ui-range-track] {
+  margin-inline: calc(var(--glass-thumb-w) * 0.21);
+}
+.ui-glass-range .ui-glass-handle {
+  width: var(--glass-thumb-w);
+  height: var(--ui-control-h-xs);
+}
+.ui-glass-area .ui-glass-handle {
+  width: calc(var(--ui-control-h-md) * 0.7);
+  height: calc(var(--ui-control-h-md) * 0.7);
+}
+.ui-glass-range .ui-glass-thumb,
+.ui-glass-area .ui-glass-thumb {
+  --rim: color-mix(in srgb, var(--glint) 36%, transparent);
+  background-image: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--glint) 8%, transparent),
+    transparent 55%
+  );
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  scale: 0.58;
+}
+.ui-glass-range .ui-glass-thumb {
+  height: var(--ui-control-h-md);
+  width: var(--glass-thumb-w);
+}
+.ui-glass-area .ui-glass-thumb {
+  height: calc(var(--ui-control-h-md) * 1.15);
+  width: calc(var(--ui-control-h-md) * 1.15);
+}
+.ui-glass-switch:focus-visible,
+.ui-glass-range:not([data-pointer-focus]) .ui-glass-handle:focus-visible,
+.ui-glass-area:not([data-pointer-focus]) .ui-glass-handle:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: 3px;
+}
+.ui-glass-range[data-dragging] .ui-glass-handle:focus .ui-glass-thumb,
+.ui-glass-area[data-dragging] .ui-glass-thumb,
+.ui-glass-thumb.ui-glass-pressed {
+  background-color: color-mix(in srgb, var(--glint) 9%, transparent);
+  box-shadow:
+    inset 0 0.5px 0.75px var(--rim),
+    inset 0 -0.5px 0.75px var(--rim),
+    inset 0 -0.75px 2px color-mix(in srgb, var(--shade) 42%, transparent),
+    0 4px 12px -3px var(--shade);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-glass-range[data-dragging] .ui-glass-handle:focus .ui-glass-thumb,
+  .ui-glass-area[data-dragging] .ui-glass-thumb {
+    transition-duration: var(--ui-dur), var(--ui-dur), var(--ui-dur-fast), var(--ui-dur-fast);
+    scale: 1;
+  }
+  .ui-glass-switch .ui-glass-pressed {
+    transition-duration: var(--ui-dur-fast), var(--ui-dur), var(--ui-dur-fast), var(--ui-dur-fast);
+    scale: 1.28 1.24;
+  }
+}
+
+@container style(--ui-dur: 0ms) {
+  .ui-tree-enter-active,
+  .ui-tree-leave-active,
+  [data-ui-scope] *:not(.animate-spin):not(.animate-pulse),
+  [data-ui-button],
+  [data-ui-panel],
+  [data-ui-drawer],
+  [data-ui-modal],
+  [data-state],
+  .animate-in,
+  .animate-out,
+  .ui-page,
+  .ui-fade-enter-active,
+  .ui-fade-leave-active,
+  .ui-slide-up-enter-active,
+  .ui-slide-up-leave-active,
+  .ui-scale-enter-active,
+  .ui-scale-leave-active {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  [data-ui-button] {
+    --ui-hover-lift: 0;
+    --ui-hover-scale: 1;
+    --ui-press-scale: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ui-tree-enter-active,
   .ui-tree-leave-active,
@@ -489,5 +669,115 @@
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
     mask-composite: exclude;
+  }
+}
+
+/* The content layer has no optical coating. Only floating surfaces sample what's below. */
+@container style(--ui-glass-enabled: 1) {
+  .ui-panel {
+    backdrop-filter: none;
+    corner-shape: superellipse(1.35);
+  }
+  .ui-glass-switch[data-state="checked"] {
+    background-color: var(--ui-success);
+  }
+  [data-ui-card="outlined"],
+  [data-ui-card="elevated"] {
+    border-color: transparent;
+    box-shadow: none;
+  }
+  [data-ui-finish="outline"]:not(:hover) {
+    background-color: color-mix(in srgb, var(--ui-fg) 6%, transparent);
+    border-color: transparent;
+  }
+  [data-ui-chip] {
+    background: color-mix(in srgb, var(--ui-fg) 9%, var(--ui-surface));
+  }
+  [data-ui-tabs]:is([data-ui-tabs="pill"], [data-ui-tabs="segmented"], [data-ui-tabs="outlined"]) {
+    background-color: color-mix(in srgb, var(--ui-fg) 8%, transparent);
+    border-color: transparent;
+  }
+  [data-ui-tabs="pill"] .ui-glass-indicator {
+    background-color: var(--ui-primary);
+  }
+  [data-ui-tabs] [role="tab"]:not([aria-selected="true"]):hover {
+    background-color: transparent;
+  }
+  [data-ui-mobile-nav] {
+    background: transparent;
+    padding: var(--ui-gap) var(--ui-gap) max(var(--ui-gap), env(safe-area-inset-bottom));
+    border-color: transparent;
+    backdrop-filter: none;
+  }
+  :is(
+    [data-ui-mobile-nav] > div,
+    [data-ui-panel],
+    [data-ui-tooltip],
+    [data-ui-drawer],
+    [data-ui-toast],
+    [data-ui-floating]
+  ) {
+    --reflection: light-dark(var(--ui-surface), var(--ui-fg));
+    --edge: color-mix(in srgb, var(--reflection) 22%, transparent);
+    --depth: color-mix(in srgb, light-dark(var(--ui-fg), var(--ui-bg)) 17%, transparent);
+    --frost: calc(45% + var(--ui-glass-tint) * 0.55);
+    backdrop-filter: var(--ui-panel-filter);
+    border-color: transparent;
+    box-shadow:
+      inset 0 0.5px 0.5px var(--edge),
+      0 1px 3px var(--depth),
+      0 10px 30px -8px var(--depth);
+  }
+  [data-ui-panel],
+  [data-ui-tooltip],
+  [data-ui-drawer],
+  [data-ui-toast="surface"] {
+    background-color: color-mix(in srgb, var(--ui-surface) var(--frost), transparent);
+  }
+  [data-ui-tooltip] {
+    color: var(--ui-fg);
+    animation-timing-function: var(--ui-ease-out);
+  }
+  [data-ui-tooltip-arrow] {
+    fill: var(--ui-surface);
+  }
+  [data-ui-toast] {
+    border-radius: var(--ui-card-radius);
+  }
+  [data-ui-toasts] [data-ui-toast][class*="enter-active"] {
+    transition:
+      transform var(--ui-dur-slow) cubic-bezier(0.2, 1.16, 0.34, 1),
+      opacity var(--ui-dur-fast) ease;
+  }
+  [data-ui-mobile-nav] > div,
+  [data-ui-floating] {
+    border-radius: var(--ui-badge-radius);
+    background-color: color-mix(in srgb, var(--ui-surface) var(--ui-glass-tint), transparent);
+  }
+  [data-ui-mobile-nav] [aria-current="page"] {
+    color: var(--ui-primary-ink);
+    background: transparent;
+  }
+  [data-ui-mobile-nav] .ui-mobile-lens {
+    display: block;
+    inset-block: 6px;
+    border-radius: var(--ui-badge-radius);
+    background-color: color-mix(in srgb, var(--ui-fg) 8%, transparent);
+    transition:
+      scale var(--ui-dur-fast) var(--ui-ease-out),
+      left var(--ui-dur-slow) cubic-bezier(0.25, 1.15, 0.33, 1),
+      width var(--ui-dur) var(--ui-ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-ui-mobile-nav] .ui-mobile-lens[data-ui-travelling] {
+      backdrop-filter: var(--ui-travel-filter, none);
+      z-index: 11;
+      background-color: color-mix(in srgb, var(--ui-surface) 12%, transparent);
+      box-shadow: var(--ui-shadow-1);
+      scale: 1.03 1.065;
+    }
+    [data-ui-mobile-nav] button:active {
+      scale: 0.96;
+    }
   }
 }

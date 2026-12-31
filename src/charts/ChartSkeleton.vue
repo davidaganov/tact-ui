@@ -27,7 +27,7 @@ const HEATMAP_CELLS = Array.from({ length: 60 }, (_, idx) => (idx * 7 + (idx % 4
     role="status"
     aria-busy="true"
     :aria-label="messages.charts?.loading ?? 'Loading chart'"
-    class="border-border-200 bg-surface flex h-full w-full flex-col justify-between overflow-hidden rounded-(--ui-radius-md) border p-3.5"
+    class="ui-panel flex h-full w-full flex-col justify-between overflow-hidden rounded-(--ui-card-radius) p-3.5"
     :data-chart-skeleton="props.type"
   >
     <template v-if="props.type === 'area'">
@@ -230,7 +230,7 @@ const HEATMAP_CELLS = Array.from({ length: 60 }, (_, idx) => (idx * 7 + (idx % 4
           />
         </svg>
         <div class="absolute inset-0 flex flex-col items-center justify-center gap-1.5 pt-4">
-          <span class="bg-border-300 h-5 w-12 animate-pulse rounded-md" />
+          <span class="bg-border-300 h-5 w-12 animate-pulse rounded-(--ui-radius-sm)" />
           <span class="bg-border-200 h-2.5 w-20 animate-pulse rounded-full" />
         </div>
       </div>
@@ -275,7 +275,7 @@ const HEATMAP_CELLS = Array.from({ length: 60 }, (_, idx) => (idx * 7 + (idx % 4
         <div
           v-for="(width, idx) in FUNNEL_WIDTHS"
           :key="idx"
-          class="bg-border-200 flex h-8 animate-pulse items-center justify-center rounded-(--ui-radius-xs)"
+          class="bg-border-200 flex h-(--ui-control-h-sm) animate-pulse items-center justify-center rounded-(--ui-radius-xs)"
           :style="{ width, opacity: 1 - idx * 0.12 }"
         >
           <span class="bg-border-300 h-2 w-12 rounded-full" />

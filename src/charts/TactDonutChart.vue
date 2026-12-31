@@ -5,7 +5,7 @@ import { useAddonConfig } from "../composables/useAddonConfig"
 import translations from "./messages.json"
 import TactChartCanvas from "./TactChartCanvas.vue"
 import type { ChartExport, ChartRenderer, DonutDatum } from "./types"
-import { resolveSeriesColor, useChartTheme } from "./useChartTheme"
+import { buildChartTooltip, resolveSeriesColor, useChartTheme } from "./useChartTheme"
 
 const props = withDefaults(
   defineProps<{
@@ -41,23 +41,17 @@ const { palette } = useChartTheme(rootRef)
 const option = computed<EChartsCoreOption>(() => {
   const p = palette.value
   return {
-    animationDuration: 450,
+    animationDuration: p.animationDuration,
     animationEasing: "cubicOut",
-    tooltip: {
-      trigger: "item",
-      backgroundColor: p.surface,
-      borderColor: p.border,
-      borderWidth: 1,
-      padding: [8, 12],
-      extraCssText: `border-radius: ${p.tooltipRadius}px; box-shadow: 0 8px 24px -6px rgba(0,0,0,0.16);`,
-      textStyle: { color: p.fg, fontFamily: p.fontFamily, fontSize: 12 }
-    },
+    tooltip: buildChartTooltip(p, {
+      trigger: "item"
+    }),
     legend: props.showLegend
       ? {
           bottom: 0,
-          icon: "circle",
-          itemWidth: 8,
-          itemHeight: 8,
+          icon: p.legendIcon,
+          itemWidth: p.isSharp ? 9 : 8,
+          itemHeight: p.isSharp ? 9 : 8,
           itemGap: 14,
           textStyle: { color: p.muted, fontFamily: p.fontFamily, fontSize: 12 }
         }
@@ -68,10 +62,11 @@ const option = computed<EChartsCoreOption>(() => {
         radius: ["58%", "82%"],
         center: ["50%", props.showLegend ? "44%" : "50%"],
         avoidLabelOverlap: true,
-        padAngle: 3,
+        padAngle: p.isSharp ? 1 : 3,
         itemStyle: {
-          borderRadius: 6,
-          borderWidth: 0
+          borderRadius: p.barRadius,
+          borderColor: p.borderWidth >= 2 ? p.fg : undefined,
+          borderWidth: p.borderWidth >= 2 ? 1.5 : 0
         },
         label: { show: false },
         emphasis: {

@@ -7,9 +7,7 @@ const PRESETS = [
   "glass",
   "studio",
   "terminal",
-  "bold",
   "native",
-  "luxury",
   "cockpit",
   "win95",
   "neuroslop"

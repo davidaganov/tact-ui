@@ -72,7 +72,7 @@ describe("ThemeStudio share URL and CSS paste import", () => {
   })
 
   it("keeps the tokens of a theme for the site", () => {
-    const theme = resolveUiTheme({ preset: "bold" })
+    const theme = resolveUiTheme({ preset: "studio" })
     const saved = { ...theme, tokens: { "--ui-bg": "#fffdf5", "--ui-x": "url(//a.b)" } }
     expect(parseSiteTheme(JSON.parse(JSON.stringify(saved)))).toEqual({
       ...theme,

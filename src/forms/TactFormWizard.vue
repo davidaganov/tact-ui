@@ -286,7 +286,7 @@ watch(
   <form
     ref="formRef"
     novalidate
-    class="border-border-200 bg-surface w-full min-w-0 space-y-5 rounded-(--ui-card-radius) border p-4"
+    class="ui-panel w-full min-w-0 space-y-5 rounded-(--ui-card-radius) p-(--ui-card-padding)"
     @submit.prevent="handleNextOrSubmit"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">

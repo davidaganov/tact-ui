@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import type catalog from "virtual:pure-catalog"
-import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef } from "vue"
-import { Globe, Menu, Moon, Sun } from "@lucide/vue"
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef, watch } from "vue"
+import { Globe, Menu, Moon, Search, Sun } from "@lucide/vue"
 import {
   resolveUiTheme,
   TactButton,
-  TactCommandPaletteTrigger,
   TactDropdown,
   TactIcon,
+  TactKbd,
   TactProvider,
+  TactScrollBlock,
   TactToastContainer,
   type UiDropdownItem,
   type UiPreset,
@@ -18,6 +19,12 @@ import { type PlaygroundLang, usePlaygroundI18n } from "./i18n"
 import { THEME_TABS, type ThemeTab, TOP_NAV, type TopSection } from "./navigation"
 import ThemeStudio from "./sections/ThemeStudio.vue"
 import { type CuratedTheme, resolveCuratedTheme } from "./themeStudio/curatedThemes"
+import {
+  parseThemeStudioDraft,
+  resolveThemeStudioDraft,
+  THEME_STUDIO_DRAFT_KEY,
+  type ThemeStudioDraft
+} from "./themeStudio/draft"
 import { parseSiteTheme, resolveSiteTheme, type SiteTheme } from "./themeStudio/siteTheme"
 import uiConfig from "./ui.config"
 
@@ -27,6 +34,7 @@ const PlaygroundCommandPalette = defineAsyncComponent(
 const PlaygroundSidebar = defineAsyncComponent(() => import("./components/PlaygroundSidebar.vue"))
 const ComponentsOverview = defineAsyncComponent(() => import("./sections/ComponentsOverview.vue"))
 const Explorer = defineAsyncComponent(() => import("./sections/Explorer.vue"))
+const FigmaPage = defineAsyncComponent(() => import("./sections/FigmaPage.vue"))
 
 const LOCALE_OPTIONS = computed<UiDropdownItem[]>(() => [
   { value: "ru", label: "Русский", checked: lang.value === "ru" },
@@ -34,12 +42,8 @@ const LOCALE_OPTIONS = computed<UiDropdownItem[]>(() => [
 ])
 
 const SITE_THEME_KEY = "tact-ui:site-theme:v1"
-const DEFAULT_SITE_THEME = resolveUiTheme({
-  preset: "minimal",
-  radius: "md",
-  density: "normal",
-  elevation: "subtle"
-})
+const LIVE_SITE_THEME_KEY = "tact-ui:studio-live-site:v1"
+const DEFAULT_SITE_THEME = resolveUiTheme({ preset: "minimal" })
 
 const loadSiteTheme = (): SiteTheme => {
   if (typeof window === "undefined") return DEFAULT_SITE_THEME
@@ -52,11 +56,51 @@ const loadSiteTheme = (): SiteTheme => {
   }
 }
 
+const loadLiveSiteTheme = (): boolean => {
+  if (typeof window === "undefined") return true
+  try {
+    const raw = window.localStorage.getItem(LIVE_SITE_THEME_KEY)
+    return raw === null ? true : raw !== "0"
+  } catch {
+    return true
+  }
+}
+
+const loadStudioTheme = (): SiteTheme => {
+  if (typeof window === "undefined") return loadSiteTheme()
+  try {
+    const raw = window.localStorage.getItem(THEME_STUDIO_DRAFT_KEY)
+    if (raw) {
+      const draft = parseThemeStudioDraft(JSON.parse(raw))
+      if (draft) {
+        return {
+          ...resolveThemeStudioDraft(draft),
+          tokens: draft.overrides.tokens
+        }
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return loadSiteTheme()
+}
+
+const persistStudioDraft = (draft: ThemeStudioDraft) => {
+  try {
+    window.localStorage.setItem(THEME_STUDIO_DRAFT_KEY, JSON.stringify(draft))
+  } catch {
+    // ignore storage errors
+  }
+}
+
 const { lang, t, kitLocale, setLang } = usePlaygroundI18n()
 const mobileSidebarOpen = ref(false)
+const commandPaletteMounted = ref(false)
 const commandPaletteOpen = ref(false)
-const siteTheme = ref<SiteTheme>(loadSiteTheme())
-const theme = ref<SiteTheme>(resolveUiTheme({ preset: "soft" }))
+const studioFullscreen = ref(false)
+const liveSiteTheme = ref<boolean>(loadLiveSiteTheme())
+const theme = ref<SiteTheme>(loadStudioTheme())
+const siteTheme = ref<SiteTheme>(liveSiteTheme.value ? theme.value : loadSiteTheme())
 const activeCuratedId = ref("")
 const pendingPreset = ref<UiPreset | null>(null)
 const pendingCurated = ref<CuratedTheme | null>(null)
@@ -66,6 +110,7 @@ const handleSelectPreviewPreset = (preset: UiPreset) => {
   if (topSection.value === "themes") {
     pendingPreset.value = preset
   } else {
+    persistStudioDraft({ version: 2, basePreset: preset, overrides: {} })
     theme.value = resolveUiTheme({ preset })
   }
 }
@@ -75,6 +120,7 @@ const handleSelectPreviewCurated = (entry: CuratedTheme) => {
   if (topSection.value === "themes") {
     pendingCurated.value = entry
   } else {
+    persistStudioDraft(entry.draft)
     theme.value = { ...resolveCuratedTheme(entry), tokens: entry.draft.overrides.tokens }
   }
 }
@@ -95,6 +141,7 @@ const handleApplySiteTheme = (next: SiteTheme) => {
 }
 
 const handleResetSiteTheme = () => {
+  liveSiteTheme.value = false
   siteTheme.value = DEFAULT_SITE_THEME
   try {
     window.localStorage.removeItem(SITE_THEME_KEY)
@@ -102,11 +149,29 @@ const handleResetSiteTheme = () => {
     // ignore storage errors
   }
 }
+
+const handleSetDark = (dark: boolean) => {
+  if (isDark.value !== dark) toggleTheme()
+}
+
+watch(liveSiteTheme, (enabled) => {
+  try {
+    window.localStorage.setItem(LIVE_SITE_THEME_KEY, enabled ? "1" : "0")
+  } catch {
+    // ignore storage errors
+  }
+  if (enabled) handleApplySiteTheme(theme.value)
+})
+
+watch(theme, (next) => {
+  if (liveSiteTheme.value) handleApplySiteTheme(next)
+})
 const { isDark, toggleTheme } = useTheme({ storageKey: false, applyAccent: false })
 
 const route = ref("themes")
 
 const topSection = computed<TopSection>(() => {
+  if (route.value === "figma") return "figma"
   if (route.value === "components" || route.value.startsWith("component/")) return "components"
   return "themes"
 })
@@ -143,9 +208,11 @@ const readRoute = () => {
   if (location.hash.startsWith("#component/")) {
     history.replaceState(history.state, "", "#/" + location.hash.slice(1))
   }
-  const [hash = ""] = location.hash.replace(/^#\/?/, "").split("#", 1)
+  const [hash = ""] = location.hash.replace(/^#\/?/, "").split(/[?#]/, 1)
   if (hash.startsWith("component/") && route.value === hash) return
-  if (hash === "components" || hash === "matrix" || hash === "appearance") {
+  if (hash === "figma") {
+    route.value = "figma"
+  } else if (hash === "components" || hash === "matrix" || hash === "appearance") {
     route.value = "components"
   } else if (hash.startsWith("component/")) {
     route.value = hash
@@ -169,9 +236,16 @@ const readRoute = () => {
   mobileSidebarOpen.value = false
   const titleLabel =
     activeComponentEntry.value?.name ??
-    (topSection.value === "components" ? t.value.nav.components : t.value.nav.themes)
+    (topSection.value === "figma"
+      ? t.value.nav.figma
+      : topSection.value === "components"
+        ? t.value.nav.components
+        : t.value.nav.themes)
   document.title = `${titleLabel} · TactUI`
-  window.scrollTo({ top: 0, behavior: "instant" })
+  const viewport = document.querySelector<HTMLElement>(
+    "[data-playground-components-scroll] [data-reka-scroll-area-viewport]"
+  )
+  viewport?.scrollTo({ top: 0, behavior: "instant" })
 }
 
 const handleNavigate = (id: string) => {
@@ -194,6 +268,7 @@ const handleCloseMobileSidebar = () => {
 }
 
 const handleOpenCommandPalette = () => {
+  commandPaletteMounted.value = true
   commandPaletteOpen.value = true
 }
 
@@ -220,11 +295,12 @@ onUnmounted(() => {
 <template>
   <tact-provider v-bind="config">
     <div
-      class="ui-background bg-background text-fg-900"
-      :class="topSection === 'themes' ? 'min-h-dvh' : 'min-h-screen'"
+      data-playground-shell
+      class="ui-background bg-background text-fg-900 h-dvh overflow-hidden"
     >
       <header
-        class="border-border-200 bg-surface fixed top-0 right-0 left-0 z-40 isolate flex h-14 items-center justify-between gap-1 border-b px-2 sm:gap-4 sm:px-4"
+        class="border-border-200 bg-surface fixed top-0 right-0 left-0 z-40 isolate flex h-14 items-center justify-between gap-1 border-b px-2 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:gap-4 sm:px-4"
+        :class="topSection === 'themes' && studioFullscreen ? '-translate-y-full' : 'translate-y-0'"
       >
         <div class="flex items-center gap-1 sm:gap-6">
           <div class="flex items-center gap-2">
@@ -304,11 +380,36 @@ onUnmounted(() => {
         </div>
 
         <div class="flex shrink-0 items-center gap-1 sm:gap-2">
-          <tact-command-palette-trigger
-            :placeholder="t.nav.search"
+          <button
+            type="button"
+            class="border-(--ui-field-border) bg-surface-100 text-fg-500 hover:border-border-300 hover:bg-surface-200 hover:text-fg focus-visible:ring-primary hidden h-(--ui-button-height-sm) w-44 max-w-full cursor-pointer items-center justify-between gap-2 rounded-(--ui-input-radius) border px-2.5 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none sm:flex md:w-52 lg:w-60"
+            @click="handleOpenCommandPalette"
+          >
+            <span class="flex min-w-0 items-center gap-2">
+              <tact-icon
+                class="text-fg-500 shrink-0"
+                :icon="Search"
+                :size="14"
+              />
+              <span class="truncate">{{ t.nav.search }}</span>
+            </span>
+            <tact-kbd
+              size="xs"
+              class="bg-surface shrink-0"
+            >
+              Ctrl + K
+            </tact-kbd>
+          </button>
+          <tact-button
+            variant="ghost"
+            color="neutral"
+            size="sm"
+            class="sm:hidden"
+            icon
+            :prepend-icon="Search"
             :title="t.nav.search"
-            :mobile-label="t.nav.search"
-            @open="handleOpenCommandPalette"
+            :aria-label="t.nav.search"
+            @click="handleOpenCommandPalette"
           />
           <tact-dropdown
             :items="LOCALE_OPTIONS"
@@ -368,62 +469,125 @@ onUnmounted(() => {
         :active-section="route"
         :preset="theme.preset"
         :active-curated-id="activeCuratedId"
+        :live-site-theme="liveSiteTheme"
         @close="handleCloseMobileSidebar"
         @navigate="handleNavigate"
         @select-preset="handleSelectPreviewPreset"
         @select-curated="handleSelectPreviewCurated"
+        @update:live-site-theme="(value) => (liveSiteTheme = value)"
         @apply-site-theme="() => handleApplySiteTheme(theme)"
         @reset-site-theme="handleResetSiteTheme"
       />
 
       <playground-command-palette
-        v-if="commandPaletteOpen"
+        v-if="commandPaletteMounted"
         v-model:open="commandPaletteOpen"
         @navigate="handleNavigate"
       />
 
       <div
         id="top"
-        class="min-w-0 pt-14"
-        :class="topSection === 'components' ? 'lg:pl-80' : ''"
+        class="h-full min-w-0 overflow-hidden transition-[padding-top] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        :class="[
+          topSection === 'themes' && studioFullscreen ? 'pt-0' : 'pt-14',
+          topSection === 'components' ? 'lg:pl-80' : ''
+        ]"
       >
-        <main
-          :class="
-            topSection === 'themes'
-              ? 'w-full min-w-0'
-              : 'mx-auto max-w-[1440px] space-y-6 px-5 py-6 sm:px-8'
-          "
+        <transition
+          name="pg-page"
+          mode="out-in"
         >
           <theme-studio
             v-if="topSection === 'themes'"
+            key="themes"
             v-model="theme"
             v-model:tab="activeThemeTab"
             v-model:preset-request="pendingPreset"
             v-model:curated="pendingCurated"
+            v-model:live-site-theme="liveSiteTheme"
+            v-model:fullscreen="studioFullscreen"
+            :dark="isDark"
+            @set-dark="handleSetDark"
             @apply-site-theme="handleApplySiteTheme"
             @reset-site-theme="handleResetSiteTheme"
             @open-component="(name) => handleNavigate('component/Tact' + name)"
+            @open-figma="() => handleNavigate('figma')"
           />
 
-          <template v-else>
-            <explorer
-              v-if="activeComponentEntry"
-              :key="activeComponentEntry.name"
-              :entry="activeComponentEntry"
-              :theme="theme"
-              :dark="isDark"
-              @navigate="handleNavigate"
-            />
-            <components-overview
-              v-else
-              :theme="theme"
-              :dark="isDark"
-              @navigate="handleNavigate"
-            />
-          </template>
-        </main>
+          <figma-page
+            v-else-if="topSection === 'figma'"
+            key="figma"
+            :theme="theme"
+            :active-curated-id="activeCuratedId"
+            :live-site-theme="liveSiteTheme"
+            @select-preset="handleSelectPreviewPreset"
+            @select-curated="handleSelectPreviewCurated"
+            @update:live-site-theme="(value) => (liveSiteTheme = value)"
+            @apply-site-theme="() => handleApplySiteTheme(theme)"
+            @reset-site-theme="handleResetSiteTheme"
+          />
+
+          <tact-scroll-block
+            v-else
+            key="components"
+            data-playground-components-scroll
+            class="h-[calc(100dvh-3.5rem)] min-h-0 w-full"
+            type="hover"
+          >
+            <main class="mx-auto max-w-[1440px] space-y-6 px-5 py-6 sm:px-8">
+              <transition
+                name="pg-page"
+                mode="out-in"
+              >
+                <explorer
+                  v-if="activeComponentEntry"
+                  :key="activeComponentEntry.name"
+                  :entry="activeComponentEntry"
+                  :theme="theme"
+                  :dark="isDark"
+                  @navigate="handleNavigate"
+                />
+                <components-overview
+                  v-else
+                  key="overview"
+                  :theme="theme"
+                  :dark="isDark"
+                  @navigate="handleNavigate"
+                />
+              </transition>
+            </main>
+          </tact-scroll-block>
+        </transition>
       </div>
     </div>
     <tact-toast-container />
   </tact-provider>
 </template>
+
+<style scoped>
+:global(html:has([data-playground-shell])),
+:global(body:has([data-playground-shell])) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+.pg-page-enter-active,
+.pg-page-leave-active {
+  transition:
+    opacity var(--ui-dur, 180ms) var(--ui-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform var(--ui-dur, 180ms) var(--ui-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.pg-page-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.pg-page-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-page-enter-active,
+  .pg-page-leave-active {
+    transition: none;
+  }
+}
+</style>

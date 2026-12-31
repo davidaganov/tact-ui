@@ -215,7 +215,7 @@ describe("TactProvider", () => {
       const own = innerTokens({ tokens }, { radius: "none", tokens: { "--ui-surface": "#eeeeee" } })
       expect(own("--ui-surface")).toBe("#eeeeee")
       expect(own("--brand")).toBe("1")
-      expect(innerTokens({ tokens }, { preset: "bold" })("--brand")).toBe("")
+      expect(innerTokens({ tokens }, { preset: "studio" })("--brand")).toBe("")
     })
 
     it("uses its own colors in the dark scheme as well", () => {

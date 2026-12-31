@@ -379,20 +379,6 @@ Props:
 Events: `update:open`, `update:query`, `update:selectedIndex`, `toggle: []`, `navigateUp: []`, `navigateDown: []`, `select: [item: T]`, `selectCurrent: []`
 UI parts: `overlay`, `panel`, `search`, `input`, `results`, `footer`
 
-## TactCommandPaletteTrigger
-Source: `src/components/base/command-palette/TactCommandPaletteTrigger.vue` | Group: `base`
-Props:
-- `placeholder` (required): `string`
-- `title` (required): `string`
-- `mobileLabel` (required): `string`
-- `size`: `"xxs" | "xs" | "sm" | "md" | "lg"`
-- `variant`: `"subtle" | "outline" | "ghost"`
-- `ui`: `UiParts<"CommandPaletteTrigger">`
-- `testId`: `string`
-- `mobileTestId`: `string`
-Events: `open: []`
-UI parts: `root`, `button`, `icon`, `placeholder`, `shortcut`, `mobileButton`
-
 ## TactConfirmDialog
 Source: `src/components/base/dialog/TactConfirmDialog.vue` | Group: `base`
 Props:
@@ -577,16 +563,6 @@ Props:
 - `title` (required): `string`
 - `subtitle`: `string`
 Slots: `leading`, `badges`, `meta`, `actions`
-
-## TactDetailSection
-Source: `src/components/base/detail/TactDetailSection.vue` | Group: `base`
-Props:
-- `title` (required): `string`
-- `icon`: `Component`
-- `subtitle`: `string`
-- `card`: `boolean` = true
-- `fullHeight`: `boolean` = false
-Slots: `action`, `default`
 
 ## TactDialog
 Source: `src/components/ui/TactDialog.vue` | Group: `ui`
@@ -1268,7 +1244,7 @@ Props:
 - `colors`: `Record<string, string>`
 - `darkColors`: `Record<string, string>`
 - `saturation`: `number`
-- `preset`: `| "minimal" | "soft" | "glass" | "bold" | "studio" | "terminal" | "native" | "luxury" | "cockpit" | "win95" | "neuroslop"`
+- `preset`: `| "minimal" | "soft" | "glass" | "studio" | "terminal" | "native" | "cockpit" | "win95" | "neuroslop"`
 - `density`: `"compact" | "normal" | "comfortable"`
 - `radius`: `"none" | "sm" | "md" | "lg" | "xl" | "full"`
 - `neutral`: `"gray" | "zinc" | "slate" | "stone" | "sand" | "midnight"`
@@ -1329,14 +1305,6 @@ Props:
 - `class`: `HTMLAttributes["class"]`
 - `modelValue`: `number`
 Events: `update:modelValue`
-
-## TactResizeHandle
-Source: `src/components/ui/TactResizeHandle.vue` | Group: `ui`
-Props:
-- `orientation` (required): `"horizontal" | "vertical"`
-- `disabled`: `boolean`
-- `class`: `HTMLAttributes["class"]`
-Events: `resizeStart: []`, `resize: [deltaPx: number]`, `resizeEnd: []`
 
 ## TactResourceCard
 Source: `src/components/base/TactResourceCard.vue` | Group: `base`
@@ -1539,6 +1507,7 @@ Props:
 - `max`: `number` = 85
 - `collapsible`: `boolean`
 - `disabled`: `boolean`
+- `showHandle`: `boolean` = true
 - `ui`: `UiParts<"Splitter">`
 Events: `layout: [sizes: number[]]`
 Slots: `first`, `second`
@@ -1746,20 +1715,6 @@ Events: `update:modelValue`
 Slots: `trailing`
 UI parts: `error`, `label`, `root`, `input`
 
-## TactThemeConfigurator
-Source: `src/components/base/TactThemeConfigurator.vue` | Group: `base`
-Props:
-- `accent`: `string` = ""
-- `presets`: `readonly string[]` = () => ["#7c3aed", "#4f62d6", "#0369a1", "#057561", "#17784c", "#c93915", "#a3583c"]
-- `accentLabel`: `string`
-- `accentDescription`: `string`
-- `customLabel`: `string`
-- `resetLabel`: `string`
-- `showCustomAccent`: `boolean` = true
-- `showReset`: `boolean` = true
-Events: `"update:accent": [hex: string, event?: MouseEvent]`, `resetAccent: [event?: MouseEvent]`
-Slots: `before`, `after`
-
 ## TactTimeField
 Source: `src/components/ui/TactTimeField.vue` | Group: `ui`
 Props:
@@ -1933,7 +1888,7 @@ Props:
 - `labels` (required): `readonly string[]`
 - `series` (required): `readonly ChartSeries[]`
 - `height`: `string` = "240px"
-- `smooth`: `boolean | number` = 0.42
+- `smooth`: `boolean | number`
 - `stacked`: `boolean` = false
 - `showLegend`: `boolean` = false
 - `showYAxis`: `boolean` = false
@@ -2045,7 +2000,7 @@ Props:
 - `labels` (required): `readonly string[]`
 - `series` (required): `readonly ChartSeries[]`
 - `height`: `string` = "240px"
-- `smooth`: `boolean | number` = 0.35
+- `smooth`: `boolean | number`
 - `showDots`: `boolean` = false
 - `showLegend`: `boolean` = false
 - `showYAxis`: `boolean` = false
@@ -2079,7 +2034,7 @@ Props:
 - `type`: `"area" | "line" | "bar"` = "area"
 - `color`: `ChartColorRole | string` = "primary"
 - `height`: `string` = "48px"
-- `smooth`: `boolean | number` = 0.4
+- `smooth`: `boolean | number`
 - `showTooltip`: `boolean` = true
 - `loading`: `boolean` = false
 - `renderer`: `ChartRenderer` = "svg"

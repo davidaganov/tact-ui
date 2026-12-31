@@ -6,7 +6,7 @@ import { useAddonConfig } from "../composables/useAddonConfig"
 import translations from "./messages.json"
 import TactChartCanvas from "./TactChartCanvas.vue"
 import type { ChartColorRole, ChartRenderer } from "./types"
-import { hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
+import { buildChartTooltip, hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
 
 const props = withDefaults(
   defineProps<{
@@ -24,7 +24,7 @@ const props = withDefaults(
     type: "area",
     color: "primary",
     height: "48px",
-    smooth: 0.4,
+    smooth: undefined,
     showTooltip: true,
     loading: false,
     renderer: "svg",
@@ -42,15 +42,12 @@ const option = computed<EChartsCoreOption>(() => {
   const color = resolveSeriesColor(props.color, 0, p)
 
   return {
-    animationDuration: 320,
+    animationDuration: p.animationDuration,
     grid: { top: 4, right: 2, bottom: 4, left: 2 },
     tooltip: props.showTooltip
-      ? {
+      ? buildChartTooltip(p, {
           trigger: "axis",
           confine: true,
-          backgroundColor: p.surface,
-          borderColor: p.border,
-          borderWidth: 1,
           padding: [4, 8],
           textStyle: { color: p.fg, fontFamily: p.fontFamily, fontSize: 11 },
           formatter: (params: unknown) => {
@@ -58,7 +55,7 @@ const option = computed<EChartsCoreOption>(() => {
             const val = (first as { value?: number })?.value
             return val == null ? "" : String(val)
           }
-        }
+        })
       : { show: false },
     xAxis: {
       type: "category",
@@ -79,21 +76,21 @@ const option = computed<EChartsCoreOption>(() => {
             barMaxWidth: 10,
             itemStyle: {
               color,
-              borderRadius: [3, 3, 0, 0]
+              borderRadius: [Math.min(3, p.barRadius), Math.min(3, p.barRadius), 0, 0]
             }
           }
         : {
             type: "line",
             data: [...props.data],
-            smooth: props.smooth,
+            smooth: props.smooth ?? (p.isSharp ? 0 : 0.4),
             showSymbol: false,
-            lineStyle: { width: 2, color },
+            lineStyle: { width: p.lineWidth, color },
             itemStyle: { color },
             areaStyle:
               props.type === "area"
                 ? {
                     color: new graphic.LinearGradient(0, 0, 0, 1, [
-                      { offset: 0, color: hexWithAlpha(color, 0.35) },
+                      { offset: 0, color: hexWithAlpha(color, p.areaOpacity) },
                       { offset: 1, color: hexWithAlpha(color, 0.02) }
                     ])
                   }

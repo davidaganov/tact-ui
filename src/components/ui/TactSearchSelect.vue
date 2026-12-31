@@ -149,6 +149,7 @@ const handleClear = () => {
     <popover-root v-model:open="isOpen">
       <popover-anchor as-child>
         <div
+          data-ui-field="outlined"
           class="group duration-fast relative flex h-(--ui-input-height-md) items-center rounded-(--ui-input-radius) border transition-[border-color,box-shadow]"
           :class="
             cn(

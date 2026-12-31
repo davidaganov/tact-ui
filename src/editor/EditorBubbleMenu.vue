@@ -31,7 +31,8 @@ const handleLink = () => emit("open-link")
   <div
     role="toolbar"
     :aria-label="text?.selectionFormatting ?? 'Selection formatting'"
-    class="border-border-200 bg-surface pointer-events-auto fixed z-(--ui-z-popover) flex -translate-x-1/2 -translate-y-full items-center gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-3"
+    data-ui-panel="dropdown"
+    class="border-border-200 bg-surface pointer-events-auto fixed z-(--ui-z-popover) flex -translate-x-1/2 -translate-y-full items-center gap-0.5 rounded-(--ui-dropdown-radius) border p-1 shadow-3"
     :style="{ left: `${props.x}px`, top: `${props.y}px` }"
     data-editor-bubble-menu
     data-dismissable-layer

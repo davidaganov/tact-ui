@@ -8,15 +8,15 @@ import { cn } from "../../lib/cn"
 import type { CardVariant, UiColor, UiParts } from "../../types"
 
 const variants: Record<CardVariant, string> = {
-  flat: "bg-(--ui-card-bg)",
+  flat: "border border-transparent bg-(--ui-card-bg)",
   outlined: "border border-(--ui-card-border) bg-(--ui-card-bg)",
-  elevated: "bg-(--ui-card-bg) shadow-(--ui-card-shadow)",
-  tinted: "bg-(--soft)",
+  elevated: "border border-transparent bg-(--ui-card-bg) shadow-(--ui-card-shadow)",
+  tinted: "border border-transparent bg-(--soft)",
   pastel: "border border-[color-mix(in_srgb,var(--tone)_20%,transparent)] bg-(--soft) text-(--ink)",
   // The far end moves away from the text color: it is darker under light text and lighter under dark
   // text. A browser that cannot invert the color shows the card without the gradient.
   gradient:
-    "[--away:rgb(from_var(--on)_calc(255_-_r)_calc(255_-_g)_calc(255_-_b))] bg-(--tone) bg-[linear-gradient(135deg,var(--tone),color-mix(in_srgb,var(--tone)_76%,var(--away)))] text-(--on)",
+    "border border-transparent [--away:rgb(from_var(--on)_calc(255_-_r)_calc(255_-_g)_calc(255_-_b))] bg-(--tone) bg-[linear-gradient(135deg,var(--tone),color-mix(in_srgb,var(--tone)_76%,var(--away)))] text-(--on)",
   glass:
     "border border-(--ui-card-border) bg-(--ui-card-bg)/75 shadow-(--ui-card-shadow) backdrop-blur"
 }
@@ -56,6 +56,7 @@ useSpotlight(root, spotlight)
 <template>
   <div
     ref="root"
+    :data-ui-card="variant ?? 'default'"
     :data-ui-spotlight="spotlight ? '' : undefined"
     :data-ui-gradient="variant === 'gradient' ? '' : undefined"
     :style="customTone"

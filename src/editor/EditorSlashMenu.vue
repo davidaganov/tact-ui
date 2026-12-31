@@ -52,6 +52,7 @@ watch(
     ref="listRef"
     role="listbox"
     :aria-label="slashLabel"
+    data-ui-panel="dropdown"
     class="border-border-200 bg-surface pointer-events-auto fixed z-(--ui-z-popover) max-h-64 w-60 overflow-y-auto rounded-(--ui-dropdown-radius) border p-1 shadow-3"
     :class="props.placement === 'top' ? '-translate-y-full' : ''"
     :style="{ left: `${props.x}px`, top: `${props.y}px` }"

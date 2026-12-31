@@ -736,7 +736,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     role="region"
-    class="border-border-200 bg-surface flex w-full min-w-0 flex-col overflow-hidden rounded-(--ui-card-radius) border"
+    class="ui-panel flex w-full min-w-0 flex-col overflow-hidden rounded-(--ui-card-radius)"
     :aria-label="props.ariaLabel ?? schedulerText?.label ?? 'Schedule calendar'"
   >
     <div

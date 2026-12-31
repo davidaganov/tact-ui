@@ -8,6 +8,7 @@ import {
 } from "reka-ui"
 import { unrefElement } from "@vueuse/core"
 import { MoreVertical } from "@lucide/vue"
+import { useGlassSurface } from "../../composables/useLiquidGlass"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import { initFocusModality, preventPointerCloseAutoFocus } from "../../lib/focusModality"
@@ -103,6 +104,7 @@ const handleSelect = (value: string) => {
 const handleOpenChange = (isOpen: boolean) => {
   if (isOpen) initFocusModality()
 }
+const { surface, glassStyle } = useGlassSurface()
 </script>
 
 <template>
@@ -129,6 +131,7 @@ const handleOpenChange = (isOpen: boolean) => {
 
     <dropdown-menu-portal>
       <dropdown-menu-content
+        as-child
         data-ui-panel="dropdown"
         :data-testid="props.testId"
         :class="
@@ -146,23 +149,28 @@ const handleOpenChange = (isOpen: boolean) => {
         @close-auto-focus="preventPointerCloseAutoFocus"
         @click.stop
       >
-        <scroll-under-menu />
-        <dropdown-items
-          :items="props.items"
-          :part="part"
-          :panel="subPanelClass"
-          @select="handleSelect"
+        <div
+          ref="surface"
+          :style="glassStyle"
         >
-          <template
-            v-if="$slots['item-icon']"
-            #item-icon="{ item }"
+          <scroll-under-menu />
+          <dropdown-items
+            :items="props.items"
+            :part="part"
+            :panel="subPanelClass"
+            @select="handleSelect"
           >
-            <slot
-              name="item-icon"
-              :item="item"
-            />
-          </template>
-        </dropdown-items>
+            <template
+              v-if="$slots['item-icon']"
+              #item-icon="{ item }"
+            >
+              <slot
+                name="item-icon"
+                :item="item"
+              />
+            </template>
+          </dropdown-items>
+        </div>
       </dropdown-menu-content>
     </dropdown-menu-portal>
   </dropdown-menu-root>

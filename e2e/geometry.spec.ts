@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test"
 import axe from "axe-core"
 
-const PRESETS = ["minimal", "soft", "glass", "studio", "terminal", "bold", "native"] as const
+const PRESETS = ["minimal", "soft", "glass", "studio", "terminal", "native"] as const
 
 const assertGeometry = async (page: Page, contextLabel: string) => {
   const metrics = await page.evaluate(() => {
@@ -60,7 +60,7 @@ test.describe("Playground real-browser geometry & layout audit (all presets × m
     const frame = studio.getByTestId("studio-preview").locator("iframe").contentFrame()
     const scene = frame.locator("main[data-studio-scene]")
     await expect(studio).toBeVisible()
-    await expect(scene.getByText("Monthly revenue")).toBeVisible({ timeout: 20_000 })
+    await expect(scene.getByText("Net volume")).toBeVisible({ timeout: 20_000 })
     const site = page.locator("header").first()
     const themeToggle = site.getByRole("button", { name: /Dark theme|Light theme/ })
     const mobileToggle = studio.getByTestId("studio-viewport")
@@ -81,8 +81,6 @@ test.describe("Playground real-browser geometry & layout audit (all presets × m
       await presetPicker.click()
       await page.getByTestId("studio-preset-" + preset).click()
       await expect(presetPicker).toContainText(new RegExp(preset, "i"))
-      await studio.getByRole("button", { name: "More", exact: true }).click()
-      await page.getByRole("menuitem", { name: "Apply to site", exact: true }).click()
       await expect
         .poll(() =>
           page.evaluate(
@@ -98,7 +96,6 @@ test.describe("Playground real-browser geometry & layout audit (all presets × m
       await assertFrameFits(preset + " / desktop / light", false)
 
       await themeToggle.click()
-      await studio.getByTestId("studio-dark").click()
       await expect(scene).toHaveAttribute("data-preview-scheme", "dark")
       await assertGeometry(page, preset + " / desktop / dark")
       await assertFrameFits(preset + " / desktop / dark", false)
@@ -108,9 +105,8 @@ test.describe("Playground real-browser geometry & layout audit (all presets × m
       await assertFrameFits(preset + " / mobile / dark", true)
 
       await mobileToggle.click()
-      await studio.getByTestId("studio-light").click()
-      await expect(scene).toHaveAttribute("data-preview-scheme", "light")
       await themeToggle.click()
+      await expect(scene).toHaveAttribute("data-preview-scheme", "light")
     }
 
     expect(pageErrors).toEqual([])
@@ -207,8 +203,12 @@ test("dashboard preview has readable text in both color schemes", async ({ page 
   const frame = await (await iframe.elementHandle())!.contentFrame()
   expect(frame).not.toBeNull()
   await frame!.addScriptTag({ content: axe.source })
+  const themeToggle = page
+    .locator("header")
+    .first()
+    .getByRole("button", { name: /Dark theme|Light theme/ })
   for (const scheme of ["light", "dark"]) {
-    await page.getByTestId("studio-" + scheme).click()
+    if ((await preview.getAttribute("data-preview-scheme")) !== scheme) await themeToggle.click()
     await expect(preview).toHaveAttribute("data-preview-scheme", scheme)
     const violations = await preview.evaluate(async (element) => {
       const engine = (window as unknown as { axe: typeof axe }).axe

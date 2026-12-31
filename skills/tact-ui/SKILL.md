@@ -20,7 +20,7 @@ Determine which mode applies before writing code:
 ## Mode 2: Design-System Reference Only (another stack or project without installing `tact-ui`)
 
 1. Read `DESIGN_SYSTEM.md` from the `tact-ui` repository for the stack-agnostic mathematical laws.
-2. Read `tokens.json` to port any of the 11 presets (`minimal`, `soft`, `glass`, `bold`, `studio`, `terminal`, `native`, `neuroslop`, `win95`, `luxury`, `cockpit`), semantic colors, radius scales, or control height tokens to the target stack (React, Svelte, Angular, CSS variables, Tailwind).
+2. Read `tokens.json` to port any of the 10 presets (`minimal`, `soft`, `glass`, `bold`, `studio`, `terminal`, `native`, `neuroslop`, `win95`, `cockpit`), semantic colors, radius scales, or control height tokens to the target stack (React, Svelte, Angular, CSS variables, Tailwind).
 3. Enforce these non-negotiable invariants in the target codebase:
    - Unified control heights on a `4px` grid (`xxs / xs / sm / md / lg`), with `xs >= 24px` (WCAG 2.2 SC 2.5.8) and `md >= 32px`.
    - Split control horizontal padding into `inset` (`2–6px` by density, for embedded swatches/pills/flags) vs `px` (`10–20px` for text).

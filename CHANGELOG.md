@@ -2,6 +2,18 @@
 
 All notable changes to **tact-ui** are documented in this file.
 
+## [1.4.1](https://github.com/davidaganov/tact-ui/compare/v1.4.0...v1.4.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* upgrade Liquid Glass optics, refraction engine, and range/tab transitions
+* bring full theme support (`ui-panel`, overlay panels, radii, shadows, control heights) across all 19 optional addons and all 9 chart components
+* make chart tooltips, line smoothing, outlines, legend icons, symbols, grid lines, and motion react to active theme presets
+* unify instant motion handling (`@container style(--ui-dur: 0ms)`) and fix `TactCommandPalette` Escape close animation
+* polish Theme Studio responsive layout, standalone Figma page, cross-page theme sync, custom scrollbars, `TactSplitter`, `TactKbd`, `TactUploadDropzone`, and `TactPdfViewer` loader alignment
+* remove `luxury` and `bold` presets and redundant components (`TactCommandPaletteTrigger`, `TactThemeConfigurator`, `TactDetailSection`, `TactResizeHandle`)
+
 ## [1.4.0](https://github.com/davidaganov/tact-ui/compare/v1.3.0...v1.4.0) (2026-12-30)
 
 

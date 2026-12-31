@@ -88,6 +88,7 @@ onBeforeUnmount(() => {
     <p
       v-if="loading || (searched && !results.length)"
       role="status"
+      data-ui-panel="dropdown"
       class="border-border-200 bg-surface/95 text-fg-500 absolute inset-x-0 top-full z-20 mt-1 rounded-(--ui-dropdown-radius) border px-3.5 py-3 text-xs shadow-3 backdrop-blur-sm"
     >
       {{ loading ? (mapText?.searching ?? "Searching...") : messages.common.noResults }}
@@ -95,6 +96,7 @@ onBeforeUnmount(() => {
     <div
       v-else-if="results.length"
       role="listbox"
+      data-ui-panel="dropdown"
       :aria-label="mapText?.addressSuggestions ?? 'Address suggestions'"
       class="border-border-200 bg-surface/95 absolute inset-x-0 top-full z-20 mt-1 max-h-48 overflow-auto rounded-(--ui-dropdown-radius) border p-1 shadow-3 backdrop-blur-sm"
     >

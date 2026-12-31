@@ -5,7 +5,7 @@ import { useAddonConfig } from "../composables/useAddonConfig"
 import translations from "./messages.json"
 import TactChartCanvas from "./TactChartCanvas.vue"
 import type { ChartColorRole, ChartExport, ChartRenderer, HeatmapEntry } from "./types"
-import { hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
+import { buildChartTooltip, hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
 
 const props = withDefaults(
   defineProps<{
@@ -78,21 +78,16 @@ const option = computed<EChartsCoreOption>(() => {
   const accent = resolveSeriesColor(props.color, 0, p)
 
   return {
-    animationDuration: 360,
-    tooltip: {
+    animationDuration: p.animationDuration,
+    tooltip: buildChartTooltip(p, {
       position: "top",
-      backgroundColor: p.surface,
-      borderColor: p.border,
-      borderWidth: 1,
       padding: [6, 10],
-      extraCssText: `border-radius: ${p.tooltipRadius}px;`,
-      textStyle: { color: p.fg, fontFamily: p.fontFamily, fontSize: 12 },
       formatter: (params: unknown) => {
         const value = (params as { value?: HeatmapEntry })?.value
         if (!value) return ""
         return `${value[0]}: <strong>${value[1]}</strong>`
       }
-    },
+    }),
     visualMap: {
       min: 0,
       max: maxValue.value,
@@ -119,7 +114,7 @@ const option = computed<EChartsCoreOption>(() => {
         color: hexWithAlpha(p.border, 0.25),
         borderColor: p.surface,
         borderWidth: 2,
-        borderRadius: 3
+        borderRadius: p.cellRadius
       },
       yearLabel: { show: false },
       monthLabel: {

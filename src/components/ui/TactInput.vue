@@ -106,9 +106,10 @@ const handleClear = () => {
   model.value = ""
   focus()
 }
+const fieldVariant = computed(() => props.variant ?? components.value.Input?.variant ?? "outlined")
 const fieldClasses = computed(() =>
   cn(
-    variants[props.variant ?? components.value.Input?.variant ?? "outlined"],
+    variants[fieldVariant.value],
     (props.size ?? components.value.Input?.size) === "sm"
       ? "h-(--ui-input-height-sm)"
       : (props.size ?? components.value.Input?.size) === "lg"
@@ -191,6 +192,7 @@ defineExpose({
     </label>
 
     <div
+      :data-ui-field="fieldVariant"
       :class="
         cn(
           'group duration-fast flex items-center gap-2 px-3 transition-[border-color,box-shadow]',
@@ -317,6 +319,7 @@ defineExpose({
     :disabled="props.disabled ? true : undefined"
     :data-disabled="props.disabled ? '' : undefined"
     :aria-disabled="props.disabled || undefined"
+    :data-ui-field="fieldVariant"
     :class="standaloneClasses"
     @input="handleInput"
   />

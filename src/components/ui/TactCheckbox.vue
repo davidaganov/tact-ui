@@ -130,7 +130,7 @@ const hasLabel = () => Boolean(props.label || props.description || slots.default
 
 <style scoped>
 .checkbox-indicator {
-  animation: check-in 140ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: check-in var(--ui-dur-fast, 140ms) var(--ui-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
 }
 
 @keyframes check-in {

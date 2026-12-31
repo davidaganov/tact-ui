@@ -576,7 +576,7 @@ onBeforeUnmount(() => {
   <div
     ref="rootRef"
     role="region"
-    class="tact-map border-border-200 bg-surface-50 relative w-full min-w-0 overflow-hidden rounded-(--ui-card-radius) border"
+    class="tact-map ui-panel relative w-full min-w-0 overflow-hidden rounded-(--ui-card-radius)"
     :aria-label="mapLabel"
     :style="{ height: props.height }"
     :data-scheme="isDark ? 'dark' : 'light'"
@@ -649,8 +649,9 @@ onBeforeUnmount(() => {
     <div
       v-if="props.showLayerSwitcher && mapAvailable"
       role="group"
+      data-ui-panel="dropdown"
       :aria-label="mapText?.mapLayer ?? 'Map layer'"
-      class="border-border-200 bg-surface absolute start-3 bottom-3 z-10 inline-flex items-center gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-2"
+      class="border-border-200 bg-surface absolute start-3 bottom-3 z-10 inline-flex items-center gap-0.5 rounded-(--ui-dropdown-radius) border p-1 shadow-2"
     >
       <layers
         class="text-fg-500 mx-1 size-3.5 shrink-0"
@@ -674,7 +675,8 @@ onBeforeUnmount(() => {
 
     <div
       v-if="props.showControls && mapAvailable"
-      class="border-border-200 bg-surface absolute end-3 top-3 z-10 flex flex-col gap-0.5 rounded-(--ui-radius-md) border p-1 shadow-2"
+      data-ui-panel="dropdown"
+      class="border-border-200 bg-surface absolute end-3 top-3 z-10 flex flex-col gap-0.5 rounded-(--ui-dropdown-radius) border p-1 shadow-2"
     >
       <tact-button
         size="xs"

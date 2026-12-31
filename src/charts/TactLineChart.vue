@@ -5,7 +5,7 @@ import { useAddonConfig } from "../composables/useAddonConfig"
 import translations from "./messages.json"
 import TactChartCanvas from "./TactChartCanvas.vue"
 import type { ChartExport, ChartRenderer, ChartSeries } from "./types"
-import { hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
+import { buildChartTooltip, hexWithAlpha, resolveSeriesColor, useChartTheme } from "./useChartTheme"
 
 const props = withDefaults(
   defineProps<{
@@ -25,7 +25,7 @@ const props = withDefaults(
   }>(),
   {
     height: "240px",
-    smooth: 0.35,
+    smooth: undefined,
     showDots: false,
     showLegend: false,
     showYAxis: false,
@@ -48,7 +48,7 @@ const { palette } = useChartTheme(rootRef)
 const option = computed<EChartsCoreOption>(() => {
   const p = palette.value
   return {
-    animationDuration: 450,
+    animationDuration: p.animationDuration,
     animationEasing: "cubicOut",
     grid: {
       top: props.showLegend ? 32 : 12,
@@ -56,26 +56,20 @@ const option = computed<EChartsCoreOption>(() => {
       bottom: 24,
       left: props.showYAxis ? 42 : 12
     },
-    tooltip: {
+    tooltip: buildChartTooltip(p, {
       trigger: "axis",
-      backgroundColor: p.surface,
-      borderColor: p.border,
-      borderWidth: 1,
-      padding: [8, 12],
-      extraCssText: `border-radius: ${p.tooltipRadius}px; box-shadow: 0 8px 24px -6px rgba(0,0,0,0.16);`,
-      textStyle: { color: p.fg, fontFamily: p.fontFamily, fontSize: 12 },
       axisPointer: {
         type: "line",
-        lineStyle: { color: p.border, width: 1, type: "dashed" }
+        lineStyle: { color: p.border, width: 1, type: p.gridLineType }
       }
-    },
+    }),
     legend: props.showLegend
       ? {
           top: 0,
           right: 0,
-          icon: "circle",
-          itemWidth: 8,
-          itemHeight: 8,
+          icon: p.legendIcon,
+          itemWidth: p.isSharp ? 9 : 8,
+          itemHeight: p.isSharp ? 9 : 8,
           itemGap: 14,
           textStyle: { color: p.muted, fontFamily: p.fontFamily, fontSize: 12 }
         }
@@ -95,20 +89,26 @@ const option = computed<EChartsCoreOption>(() => {
       axisLabel: props.showYAxis
         ? { color: p.muted, fontFamily: p.fontFamily, fontSize: 11 }
         : { show: false },
-      splitLine: { lineStyle: { color: hexWithAlpha(p.border, 0.7), width: 1 } }
+      splitLine: {
+        lineStyle: {
+          color: hexWithAlpha(p.border, p.isSharp ? 0.85 : 0.65),
+          width: 1,
+          type: p.gridLineType
+        }
+      }
     },
     series: props.series.map((item, idx) => {
       const color = resolveSeriesColor(item.color, idx, p)
       return {
         name: item.label,
         type: "line",
-        smooth: props.smooth,
+        smooth: props.smooth ?? (p.isSharp ? 0 : 0.35),
         showSymbol: props.showDots,
-        symbol: "circle",
+        symbol: p.symbolShape,
         symbolSize: 6,
         data: [...item.data],
         itemStyle: { color },
-        lineStyle: { width: 2, color }
+        lineStyle: { width: p.lineWidth, color }
       }
     })
   }

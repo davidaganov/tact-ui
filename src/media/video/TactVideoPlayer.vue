@@ -521,7 +521,7 @@ onBeforeUnmount(() => {
     :data-readonly="props.readonly || undefined"
     :class="
       cn(
-        'flex w-full min-w-0 flex-col overflow-hidden rounded-(--ui-card-radius) border border-border-200 bg-surface text-fg outline-none focus-visible:ring-2 focus-visible:ring-primary/50',
+        'ui-panel flex w-full min-w-0 flex-col overflow-hidden rounded-(--ui-card-radius) text-fg outline-none focus-visible:ring-2 focus-visible:ring-primary/50',
         props.disabled && 'opacity-60',
         props.ui?.root
       )
@@ -617,7 +617,7 @@ onBeforeUnmount(() => {
         class="pointer-events-none absolute inset-x-4 bottom-3 flex justify-center"
       >
         <span
-          class="max-w-full whitespace-pre-line rounded-(--ui-radius) bg-fg/85 px-2.5 py-1 text-center text-xs leading-snug text-surface shadow-sm"
+          class="max-w-full whitespace-pre-line rounded-(--ui-radius) bg-fg/85 px-2.5 py-1 text-center text-xs leading-snug text-surface shadow-1"
         >
           {{ activeCueText }}
         </span>
@@ -625,7 +625,8 @@ onBeforeUnmount(() => {
 
       <div
         v-if="autoplayNotice && !errorState"
-        class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-(--ui-radius) border border-border-200 bg-surface/95 px-3 py-2 text-xs text-fg shadow-sm"
+        data-ui-floating
+        class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-(--ui-radius) border border-border-200 bg-surface/95 px-3 py-2 text-xs text-fg shadow-2"
       >
         <span>{{ labels.autoplayBlocked }}</span>
         <tact-button

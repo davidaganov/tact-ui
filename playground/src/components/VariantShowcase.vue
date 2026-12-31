@@ -82,6 +82,10 @@ const isBlockShowcase = computed(() => {
       "TactStaggerList",
       "TactAlert",
       "TactProgressBar",
+      "TactRange",
+      "TactSliderArea",
+      "TactColorArea",
+      "TactColorSlider",
       "TactAccordion",
       "TactTree",
       "TactSplitter",
@@ -102,7 +106,7 @@ const hasShowcase = computed(
   () =>
     !isOverlay(props.entry.name) &&
     !isViewportIsolated(props.entry.name) &&
-    props.entry.name !== "TactHeroSection" &&
+    !["TactHeroSection", "TactMotionScrollProgress"].includes(props.entry.name) &&
     (variantChoices.value.length > 1 ||
       sizeChoices.value.length > 1 ||
       colorChoices.value.length > 1 ||
@@ -225,12 +229,17 @@ const hasShowcase = computed(
               ? 'border-border-200 bg-surface-50 hover:border-primary/50 w-full min-w-0 justify-between overflow-hidden rounded-lg border p-4'
               : 'rounded-md p-1.5 hover:bg-surface'
           "
-          @click="emit('apply', { color })"
+          @click="
+            emit(
+              'apply',
+              props.entry.name === 'TactCard' ? { variant: 'tinted', color } : { color }
+            )
+          "
         >
           <component-preview
             inline
             :name="props.entry.name"
-            :values="{ color }"
+            :values="props.entry.name === 'TactCard' ? { variant: 'tinted', color } : { color }"
             :text="props.text"
             :theme="props.theme"
             :dark="props.dark"

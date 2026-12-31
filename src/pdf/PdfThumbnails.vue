@@ -114,7 +114,7 @@ onBeforeUnmount(() => {
     >
       <canvas
         :data-thumb-page="pageNum"
-        class="min-h-24 w-24 rounded-xs bg-surface-100 object-contain"
+        class="min-h-24 w-24 rounded-(--ui-radius-xs) bg-surface-100 object-contain"
       />
       <span class="font-mono tabular-nums">{{ pageNum }}</span>
     </button>

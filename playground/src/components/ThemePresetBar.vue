@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from "vue"
-import { ChevronLeft, ChevronRight, MoreVertical, Shuffle } from "@lucide/vue"
+import { ref } from "vue"
+import { ChevronLeft, ChevronRight, MoreVertical, RotateCcw, Shuffle } from "@lucide/vue"
 import {
   TactButton,
-  TactDropdown,
-  type UiDropdownItem,
+  TactIcon,
+  TactPopover,
+  TactSwitch,
   type UiPreset,
   uiPresets
 } from "../../../src"
@@ -14,37 +15,46 @@ import StudioPresetPicker from "./themeStudio/StudioPresetPicker.vue"
 
 const PRESET_KEYS = Object.keys(uiPresets) as UiPreset[]
 
-const props = defineProps<{
-  modelValue: UiPreset
-  activeCuratedId?: string
-  savedNames?: readonly string[]
-}>()
+const props = withDefaults(
+  defineProps<{
+    modelValue: UiPreset
+    activeCuratedId?: string
+    savedNames?: readonly string[]
+    liveSiteTheme?: boolean
+    inline?: boolean
+  }>(),
+  {
+    activeCuratedId: "",
+    savedNames: () => [],
+    liveSiteTheme: true,
+    inline: false
+  }
+)
 
 const emit = defineEmits<{
   select: [preset: UiPreset]
   "select-curated": [theme: CuratedTheme]
   "load-saved": [name: string]
+  "update:live-site-theme": [value: boolean]
   "apply-site-theme": []
   "reset-site-theme": []
 }>()
 
 const { lang } = usePlaygroundI18n()
+const menuOpen = ref(false)
 
-const moreToolItems = computed<UiDropdownItem[]>(() =>
-  lang.value === "ru"
-    ? [
-        { value: "apply", label: "Применить к сайту" },
-        { value: "reset-site", label: "Сбросить тему сайта" }
-      ]
-    : [
-        { value: "apply", label: "Apply to site" },
-        { value: "reset-site", label: "Reset site theme" }
-      ]
-)
+const handleToggleLive = (value: boolean) => {
+  emit("update:live-site-theme", value)
+}
 
-const handleMoreToolSelect = (value: string) => {
-  if (value === "apply") emit("apply-site-theme")
-  else if (value === "reset-site") emit("reset-site-theme")
+const handleApplyNow = () => {
+  menuOpen.value = false
+  emit("apply-site-theme")
+}
+
+const handleResetSite = () => {
+  menuOpen.value = false
+  emit("reset-site-theme")
 }
 
 const cyclePreset = (delta: -1 | 1) => {
@@ -61,8 +71,14 @@ const shufflePreset = () => {
 </script>
 
 <template>
-  <div class="border-border-200 bg-surface flex h-12 shrink-0 items-center gap-1.5 border-b px-2.5">
-    <div class="min-w-0 flex-1">
+  <div
+    :class="
+      props.inline
+        ? 'flex shrink-0 items-center gap-1'
+        : 'border-border-200 bg-surface flex min-h-13 shrink-0 items-center gap-1.5 border-b px-2.5 py-2'
+    "
+  >
+    <div :class="props.inline ? 'w-44 min-w-0 sm:w-52' : 'min-w-0 flex-1'">
       <studio-preset-picker
         :model-value="props.modelValue"
         :active-curated-id="props.activeCuratedId"
@@ -92,12 +108,11 @@ const shufflePreset = () => {
         :title="lang === 'ru' ? 'Следующая тема' : 'Next theme'"
         @click="() => cyclePreset(1)"
       />
-      <tact-dropdown
+      <tact-popover
+        v-model:open="menuOpen"
         align="end"
-        size="xs"
-        trigger-as-child
-        :items="moreToolItems"
-        @select="handleMoreToolSelect"
+        width="w-60"
+        content-class="p-2"
       >
         <template #trigger>
           <tact-button
@@ -109,7 +124,49 @@ const shufflePreset = () => {
             :title="lang === 'ru' ? 'Ещё' : 'More'"
           />
         </template>
-      </tact-dropdown>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between gap-3 rounded-md px-2 py-1.5">
+            <div class="min-w-0">
+              <p class="text-fg-900 text-xs font-medium">
+                {{ lang === "ru" ? "Применять к сайту" : "Sync with site" }}
+              </p>
+              <p class="text-fg-500 text-[11px]">
+                {{ lang === "ru" ? "Менять тему сразу везде" : "Apply changes to the whole site" }}
+              </p>
+            </div>
+            <tact-switch
+              :model-value="props.liveSiteTheme"
+              :aria-label="lang === 'ru' ? 'Применять к сайту' : 'Sync with site'"
+              @update:model-value="handleToggleLive"
+            />
+          </div>
+
+          <button
+            v-if="!props.liveSiteTheme"
+            type="button"
+            class="text-fg-700 hover:bg-surface-100 hover:text-fg-900 flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors"
+            @click="handleApplyNow"
+          >
+            {{ lang === "ru" ? "Применить к сайту" : "Apply to site" }}
+          </button>
+
+          <div class="border-border-200 my-1 border-t" />
+
+          <button
+            type="button"
+            class="text-fg-700 hover:bg-surface-100 hover:text-fg-900 flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors"
+            @click="handleResetSite"
+          >
+            <tact-icon
+              :icon="RotateCcw"
+              :size="14"
+              class="text-fg-500 shrink-0"
+            />
+            <span>{{ lang === "ru" ? "Сбросить тему сайта" : "Reset site theme" }}</span>
+          </button>
+        </div>
+      </tact-popover>
       <tact-button
         size="xs"
         color="neutral"

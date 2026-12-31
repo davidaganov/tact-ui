@@ -385,7 +385,7 @@ onBeforeUnmount(() => {
     :style="{ height: resolvedHeight }"
     :class="
       cn(
-        'flex w-full min-w-0 flex-col overflow-hidden rounded-(--ui-card-radius) border border-border-200 bg-surface text-fg',
+        'ui-panel flex w-full min-w-0 flex-col overflow-hidden rounded-(--ui-card-radius) text-fg',
         props.disabled && 'opacity-60',
         props.ui?.root
       )
@@ -488,7 +488,8 @@ onBeforeUnmount(() => {
           "
         >
           <div
-            class="flex items-center gap-2 rounded-(--ui-radius) border border-border-200 bg-surface/90 px-3 py-1.5 text-xs text-fg-700 shadow-sm"
+            data-ui-floating
+            class="flex items-center gap-2 rounded-(--ui-radius-control) border border-border-200 bg-surface/90 px-3 py-1.5 text-xs text-fg-700 shadow-1"
           >
             <tact-icon
               class="animate-spin text-primary"

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, useAttrs, useId, useSlots } from "vue"
+import { computed, onBeforeUnmount, onMounted, ref, useAttrs, useId, useSlots } from "vue"
 import { SwitchRoot, SwitchThumb } from "reka-ui"
 import { useDevicePixelRatio } from "@vueuse/core"
 import { useFormControl } from "../../composables/useFormControl"
+import { useLiquidGlass } from "../../composables/useLiquidGlass"
 import { useUiKitConfig } from "../../composables/useUiKitConfig"
 import { useUiParts } from "../../composables/useUiParts"
 import type { SwitchSize, UiParts } from "../../types"
@@ -37,6 +38,11 @@ const { components } = useUiKitConfig()
 const part = useUiParts("Switch", props)
 const resolvedSize = computed<SwitchSize>(() => props.size ?? components.value.Switch?.size ?? "md")
 const sizeConfig = computed(() => SWITCH_SIZE_MAP[resolvedSize.value])
+const glassSizes = {
+  sm: "var(--ui-control-h-xxs)",
+  md: "var(--ui-control-h-xs)",
+  lg: "var(--ui-control-h-sm)"
+}
 
 const model = defineModel<boolean>({ default: false })
 const generatedId = useId()
@@ -53,9 +59,64 @@ const nameAttrs = () =>
 
 const { pixelRatio } = useDevicePixelRatio()
 const mounted = ref(false)
+const thumbEl = ref<HTMLElement | null>(null)
+const isPressed = ref(false)
+const { glassStyle, isLiquidGlass } = useLiquidGlass(thumbEl, {
+  mode: "lens",
+  magnify: true
+})
+
+const setThumbRef = (el: unknown) => {
+  thumbEl.value =
+    el instanceof HTMLElement
+      ? el
+      : el &&
+          typeof el === "object" &&
+          "$el" in el &&
+          (el as { $el: unknown }).$el instanceof HTMLElement
+        ? (el as { $el: HTMLElement }).$el
+        : null
+}
+
+// Keep the lens open through the first part of the toggle, even on a short tap.
+let releaseTimer: ReturnType<typeof setTimeout> | undefined
+const clearPress = () => {
+  clearTimeout(releaseTimer)
+  window.removeEventListener("pointerup", endPress)
+  window.removeEventListener("pointercancel", endPress)
+  window.removeEventListener("blur", endPress)
+}
+const endPress = () => {
+  clearPress()
+  releaseTimer = setTimeout(() => {
+    isPressed.value = false
+  }, 135)
+}
+const startPress = () => {
+  if (props.disabled || !isLiquidGlass.value) return
+  clearPress()
+  isPressed.value = true
+  window.addEventListener("pointerup", endPress)
+  window.addEventListener("pointercancel", endPress)
+  window.addEventListener("blur", endPress)
+}
+
+const keyboardPress = (event: KeyboardEvent) => {
+  if (
+    !isLiquidGlass.value ||
+    props.disabled ||
+    event.repeat ||
+    (event.key !== " " && event.key !== "Enter")
+  )
+    return
+  startPress()
+  endPress()
+}
+
 onMounted(() => {
   mounted.value = true
 })
+onBeforeUnmount(clearPress)
 
 // Snap the shared inset to whole device pixels so opposite edges never round in different directions.
 const switchInset = computed(() => {
@@ -88,7 +149,7 @@ const pickAttrs = (isForSwitch: boolean) =>
       :disabled="props.disabled"
       :style="{
         '--sw-inset': switchInset,
-        '--sw-h': sizeConfig.heightVar,
+        '--sw-h': isLiquidGlass ? glassSizes[resolvedSize] : sizeConfig.heightVar,
         height: 'var(--sw-h)',
         width: 'calc(2 * var(--sw-h) - 2 * var(--sw-inset))',
         padding: 'var(--sw-inset)'
@@ -97,16 +158,28 @@ const pickAttrs = (isForSwitch: boolean) =>
         part(
           'track',
           'peer inline-flex shrink-0 cursor-pointer items-center rounded-(--ui-radius-control) bg-border-200 enabled:hover:bg-border-300 transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-surface focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:enabled:hover:bg-primary/85',
+          isLiquidGlass && 'ui-glass-switch',
           props.class
         )
       "
+      @pointerdown="startPress"
+      @keydown="keyboardPress"
     >
       <switch-thumb
-        :style="{ borderRadius: 'max(0px, calc(var(--ui-radius-control) - var(--sw-inset)))' }"
+        :ref="setThumbRef"
+        :style="[
+          {
+            borderRadius: isLiquidGlass
+              ? 'var(--ui-badge-radius)'
+              : 'max(0px, calc(var(--ui-radius-control) - var(--sw-inset)))'
+          },
+          glassStyle
+        ]"
         :class="
           part(
             'thumb',
-            'pointer-events-none block h-full aspect-square bg-surface transition-[inset-inline-start] duration-fast relative start-0 data-[state=checked]:start-1/2'
+            'pointer-events-none block h-full aspect-square transition-[inset-inline-start,transform,background-color,box-shadow] duration-fast relative start-0 data-[state=checked]:start-1/2',
+            isLiquidGlass ? ['ui-glass-thumb', isPressed && 'ui-glass-pressed'] : 'bg-surface'
           )
         "
       />

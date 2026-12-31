@@ -54,7 +54,7 @@ const handleClear = () => {
     :style="{ maxWidth: props.maxWidth }"
   >
     <tact-icon
-      class="text-fg-500 pointer-events-none absolute start-3"
+      class="text-fg-500 pointer-events-none absolute start-3 z-1"
       :icon="Search"
       :size="16"
     />

@@ -122,7 +122,7 @@ const handleInteractOutside = (event: Event) => {
         :class="
           part(
             'overlay',
-            'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fixed inset-0 z-[max(var(--ui-z-drawer),var(--ui-z-layer,0))] bg-black/50 backdrop-blur-[2px]'
+            'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fixed inset-0 z-[max(var(--ui-z-drawer),var(--ui-z-layer,0))] bg-black/50 backdrop-blur-[2px] data-[state=open]:duration-(--ui-dur) data-[state=closed]:duration-(--ui-dur-fast)'
           )
         "
         :style="layerStyle"
@@ -132,7 +132,7 @@ const handleInteractOutside = (event: Event) => {
         data-ui-modal
         :class="
           cn(
-            'border-border-200 bg-surface text-fg shadow-4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-bottom-full data-[state=closed]:slide-out-to-bottom-full fixed inset-x-0 bottom-0 z-[max(var(--ui-z-drawer),var(--ui-z-layer,0))] mx-auto flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-(--ui-dialog-radius) border-t outline-none duration-200',
+            'border-border-200 bg-surface text-fg shadow-4 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-bottom-full data-[state=closed]:slide-out-to-bottom-full fixed inset-x-0 bottom-0 z-[max(var(--ui-z-drawer),var(--ui-z-layer,0))] mx-auto flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-(--ui-dialog-radius) border-t outline-none data-[state=open]:duration-(--ui-dur) data-[state=closed]:duration-(--ui-dur-fast)',
             props.maxWidth,
             isDragging && 'animate-none touch-none transition-none select-none',
             part('panel'),

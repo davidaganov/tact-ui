@@ -78,6 +78,7 @@ const handleClose = () => {
     class="relative overflow-hidden rounded-sm"
     :role="props.toast.type === 'error' ? 'alert' : 'status'"
     :class="[toneClass, variantClass]"
+    :data-ui-toast="props.toast.variant ?? 'solid'"
     :data-toast-id="props.toast.id"
     :aria-live="props.toast.type === 'error' ? 'assertive' : 'polite'"
     :aria-label="`${defaultTitle}: ${props.toast.message}`"

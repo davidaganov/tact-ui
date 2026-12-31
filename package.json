@@ -1,6 +1,6 @@
 {
   "name": "tact-ui",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Ready-to-ship Vue 3 & Nuxt component library on Reka UI + Tailwind CSS v4 — pre-styled, aligned components that save engineering time and AI tokens",
   "author": "David Aganov <davidaganov21@gmail.com>",
   "license": "MIT",

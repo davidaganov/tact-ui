@@ -181,7 +181,7 @@ watch(open, (isOpen) => {
         :class="
           part(
             'overlay',
-            'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fill-mode-both fixed inset-0 z-[max(var(--ui-z-drawer),var(--ui-z-layer,0))] data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out',
+            'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fill-mode-both fixed inset-0 z-[max(var(--ui-z-drawer),var(--ui-z-layer,0))] data-[state=closed]:duration-(--ui-dur-fast) data-[state=closed]:ease-in-out data-[state=open]:duration-(--ui-dur) data-[state=open]:ease-in-out',
             backdrop === 'blur' ? 'bg-black/60 backdrop-blur-sm' : 'bg-black/40'
           )
         "
@@ -194,9 +194,10 @@ watch(open, (isOpen) => {
       >
         <div
           ref="dialogContentRef"
+          data-ui-drawer
           data-ui-modal
           v-bind="contentAttrs($attrs)"
-          class="bg-surface shadow-4 sm:border-border-200 data-[state=open]:animate-in data-[state=closed]:animate-out fill-mode-both fixed z-[max(var(--ui-z-drawer),var(--ui-z-layer,0))] flex max-w-full flex-col overflow-x-hidden outline-none data-[state=closed]:duration-300 data-[state=closed]:ease-in-out data-[state=open]:duration-300 data-[state=open]:ease-in-out"
+          class="bg-surface shadow-4 sm:border-border-200 data-[state=open]:animate-in data-[state=closed]:animate-out fill-mode-both fixed z-[max(var(--ui-z-drawer),var(--ui-z-layer,0))] flex max-w-full flex-col overflow-x-hidden outline-none data-[state=closed]:duration-(--ui-dur-fast) data-[state=closed]:ease-in-out data-[state=open]:duration-(--ui-dur) data-[state=open]:ease-in-out"
           :class="[
             DRAWER_SIZE_MAP[props.size],
             props.maxWidth,
