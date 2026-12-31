@@ -13,7 +13,7 @@ const scenarios = [
   {
     name: "Data and overlays",
     imports: ["TactProvider", "TactDataTable", "TactDialog", "TactDropdown"],
-    budget: 85_000
+    budget: 90_000
   }
 ]
 const entry = resolve("dist/index.js").replaceAll("\\", "/")

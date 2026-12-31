@@ -485,7 +485,7 @@ onUnmounted(() => {
         @navigate="handleNavigate"
       />
 
-      <main
+      <div
         id="top"
         class="h-full min-w-0 overflow-hidden transition-[padding-top] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
         :class="[
@@ -497,35 +497,43 @@ onUnmounted(() => {
           name="pg-page"
           mode="out-in"
         >
-          <theme-studio
+          <main
             v-if="topSection === 'themes'"
             key="themes"
-            v-model="theme"
-            v-model:tab="activeThemeTab"
-            v-model:preset-request="pendingPreset"
-            v-model:curated="pendingCurated"
-            v-model:live-site-theme="liveSiteTheme"
-            v-model:fullscreen="studioFullscreen"
-            :dark="isDark"
-            @set-dark="handleSetDark"
-            @apply-site-theme="handleApplySiteTheme"
-            @reset-site-theme="handleResetSiteTheme"
-            @open-component="(name) => handleNavigate('component/Tact' + name)"
-            @open-figma="() => handleNavigate('figma')"
-          />
+            class="h-full w-full min-w-0"
+          >
+            <theme-studio
+              v-model="theme"
+              v-model:tab="activeThemeTab"
+              v-model:preset-request="pendingPreset"
+              v-model:curated="pendingCurated"
+              v-model:live-site-theme="liveSiteTheme"
+              v-model:fullscreen="studioFullscreen"
+              :dark="isDark"
+              @set-dark="handleSetDark"
+              @apply-site-theme="handleApplySiteTheme"
+              @reset-site-theme="handleResetSiteTheme"
+              @open-component="(name) => handleNavigate('component/Tact' + name)"
+              @open-figma="() => handleNavigate('figma')"
+            />
+          </main>
 
-          <figma-page
+          <main
             v-else-if="topSection === 'figma'"
             key="figma"
-            :theme="theme"
-            :active-curated-id="activeCuratedId"
-            :live-site-theme="liveSiteTheme"
-            @select-preset="handleSelectPreviewPreset"
-            @select-curated="handleSelectPreviewCurated"
-            @update:live-site-theme="(value) => (liveSiteTheme = value)"
-            @apply-site-theme="() => handleApplySiteTheme(theme)"
-            @reset-site-theme="handleResetSiteTheme"
-          />
+            class="h-full w-full min-w-0"
+          >
+            <figma-page
+              :theme="theme"
+              :active-curated-id="activeCuratedId"
+              :live-site-theme="liveSiteTheme"
+              @select-preset="handleSelectPreviewPreset"
+              @select-curated="handleSelectPreviewCurated"
+              @update:live-site-theme="(value) => (liveSiteTheme = value)"
+              @apply-site-theme="() => handleApplySiteTheme(theme)"
+              @reset-site-theme="handleResetSiteTheme"
+            />
+          </main>
 
           <tact-scroll-block
             v-else
@@ -534,7 +542,7 @@ onUnmounted(() => {
             class="h-[calc(100dvh-3.5rem)] min-h-0 w-full"
             type="hover"
           >
-            <div class="mx-auto max-w-[1440px] space-y-6 px-5 py-6 sm:px-8">
+            <main class="mx-auto max-w-[1440px] space-y-6 px-5 py-6 sm:px-8">
               <transition
                 name="pg-page"
                 mode="out-in"
@@ -555,10 +563,10 @@ onUnmounted(() => {
                   @navigate="handleNavigate"
                 />
               </transition>
-            </div>
+            </main>
           </tact-scroll-block>
         </transition>
-      </main>
+      </div>
     </div>
     <tact-toast-container />
   </tact-provider>
